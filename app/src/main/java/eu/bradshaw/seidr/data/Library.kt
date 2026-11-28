@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -41,6 +42,8 @@ class Library(
     private val scope: CoroutineScope,
     /** Navidrome's own API for the same login, which alone knows starred playlists; null for none. */
     private val navidrome: NavidromeApi? = null,
+    /** This device's star on Loved; null for a kid view's, which can't star. */
+    private val lovedStar: LovedStar? = null,
 ) {
     /** The main library's safety net, told of every full fetch and listing; null for a kid view's. */
     var history: PlaylistHistory? = null
@@ -102,8 +105,11 @@ class Library(
     val lastLoved: StateFlow<String?> = _lastLoved.asStateFlow()
 
     private val _stars = MutableStateFlow<List<Star>>(emptyList())
-    /** Starred albums, artists and playlists, newest first: Home's Starred row. */
-    val stars: StateFlow<List<Star>> = _stars.asStateFlow()
+    /** Starred albums, artists and playlists (and Loved), newest first: Home's Starred row. */
+    val stars: StateFlow<List<Star>> = lovedStar?.let { loved ->
+        kotlinx.coroutines.flow.combine(_stars, loved.at) { s, at -> if (at == null) s else Star.sorted(s + Star.OfLoved(at)) }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, listOfNotNull(loved.at.value?.let { Star.OfLoved(it) }))
+    } ?: _stars.asStateFlow()
 
     private val _canStarPlaylists = MutableStateFlow(false)
     /**
@@ -292,11 +298,13 @@ class Library(
 
     /** Optimistic: stars or unstars [star] at once, then writes to the server; reverts on failure. */
     suspend fun setStarred(star: Star, on: Boolean): Boolean {
+        if (star is Star.OfLoved) return lovedStar?.let { it.set(on); true } ?: false
         val old = _stars.value.find { it.id == star.id }
         val now = when (star) {
             is Star.OfAlbum -> star.copy(at = java.time.Instant.now().toString())
             is Star.OfArtist -> star.copy(at = java.time.Instant.now().toString())
             is Star.OfPlaylist -> star.copy(at = java.time.Instant.now().toString())
+            is Star.OfLoved -> return false
         }
         _stars.update { list -> list.filterNot { it.id == star.id }.let { if (on) listOf(now) + it else it } }
         return try {
@@ -306,6 +314,7 @@ class Library(
                 is Star.OfArtist -> if (on) api.starArtist(star.id) else api.unstarArtist(star.id)
                 // Navidrome finds what an id is, playlists included.
                 is Star.OfPlaylist -> if (on) api.star(star.id) else api.unstar(star.id)
+                is Star.OfLoved -> return false
             }.ok()
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -387,6 +396,8 @@ sealed interface Star {
     data class OfArtist(val artist: Artist, override val at: String?) : Star { override val id: String get() = artist.id }
     /** Just the id: the playlist listing has its name and art. */
     data class OfPlaylist(override val id: String, override val at: String?) : Star
+    /** The built-in Loved playlist, starred on this device (see [LovedStar]). */
+    data class OfLoved(override val at: String?) : Star { override val id: String get() = eu.bradshaw.seidr.data.db.SourceType.STARRED_ID }
 
     companion object {
         private fun instant(at: String?): java.time.Instant =

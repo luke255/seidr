@@ -217,7 +217,7 @@ fun HomeScreen() {
                         }
                     }
                 }
-                // Starred albums, artists and playlists together, newest first. Every one: it has no See all.
+                // Starred albums, artists and playlists (and Loved) together, newest first. Every one: it has no See all.
                 val starredShelf = stars.filter { it !is Star.OfPlaylist || it.id in byId }
                 if (starredShelf.isNotEmpty()) {
                     item(key = "h:starred") { SectionHeader(stringResource(R.string.home_starred)) }
@@ -232,6 +232,8 @@ fun HomeScreen() {
                                     is Star.OfPlaylist -> byId[s.id]?.let { p ->
                                         CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
                                     }
+                                    is Star.OfLoved -> CoverCard(Loved.title, Loved.subtitle(starred), null, onClick = { actions.open(Route.Loved) },
+                                        art = { m -> LovedArt(m) })
                                 }
                             }
                         }

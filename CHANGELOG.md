@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.10.3
+
+- You can now star Loved, so it sits in Home's Starred row with your starred albums, artists and playlists. The star is kept on each device.
+
 ## 1.10.2
 
 - The clean mode shield now shows for a signed-out device you play on, like a TV that isn't signed in, using your Kids Approved list.
