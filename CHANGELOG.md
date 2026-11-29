@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.10.4
+
+- Everyone signed in can now play on the retro PC, like a Cast speaker, with no code to check. Kids get only their approved songs there.
+- When a kid plays on a TV that isn't signed in, their queue now carries on where it was, instead of showing empty and starting again from the top.
+
 ## 1.10.3
 
 - You can now star Loved, so it sits in Home's Starred row with your starred albums, artists and playlists. The star is kept on each device.

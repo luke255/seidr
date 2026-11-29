@@ -289,11 +289,16 @@ class Connect(
             try {
                 socket.soTimeout = READ_TIMEOUT_MS
                 socket.tcpNoDelay = true
-                val ch = if (peer.guest) ConnectChannel.dialGuest(socket) else ConnectChannel.open(socket, account, isHost = false)
+                val ch = when {
+                    peer.open -> ConnectChannel.open(socket, ConnectKeys.OPEN, isHost = false)
+                    peer.guest -> ConnectChannel.dialGuest(socket)
+                    else -> ConnectChannel.open(socket, account, isHost = false)
+                }
                 // Signing in always shows the code: it leaves the password there for good.
                 val check = ch.guest?.let { signingIn || !isPinned(it.hostKey) } ?: false
                 if (check && !ask) throw IOException("not paired")
-                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check))
+                val me = settings.server.value?.takeIf { peer.open }
+                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, user = me?.username?.trim(), kidOf = me?.kidOf))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
                 Triple(socket, ch, hello)
             } catch (e: IOException) {
@@ -480,10 +485,14 @@ class Connect(
         val hosts = (listOfNotNull(attr("h")?.takeIf(InetAddresses::isNumericAddress)) +
             info.hostAddresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         val isGuest = attr("g") == "1"
-        if (id == null || id == deviceId || key == null || (!isGuest && attr("a") != ConnectKeys.tag(key)) || hosts.isEmpty() || info.port <= 0) {
+        val isOpen = attr("o") == "1"
+        if (id == null || id == deviceId || key == null || (!isGuest && !isOpen && attr("a") != ConnectKeys.tag(key)) || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)
         } else {
-            found[name] = Peer(id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port, attr("k") ?: Peer.KIND_PHONE, isGuest)
+            found[name] = Peer(
+                id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
+                attr("k") ?: Peer.KIND_PHONE, guest = isGuest && !isOpen, open = isOpen,
+            )
         }
         publish()
     }

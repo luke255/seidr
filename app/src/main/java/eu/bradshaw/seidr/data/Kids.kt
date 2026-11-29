@@ -41,11 +41,23 @@ class Kids(
     private val scope: CoroutineScope,
     private val context: Context,
     http: okhttp3.OkHttpClient,
+    /** True while the login in use is a guest's (this device is signed out). */
+    private val guestNow: () -> Boolean = { false },
 ) {
     /** Navidrome's own API as the kid, for which playlists have pictures. */
     private val native = NavidromeApi(http, loginNow)
 
-    private class Loaded(val key: String, val rules: KidRules)
+    /** [guest]: a kid playing here as a guest; the rules are [vouched]'s songs. */
+    private class Loaded(val key: String, val rules: KidRules, val guest: Boolean = false)
+
+    /**
+     * A kid playing here as a guest: the songs their own device sent, by login
+     * key. That device only sends approved songs, and is trusted as much as for
+     * saying it's a kid at all, so this device doesn't fetch the lists itself
+     * (megabytes, ~25 s on a TV) and plays just these. Anything else (a voice
+     * search here, say) stays out.
+     */
+    @Volatile private var vouched: Pair<String, Set<String>>? = null
 
     @Volatile private var loaded: Loaded? = null
     private val lock = Mutex()
@@ -75,7 +87,7 @@ class Kids(
             logins.collect {
                 _rules.value = current
                 _cleanRules.value = cleanCurrent()
-                if (it?.isKid == true) runCatching { refresh() }.onFailure { e -> Log.w(TAG, "refresh failed: $e") }
+                if (it?.isKid == true && !guestNow()) runCatching { refresh() }.onFailure { e -> Log.w(TAG, "refresh failed: $e") }
                 else if (it != null && _clean.value) runCatching { refreshClean() }.onFailure { e -> Log.w(TAG, "clean refresh failed: $e") }
             }
         }
@@ -93,11 +105,31 @@ class Kids(
         get() {
             val c = loginNow()?.takeIf { it.isKid } ?: return null
             val key = keyOf(c)
-            loaded?.takeIf { it.key == key }?.let { return it.rules }
-            val rules = KidRules(read(key) ?: KidLists())
-            loaded = Loaded(key, rules)
-            return rules
+            val guest = guestNow()
+            loaded?.takeIf { it.key == key && it.guest == guest }?.let { return it.rules }
+            val l = if (guest) vouchedRules(key) else Loaded(key, KidRules(read(key) ?: KidLists()))
+            loaded = l
+            return l.rules
         }
+
+    private fun vouchedRules(key: String): Loaded {
+        val ids = vouched?.takeIf { it.first == key }?.second.orEmpty()
+        return Loaded(key, KidRules(KidLists(approved = ids.map { KidSong(it) })), guest = true)
+    }
+
+    /** A kid playing here as a guest sent [songIds] from their own device: they play. See [vouched]. */
+    @Synchronized
+    fun vouch(songIds: Collection<String>) {
+        if (!guestNow()) return
+        val c = loginNow()?.takeIf { it.isKid } ?: return
+        val key = keyOf(c)
+        val before = vouched?.takeIf { it.first == key }?.second.orEmpty()
+        if (before.containsAll(songIds)) return
+        vouched = key to (before + songIds)
+        val l = vouchedRules(key)
+        loaded = l
+        _rules.value = l.rules
+    }
 
     /**
      * Fetches the three lists again (strict: throws rather than use a cached
@@ -106,6 +138,8 @@ class Kids(
      */
     suspend fun refresh(): KidRules? = lock.withLock {
         val c = loginNow()?.takeIf { it.isKid } ?: return null
+        // A guest's rules are what their own device sends (see [vouched]).
+        if (guestNow()) return current
         val owner = c.kidOf!!
         val key = keyOf(c)
         val saved = read(key)

@@ -198,6 +198,12 @@ and "Rules that must hold" before changing sync or playback.
     saves it; `data/Account`). Another user's `Guest` takes the device over.
     The guest ends on Disconnect, when playback moves away, or on sign-in.
     Its queue isn't saved and its scrobbles aren't queued for retry.
+    A kid guest's rules are just what their own device sent (`Kids.vouch`):
+    it only sends approved songs, so the host doesn't fetch the lists.
+  - **Open devices** (`o=1`, `Peer.open`: the retro PC's bridge, outside this
+    repo) work like Cast: listed for anyone signed in, no code, no login sent
+    (they stream with their own); the channel key `ConnectKeys.OPEN` is public.
+    The Hello carries `user`/`kidOf` so the device keeps to a kid's rules.
   - On Android TV, `TvKeeper` (a "connected device" foreground service,
     started at boot, on update and at app start) keeps the process out of
     the freezer so Connect answers with Seiðr closed; a frozen app never

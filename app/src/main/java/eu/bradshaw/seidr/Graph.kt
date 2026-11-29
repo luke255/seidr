@@ -74,6 +74,7 @@ class Graph(val app: Application) {
         scope = scope,
         context = app,
         http = baseHttp,
+        guestNow = { settings.server.value == null && guest.value != null },
     )
 
     /** Settings → Reporting, which kids don't get. */

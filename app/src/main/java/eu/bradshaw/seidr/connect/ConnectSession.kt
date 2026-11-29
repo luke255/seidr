@@ -445,6 +445,7 @@ class ConnectSession(
             is RemoteOp.SetQueue -> {
                 becomePlaying()
                 if (op.entries.isEmpty()) { local.clearMediaItems(); return }
+                vouch(op.entries, from)
                 local.setMediaItems(op.entries.map { it.toMediaItem(graph) }, op.index.coerceIn(0, op.entries.lastIndex), op.positionMs)
                 op.repeat?.let { local.repeatMode = it }
                 op.shuffle?.let(::setShuffleFlag)
@@ -452,7 +453,10 @@ class ConnectSession(
                 when (op.play) { true -> playLocal(); false -> local.pause(); null -> {} }
                 showOnTv()
             }
-            is RemoteOp.Add -> local.addMediaItems(op.index.coerceIn(0, count), op.entries.map { it.toMediaItem(graph) })
+            is RemoteOp.Add -> {
+                vouch(op.entries, from)
+                local.addMediaItems(op.index.coerceIn(0, count), op.entries.map { it.toMediaItem(graph) })
+            }
             is RemoteOp.Move -> if (op.from in 0..op.to && op.to <= count && op.newIndex in 0..count - (op.to - op.from)) {
                 local.moveMediaItems(op.from, op.to, op.newIndex)
             }
@@ -488,6 +492,11 @@ class ConnectSession(
     }
 
     // --- Guests (this device signed out) ---------------------------------------------
+
+    /** A kid's own device sent these, so they play: it only sends approved songs (`Kids.vouch`). */
+    private fun vouch(entries: List<QueueEntry>, from: Client) {
+        if (from.guestKey != null) graph.kids.vouch(entries.map { it.songId })
+    }
 
     /** Someone is playing here with [login]. Another user takes over: the last one's music stops. */
     /**

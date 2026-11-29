@@ -55,6 +55,12 @@ import javax.crypto.spec.SecretKeySpec
  * checked that both screens show the same six-digit code (then it's pinned).
  * The controller then sends either Guest (play here, with this login, held in
  * memory only) or SignIn (save this login; SignedIn says how it went).
+ *
+ * An open device ([Peer.open], `o=1`: the retro PC's bridge) is like a Cast
+ * speaker: anyone signed in can play on it, no code, and no login is sent (it
+ * streams with its own). Its channel uses [ConnectKeys.OPEN], which is public:
+ * framing, not secrecy. The Hello says who's playing and whether it's a kid's
+ * login, so the device keeps to their rules.
  */
 
 /** A device on the network, as discovery found it (or as a [ConnectMessage.Moved] names it). */
@@ -70,6 +76,8 @@ data class Peer(
     val guest: Boolean = false,
     /** A Cast device, not a Seiðr: [eu.bradshaw.seidr.cast.CastPlayer] plays there. Never sent to other devices. */
     val cast: Boolean = false,
+    /** Open to anyone signed in, with no login sent (see the top of this file). */
+    val open: Boolean = false,
 ) {
     companion object {
         const val KIND_PHONE = "phone"
@@ -159,9 +167,17 @@ sealed interface ConnectMessage {
     /**
      * [verify]: (controller → guest host) this host's key isn't pinned yet, so show the code.
      * Senders always state [version]; one that's missing came from a peer that never did ([UNSTATED_VERSION]).
+     * [user] and [kidOf]: (controller → open host only) whose music it is, and whether that's a kid's login.
      */
     @Serializable @SerialName("hello")
-    data class Hello(val id: String, val name: String, val version: Int = UNSTATED_VERSION, val verify: Boolean = false) : ConnectMessage
+    data class Hello(
+        val id: String,
+        val name: String,
+        val version: Int = UNSTATED_VERSION,
+        val verify: Boolean = false,
+        val user: String? = null,
+        val kidOf: String? = null,
+    ) : ConnectMessage
 
     /**
      * Controller → guest host: play here for this login. Kept in memory only; [theme] is the sender's colour.
@@ -269,6 +285,9 @@ object ConnectKeys {
      */
     fun loginId(username: String, password: String): ByteArray =
         sha256("seidr-login\u0000${username.trim().lowercase()}\u0000$password".toByteArray())
+
+    /** The channel key for open devices ([Peer.open]). Public: it keeps the framing, not secrets. */
+    val OPEN: ByteArray get() = sha256("seidr-connect/open".toByteArray())
 
     /** ~0.3 s on a phone, ~5 s on a slow TV: callers derive once per login and keep it. */
     private const val ACCOUNT_ITERATIONS = 600_000
