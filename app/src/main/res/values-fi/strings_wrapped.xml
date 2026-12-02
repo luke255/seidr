@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Aloitetaan</string>
+    <string name="wrapped_year_in_music">Musiikkivuotesi</string>
+    <string name="wrapped_play_story">Toista tarina</string>
+    <string name="wrapped_past">Aiemmat vuodet</string>
+    <string name="wrapped_minutes_of_music">Minuutteja musiikkia</string>
+    <string name="wrapped_minutes_label">Minuutit</string>
+    <string name="wrapped_biggest_month">Vilkkain kuukautesi</string>
+    <string name="wrapped_biggest_day">Vilkkain päiväsi</string>
+    <string name="wrapped_your_genres">Suosituimmat tyylilajisi</string>
+    <string name="wrapped_your_artists">Suosituimmat artistisi</string>
+    <string name="wrapped_your_album">Suosituin albumisi</string>
+    <string name="wrapped_your_songs">Suosituimmat kappaleesi</string>
+    <string name="wrapped_your_song">Suosituin kappaleesi</string>
+    <string name="wrapped_top_artists">Suosituimmat artistit</string>
+    <string name="wrapped_top_songs">Suosituimmat kappaleet</string>
+    <string name="wrapped_top_genre">Suosituin tyylilaji</string>
+    <string name="wrapped_share_failed">Kuvan jakaminen ei onnistunut</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minuutti</item>
+        <item quantity="other">%1$s minuuttia</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Se on yli %1$s tunti</item>
+        <item quantity="other">Se on yli %1$s tuntia</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s toisto</item>
+        <item quantity="other">%1$s toistoa</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Kuuntelit %1$s tyylilajia</item>
+        <item quantity="other">Kuuntelit %1$s tyylilajia</item>
+    </plurals>
+</resources>

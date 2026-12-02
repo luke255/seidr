@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Πάμε</string>
+    <string name="wrapped_year_in_music">Η μουσική σου χρονιά</string>
+    <string name="wrapped_play_story">Αναπαραγωγή της ιστορίας</string>
+    <string name="wrapped_past">Προηγούμενα έτη</string>
+    <string name="wrapped_minutes_of_music">Λεπτά μουσικής</string>
+    <string name="wrapped_minutes_label">Λεπτά</string>
+    <string name="wrapped_biggest_month">Ο πιο γεμάτος σου μήνας</string>
+    <string name="wrapped_biggest_day">Η πιο γεμάτη σου μέρα</string>
+    <string name="wrapped_your_genres">Τα κορυφαία σου είδη</string>
+    <string name="wrapped_your_artists">Οι κορυφαίοι σου καλλιτέχνες</string>
+    <string name="wrapped_your_album">Το κορυφαίο σου άλμπουμ</string>
+    <string name="wrapped_your_songs">Τα κορυφαία σου τραγούδια</string>
+    <string name="wrapped_your_song">Το κορυφαίο σου τραγούδι</string>
+    <string name="wrapped_top_artists">Κορυφαίοι καλλιτέχνες</string>
+    <string name="wrapped_top_songs">Κορυφαία τραγούδια</string>
+    <string name="wrapped_top_genre">Κορυφαίο είδος</string>
+    <string name="wrapped_share_failed">Δεν ήταν δυνατή η κοινοποίηση της εικόνας</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s λεπτό</item>
+        <item quantity="other">%1$s λεπτά</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Είναι πάνω από %1$s ώρα</item>
+        <item quantity="other">Είναι πάνω από %1$s ώρες</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s αναπαραγωγή</item>
+        <item quantity="other">%1$s αναπαραγωγές</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Άκουσες %1$s είδος</item>
+        <item quantity="other">Άκουσες %1$s είδη</item>
+    </plurals>
+</resources>

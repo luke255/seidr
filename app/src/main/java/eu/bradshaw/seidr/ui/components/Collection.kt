@@ -61,6 +61,9 @@ import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.primaryFocus
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -185,6 +188,8 @@ private fun DownloadMenuItem(source: OfflineSource, close: () -> Unit) {
 fun CollectionLayout(
     title: String,
     art: @Composable (Modifier) -> Unit,
+    /** The art has the title in it and is drawn straight on the page: bigger, with no frame round it and no title beside it. */
+    titleInArt: Boolean = false,
     /** What a tap on the art shows full screen; null: the art isn't tappable. */
     fullArt: FullArt? = null,
     subtitle: @Composable () -> Unit,
@@ -243,14 +248,15 @@ fun CollectionLayout(
                     }
                     .padding(horizontal = 16.dp)
                 val artShape = RoundedCornerShape(8.dp)
+                val frame = if (titleInArt) Modifier.semantics { contentDescription = title; heading() } else Modifier.shadow(12.dp, artShape).clip(artShape)
                 if (wide) {
                     Row(header.padding(bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
-                        Box(Modifier.size(wideArt).shadow(12.dp, artShape).clip(artShape).then(artTap)) {
+                        Box(Modifier.size(wideArt).then(frame).then(artTap)) {
                             art(Modifier.fillMaxWidth())
                         }
                         Spacer(Modifier.width(20.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
+                            if (!titleInArt) Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis)
                             subtitle()
                             headerExtra()
@@ -260,12 +266,13 @@ fun CollectionLayout(
                     }
                 } else {
                     Column(
-                        header,
+                        // Room for what such art does past its edges: the list cuts off above.
+                        if (titleInArt) header.padding(top = 10.dp) else header,
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Box(Modifier.widthIn(max = artMax).fillMaxWidth(0.6f).shadow(12.dp, artShape).clip(artShape).then(artTap)) { art(Modifier.fillMaxWidth()) }
-                        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+                        Box(Modifier.widthIn(max = if (titleInArt) artMax + 50.dp else artMax).fillMaxWidth(if (titleInArt) 0.72f else 0.6f).then(frame).then(artTap)) { art(Modifier.fillMaxWidth()) }
+                        if (!titleInArt) Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         subtitle()
                         headerExtra()

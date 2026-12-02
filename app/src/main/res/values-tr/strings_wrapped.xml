@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Başlayalım</string>
+    <string name="wrapped_year_in_music">Müzikle geçen yılın</string>
+    <string name="wrapped_play_story">Hikâyeyi oynat</string>
+    <string name="wrapped_past">Geçmiş yıllar</string>
+    <string name="wrapped_minutes_of_music">Dakikalarca müzik</string>
+    <string name="wrapped_minutes_label">Dakika</string>
+    <string name="wrapped_biggest_month">En yoğun ayın</string>
+    <string name="wrapped_biggest_day">En yoğun günün</string>
+    <string name="wrapped_your_genres">En çok dinlediğin türler</string>
+    <string name="wrapped_your_artists">En çok dinlediğin sanatçılar</string>
+    <string name="wrapped_your_album">En çok dinlediğin albüm</string>
+    <string name="wrapped_your_songs">En çok dinlediğin şarkılar</string>
+    <string name="wrapped_your_song">En çok dinlediğin şarkı</string>
+    <string name="wrapped_top_artists">Öne çıkan sanatçılar</string>
+    <string name="wrapped_top_songs">Öne çıkan şarkılar</string>
+    <string name="wrapped_top_genre">Öne çıkan tür</string>
+    <string name="wrapped_share_failed">Resim paylaşılamadı</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s dakika</item>
+        <item quantity="other">%1$s dakika</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Bu, %1$s saatten fazla</item>
+        <item quantity="other">Bu, %1$s saatten fazla</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s dinlenme</item>
+        <item quantity="other">%1$s dinlenme</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">%1$s tür dinledin</item>
+        <item quantity="other">%1$s tür dinledin</item>
+    </plurals>
+</resources>

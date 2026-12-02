@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import java.time.LocalDate
 
 /**
  * Read access for screens, over the lenient API (falls back to the last-seen
@@ -59,9 +60,14 @@ class Library(
     /**
      * The playlists screens show: the kids' and "Bad: " ones are left out
      * unless Settings asks for them (each in its own section), and so are
-     * other users' private ones (which admins get).
+     * other users' private ones (which admins get). Wrapped! playlists have
+     * their short name; past years' aren't here ([wrapped] has them).
      */
     val playlists: StateFlow<List<Playlist>?> = _playlists.asStateFlow()
+
+    private val _wrapped = MutableStateFlow<List<Wrapped>>(emptyList())
+    /** The user's own Wrapped! playlists, newest year first (see [WrappedRules]). */
+    val wrapped: StateFlow<List<Wrapped>> = _wrapped.asStateFlow()
 
     init {
         scope.launch { hideKids.collect { publishPlaylists() } }
@@ -77,8 +83,24 @@ class Library(
             ListeningRules.isStatusList(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
                 (!showOthersPrivate.value && isOthersPrivate(it))
         }
-        return kid?.playlists(shown) ?: shown
+        val today = LocalDate.now()
+        val named = shown.mapNotNull { p ->
+            val w = WrappedRules.read(p, today) ?: return@mapNotNull p
+            // Someone else's is theirs to look at, whatever this login may see.
+            w.playlist.takeIf { !isOthers(p) && WrappedRules.isCurrent(w.year, today) }
+        }
+        return kid?.playlists(named) ?: named
     }
+
+    private fun ownWrapped(list: List<Playlist>): List<Wrapped> {
+        val today = LocalDate.now()
+        return list.filterNot(::isOthers).mapNotNull { WrappedRules.read(it, today) }
+            .mapNotNull { w -> kid.let { k -> if (k == null) w else k.playlist(w.playlist)?.let { w.copy(playlist = it) } } }
+            .sortedByDescending { it.year }
+    }
+
+    /** A Wrapped! goes by its short name on its own page too. */
+    private fun named(p: Playlist): Playlist = wrapped.value.find { it.id == p.id }?.let { p.copy(name = it.name) } ?: p
 
     /** Someone else's private playlist, which the server shows only because this login is an admin. */
     fun isOthersPrivate(p: Playlist): Boolean = !p.public && isOthers(p)
@@ -92,7 +114,10 @@ class Library(
         return p.owner != null && !p.owner.trim().equals(me, ignoreCase = true)
     }
 
-    private fun publishPlaylists() { _playlists.value = _allPlaylists.value?.let(::visible) }
+    private fun publishPlaylists() {
+        _wrapped.value = _allPlaylists.value?.let(::ownWrapped).orEmpty()
+        _playlists.value = _allPlaylists.value?.let(::visible)
+    }
 
     private fun setAll(list: List<Playlist>?) { _allPlaylists.value = list; publishPlaylists() }
 
@@ -156,6 +181,7 @@ class Library(
         (api.getPlaylist(id).ok().playlist ?: error("No playlist")).also(::rememberSongs)
             .also { p -> history?.takeUnless { isOthers(p) }?.let { h -> scope.launch { h.seen(p) } } }
             .also(::checkListing)
+            .let(::named)
             .let(::forKid)
 
     private var listingJob: Job? = null
@@ -181,7 +207,7 @@ class Library(
     fun cachedPlaylists(): List<Playlist>? =
         playlists.value ?: client.cached("getPlaylists.view")?.response?.playlists?.playlist?.let(::visible)
     fun cachedPlaylist(id: String): Playlist? = client.cached("getPlaylist.view", "id" to id)?.response?.playlist
-        ?.let { p -> kid.let { k -> if (k == null) p else k.playlist(p) } }
+        ?.let(::named)?.let { p -> kid.let { k -> if (k == null) p else k.playlist(p) } }
     fun cachedStarredSongs(): List<Song>? = client.cached("getStarred2.view")?.response?.starred2?.song
         ?.sortedByDescending { it.starred ?: "" }?.let { s -> kid?.songs(s) ?: s }
     fun cachedAlbum(id: String): Album? = client.cached("getAlbum.view", "id" to id)?.response?.album

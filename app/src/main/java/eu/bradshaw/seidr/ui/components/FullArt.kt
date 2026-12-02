@@ -26,13 +26,16 @@ import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.player.rememberArtLook
 import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.washBrush
+import eu.bradshaw.seidr.ui.wrapped.WrappedCover
+import eu.bradshaw.seidr.ui.wrapped.WrappedLook
 
 /**
  * An album's or playlist's art, shown full screen: its [cover], or for a
  * playlist without a picture of its own the [mosaic] of its albums (with
- * [cover] as the fallback when there aren't four).
+ * [cover] as the fallback when there aren't four). [wrapped] is a Wrapped!'s
+ * year, for its own drawn cover.
  */
-data class FullArt(val cover: String?, val mosaic: List<String>? = null)
+data class FullArt(val cover: String?, val mosaic: List<String>? = null, val wrapped: Int? = null)
 
 /**
  * [art] big, centred on its own colours (Now Playing's gradient; the
@@ -42,7 +45,7 @@ data class FullArt(val cover: String?, val mosaic: List<String>? = null)
  */
 @Composable
 fun FullArtView(art: FullArt, back: () -> Float, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val look = rememberArtLook(if (LocalColourful.current && art.mosaic == null) art.cover else null)
+    val look = if (art.wrapped != null) WrappedLook else rememberArtLook(if (LocalColourful.current && art.mosaic == null) art.cover else null)
     val background = MaterialTheme.colorScheme.background
     val wash = washBrush()
     val shape = RoundedCornerShape(8.dp)
@@ -68,7 +71,8 @@ fun FullArtView(art: FullArt, back: () -> Float, onClose: () -> Unit, modifier: 
                     .shadow(24.dp, shape)
                     .clip(shape),
             ) {
-                if (art.mosaic != null) Mosaic(art.mosaic, Modifier.fillMaxSize(), fallback = art.cover)
+                if (art.wrapped != null) WrappedCover(art.wrapped, Modifier.fillMaxSize())
+                else if (art.mosaic != null) Mosaic(art.mosaic, Modifier.fillMaxSize(), fallback = art.cover)
                 else if (art.cover != null) {
                     // The header's copy is cached, so it shows at once; the full size fades in over it.
                     Cover(art.cover, Modifier.fillMaxSize(), size = 600)

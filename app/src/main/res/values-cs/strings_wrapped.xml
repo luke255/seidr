@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Jdeme na to</string>
+    <string name="wrapped_year_in_music">Tvůj rok v hudbě</string>
+    <string name="wrapped_play_story">Přehrát příběh</string>
+    <string name="wrapped_past">Minulé roky</string>
+    <string name="wrapped_minutes_of_music">Minuty hudby</string>
+    <string name="wrapped_minutes_label">Minuty</string>
+    <string name="wrapped_biggest_month">Tvůj nejsilnější měsíc</string>
+    <string name="wrapped_biggest_day">Tvůj nejsilnější den</string>
+    <string name="wrapped_your_genres">Tvé nejoblíbenější žánry</string>
+    <string name="wrapped_your_artists">Tví nejoblíbenější interpreti</string>
+    <string name="wrapped_your_album">Tvé nejoblíbenější album</string>
+    <string name="wrapped_your_songs">Tvé nejoblíbenější skladby</string>
+    <string name="wrapped_your_song">Tvá nejoblíbenější skladba</string>
+    <string name="wrapped_top_artists">Nejoblíbenější interpreti</string>
+    <string name="wrapped_top_songs">Nejoblíbenější skladby</string>
+    <string name="wrapped_top_genre">Nejoblíbenější žánr</string>
+    <string name="wrapped_share_failed">Obrázek se nepodařilo sdílet</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minuta</item>
+        <item quantity="few">%1$s minuty</item>
+        <item quantity="many">%1$s minuty</item>
+        <item quantity="other">%1$s minut</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">To je víc než %1$s hodina</item>
+        <item quantity="few">To je víc než %1$s hodiny</item>
+        <item quantity="many">To je víc než %1$s hodiny</item>
+        <item quantity="other">To je víc než %1$s hodin</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s přehrání</item>
+        <item quantity="few">%1$s přehrání</item>
+        <item quantity="many">%1$s přehrání</item>
+        <item quantity="other">%1$s přehrání</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Počet poslouchaných žánrů: %1$s</item>
+        <item quantity="few">Počet poslouchaných žánrů: %1$s</item>
+        <item quantity="many">Počet poslouchaných žánrů: %1$s</item>
+        <item quantity="other">Počet poslouchaných žánrů: %1$s</item>
+    </plurals>
+</resources>

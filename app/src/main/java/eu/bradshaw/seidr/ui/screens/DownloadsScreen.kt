@@ -1,6 +1,8 @@
 package eu.bradshaw.seidr.ui.screens
 
 import android.text.format.DateUtils
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
+import eu.bradshaw.seidr.data.WrappedRules
 import eu.bradshaw.seidr.data.nameOrder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -208,10 +210,10 @@ fun DownloadsScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val art = Modifier.size(48.dp).clip(RowArtShape)
-                            if (s.type == SourceType.STARRED) LovedArt(art) else Cover(s.coverArt.takeIf { kid == null }, art, size = 160)
+                            if (s.type == SourceType.STARRED) LovedArt(art) else PlaylistCover(s.serverId, s.coverArt.takeIf { kid == null }, art, size = 160)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(s.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(WrappedRules.displayName(s.name), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val kind = when (s.type) {
                                     SourceType.STARRED, SourceType.PLAYLIST -> stringResource(R.string.downloads_kind_playlist)
                                     SourceType.ALBUM -> stringResource(R.string.downloads_kind_album)

@@ -12,6 +12,8 @@ import androidx.media3.session.MediaSession
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.api.Album
+import eu.bradshaw.seidr.data.TrackOrder
+import eu.bradshaw.seidr.data.TrackSort
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.ui.screens.Loved
@@ -95,6 +97,11 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         return queue(c.songs, start, c.name, shuffle, c.playlist)
     }
 
+    /** The order the playlist's page shows. */
+    private fun order(playlistId: String) = graph.settings.run {
+        if (graph.library.wrapped.value.any { it.id == playlistId }) playlistSort(playlistId, default = TrackOrder(TrackSort.CUSTOM)) else playlistSort(playlistId)
+    }
+
     private suspend fun playlists(): List<Playlist> =
         graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()
 
@@ -167,7 +174,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         ctx.startsWith(PL) -> ctx.removePrefix(PL).let { id ->
             // In the playlist's chosen order, so turning shuffle off lands where the phone's page would.
             freshOr({ graph.library.cachedPlaylist(id) }) { graph.library.playlist(id) }
-                ?.let { Ctx(it.name, graph.settings.playlistSort(id).sort(it.entry).map { s -> s.value }, playlist = id) }
+                ?.let { Ctx(it.name, order(id).sort(it.entry).map { s -> s.value }, playlist = id) }
         }
         ctx.startsWith(AL) -> ctx.removePrefix(AL).let { id ->
             freshOr({ graph.library.cachedAlbum(id) }) { graph.library.album(id) }?.let { Ctx(it.name, it.song, it) }

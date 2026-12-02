@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Почнімо</string>
+    <string name="wrapped_year_in_music">Ваш рік у музиці</string>
+    <string name="wrapped_play_story">Показати історію</string>
+    <string name="wrapped_past">Минулі роки</string>
+    <string name="wrapped_minutes_of_music">Хвилини музики</string>
+    <string name="wrapped_minutes_label">Хвилини</string>
+    <string name="wrapped_biggest_month">Ваш найбільш музичний місяць</string>
+    <string name="wrapped_biggest_day">Ваш найбільш музичний день</string>
+    <string name="wrapped_your_genres">Ваші улюблені жанри</string>
+    <string name="wrapped_your_artists">Ваші улюблені виконавці</string>
+    <string name="wrapped_your_album">Ваш улюблений альбом</string>
+    <string name="wrapped_your_songs">Ваші улюблені пісні</string>
+    <string name="wrapped_your_song">Ваша улюблена пісня</string>
+    <string name="wrapped_top_artists">Улюблені виконавці</string>
+    <string name="wrapped_top_songs">Улюблені пісні</string>
+    <string name="wrapped_top_genre">Улюблений жанр</string>
+    <string name="wrapped_share_failed">Не вдалося поділитися зображенням</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s хвилина</item>
+        <item quantity="few">%1$s хвилини</item>
+        <item quantity="many">%1$s хвилин</item>
+        <item quantity="other">%1$s хвилини</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Це понад %1$s годину</item>
+        <item quantity="few">Це понад %1$s години</item>
+        <item quantity="many">Це понад %1$s годин</item>
+        <item quantity="other">Це понад %1$s години</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s прослуховування</item>
+        <item quantity="few">%1$s прослуховування</item>
+        <item quantity="many">%1$s прослуховувань</item>
+        <item quantity="other">%1$s прослуховування</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Ви слухали %1$s жанр</item>
+        <item quantity="few">Ви слухали %1$s жанри</item>
+        <item quantity="many">Ви слухали %1$s жанрів</item>
+        <item quantity="other">Ви слухали %1$s жанру</item>
+    </plurals>
+</resources>

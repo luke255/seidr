@@ -97,6 +97,7 @@ fun AddToPlaylistDialog() {
     val songs = actions.addToPlaylist ?: return
     val graph = actions.graph
     val playlists by graph.browse.playlists.collectAsStateWithLifecycle()
+    val wrapped by graph.browse.wrapped.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
     val me = server?.username
     val createFailed = stringResource(R.string.menu_create_failed)
@@ -137,7 +138,8 @@ fun AddToPlaylistDialog() {
                 item {
                     PickerRow(stringResource(R.string.menu_new_playlist), Icons.Filled.Add) { creating = true }
                 }
-                val editable = playlists.orEmpty().filter { !it.readonly && (me == null || it.owner == null || it.owner == me) }
+                // A Wrapped! is as its maker left it.
+                val editable = playlists.orEmpty().filter { p -> wrapped.none { it.id == p.id } }.filter { !it.readonly && (me == null || it.owner == null || it.owner == me) }
                 items(editable, key = { it.id }) { p ->
                     Row(
                         Modifier.fillMaxWidth().clickable {

@@ -115,6 +115,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Report problems** (optional): flag a song with a bad file, wrong art or
   broken lyrics, and it's added to a `Bad: Songs`, `Bad: Art` or `Bad: Lyrics`
   playlist on your server for whoever looks after it to fix.
+- **A year in music** (optional): if something on your server makes
+  [Wrapped! playlists](#wrapped-playlists), Seiðr tells each one as a story.
 - **What's new** in each version, in Settings → About.
 
 ## Install
@@ -143,6 +145,61 @@ Android 17, reaching a server on your home network needs the Nearby devices
 permission, which Seiðr asks for. Android Auto only lists apps installed
 outside the Play Store once "Unknown sources" is on in Android Auto's
 developer settings.
+
+## Wrapped! playlists
+
+Seiðr can play a year's listening as a short story (minutes, months, genres,
+top artists, album and songs), with a card to share at the end. It doesn't
+work the numbers out itself: Navidrome's play counts are all-time, so a script
+or tool of yours makes a playlist with the stats in it. Nothing shows
+until there is one.
+
+For each person and year, make a playlist:
+
+- **Named** `Seidr: Wrapped! 2026 (alice)`, with the year and their username.
+- **Owned by them.** Seiðr ignores it if the owner isn't the user in the name,
+  and shows it to nobody else. It can stay private.
+- **Holding their top songs, best first.** Any number: 100 is a good one.
+- **With the stats as its comment**, as JSON and nothing else:
+
+```json
+{
+  "wrapped": 1,
+  "from": "2026-01-01", "to": "2026-11-30",
+  "final": true,
+  "minutes": 21600,
+  "genres": 48,
+  "topSongs": [{"id": "…", "title": "…", "artist": "…", "plays": 41}],
+  "topArtists": [{"id": "…", "name": "…", "plays": 97}],
+  "topAlbums": [{"id": "…", "name": "…", "artist": "…", "plays": 60}],
+  "topGenres": [{"name": "Rock", "plays": 210}],
+  "months": [1810, 1650, 2040, 1720, 1900, 2210, 2350, 2080, 1760, 1930, 2150, 0],
+  "topDay": {"date": "2026-07-18", "minutes": 312}
+}
+```
+
+| Field | What it is |
+| --- | --- |
+| `wrapped` | The format's version: always `1`. Required. |
+| `from`, `to` | The first and last day counted, both in that year. |
+| `final` | `false` while the numbers may still change: the story then waits to be asked for. Left out, they're final. |
+| `minutes` | Minutes listened. |
+| `genres` | How many different genres they played. |
+| `topSongs`, `topArtists`, `topAlbums`, `topGenres` | Best first; the first five show. `id` is the server's, for covers, and a kid's account shows only songs, artists and albums with one. Without `topSongs`, the playlist's first five are used. |
+| `months` | Minutes in each month: always twelve, January first. |
+| `topDay` | The day they listened most. |
+
+Only `wrapped` and something to show are required. A field that's missing or
+doesn't make sense just leaves its page out, and other fields are ignored. If
+the comment can't be read at all, the playlist is treated like any other.
+
+Home shows a card for a new one, and the story plays when it's first opened
+on each device, or any time from its page. After 31 January it moves from the
+other playlists to a row at the bottom of Home. Seiðr never edits these
+playlists, though Save a copy makes one that's yours to change. It draws its
+own moving cover for them, so a picture you give one only shows in other apps. To
+correct one, update the same playlist rather than making it again, so
+downloads of it carry on.
 
 ## What it is, and isn't
 

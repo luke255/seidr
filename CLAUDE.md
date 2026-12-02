@@ -151,6 +151,24 @@ and "Rules that must hold" before changing sync or playback.
   events don't reload screens. Opt-out (Settings → Library) also stops the
   now-playing scrobble. A kid's login always shares (no switch); a guest's
   never does. Kids see only listeners on songs they're approved for.
+- **`data/Wrapped`** (a year in music; rules in `WrappedRules`, pure, tested):
+  playlists an outside tool makes, named `Seidr: Wrapped! <year> (<user>)` with
+  stats as JSON in the comment (format in `README.md`, "Wrapped! playlists").
+  Only one owned by the user it names, with stats that read, counts; anything
+  else stays an ordinary playlist, and a bad field only drops its page.
+  `Library.wrapped` is the user's own; `playlists` gives them a short name, hides
+  other people's always and past years' from 1 February (Home's bottom row has
+  them). Read-only here (Save a copy works), no star, no history, ranked order
+  by default. `ui/wrapped/WrappedStory` is the story, an overlay
+  (`AppActions.wrapped`) that opens itself once per device (`WrappedSeen`). Its
+  music (`playback/StoryMusic`) is a separate player on the device showing it,
+  never the queue: that's only paused (wherever it plays) and resumed. Both
+  players get songs through `SongSource`. Pages are drawn from one clock at a
+  fixed size scaled to the window. The shared picture is the summary card, recorded from its `GraphicsLayer`.
+  Its cover is drawn and moves (`WrappedCover`; lists use `PlaylistCover`), and its
+  page has the story's look and backdrop (`ArtPage`'s `fixed`). Both stop
+  while covered (`LocalCovered`), in the background or with animations off. A
+  screen that never stops moving can't be read by `uiautomator`.
 - **`data/NavidromeApi`**: Navidrome's native `/api/…` (JWT from
   `/auth/login`), for what Subsonic lacks: starred playlists (Subsonic takes
   the star but never shows it; `Library.stars` is Home's Starred row of
@@ -312,7 +330,7 @@ and "Rules that must hold" before changing sync or playback.
     and open the add-to-playlist dialog.
   - All user-visible text is in `res/values/strings*.xml` (by area: `strings`
     for non-UI, `strings_settings`, `strings_library`, `strings_player`,
-    `strings_smart`), one
+    `strings_smart`, `strings_wrapped`), one
     whole sentence per string with positional args, `<plurals>` for counts;
     translations in `values-<lang>/`. Lint fails on a missing translation, so
     new text needs every language. Non-composable formatters read through

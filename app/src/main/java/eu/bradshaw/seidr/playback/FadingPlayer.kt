@@ -37,6 +37,7 @@ class FadingPlayer(private val exo: ExoPlayer, private val scope: CoroutineScope
     /** Perceived loudness 0..1; the player volume is its square, which sounds even. */
     private var level = 1f
     private var pauseFadeMs = PAUSE_FADE_MS
+    private var playFadeMs = FADE_IN_MS
 
     /** ReplayGain's volume for the current song ([Loudness]); the fades work under it. */
     var gain = 1f
@@ -46,6 +47,12 @@ class FadingPlayer(private val exo: ExoPlayer, private val scope: CoroutineScope
     fun pauseSlowly(fadeMs: Int) {
         pauseFadeMs = fadeMs
         try { pause() } finally { pauseFadeMs = PAUSE_FADE_MS }
+    }
+
+    /** Plays, coming up slowly (the queue, picked up again after a story). */
+    fun playSlowly(fadeMs: Int) {
+        playFadeMs = fadeMs
+        try { play() } finally { playFadeMs = FADE_IN_MS }
     }
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> =
@@ -89,11 +96,12 @@ class FadingPlayer(private val exo: ExoPlayer, private val scope: CoroutineScope
     }
 
     private fun fadeIn(): ListenableFuture<*> {
+        val fadeMs = playFadeMs
         if (holdingPause) {
             // Play during a pause fade: drop the pause and come back up from here.
             job?.cancel()
             dropHeld()
-            job = scope.launch { ramp(1f, FADE_IN_MS) }
+            job = scope.launch { ramp(1f, fadeMs) }
             return Futures.immediateVoidFuture()
         }
         // A restored queue isn't prepared (PlaybackService doesn't, to stay off the network).
@@ -106,7 +114,7 @@ class FadingPlayer(private val exo: ExoPlayer, private val scope: CoroutineScope
         flush()
         setLevel(0f)
         super.handleSetPlayWhenReady(true)
-        job = scope.launch { awaitReady(); ramp(1f, FADE_IN_MS) }
+        job = scope.launch { awaitReady(); ramp(1f, fadeMs) }
         return Futures.immediateVoidFuture()
     }
 

@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.ui.screens
 
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.data.AlbumSort
 import eu.bradshaw.seidr.data.ArtistSort
 import eu.bradshaw.seidr.data.LovedAt
@@ -64,6 +65,8 @@ import eu.bradshaw.seidr.data.api.Album
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.Route
+import eu.bradshaw.seidr.data.WrappedRules
+import eu.bradshaw.seidr.ui.wrapped.WrappedBanner
 import eu.bradshaw.seidr.ui.components.CoverCard
 import eu.bradshaw.seidr.ui.components.SectionHeader
 import androidx.compose.ui.res.stringResource
@@ -143,6 +146,8 @@ fun HomeScreen() {
     val newest = stringResource(R.string.home_new)
     val mostPlayed = stringResource(R.string.library_tab_albums)
     val mostPlayedArtists = stringResource(R.string.library_tab_artists)
+    val wrapped by graph.browse.wrapped.collectAsStateWithLifecycle()
+    val wrappedSeen by graph.wrappedSeen.years.collectAsStateWithLifecycle()
     val settings = graph.settings
     val listeners = rememberListeners()
     // A song that's neither from a playlist nor an album opens its details.
@@ -172,6 +177,11 @@ fun HomeScreen() {
                         modifier = Modifier.padding(16.dp),
                     )
                 }
+                // This season's, until it's been opened here; then it's with the other playlists.
+                val today = java.time.LocalDate.now()
+                wrapped.firstOrNull()?.takeIf { it.stats.final && it.year !in wrappedSeen && !graph.readOnly && WrappedRules.isCurrent(it.year, today) }?.let { w ->
+                    item(key = "wrapped") { WrappedBanner(w) { actions.open(Route.Playlist(w.id)) } }
+                }
                 val d = vm.data
                 // The user's own, then (on a shelf of their own) everyone else's.
                 val (shared, pls) = playlists.orEmpty().partition(graph.browse::isOthers)
@@ -187,7 +197,7 @@ fun HomeScreen() {
                                 if (p == null) CoverCard(Loved.title, Loved.subtitle(starred), null, onClick = { actions.open(Route.Loved) },
                                     art = { m -> LovedArt(m) }, modifier = focus)
                                 else CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
-                                    modifier = focus)
+                                    modifier = focus, art = { m -> PlaylistCover(p.id, p.coverArt, m) })
                             }
                             seeAll { settings.setPlaylistsSort(PlaylistSort.RECENT); settings.setLibraryShared(false); actions.openLibrary(LibTab.PLAYLISTS) }
                         }
@@ -265,6 +275,19 @@ fun HomeScreen() {
                                     round = true, art = { m -> ArtistImage(a.coverArt, m) })
                             }
                             seeAll { settings.setArtistSort(ArtistSort.PLAYS); actions.openLibrary(LibTab.ARTISTS) }
+                        }
+                    }
+                }
+                // Past years' Wrapped!s live only here.
+                val past = wrapped.filterNot { WrappedRules.isCurrent(it.year, today) }
+                if (past.isNotEmpty()) {
+                    item(key = "h:wrapped") { SectionHeader(stringResource(R.string.wrapped_past)) }
+                    item(key = "s:wrapped") {
+                        LazyRow(state = shelfState(past.first().id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            items(past, key = { it.id }) { w ->
+                                CoverCard(w.name, songsText(w.playlist.songCount), w.playlist.coverArt, onClick = { actions.open(Route.Playlist(w.id)) },
+                                    art = { m -> PlaylistCover(w.id, w.playlist.coverArt, m) })
+                            }
                         }
                     }
                 }

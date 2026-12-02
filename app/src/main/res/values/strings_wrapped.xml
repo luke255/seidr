@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Wrapped! story: a year in numbers (README.md has what it is). "Wrapped!" itself is never translated. -->
+    <!-- Button-like label on Home's card: opens the story -->
+    <string name="wrapped_go">Let\'s go</string>
+    <string name="wrapped_year_in_music">Your year in music</string>
+    <string name="wrapped_play_story">Play the story</string>
+    <!-- Home row of earlier years' Wrapped! playlists -->
+    <string name="wrapped_past">Past years</string>
+    <!-- Above a huge number -->
+    <string name="wrapped_minutes_of_music">Minutes of music</string>
+    <!-- Small label above the number, on the card that's shared -->
+    <string name="wrapped_minutes_label">Minutes</string>
+    <string name="wrapped_biggest_month">Your biggest month</string>
+    <string name="wrapped_biggest_day">Your biggest day</string>
+    <string name="wrapped_your_genres">Your top genres</string>
+    <string name="wrapped_your_artists">Your top artists</string>
+    <string name="wrapped_your_album">Your top album</string>
+    <string name="wrapped_your_songs">Your top songs</string>
+    <string name="wrapped_your_song">Your top song</string>
+    <string name="wrapped_top_artists">Top artists</string>
+    <string name="wrapped_top_songs">Top songs</string>
+    <string name="wrapped_top_genre">Top genre</string>
+    <string name="wrapped_share_failed">Couldn\'t share the picture</string>
+    <!-- %1$s is the number, already written out with its separators -->
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">That\'s more than %1$s hour</item>
+        <item quantity="other">That\'s more than %1$s hours</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">You listened to %1$s genre</item>
+        <item quantity="other">You listened to %1$s genres</item>
+    </plurals>
+</resources>

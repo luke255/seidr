@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">C\'est parti</string>
+    <string name="wrapped_year_in_music">Votre année en musique</string>
+    <string name="wrapped_play_story">Lire la story</string>
+    <string name="wrapped_past">Années passées</string>
+    <string name="wrapped_minutes_of_music">Minutes de musique</string>
+    <string name="wrapped_minutes_label">Minutes</string>
+    <string name="wrapped_biggest_month">Votre plus grand mois</string>
+    <string name="wrapped_biggest_day">Votre plus grand jour</string>
+    <string name="wrapped_your_genres">Vos genres préférés</string>
+    <string name="wrapped_your_artists">Vos artistes préférés</string>
+    <string name="wrapped_your_album">Votre album préféré</string>
+    <string name="wrapped_your_songs">Vos titres préférés</string>
+    <string name="wrapped_your_song">Votre titre préféré</string>
+    <string name="wrapped_top_artists">Artistes préférés</string>
+    <string name="wrapped_top_songs">Titres préférés</string>
+    <string name="wrapped_top_genre">Genre préféré</string>
+    <string name="wrapped_share_failed">Impossible de partager l\'image</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="many">%1$s de minutes</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Soit plus de %1$s heure</item>
+        <item quantity="many">Soit plus de %1$s d\'heures</item>
+        <item quantity="other">Soit plus de %1$s heures</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s écoute</item>
+        <item quantity="many">%1$s d\'écoutes</item>
+        <item quantity="other">%1$s écoutes</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Vous avez écouté %1$s genre</item>
+        <item quantity="many">Vous avez écouté %1$s de genres</item>
+        <item quantity="other">Vous avez écouté %1$s genres</item>
+    </plurals>
+</resources>

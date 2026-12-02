@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Să începem</string>
+    <string name="wrapped_year_in_music">Anul tău în muzică</string>
+    <string name="wrapped_play_story">Redă povestea</string>
+    <string name="wrapped_past">Anii trecuți</string>
+    <string name="wrapped_minutes_of_music">Minute de muzică</string>
+    <string name="wrapped_minutes_label">Minute</string>
+    <string name="wrapped_biggest_month">Luna ta cu cea mai multă muzică</string>
+    <string name="wrapped_biggest_day">Ziua ta cu cea mai multă muzică</string>
+    <string name="wrapped_your_genres">Genurile tale preferate</string>
+    <string name="wrapped_your_artists">Artiștii tăi preferați</string>
+    <string name="wrapped_your_album">Albumul tău preferat</string>
+    <string name="wrapped_your_songs">Melodiile tale preferate</string>
+    <string name="wrapped_your_song">Melodia ta preferată</string>
+    <string name="wrapped_top_artists">Artiști preferați</string>
+    <string name="wrapped_top_songs">Melodii preferate</string>
+    <string name="wrapped_top_genre">Gen preferat</string>
+    <string name="wrapped_share_failed">Imaginea nu a putut fi distribuită</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minut</item>
+        <item quantity="few">%1$s minute</item>
+        <item quantity="other">%1$s de minute</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Adică mai mult de %1$s oră</item>
+        <item quantity="few">Adică mai mult de %1$s ore</item>
+        <item quantity="other">Adică mai mult de %1$s de ore</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s redare</item>
+        <item quantity="few">%1$s redări</item>
+        <item quantity="other">%1$s de redări</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Ai ascultat %1$s gen</item>
+        <item quantity="few">Ai ascultat %1$s genuri</item>
+        <item quantity="other">Ai ascultat %1$s de genuri</item>
+    </plurals>
+</resources>

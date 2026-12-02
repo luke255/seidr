@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Zaczynamy</string>
+    <string name="wrapped_year_in_music">Twój rok w muzyce</string>
+    <string name="wrapped_play_story">Odtwórz historię</string>
+    <string name="wrapped_past">Poprzednie lata</string>
+    <string name="wrapped_minutes_of_music">Minuty muzyki</string>
+    <string name="wrapped_minutes_label">Minuty</string>
+    <string name="wrapped_biggest_month">Twój najmocniejszy miesiąc</string>
+    <string name="wrapped_biggest_day">Twój najmocniejszy dzień</string>
+    <string name="wrapped_your_genres">Twoje ulubione gatunki</string>
+    <string name="wrapped_your_artists">Twoi ulubieni wykonawcy</string>
+    <string name="wrapped_your_album">Twój ulubiony album</string>
+    <string name="wrapped_your_songs">Twoje ulubione utwory</string>
+    <string name="wrapped_your_song">Twój ulubiony utwór</string>
+    <string name="wrapped_top_artists">Ulubieni wykonawcy</string>
+    <string name="wrapped_top_songs">Ulubione utwory</string>
+    <string name="wrapped_top_genre">Ulubiony gatunek</string>
+    <string name="wrapped_share_failed">Nie udało się udostępnić obrazu</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minuta</item>
+        <item quantity="few">%1$s minuty</item>
+        <item quantity="many">%1$s minut</item>
+        <item quantity="other">%1$s minuty</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">To ponad %1$s godzina</item>
+        <item quantity="few">To ponad %1$s godziny</item>
+        <item quantity="many">To ponad %1$s godzin</item>
+        <item quantity="other">To ponad %1$s godziny</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s odtworzenie</item>
+        <item quantity="few">%1$s odtworzenia</item>
+        <item quantity="many">%1$s odtworzeń</item>
+        <item quantity="other">%1$s odtworzenia</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Słuchane gatunki: %1$s</item>
+        <item quantity="few">Słuchane gatunki: %1$s</item>
+        <item quantity="many">Słuchane gatunki: %1$s</item>
+        <item quantity="other">Słuchane gatunki: %1$s</item>
+    </plurals>
+</resources>

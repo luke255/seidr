@@ -3,7 +3,6 @@ package eu.bradshaw.seidr.playback
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.vis.xr.XrVisualiserActivity
@@ -16,14 +15,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -52,7 +46,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 /**
  * Owns the ExoPlayer and the media session (notification, lockscreen,
@@ -92,35 +85,6 @@ class PlaybackService : MediaLibraryService() {
         queueStore = QueueStore(this)
         tree = LibraryTree(this, graph)
 
-        val http = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(8000)
-            .setReadTimeoutMs(30000)
-        val resolving = ResolvingDataSource.Factory(DefaultDataSource.Factory(this, http)) { spec ->
-            if (spec.uri.scheme != "seidr") return@Factory spec
-            val songId = spec.uri.lastPathSegment ?: return@Factory spec
-            // A kid's rules, or clean mode's: either way only approved songs play.
-            val kid = graph.kids.playing
-            val local = if (kid?.playable(songId) == false) null else graph.downloads.localFile(songId)
-            val source = KidGate.source(songId, kid, local, graph.status.online.value)
-            // One line per open, so a stall can be traced to how the song was reached.
-            Log.i("Playback", "open $songId at ${spec.position}: ${source.javaClass.simpleName}")
-            when (source) {
-                is KidGate.Source.Refused -> throw IOException(source.why)
-                is KidGate.Source.Local -> spec.withUri(Uri.fromFile(source.file))
-                KidGate.Source.Stream -> when (val kbps = graph.streamQuality.kbpsFor(songId)) {
-                    0 -> spec.withUri(Uri.parse(graph.client.streamUrl(songId) ?: throw IOException("Not logged in")))
-                    // A lower bitrate on mobile data (StreamQuality): constant-bitrate MP3, so a byte
-                    // position is a time. A seek asks the server to start converting from that
-                    // second; the bytes that come back carry on from where the extractor asked.
-                    else -> spec.buildUpon()
-                        .setUri(Uri.parse(graph.client.transcodedUrl(songId, kbps, spec.position * 8 / (kbps * 1000L)) ?: throw IOException("Not logged in")))
-                        .setPosition(0)
-                        .build()
-                }
-            }
-        }
-
         // The audio sink is wrapped so the visualiser can see what's playing
         // (idle unless it's on screen). Never enable audio offload: the tap
         // would go silent.
@@ -129,8 +93,7 @@ class PlaybackService : MediaLibraryService() {
                 super.buildAudioSink(context, float, params)?.let(::TapSink)
         }
         player = ExoPlayer.Builder(this, renderers)
-            // Constant-bitrate seeking: transcoded streams have no seek table, only a length.
-            .setMediaSourceFactory(DefaultMediaSourceFactory(resolving, DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)))
+            .setMediaSourceFactory(SongSource.factory(this, graph))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 /* handleAudioFocus = */ true,
@@ -558,6 +521,7 @@ class PlaybackService : MediaLibraryService() {
             val base = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(SessionCommand(CMD_LIKE, Bundle.EMPTY))
                 .add(SessionCommand(CMD_CLEAN, Bundle.EMPTY))
+                .add(SessionCommand(CMD_FADE, Bundle.EMPTY))
                 .build()
             // Shuffle is ours (PlayerConnection reorders the queue); ExoPlayer's must never switch on,
             // so other controllers (Android Auto, Bluetooth) don't get its toggle.
@@ -635,6 +599,16 @@ class PlaybackService : MediaLibraryService() {
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
+            if (customCommand.customAction == CMD_FADE) {
+                // Another device fades its own way.
+                val p = session.player
+                val ms = args.getInt(FADE_MS)
+                when {
+                    args.getBoolean(FADE_PLAY) -> if (p === fading) fading.playSlowly(ms) else p.play()
+                    else -> if (p === fading) fading.pauseSlowly(ms) else p.pause()
+                }
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
             return super.onCustomCommand(session, controller, customCommand, args)
         }
 
@@ -659,6 +633,10 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val CMD_LIKE = "eu.bradshaw.seidr.LIKE"
         const val CMD_CLEAN = "eu.bradshaw.seidr.CLEAN"
+        /** Play ([FADE_PLAY]) or pause, over [FADE_MS]. */
+        const val CMD_FADE = "eu.bradshaw.seidr.FADE"
+        const val FADE_PLAY = "play"
+        const val FADE_MS = "ms"
         /** Android Auto, and Android Automotive's media app. */
         private val CAR_PACKAGES = setOf("com.google.android.projection.gearhead", "com.android.car.media")
         private const val PRELOAD_NEXT_US = 10_000_000L

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Som-hi</string>
+    <string name="wrapped_year_in_music">El teu any en música</string>
+    <string name="wrapped_play_story">Reprodueix la història</string>
+    <string name="wrapped_past">Anys anteriors</string>
+    <string name="wrapped_minutes_of_music">Minuts de música</string>
+    <string name="wrapped_minutes_label">Minuts</string>
+    <string name="wrapped_biggest_month">El teu mes amb més música</string>
+    <string name="wrapped_biggest_day">El teu dia amb més música</string>
+    <string name="wrapped_your_genres">Els teus gèneres preferits</string>
+    <string name="wrapped_your_artists">Els teus artistes preferits</string>
+    <string name="wrapped_your_album">El teu àlbum preferit</string>
+    <string name="wrapped_your_songs">Les teves cançons preferides</string>
+    <string name="wrapped_your_song">La teva cançó preferida</string>
+    <string name="wrapped_top_artists">Artistes preferits</string>
+    <string name="wrapped_top_songs">Cançons preferides</string>
+    <string name="wrapped_top_genre">Gènere preferit</string>
+    <string name="wrapped_share_failed">No s\'ha pogut compartir la imatge</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minut</item>
+        <item quantity="many">%1$s de minuts</item>
+        <item quantity="other">%1$s minuts</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Això és més de %1$s hora</item>
+        <item quantity="many">Això són més de %1$s d\'hores</item>
+        <item quantity="other">Això són més de %1$s hores</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s reproducció</item>
+        <item quantity="many">%1$s de reproduccions</item>
+        <item quantity="other">%1$s reproduccions</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Has escoltat %1$s gènere</item>
+        <item quantity="many">Has escoltat %1$s de gèneres</item>
+        <item quantity="other">Has escoltat %1$s gèneres</item>
+    </plurals>
+</resources>

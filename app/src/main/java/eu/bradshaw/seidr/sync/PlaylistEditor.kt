@@ -161,18 +161,18 @@ class PlaylistEditor(
     }
 
     /**
-     * A private copy of someone else's playlist, owned by this login, from a
-     * fresh fetch: same name, same songs in the same order, from then on its
-     * own. Returns the new playlist's id, or null on failure.
+     * A private copy of a playlist that can't be edited here, owned by this
+     * login, from a fresh fetch: same name (or [name]), same songs in the same
+     * order, from then on its own. Returns the new playlist's id, or null on failure.
      */
-    suspend fun copy(playlistId: String): String? {
+    suspend fun copy(playlistId: String, name: String? = null): String? {
         val source = try {
             api().getPlaylist(playlistId).ok().playlist
         } catch (e: Exception) {
             Log.w("Editor", "copy of $playlistId: fetch failed: $e")
             null
         } ?: return null
-        return create(source.name, source.entry.map { it.id })
+        return create(name ?: source.name, source.entry.map { it.id })
     }
 
     suspend fun delete(playlistId: String): EditResult = attempt(playlistId, null) {

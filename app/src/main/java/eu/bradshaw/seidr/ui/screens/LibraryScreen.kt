@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.ui.primaryFocus
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -348,7 +349,7 @@ fun LibraryScreen() {
                                 p.id, p.name, listOfNotNull(owner, songsText(p.songCount)).joinToString(" · "),
                                 gridSubtitle = owner ?: songsText(p.songCount),
                                 badge = if (p.id in offlinePlaylists) Badge.DOWNLOADED else null,
-                                art = { m -> Cover(p.coverArt, m, size = 300) }, onClick = { actions.open(Route.Playlist(p.id)) },
+                                art = { m -> PlaylistCover(p.id, p.coverArt, m) }, onClick = { actions.open(Route.Playlist(p.id)) },
                             )
                         }
                         LibContent(items, grid, empty = emptyText(q, downloadedOnly), order = playlistSort.key)

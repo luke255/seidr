@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">开始</string>
+    <string name="wrapped_year_in_music">你的音乐之年</string>
+    <string name="wrapped_play_story">播放故事</string>
+    <string name="wrapped_past">往年</string>
+    <string name="wrapped_minutes_of_music">听歌分钟数</string>
+    <string name="wrapped_minutes_label">分钟</string>
+    <string name="wrapped_biggest_month">你听得最多的月份</string>
+    <string name="wrapped_biggest_day">你听得最多的一天</string>
+    <string name="wrapped_your_genres">你的热门流派</string>
+    <string name="wrapped_your_artists">你的热门艺人</string>
+    <string name="wrapped_your_album">你的热门专辑</string>
+    <string name="wrapped_your_songs">你的热门歌曲</string>
+    <string name="wrapped_your_song">你的年度歌曲</string>
+    <string name="wrapped_top_artists">热门艺人</string>
+    <string name="wrapped_top_songs">热门歌曲</string>
+    <string name="wrapped_top_genre">热门流派</string>
+    <string name="wrapped_share_failed">无法分享图片</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="other">%1$s 分钟</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="other">超过 %1$s 小时</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="other">播放 %1$s 次</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="other">你听了 %1$s 种流派</item>
+    </plurals>
+</resources>

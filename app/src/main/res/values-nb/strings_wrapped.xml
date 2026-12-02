@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Kom i gang</string>
+    <string name="wrapped_year_in_music">Musikkåret ditt</string>
+    <string name="wrapped_play_story">Spill av historien</string>
+    <string name="wrapped_past">Tidligere år</string>
+    <string name="wrapped_minutes_of_music">Minutter med musikk</string>
+    <string name="wrapped_minutes_label">Minutter</string>
+    <string name="wrapped_biggest_month">Din største måned</string>
+    <string name="wrapped_biggest_day">Din største dag</string>
+    <string name="wrapped_your_genres">Dine toppsjangre</string>
+    <string name="wrapped_your_artists">Dine toppartister</string>
+    <string name="wrapped_your_album">Ditt toppalbum</string>
+    <string name="wrapped_your_songs">Dine topplåter</string>
+    <string name="wrapped_your_song">Din topplåt</string>
+    <string name="wrapped_top_artists">Toppartister</string>
+    <string name="wrapped_top_songs">Topplåter</string>
+    <string name="wrapped_top_genre">Toppsjanger</string>
+    <string name="wrapped_share_failed">Kunne ikke dele bildet</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minutt</item>
+        <item quantity="other">%1$s minutter</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Det er mer enn %1$s time</item>
+        <item quantity="other">Det er mer enn %1$s timer</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s avspilling</item>
+        <item quantity="other">%1$s avspillinger</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Du hørte på %1$s sjanger</item>
+        <item quantity="other">Du hørte på %1$s sjangre</item>
+    </plurals>
+</resources>

@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -40,6 +42,8 @@ import eu.bradshaw.seidr.ui.theme.topWash
 @Stable
 class WashState {
     var art by mutableStateOf<ArtScheme?>(null)
+    /** Drawn over [art]'s gradient, behind the page: a Wrapped!'s moving ribbons. Fades in with it. */
+    var backdrop by mutableStateOf<(@Composable (Modifier) -> Unit)?>(null)
     /** How far [art] has faded in (0..1). Snapshot-backed: read it while drawing. */
     var shown: () -> Float = { 0f }
 
@@ -56,13 +60,14 @@ fun artGradient(wash: Color, under: Color): Brush = Brush.verticalGradient(listO
  * Gives [content] Now Playing's treatment from the cover [coverId]: its colour
  * scheme, and its gradient over the whole page (not under Neutral). Until the
  * colours load (or if they can't), the page keeps the app's theme; then it
- * fades across, stepping the theme as [SchemeFade] does.
+ * fades across, stepping the theme as [SchemeFade] does. [fixed] is a look of
+ * the page's own instead (under Neutral too), with [backdrop] behind it.
  */
 @Composable
-fun ArtPage(coverId: String?, content: @Composable () -> Unit) {
+fun ArtPage(coverId: String?, fixed: ArtScheme? = null, backdrop: (@Composable (Modifier) -> Unit)? = null, content: @Composable () -> Unit) {
     val state = LocalWash.current
     val base = MaterialTheme.colorScheme
-    val look = rememberArtLook(if (LocalColourful.current) coverId else null)
+    val look = fixed ?: rememberArtLook(if (LocalColourful.current) coverId else null)
     // The last look, kept while fading back out.
     val kept = remember { arrayOfNulls<ArtScheme>(1) }
     if (look != null) kept[0] = look
@@ -74,10 +79,11 @@ fun ArtPage(coverId: String?, content: @Composable () -> Unit) {
         derivedStateOf { if (target == null) base else lerpScheme(base, target.scheme, SchemeFade.stepOf(shown.value)) }
     }
     if (state != null) {
-        DisposableEffect(state, target) {
+        DisposableEffect(state, target, backdrop) {
             state.shown = { shown.value }
             state.art = target
-            onDispose { state.art = null; state.shown = { 0f } }
+            state.backdrop = backdrop
+            onDispose { state.art = null; state.backdrop = null; state.shown = { 0f } }
         }
     }
     MaterialTheme(colorScheme = scheme) {
@@ -104,6 +110,12 @@ fun rememberPageScheme(state: WashState, base: ColorScheme): ColorScheme {
 @Composable
 fun washBrush(height: Dp = 440.dp, themeStrength: Float = 0.8f): Brush =
     topWash(height, 1f, MaterialTheme.colorScheme.primaryContainer.copy(alpha = themeStrength))
+
+/** [state]'s backdrop, if its page has one: under the page's content, over its background. */
+@Composable
+fun PageBackdrop(state: WashState) {
+    state.backdrop?.invoke(Modifier.fillMaxSize().graphicsLayer { alpha = state.shown() })
+}
 
 /** [state]'s art gradient over whatever's under it, drawn per frame (recomposes nothing). */
 fun Modifier.artBackground(state: WashState): Modifier = drawBehind {

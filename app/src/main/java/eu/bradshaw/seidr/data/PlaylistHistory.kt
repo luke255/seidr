@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
 
 /**
  * A safety net for the user's playlists, on this device. Each time a full
@@ -17,7 +18,8 @@ import kotlinx.coroutines.sync.withLock
  * Fed by `Library` (every playlist fetch, and Wi-Fi warming fetches them all),
  * so it only knows states this device saw. A smart playlist's songs are left
  * out (its rules make them); its rules are kept instead ([seenRules], fed by
- * `SmartPlaylists`). So are the "Bad:" and kids' lists the app keeps.
+ * `SmartPlaylists`). So are the "Bad:" and kids' lists the app keeps, and
+ * Wrapped! playlists, which nobody edits here.
  */
 class PlaylistHistory(private val dao: HistoryDao, private val now: () -> Long = System::currentTimeMillis) {
     private val lock = Mutex()
@@ -86,7 +88,7 @@ class PlaylistHistory(private val dao: HistoryDao, private val now: () -> Long =
         fun parseRules(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s) as? JsonObject }.getOrNull()
 
         fun keeps(p: Playlist) = !p.readonly && !BadReports.isBadPlaylist(p.name) && !KidRules.isKidsList(p.name) &&
-            !ListeningRules.isStatusList(p.name)
+            !ListeningRules.isStatusList(p.name) && WrappedRules.read(p, LocalDate.now()) == null
 
         /** How [version] differs from [now]: songs it has that [now] lacks, and songs [now] has that it lacks. */
         fun diff(version: List<String>, now: List<String>): Pair<Int, Int> {

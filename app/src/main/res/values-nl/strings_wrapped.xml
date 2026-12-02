@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Aan de slag</string>
+    <string name="wrapped_year_in_music">Jouw muziekjaar</string>
+    <string name="wrapped_play_story">Verhaal afspelen</string>
+    <string name="wrapped_past">Eerdere jaren</string>
+    <string name="wrapped_minutes_of_music">Minuten muziek</string>
+    <string name="wrapped_minutes_label">Minuten</string>
+    <string name="wrapped_biggest_month">Jouw drukste maand</string>
+    <string name="wrapped_biggest_day">Jouw drukste dag</string>
+    <string name="wrapped_your_genres">Jouw topgenres</string>
+    <string name="wrapped_your_artists">Jouw topartiesten</string>
+    <string name="wrapped_your_album">Jouw topalbum</string>
+    <string name="wrapped_your_songs">Jouw topnummers</string>
+    <string name="wrapped_your_song">Jouw topnummer</string>
+    <string name="wrapped_top_artists">Topartiesten</string>
+    <string name="wrapped_top_songs">Topnummers</string>
+    <string name="wrapped_top_genre">Topgenre</string>
+    <string name="wrapped_share_failed">Kan de afbeelding niet delen</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s minuut</item>
+        <item quantity="other">%1$s minuten</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Dat is meer dan %1$s uur</item>
+        <item quantity="other">Dat is meer dan %1$s uur</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s keer afgespeeld</item>
+        <item quantity="other">%1$s keer afgespeeld</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Je luisterde naar %1$s genre</item>
+        <item quantity="other">Je luisterde naar %1$s genres</item>
+    </plurals>
+</resources>

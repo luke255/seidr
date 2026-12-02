@@ -131,6 +131,7 @@ class Graph(val app: Application) {
     )
 
     val playlistPlays = PlaylistPlays(app)
+    val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
     val albumPlays = AlbumPlays(app)
 
     val lyricsOffsets = LyricsOffsets(app, { client.strict }, scope)
@@ -239,6 +240,7 @@ class Graph(val app: Application) {
     }
 
     val player by lazy { PlayerConnection(app, this) }
+    val storyMusic by lazy { eu.bradshaw.seidr.playback.StoryMusic(app, this) }
     val sleep = eu.bradshaw.seidr.playback.SleepTimer()
     val loudness by lazy { eu.bradshaw.seidr.playback.LoudnessCoverage(app, settings, client, scope) }
     val streamQuality by lazy { eu.bradshaw.seidr.playback.StreamQuality(app, settings, client, scope) }

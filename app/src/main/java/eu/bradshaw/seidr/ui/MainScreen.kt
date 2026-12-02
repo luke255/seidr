@@ -164,10 +164,11 @@ private class EntryWashes {
 
 private data class Shown(val tab: Tab, val size: Int)
 
-/** Focus somewhere at once (the back button), then the main action once it has loaded. */
-private suspend fun EntryFocus.Targets.focusOpened() {
+/** Focus somewhere at once (the back button), then the main action once it has loaded, unless something has [covered] the screen by then. */
+private suspend fun EntryFocus.Targets.focusOpened(covered: () -> Boolean = { false }) {
     area.focusWhenReady()
     repeat(40) {
+        if (covered()) return
         if (runCatching { primary.requestFocus() }.getOrDefault(false)) return
         kotlinx.coroutines.delay(50)
     }
@@ -220,7 +221,8 @@ fun MainScreen(graph: Graph, nav: Navigator) {
     val nowPlayingPrimary = remember { FocusRequester() } // play/pause
     val queuePrimary = remember { FocusRequester() } // the "Now playing" row
     val input = LocalInputModeManager.current
-    val overlay = actions.nowPlayingOpen || actions.queueOpen
+    val storyPrimary = remember { FocusRequester() } // the pages
+    val overlay = actions.nowPlayingOpen || actions.queueOpen || actions.wrapped != null
 
     androidx.compose.runtime.LaunchedEffect(nav.requestNowPlaying) {
         if (nav.requestNowPlaying) { actions.nowPlayingOpen = true; nav.requestNowPlaying = false }
@@ -239,12 +241,23 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         // The focused control has just gone with its tab, and its focus is handed on (to the
         // first tab) after this frame; take it into the screen once that's happened.
         if (into != null) androidx.compose.runtime.withFrameNanos {}
-        if (before == null || into == TabFocus.OPENED || nav.stack.size > before.size) targets.focusOpened()
+        if (before == null || into == TabFocus.OPENED || nav.stack.size > before.size) targets.focusOpened { actions.wrapped != null }
         else if (!targets.restoreFocus(retry = into != null)) targets.area.focusWhenReady()
     }
     var hadOverlay by remember { mutableStateOf(false) }
+    /** The open story's [WrappedShow.first][eu.bradshaw.seidr.ui.wrapped.WrappedShow.first]; null without one. */
+    var storyFirst by remember { mutableStateOf<Boolean?>(null) }
     androidx.compose.runtime.LaunchedEffect(overlay) {
-        if (hadOverlay && !overlay && input.keys) mainFocus.focusWhenReady()
+        if (hadOverlay && !overlay && input.keys) {
+            // After a story, its playlist's page: back on its button, or if the story came up
+            // with the page, which hasn't had focus yet, on the main action.
+            when (storyFirst) {
+                true -> focus[nav.top].focusOpened()
+                false -> focus[nav.top].let { if (!it.restoreFocus(retry = false)) it.area.focusWhenReady() }
+                null -> mainFocus.focusWhenReady()
+            }
+        }
+        storyFirst = actions.wrapped?.first
         hadOverlay = overlay
     }
 
@@ -264,24 +277,33 @@ fun MainScreen(graph: Graph, nav: Navigator) {
     actions.fullArt?.let { if (it != shownArt) shownArt = it }
     val artSwipe = remember { Animatable(0f) }
     LaunchedEffect(actions.fullArt) { if (actions.fullArt != null) artSwipe.snapTo(0f) }
+    // The same for a Wrapped! story.
+    var shownStory by remember { mutableStateOf<eu.bradshaw.seidr.ui.wrapped.WrappedShow?>(null) }
+    actions.wrapped?.let { if (it !== shownStory) shownStory = it }
+    val storySwipe = remember { Animatable(0f) }
+    LaunchedEffect(actions.wrapped) { if (actions.wrapped != null) storySwipe.snapTo(0f) }
+    val storyShown = remember { MutableTransitionState(false) }
+    if (storyShown.targetState != (actions.wrapped != null)) storyShown.targetState = actions.wrapped != null
     val queueShown = remember { MutableTransitionState(false) }
     if (npShown.targetState != actions.nowPlayingOpen) npShown.targetState = actions.nowPlayingOpen
     if (queueShown.targetState != actions.queueOpen) queueShown.targetState = actions.queueOpen
     val covered by remember {
         derivedStateOf {
             (npShown.isIdle && npShown.currentState && npSwipe.value == 0f) ||
-                (queueShown.isIdle && queueShown.currentState && queueSwipe.value == 0f)
+                (queueShown.isIdle && queueShown.currentState && queueSwipe.value == 0f) ||
+                (storyShown.isIdle && storyShown.currentState && storySwipe.value == 0f)
         }
     }
 
+    val hidden = remember(actions) { { covered || actions.fullArt != null } }
     CompositionLocalProvider(LocalActions provides actions, LocalWashes provides washes) {
-        BoxWithConstraints(Modifier.fillMaxSize().drawWithContent { if (!covered) drawContent() }
+        CompositionLocalProvider(eu.bradshaw.seidr.ui.wrapped.LocalCovered provides hidden) { BoxWithConstraints(Modifier.fillMaxSize().drawWithContent { if (!covered) drawContent() }
             .background(MaterialTheme.colorScheme.background).focusArea(mainFocus)) {
             val wide = maxWidth >= 600.dp
             // How far a back swipe has slid the top screen off (0..1).
             val swipe = remember { Animatable(0f) }
             var swiping by remember { mutableStateOf(false) }
-            PredictiveBackHandler(enabled = actions.fullArt != null || actions.queueOpen || actions.nowPlayingOpen || nav.stack.size > 1 || nav.tab != Tab.HOME) { events ->
+            PredictiveBackHandler(enabled = actions.fullArt != null || actions.wrapped != null || actions.queueOpen || actions.nowPlayingOpen || nav.stack.size > 1 || nav.tab != Tab.HOME) { events ->
                 if (actions.fullArt != null) {
                     // The art fades with the swipe; letting go finishes the fade.
                     followBack(artSwipe, scope) { events.collect(it) }
@@ -294,6 +316,11 @@ fun MainScreen(graph: Graph, nav: Navigator) {
                     if (actions.queueOpen) actions.queueOpen = false else actions.nowPlayingOpen = false
                     return@PredictiveBackHandler
                 }
+                if (actions.wrapped != null) {
+                    followBack(storySwipe, scope) { events.collect(it) }
+                    actions.wrapped = null
+                    return@PredictiveBackHandler
+                }
                 // Like iOS: the screen follows the finger off to the right, uncovering the one
                 // below (from a tab's root, Home).
                 followBack(swipe, scope, onStart = { swiping = true }, onCancelled = { swiping = false }) { events.collect(it) }
@@ -303,7 +330,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
             }
             if (wide) WideLayout(nav, saveable, focus, actions, snackbar, if (swiping) swipe.value else null)
             else NarrowLayout(nav, saveable, focus, actions, snackbar, if (swiping) swipe.value else null)
-        }
+        } }
         // Now Playing and the queue cover the whole window on both screens.
         // A drag down pulls Now Playing with it too; outside its layer, so the finger isn't measured from a moving sheet.
         val npPull = Modifier.pullDownToClose(npSwipe) { actions.nowPlayingOpen = false }
@@ -312,6 +339,13 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         // Full-screen art fades in over everything (bar and rail included) and out again.
         AnimatedVisibility(actions.fullArt != null, enter = fadeIn(tween(FULL_ART_FADE_MS)), exit = fadeOut(tween(FULL_ART_FADE_MS))) {
             shownArt?.let { FullArtView(it, back = { artSwipe.value }, onClose = { actions.fullArt = null }) }
+        }
+        AnimatedVisibility(storyShown, enter = fadeIn(tween(STORY_FADE_MS)), exit = fadeOut(tween(STORY_FADE_MS))) {
+            shownStory?.let { s ->
+                val active = actions.wrapped != null && !actions.sheetOpen
+                eu.bradshaw.seidr.ui.wrapped.WrappedStory(s, active, storyPrimary, back = { storySwipe.value }, onClose = { actions.wrapped = null },
+                    modifier = Modifier.overlayFocus(active, storyPrimary))
+            }
         }
         AnimatedVisibility(npShown, npPull, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
             CompositionLocalProvider(LocalPrimaryFocus provides nowPlayingPrimary) {
@@ -325,7 +359,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
             }
         }
         // Over Now Playing and the queue too: the screens' own one isn't drawn under them.
-        if (actions.sheetOpen) Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 16.dp), contentAlignment = Alignment.BottomCenter) {
+        if (actions.sheetOpen || actions.wrapped != null) Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 16.dp), contentAlignment = Alignment.BottomCenter) {
             SnackbarHost(snackbar)
         }
         AddToPlaylistDialog()
@@ -492,6 +526,7 @@ private fun NarrowLayout(
         CompositionLocalProvider(LocalBottomChrome provides chrome) {
             SwipeStack(nav.top, nav.below, swipe, parallax = 0.25f, shape = RectangleShape,
                 page = { Modifier.background(bg).background(washBrush()).artBackground(washes[it]) }) { entry ->
+                PageBackdrop(washes[entry])
                 Box(Modifier.fillMaxSize().statusBarsPadding()) { EntryHost(entry, saveable, focus) }
             }
         }
@@ -523,7 +558,7 @@ private fun NarrowLayout(
                 }
             }
         }
-        if (!actions.sheetOpen) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = chrome))
+        if (!actions.sheetOpen && actions.wrapped == null) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = chrome))
     }
 }
 
@@ -569,11 +604,13 @@ private fun WideLayout(
                         }
                         Box(Modifier.fillMaxHeight().weight(if (split) 0.4f else 1f)) {
                             SwipeStack(if (split) nav.root else nav.top, nav.below.takeUnless { split }, swipe, 0f, pane, page) {
+                                PageBackdrop(washes[it])
                                 EntryHost(it, saveable, focus)
                             }
                         }
                         if (split) Box(Modifier.fillMaxHeight().weight(0.6f)) {
                             SwipeStack(nav.top, nav.below.takeIf { nav.stack.size > 2 }, swipe, 0f, pane, page) {
+                                PageBackdrop(washes[it])
                                 EntryHost(it, saveable, focus)
                             }
                         }
@@ -581,9 +618,11 @@ private fun WideLayout(
                 }
             }
         }
-        if (!actions.sheetOpen) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
+        if (!actions.sheetOpen && actions.wrapped == null) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
     }
 }
 
+/** A Wrapped! story's fade in and out. */
+private const val STORY_FADE_MS = 300
 /** Full-screen art's fade in and out. */
 private const val FULL_ART_FADE_MS = 220

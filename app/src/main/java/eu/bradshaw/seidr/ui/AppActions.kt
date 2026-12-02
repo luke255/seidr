@@ -39,11 +39,14 @@ class AppActions(
     val sheetOpen get() = nowPlayingOpen || queueOpen
     /** An album's or playlist's art, full screen over everything; null when it's closed. */
     var fullArt by mutableStateOf<eu.bradshaw.seidr.ui.components.FullArt?>(null)
+    /** The Wrapped! story playing over everything (Now Playing and the queue can cover it); null when there's none. */
+    var wrapped by mutableStateOf<eu.bradshaw.seidr.ui.wrapped.WrappedShow?>(null)
 
     fun open(route: Route) {
         nowPlayingOpen = false
         queueOpen = false
         fullArt = null
+        wrapped = null
         nav.push(route)
     }
 

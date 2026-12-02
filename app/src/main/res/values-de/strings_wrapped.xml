@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Los geht\'s</string>
+    <string name="wrapped_year_in_music">Dein Musikjahr</string>
+    <string name="wrapped_play_story">Story abspielen</string>
+    <string name="wrapped_past">Vergangene Jahre</string>
+    <string name="wrapped_minutes_of_music">Minuten Musik</string>
+    <string name="wrapped_minutes_label">Minuten</string>
+    <string name="wrapped_biggest_month">Dein stärkster Monat</string>
+    <string name="wrapped_biggest_day">Dein stärkster Tag</string>
+    <string name="wrapped_your_genres">Deine Top-Genres</string>
+    <string name="wrapped_your_artists">Deine Top-Künstler</string>
+    <string name="wrapped_your_album">Dein Top-Album</string>
+    <string name="wrapped_your_songs">Deine Top-Songs</string>
+    <string name="wrapped_your_song">Dein Top-Song</string>
+    <string name="wrapped_top_artists">Top-Künstler</string>
+    <string name="wrapped_top_songs">Top-Songs</string>
+    <string name="wrapped_top_genre">Top-Genre</string>
+    <string name="wrapped_share_failed">Das Bild konnte nicht geteilt werden</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s Minute</item>
+        <item quantity="other">%1$s Minuten</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Das ist mehr als %1$s Stunde</item>
+        <item quantity="other">Das sind mehr als %1$s Stunden</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s Wiedergabe</item>
+        <item quantity="other">%1$s Wiedergaben</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Du hast %1$s Genre gehört</item>
+        <item quantity="other">Du hast %1$s Genres gehört</item>
+    </plurals>
+</resources>

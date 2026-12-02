@@ -2,11 +2,13 @@ package eu.bradshaw.seidr.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import eu.bradshaw.seidr.Graph
@@ -225,6 +227,14 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             if (c.playbackState == Player.STATE_ENDED) c.seekTo(c.currentMediaItemIndex, 0)
             c.play()
         }
+    }
+
+    /** Plays or pauses over [ms], for a story. Does nothing once the app has let go of the service. */
+    fun fade(play: Boolean, ms: Int) {
+        controller?.sendCustomCommand(SessionCommand(PlaybackService.CMD_FADE, Bundle.EMPTY), Bundle().apply {
+            putBoolean(PlaybackService.FADE_PLAY, play)
+            putInt(PlaybackService.FADE_MS, ms)
+        })
     }
 
     fun next() = withController { it.seekToNext() }

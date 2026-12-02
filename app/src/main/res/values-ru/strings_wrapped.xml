@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Поехали</string>
+    <string name="wrapped_year_in_music">Ваш год в музыке</string>
+    <string name="wrapped_play_story">Показать историю</string>
+    <string name="wrapped_past">Прошлые годы</string>
+    <string name="wrapped_minutes_of_music">Минуты музыки</string>
+    <string name="wrapped_minutes_label">Минуты</string>
+    <string name="wrapped_biggest_month">Ваш самый музыкальный месяц</string>
+    <string name="wrapped_biggest_day">Ваш самый музыкальный день</string>
+    <string name="wrapped_your_genres">Ваши любимые жанры</string>
+    <string name="wrapped_your_artists">Ваши любимые исполнители</string>
+    <string name="wrapped_your_album">Ваш любимый альбом</string>
+    <string name="wrapped_your_songs">Ваши любимые треки</string>
+    <string name="wrapped_your_song">Ваш любимый трек</string>
+    <string name="wrapped_top_artists">Любимые исполнители</string>
+    <string name="wrapped_top_songs">Любимые треки</string>
+    <string name="wrapped_top_genre">Любимый жанр</string>
+    <string name="wrapped_share_failed">Не удалось поделиться картинкой</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s минута</item>
+        <item quantity="few">%1$s минуты</item>
+        <item quantity="many">%1$s минут</item>
+        <item quantity="other">%1$s минуты</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Это больше %1$s часа</item>
+        <item quantity="few">Это больше %1$s часов</item>
+        <item quantity="many">Это больше %1$s часов</item>
+        <item quantity="other">Это больше %1$s часа</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s прослушивание</item>
+        <item quantity="few">%1$s прослушивания</item>
+        <item quantity="many">%1$s прослушиваний</item>
+        <item quantity="other">%1$s прослушивания</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">Вы слушали %1$s жанр</item>
+        <item quantity="few">Вы слушали %1$s жанра</item>
+        <item quantity="many">Вы слушали %1$s жанров</item>
+        <item quantity="other">Вы слушали %1$s жанра</item>
+    </plurals>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">Kezdjük</string>
+    <string name="wrapped_year_in_music">A te zenei éved</string>
+    <string name="wrapped_play_story">Történet lejátszása</string>
+    <string name="wrapped_past">Korábbi évek</string>
+    <string name="wrapped_minutes_of_music">Percnyi zene</string>
+    <string name="wrapped_minutes_label">Perc</string>
+    <string name="wrapped_biggest_month">A legaktívabb hónapod</string>
+    <string name="wrapped_biggest_day">A legaktívabb napod</string>
+    <string name="wrapped_your_genres">A kedvenc műfajaid</string>
+    <string name="wrapped_your_artists">A kedvenc előadóid</string>
+    <string name="wrapped_your_album">A kedvenc albumod</string>
+    <string name="wrapped_your_songs">A kedvenc dalaid</string>
+    <string name="wrapped_your_song">A kedvenc dalod</string>
+    <string name="wrapped_top_artists">Kedvenc előadók</string>
+    <string name="wrapped_top_songs">Kedvenc dalok</string>
+    <string name="wrapped_top_genre">Kedvenc műfaj</string>
+    <string name="wrapped_share_failed">Nem sikerült megosztani a képet</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="one">%1$s perc</item>
+        <item quantity="other">%1$s perc</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="one">Ez több mint %1$s óra</item>
+        <item quantity="other">Ez több mint %1$s óra</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="one">%1$s lejátszás</item>
+        <item quantity="other">%1$s lejátszás</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="one">%1$s műfajt hallgattál</item>
+        <item quantity="other">%1$s műfajt hallgattál</item>
+    </plurals>
+</resources>

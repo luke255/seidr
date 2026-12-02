@@ -25,7 +25,20 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.LaunchedEffect
+import eu.bradshaw.seidr.data.WrappedRules
 import eu.bradshaw.seidr.ui.ArtPage
+import eu.bradshaw.seidr.ui.focusRing
+import eu.bradshaw.seidr.ui.rememberedFocus
+import eu.bradshaw.seidr.ui.wrapped.WrappedShow
+import java.time.LocalDate
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.PickedPicture
@@ -70,6 +83,10 @@ import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.CollectionLayout
+import eu.bradshaw.seidr.ui.components.LocalWideShell
+import eu.bradshaw.seidr.ui.wrapped.WrappedCover
+import eu.bradshaw.seidr.ui.wrapped.WrappedLook
+import eu.bradshaw.seidr.ui.wrapped.WrappedPageBackdrop
 import eu.bradshaw.seidr.ui.components.TrackSortButton
 import eu.bradshaw.seidr.data.TrackOrder
 import eu.bradshaw.seidr.data.TrackSort
@@ -132,6 +149,8 @@ fun PlaylistScreen(id: String) {
     LoadContent(vm.state, vm::load) { playlist -> PlaylistContent(playlist, vm) }
 }
 
+private val wrappedBackdrop: @Composable (Modifier) -> Unit = { WrappedPageBackdrop(it) }
+
 @Composable
 private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val actions = LocalActions.current
@@ -141,19 +160,23 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val canStarPlaylists by graph.browse.canStarPlaylists.collectAsStateWithLifecycle()
     val me = server?.username
     val mine = playlist.owner == null || playlist.owner == me
-    val editable = !graph.readOnly && !playlist.readonly && mine
+    // A Wrapped! is its maker's: nothing about it changes here, but a copy can be kept.
+    val wrappeds by graph.browse.wrapped.collectAsStateWithLifecycle()
+    val wrapped = wrappeds.find { it.id == playlist.id }
+    val editable = !graph.readOnly && !playlist.readonly && mine && wrapped == null
     // Navidrome marks smart playlists read-only: their songs are the rules', which the owner edits.
-    val ownSmart = !graph.readOnly && playlist.readonly && mine && !graph.kids.isKid
+    val ownSmart = !graph.readOnly && playlist.readonly && mine && wrapped == null && !graph.kids.isKid
     val smartIds by graph.smart.ids.collectAsStateWithLifecycle()
-    val smart = playlist.readonly && (mine || playlist.id in smartIds)
+    val smart = playlist.readonly && wrapped == null && (mine || playlist.id in smartIds)
     // Sharing is the owner's call; anyone else can keep a copy of their own.
-    val canShare = !graph.readOnly && mine
-    val canCopy = !graph.readOnly && !mine
+    val canShare = !graph.readOnly && mine && wrapped == null
+    val canCopy = !graph.readOnly && (!mine || wrapped != null)
     val songs = playlist.entry
     // A view-only order (the server's stays as it is), remembered per playlist.
     val sorts by graph.settings.playlistSorts.collectAsStateWithLifecycle()
     val sortDefault by graph.settings.playlistSortDefault.collectAsStateWithLifecycle()
-    val sort = graph.settings.playlistSort(playlist.id, sorts, sortDefault)
+    // A Wrapped!'s own order is the point of it, whatever the default.
+    val sort = graph.settings.playlistSort(playlist.id, sorts, if (wrapped != null) TrackOrder(TrackSort.CUSTOM) else sortDefault)
     val shown = remember(songs, sort) { sort.sort(songs) }
     val shownSongs = remember(shown) { shown.map { it.value } }
     // Anyone else playing from this playlist now (Listening now).
@@ -200,7 +223,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     // Pictures are Navidrome's (0.61+), and need a photo picker (not on TV). The owner's
     // call, smart playlists included: their songs are the rules', but the picture isn't.
     val picturesOn by graph.playlistPictures.supported.collectAsStateWithLifecycle()
-    val canPicture = !graph.readOnly && mine && picturesOn && !LocalIsTv.current
+    val canPicture = !graph.readOnly && mine && wrapped == null && picturesOn && !LocalIsTv.current
     suspend fun editPicture(applied: String, edit: suspend () -> Unit) {
         try {
             edit()
@@ -210,6 +233,14 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             actions.toast(graph.app.getString(R.string.common_edit_failed, e.message ?: e.javaClass.simpleName))
         }
         vm.load()
+    }
+    // The story plays by itself the first time, once the numbers are final; from then on there's the button.
+    val playStory = wrapped?.let { w -> { first: Boolean -> actions.wrapped = WrappedShow(w, playlist, picture, first) } }
+    LaunchedEffect(wrapped?.year, wrapped?.stats?.final) {
+        if (wrapped == null || !wrapped.stats.final || graph.readOnly || wrapped.year in graph.wrappedSeen.years.value ||
+            !WrappedRules.isCurrent(wrapped.year, LocalDate.now())) return@LaunchedEffect
+        graph.wrappedSeen.mark(wrapped.year)
+        playStory?.invoke(true)
     }
     // Picked, then framed (PictureCropDialog), then uploaded.
     var framing by remember { mutableStateOf<PickedPicture?>(null) }
@@ -236,13 +267,18 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     )
 
     // A picture of its own colours the page, as a cover does an album's; the mosaic keeps the theme.
-    ArtPage(picture) { CollectionLayout(
+    // A Wrapped! has the story's look, with its cover drawn straight onto it.
+    val spill = if (LocalWideShell.current) 40f else 190f
+    ArtPage(picture, if (wrapped != null) WrappedLook else null, if (wrapped != null) wrappedBackdrop else null) { CollectionLayout(
         title = playlist.name,
         art = { m ->
-            if (picture != null) Cover(picture, m.aspectRatio(1f), size = 600)
+            if (wrapped != null) WrappedCover(wrapped.year, m.aspectRatio(1f), ground = false, spill = spill)
+            else if (picture != null) Cover(picture, m.aspectRatio(1f), size = 600)
             else Mosaic(songs.distinctBy { it.albumId }.mapNotNull { it.coverArt }, m, fallback = playlist.coverArt)
         },
-        fullArt = if (picture != null) FullArt(picture)
+        titleInArt = wrapped != null,
+        fullArt = if (wrapped != null) FullArt(null, wrapped = wrapped.year)
+            else if (picture != null) FullArt(picture)
             else FullArt(playlist.coverArt, songs.distinctBy { it.albumId }.mapNotNull { it.coverArt }),
         subtitle = {
             HeaderFacts(
@@ -263,10 +299,17 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
         shufflePrimary = true,
         offline = source,
         trackCount = songs.size,
-        headerExtra = { ListeningStrip(listening) },
+        headerExtra = {
+            ListeningStrip(listening)
+            if (playStory != null) FilledTonalButton({ playStory(false) }, Modifier.rememberedFocus().focusRing(CircleShape), contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                Icon(Icons.Filled.AutoAwesome, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.wrapped_play_story))
+            }
+        },
         listState = listState,
         topActions = {
-            if (!editing && canStarPlaylists) StarButton(Star.OfPlaylist(playlist.id, null))
+            if (!editing && canStarPlaylists && wrapped == null) StarButton(Star.OfPlaylist(playlist.id, null))
             if (editing) {
                 IconButton(onClick = {
                     editing = false
@@ -321,7 +364,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     onClick = {
                         close()
                         actions.launch {
-                            val id = graph.editor.copy(playlist.id)
+                            val id = graph.editor.copy(playlist.id, wrapped?.name)
                             if (id == null) actions.toast(copyFailed)
                             else {
                                 runCatching { graph.browse.refreshPlaylists() }

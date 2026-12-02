@@ -42,6 +42,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.api.Album
 import eu.bradshaw.seidr.data.api.Artist
@@ -215,7 +216,7 @@ fun SearchScreen() {
             }
             if (f == Filter.ALL || f == Filter.PLAYLISTS) section(f, playlistsTitle, vm.playlists.take(cap), { "p:${it.id}" }) { _, p ->
                 ListRow(p.name, songsText(p.songCount), onClick = { vm.remember(); actions.open(Route.Playlist(p.id)) },
-                    art = { m -> Cover(p.coverArt, m, size = 160) })
+                    art = { m -> PlaylistCover(p.id, p.coverArt, m, size = 160) })
             }
         }
     }
@@ -266,7 +267,7 @@ private fun TopResult(top: Top, r: SearchResult, vm: SearchVm) {
                 is Top.OfArtist -> ArtistImage(top.artist.coverArt, art)
                 is Top.OfAlbum -> Cover(top.album.coverArt, art.clip(RoundedCornerShape(8.dp)), size = 300)
                 is Top.OfSong -> Cover(top.song.coverArt, art.clip(RoundedCornerShape(8.dp)), size = 300)
-                is Top.OfPlaylist -> Cover(top.playlist.coverArt, art.clip(RoundedCornerShape(8.dp)), size = 300)
+                is Top.OfPlaylist -> PlaylistCover(top.playlist.id, top.playlist.coverArt, art.clip(RoundedCornerShape(8.dp)), size = 300)
             }
             Spacer(Modifier.height(14.dp))
             Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)

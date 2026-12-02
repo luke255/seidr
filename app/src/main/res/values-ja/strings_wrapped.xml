@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wrapped_go">見てみる</string>
+    <string name="wrapped_year_in_music">あなたの音楽の1年</string>
+    <string name="wrapped_play_story">ストーリーを再生</string>
+    <string name="wrapped_past">過去の年</string>
+    <string name="wrapped_minutes_of_music">音楽を聴いた時間（分）</string>
+    <string name="wrapped_minutes_label">再生時間（分）</string>
+    <string name="wrapped_biggest_month">いちばん聴いた月</string>
+    <string name="wrapped_biggest_day">いちばん聴いた日</string>
+    <string name="wrapped_your_genres">トップジャンル</string>
+    <string name="wrapped_your_artists">トップアーティスト</string>
+    <string name="wrapped_your_album">トップアルバム</string>
+    <string name="wrapped_your_songs">トップソング</string>
+    <string name="wrapped_your_song">いちばん聴いた曲</string>
+    <string name="wrapped_top_artists">トップアーティスト</string>
+    <string name="wrapped_top_songs">トップソング</string>
+    <string name="wrapped_top_genre">トップジャンル</string>
+    <string name="wrapped_share_failed">画像を共有できませんでした</string>
+    <plurals name="wrapped_minutes">
+        <item quantity="other">%1$s分</item>
+    </plurals>
+    <plurals name="wrapped_hours">
+        <item quantity="other">%1$s時間以上になります</item>
+    </plurals>
+    <plurals name="wrapped_plays">
+        <item quantity="other">%1$s回再生</item>
+    </plurals>
+    <plurals name="wrapped_genres">
+        <item quantity="other">%1$s種類のジャンルを聴きました</item>
+    </plurals>
+</resources>
