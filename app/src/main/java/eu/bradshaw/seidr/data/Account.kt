@@ -67,7 +67,7 @@ object Account {
             val me = config.username.trim()
             val own = runCatching { graph.library.fetchAllPlaylists() }.getOrNull().orEmpty()
                 .filter { it.owner == null || it.owner.trim().equals(me, ignoreCase = true) }
-            if (BadReports.find(own).isNotEmpty()) graph.settings.setBadReports(true)
+            if (BadReports.find(own).isNotEmpty() && graph.settings.server.value == config) graph.settings.setBadReports(true)
         }
     }
 

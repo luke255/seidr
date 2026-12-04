@@ -113,9 +113,22 @@ class Settings(context: Context) {
     /** Check GitHub for a newer release when the app comes to the front (`Updater`). */
     val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
 
-    private val _badReports = MutableStateFlow(prefs.getBoolean("bad_reports", false))
-    /** Opt-in: use the server's "Bad: " playlists (see `BadReports`). */
+    private val _badReports = MutableStateFlow(run {
+        // Before this was per login, one switch served every server: it's the signed-in login's.
+        if (prefs.contains("bad_reports")) {
+            val old = prefs.getBoolean("bad_reports", false)
+            prefs.edit().apply { _server.value?.let { putBoolean(badReportsKey(it), old) } }.remove("bad_reports").apply()
+        }
+        readBadReports(_server.value)
+    })
+    /**
+     * Opt-in: use the server's "Bad: " playlists (see `BadReports`). Each login
+     * on each server has its own, since on means creating playlists there; off
+     * while signed out.
+     */
     val badReports: StateFlow<Boolean> = _badReports.asStateFlow()
+
+    private fun readBadReports(server: ServerConfig?): Boolean = server != null && prefs.getBoolean(badReportsKey(server), false)
 
     private val _shareListening = MutableStateFlow(prefs.getBoolean("share_listening", true))
     /** On unless opted out: others on the server see what this login plays (see `Listening`). */
@@ -182,7 +195,9 @@ class Settings(context: Context) {
         if (config.kidOf != null) edit.putString("kid_of", config.kidOf) else edit.remove("kid_of")
         edit.apply()
         secrets.write("password", config.password)
+        _badReports.value = false // never the last login's on this one's server, even for a moment
         _server.value = config
+        _badReports.value = readBadReports(config)
         _theme.value = readTheme(config.username)
     }
 
@@ -190,6 +205,7 @@ class Settings(context: Context) {
         prefs.edit().remove("server_url").remove("username").remove("kid_of").apply()
         secrets.write("password", null)
         secrets.write("kid_logins", null)
+        _badReports.value = false
         _server.value = null
         _kidLogins.value = emptyList()
         _theme.value = SIGNED_OUT_THEME
@@ -265,7 +281,8 @@ class Settings(context: Context) {
     }
 
     fun setBadReports(value: Boolean) {
-        prefs.edit().putBoolean("bad_reports", value).apply()
+        val server = _server.value ?: return
+        prefs.edit().putBoolean(badReportsKey(server), value).apply()
         _badReports.value = value
     }
 
@@ -328,6 +345,9 @@ class Settings(context: Context) {
     companion object {
         /** `ThemeChoice.RED`: signed out (sign-in, a TV waiting for a guest) is always the brand colour. */
         const val SIGNED_OUT_THEME = "red"
+
+        internal fun badReportsKey(server: ServerConfig) =
+            "bad_reports:" + server.url.trim().trimEnd('/').lowercase() + "|" + server.username.trim().lowercase()
         /** Accepts "192.168.1.20:4533" or a full URL; strips trailing slashes and a trailing /rest. */
         fun normaliseUrl(input: String): String {
             var u = input.trim().trimEnd('/')

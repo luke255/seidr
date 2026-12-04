@@ -101,8 +101,8 @@ and "Rules that must hold" before changing sync or playback.
   app-data storage, so each is a bookmark on the song (position 0, comment
   `Seidr lyrics offset: +650ms`), synced every pass. Comment-less bookmarks
   (resume points) may be replaced; any other comment is never touched.
-- **`data/BadReports`** (opt-in, Settings → Reporting; switched on at sign-in
-  when the login owns Bad: playlists): reports songs to the
+- **`data/BadReports`** (opt-in, Settings → Reporting, kept per server and login;
+  switched on at sign-in when the login owns Bad: playlists): reports songs to the
   server's `Bad: Songs` / `Bad: Art` / `Bad: Lyrics` playlists (created if
   two strict fetches agree one is missing), for whoever looks after the
   server to fix and remove. `Library.playlists` hides every "Bad:" and kids'

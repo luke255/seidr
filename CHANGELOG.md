@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.11.1
+
+- Reporting is now set separately for each server and login. Before, if it was on and you signed in to another server, Seiðr added its empty "Bad:" playlists there too.
+
 ## 1.11.0
 
 - If your server makes Wrapped! playlists, a year of your top songs now comes with a short story of your year and a card to share. The README says how to make them.

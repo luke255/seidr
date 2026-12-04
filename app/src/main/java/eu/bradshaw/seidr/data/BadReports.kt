@@ -134,6 +134,7 @@ class BadReports(
         }.getOrNull()
         val first = missing()?.takeIf { it.isNotEmpty() } ?: return
         val confirmed = first intersect (missing() ?: return)
+        if (!enabled.value) return // signed in somewhere else meanwhile
         for (kind in confirmed) {
             if (editor.create(kind.playlistName, emptyList()) == null) Log.w("BadReports", "couldn't create ${kind.playlistName}")
         }
