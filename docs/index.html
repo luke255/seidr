@@ -75,7 +75,7 @@ h1 { margin: 0; }
 nav { margin: 0 0 16px; }
 nav a { margin: 0 12px; }
 .shots { max-width: 1200px; margin: 0 auto; }
-.shots img { width: 270px; max-width: 46%; margin: 1%; border-radius: 16px; }
+.shots video { width: 270px; max-width: 46%; height: auto; margin: 1%; border-radius: 16px; vertical-align: middle; cursor: pointer; }
 article { max-width: 44em; margin: 40px auto 0; text-align: left; }
 h2 { color: var(--accent); font-size: 1.5rem; margin: 40px 0 8px; }
 h3 { font-size: 1.1rem; margin: 24px 0 4px; }
@@ -96,18 +96,14 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 </header>
 <main>
 <div class="shots">
-<a href="screenshots/01-now-playing-cyan.webp"><img src="screenshots/01-now-playing-cyan.webp" width="270" height="400" loading="lazy" alt="Now Playing, coloured from the album cover"></a>
-<a href="screenshots/02-home.webp"><img src="screenshots/02-home.webp" width="270" height="400" loading="lazy" alt="Home, with a Starred row of albums, artists and playlists"></a>
-<a href="screenshots/03-visualiser.webp"><img src="screenshots/03-visualiser.webp" width="270" height="400" loading="lazy" alt="The MilkDrop visualiser"></a>
-<a href="screenshots/04-library.webp"><img src="screenshots/04-library.webp" width="270" height="400" loading="lazy" alt="Library: playlists, with the filter row"></a>
-<a href="screenshots/05-play-on.webp"><img src="screenshots/05-play-on.webp" width="270" height="400" loading="lazy" alt="Play on: speakers, groups, TVs, headsets and other phones"></a>
-<a href="screenshots/06-song-menu.webp"><img src="screenshots/06-song-menu.webp" width="270" height="400" loading="lazy" alt="The song menu on Now Playing: love, add to a playlist or the queue, go to the album or artist, sleep timer"></a>
-<a href="screenshots/07-queue.webp"><img src="screenshots/07-queue.webp" width="270" height="400" loading="lazy" alt="The play queue"></a>
-<a href="screenshots/08-lyrics.webp"><img src="screenshots/08-lyrics.webp" width="270" height="400" loading="lazy" alt="Synced lyrics"></a>
-<a href="screenshots/09-album.webp"><img src="screenshots/09-album.webp" width="270" height="400" loading="lazy" alt="A starred album"></a>
-<a href="screenshots/10-playlist.webp"><img src="screenshots/10-playlist.webp" width="270" height="400" loading="lazy" alt="A starred playlist and its options: download, share, rename, reorder, change picture, earlier versions"></a>
-<a href="screenshots/11-settings.webp"><img src="screenshots/11-settings.webp" width="270" height="400" loading="lazy" alt="Settings, with the colour picker"></a>
-<a href="screenshots/12-kids.webp"><img src="screenshots/12-kids.webp" width="270" height="400" loading="lazy" alt="Kids' accounts in Settings"></a>
+<video width="270" height="400" poster="clips/now-playing.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Now Playing, coloured from the album cover: the song menu, Play on with speakers, TVs and other phones, and a swipe to the next song"><source src="clips/now-playing.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/now-playing.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/visualiser.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The MilkDrop visualiser fading between presets, with the song, synced lyrics and the queue over it"><source src="clips/visualiser.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/visualiser.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/wrapped.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Wrapped!, a year in music told as a story: minutes, months, genres and top artists, with a card to share"><source src="clips/wrapped.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/wrapped.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/browse.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Home's rows of playlists and starred music, then the library's playlists and albums"><source src="clips/browse.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/browse.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/collections.webp" muted loop playsinline preload="none" tabindex="0" aria-label="An album in its cover's colours, then a playlist being downloaded from its menu"><source src="clips/collections.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/collections.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/queue.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The play queue: dragging a song up and back, then shuffling"><source src="clips/queue.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/queue.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/lyrics.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Synced lyrics following the song, and a tap on a line to jump back to it"><source src="clips/lyrics.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/lyrics.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/settings.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Settings: trying the app in different colours, then the kids' accounts"><source src="clips/settings.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/settings.mp4" type="video/mp4"></video>
 </div>
 
 <article>
@@ -198,6 +194,32 @@ fetch('https://api.github.com/repos/luke255/seidr/releases/latest')
     if (apk) document.getElementById('apk').href = apk.browser_download_url;
   })
   .catch(function () {});
+
+// The clips play while they're on screen. A click, Enter or Space pauses one, or plays it.
+// With reduced motion on they stay pictures until asked.
+(function () {
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clips = document.querySelectorAll('.shots video');
+  function play(v) { v.play().catch(function () {}); }
+  var watch = window.IntersectionObserver && new IntersectionObserver(function (seen) {
+    seen.forEach(function (e) {
+      var v = e.target;
+      if (!e.isIntersecting) v.pause();
+      else if (v.dataset.on ? v.dataset.on === 'yes' : !still) play(v);
+    });
+  }, { threshold: 0.4 });
+  clips.forEach(function (v) {
+    function toggle() {
+      v.dataset.on = v.paused ? 'yes' : 'no';
+      if (v.paused) play(v); else v.pause();
+    }
+    v.addEventListener('click', toggle);
+    v.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+    if (watch) watch.observe(v);
+  });
+})();
 </script>
 </body>
 </html>
