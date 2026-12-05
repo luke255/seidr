@@ -7,7 +7,9 @@
 name: Check
 
 on:
+  # Branches only: a release tag points at a commit main's push already checked.
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
