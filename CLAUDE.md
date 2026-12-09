@@ -169,6 +169,13 @@ and "Rules that must hold" before changing sync or playback.
   page has the story's look and backdrop (`ArtPage`'s `fixed`). Both stop
   while covered (`LocalCovered`), in the background or with animations off. A
   screen that never stops moving can't be read by `uiautomator`.
+- **`data/ClientCert`** (Settings → Connection): a client certificate for
+  servers behind a proxy that asks for one. The certificate stays in
+  Android's KeyChain; only its alias is kept, in `device`. `Graph.baseHttp`, which every OkHttp client derives from, and the
+  default `HttpsURLConnection` factory (Media3 streams) present it, only to
+  servers that name its CA or none. A server asking with none chosen sets
+  `requested`, and `MainActivity` opens the system picker once per launch. A
+  change evicts pooled connections and requests a sync.
 - **`data/NavidromeApi`**: Navidrome's native `/api/…` (JWT from
   `/auth/login`), for what Subsonic lacks: starred playlists (Subsonic takes
   the star but never shows it; `Library.stars` is Home's Starred row of

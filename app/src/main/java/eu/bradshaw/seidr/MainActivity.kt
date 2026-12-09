@@ -52,6 +52,10 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
         // Browsing as a kid starts or ends: every tab back to its root, so no screen
         // keeps what it loaded from the other library. Not on recreation (unfolding).
+        // A server asked for a client certificate and none is chosen: the system picker, once per launch.
+        lifecycleScope.launch {
+            graph.clientCert.requested.collect { if (it) graph.clientCert.choose(this@MainActivity, unprompted = true) }
+        }
         lifecycleScope.launch {
             graph.kidView.collect { if (nav.kidView !== it) { nav.kidView = it; nav.reset() } }
         }

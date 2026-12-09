@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -165,6 +166,8 @@ fun SettingsScreen() {
                         trailing = { Chevron() }) { actions.open(Route.Downloads) }
                 }
             }
+
+            ClientCertSection()
 
             // Kids don't keep other kids' logins, or report problems.
             if (!kid) KidAccountsSection()
@@ -346,6 +349,22 @@ private fun AccountCard(onSignOut: () -> Unit) {
             }
             OutlinedButton(onClick = onSignOut) { Text(stringResource(R.string.settings_sign_out)) }
         }
+    }
+}
+
+/** A client certificate from Android's KeyChain, for servers behind a proxy that asks for one (`ClientCert`). */
+@Composable
+private fun ClientCertSection() {
+    val cert = LocalActions.current.graph.clientCert
+    val activity = androidx.activity.compose.LocalActivity.current ?: return
+    val alias by cert.alias.collectAsStateWithLifecycle()
+    CardLabel(stringResource(R.string.settings_connection))
+    CardGroup {
+        CardItem(
+            Icons.Outlined.VpnKey, stringResource(R.string.settings_client_cert),
+            alias ?: stringResource(R.string.settings_client_cert_hint),
+            trailing = alias?.let { { TextButton(onClick = cert::clear) { Text(stringResource(R.string.settings_client_cert_remove)) } } },
+        ) { cert.choose(activity) }
     }
 }
 

@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Így rendezi a dalait egy lejátszási lista, amíg nem választasz neki sorrendet. Az egyéni sorrend a lista saját sorrendje.</string>
     <string name="settings_share_listening">Mutassa, mit hallgatok</string>
     <string name="settings_share_listening_hint">A szerver többi felhasználója látja, mit hallgatsz, melyik eszközön és melyik listáról. Kikapcsolva a szerver sem tudja meg, mi szól éppen.</string>
+    <string name="settings_connection">Kapcsolat</string>
+    <string name="settings_client_cert">Ügyféltanúsítvány</string>
+    <string name="settings_client_cert_hint">Csak akkor kell, ha a szervered kéri. Előbb telepítsd az Android beállításaiban, aztán koppints ide.</string>
+    <string name="settings_client_cert_remove">Eltávolítás</string>
 </resources>

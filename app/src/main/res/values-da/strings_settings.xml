@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Sådan viser en playliste sine sange, indtil du vælger en rækkefølge for den. Egen rækkefølge beholder playlistens egen.</string>
     <string name="settings_share_listening">Del, hvad jeg lytter til</string>
     <string name="settings_share_listening_hint">Andre på denne server kan se, hvad du afspiller, på hvilken enhed og fra hvilken playliste. Slået fra får serveren heller ikke at vide, hvad der spiller nu.</string>
+    <string name="settings_connection">Forbindelse</string>
+    <string name="settings_client_cert">Klientcertifikat</string>
+    <string name="settings_client_cert_hint">Kun nødvendigt, hvis din server beder om et. Installer det først i Androids indstillinger, og tryk så her.</string>
+    <string name="settings_client_cert_remove">Fjern</string>
 </resources>

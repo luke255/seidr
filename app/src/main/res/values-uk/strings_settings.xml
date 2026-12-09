@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Так плейлист показує пісні, доки ви не виберете для нього порядок. «Власний порядок» зберігає порядок самого плейлиста.</string>
     <string name="settings_share_listening">Показувати, що я слухаю</string>
     <string name="settings_share_listening_hint">Інші користувачі сервера бачать, що ви слухаєте, на якому пристрої та з якого плейлиста. Якщо вимкнути, сервер теж не знатиме, що грає зараз.</string>
+    <string name="settings_connection">Підключення</string>
+    <string name="settings_client_cert">Сертифікат клієнта</string>
+    <string name="settings_client_cert_hint">Потрібен, лише якщо сервер його вимагає. Спершу встановіть його в налаштуваннях Android, потім торкніться тут.</string>
+    <string name="settings_client_cert_remove">Вилучити</string>
 </resources>

@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">在你为歌单选择排序之前，歌单按此方式排列歌曲。“自定义顺序”保留歌单自己的顺序。</string>
     <string name="settings_share_listening">分享我在听的内容</string>
     <string name="settings_share_listening_hint">此服务器上的其他人可以看到你在听什么、用哪台设备、来自哪个歌单。关闭后，服务器也不会知道当前正在播放什么。</string>
+    <string name="settings_connection">连接</string>
+    <string name="settings_client_cert">客户端证书</string>
+    <string name="settings_client_cert_hint">仅在服务器要求时需要。请先在 Android 设置中安装，然后点按此处。</string>
+    <string name="settings_client_cert_remove">移除</string>
 </resources>

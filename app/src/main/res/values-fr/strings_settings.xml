@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Comment une playlist range ses titres tant que vous ne lui avez pas choisi d\'ordre. Ordre personnalisé garde celui de la playlist.</string>
     <string name="settings_share_listening">Partager ce que j\'écoute</string>
     <string name="settings_share_listening_hint">Les autres utilisateurs de ce serveur voient ce que vous écoutez, sur quel appareil et depuis quelle playlist. Désactivé, le serveur n\'est pas non plus informé de la lecture en cours.</string>
+    <string name="settings_connection">Connexion</string>
+    <string name="settings_client_cert">Certificat client</string>
+    <string name="settings_client_cert_hint">Nécessaire seulement si votre serveur en demande un. Installez-le d\'abord dans les paramètres d\'Android, puis touchez ici.</string>
+    <string name="settings_client_cert_remove">Retirer</string>
 </resources>

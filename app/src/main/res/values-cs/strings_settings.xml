@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Jak playlist řadí skladby, dokud mu nevyberete vlastní řazení. Vlastní pořadí zachová pořadí playlistu.</string>
     <string name="settings_share_listening">Sdílet, co poslouchám</string>
     <string name="settings_share_listening_hint">Ostatní na tomto serveru uvidí, co posloucháš, na jakém zařízení a z jakého playlistu. Když to vypneš, ani server se nedozví, co právě hraje.</string>
+    <string name="settings_connection">Připojení</string>
+    <string name="settings_client_cert">Klientský certifikát</string>
+    <string name="settings_client_cert_hint">Potřeba jen tehdy, když ho server vyžaduje. Nejdřív ho nainstaluj v nastavení Androidu, pak klepni sem.</string>
+    <string name="settings_client_cert_remove">Odebrat</string>
 </resources>

@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Så visar en spellista sina låtar tills du väljer en ordning för den. Egen ordning behåller spellistans egen.</string>
     <string name="settings_share_listening">Dela vad jag lyssnar på</string>
     <string name="settings_share_listening_hint">Andra på den här servern ser vad du spelar, på vilken enhet och från vilken spellista. Av får inte heller servern veta vad som spelas nu.</string>
+    <string name="settings_connection">Anslutning</string>
+    <string name="settings_client_cert">Klientcertifikat</string>
+    <string name="settings_client_cert_hint">Behövs bara om servern ber om ett. Installera det först i Androids inställningar och tryck sedan här.</string>
+    <string name="settings_client_cert_remove">Ta bort</string>
 </resources>

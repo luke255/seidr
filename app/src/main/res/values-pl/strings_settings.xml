@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Jak playlista układa utwory, dopóki nie wybierzesz dla niej kolejności. Własna kolejność zachowuje kolejność playlisty.</string>
     <string name="settings_share_listening">Udostępniaj, czego słucham</string>
     <string name="settings_share_listening_hint">Inni na tym serwerze widzą, czego słuchasz, na jakim urządzeniu i z jakiej playlisty. Po wyłączeniu serwer też nie dowiaduje się, co teraz gra.</string>
+    <string name="settings_connection">Połączenie</string>
+    <string name="settings_client_cert">Certyfikat klienta</string>
+    <string name="settings_client_cert_hint">Potrzebny tylko wtedy, gdy serwer go wymaga. Najpierw zainstaluj go w ustawieniach Androida, potem dotknij tutaj.</string>
+    <string name="settings_client_cert_remove">Usuń</string>
 </resources>

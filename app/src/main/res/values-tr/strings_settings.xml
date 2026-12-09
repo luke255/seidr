@@ -170,4 +170,8 @@
     <string name="settings_playlist_order_hint">Siz bir sıra seçene kadar çalma listesi şarkılarını böyle gösterir. Özel sıra, listenin kendi sırasını korur.</string>
     <string name="settings_share_listening">Ne dinlediğimi paylaş</string>
     <string name="settings_share_listening_hint">Bu sunucudakiler ne dinlediğini, hangi cihazda ve hangi listeden çaldığını görür. Kapalıyken sunucuya da şu an ne çaldığı bildirilmez.</string>
+    <string name="settings_connection">Bağlantı</string>
+    <string name="settings_client_cert">İstemci sertifikası</string>
+    <string name="settings_client_cert_hint">Yalnızca sunucun isterse gerekir. Önce Android ayarlarından yükle, sonra buraya dokun.</string>
+    <string name="settings_client_cert_remove">Kaldır</string>
 </resources>

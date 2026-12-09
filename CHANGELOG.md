@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.12.0
+
+- Servers behind a proxy that asks for a client certificate now work. Install the certificate in Android's settings; Seiðr asks once to use it, or you can pick it under Settings → Connection.
+
 ## 1.11.1
 
 - Reporting is now set separately for each server and login. Before, if it was on and you signed in to another server, Seiðr added its empty "Bad:" playlists there too.

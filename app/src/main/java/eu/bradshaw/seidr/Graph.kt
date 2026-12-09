@@ -53,10 +53,16 @@ class Graph(val app: Application) {
         kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> (s ?: g?.config)?.username?.trim()?.lowercase() }
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.server.value?.username?.trim()?.lowercase())
 
+    /** A client certificate, for servers behind a proxy that asks for one. */
+    val clientCert = eu.bradshaw.seidr.data.ClientCert(app).also { it.install() }
+
     val baseHttp: OkHttpClient = OkHttpClient.Builder()
+        .sslSocketFactory(clientCert.socketFactory, clientCert.trustManager)
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
+        // Pooled connections made without the certificate would keep failing.
+        .also { http -> clientCert.onChanged = { http.connectionPool.evictAll(); sync.request() } }
 
     /** The theme to show: this device's, or while playing for a guest, theirs. */
     val theme: kotlinx.coroutines.flow.StateFlow<String> =
