@@ -31,7 +31,9 @@ import eu.bradshaw.seidr.ui.screens.requestBatteryExemption
 import eu.bradshaw.seidr.ui.theme.SeidrTheme
 import eu.bradshaw.seidr.ui.theme.ThemeChoice
 import eu.bradshaw.seidr.update.Updater
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -50,12 +52,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handleIntent(intent)
+        // A server asked for a client certificate and none is chosen: the system picker,
+        // once per launch, and only while Seiðr is on screen.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                graph.clientCert.requested.collect { if (it) graph.clientCert.choose(this@MainActivity, unprompted = true) }
+            }
+        }
         // Browsing as a kid starts or ends: every tab back to its root, so no screen
         // keeps what it loaded from the other library. Not on recreation (unfolding).
-        // A server asked for a client certificate and none is chosen: the system picker, once per launch.
-        lifecycleScope.launch {
-            graph.clientCert.requested.collect { if (it) graph.clientCert.choose(this@MainActivity, unprompted = true) }
-        }
         lifecycleScope.launch {
             graph.kidView.collect { if (nav.kidView !== it) { nav.kidView = it; nav.reset() } }
         }
