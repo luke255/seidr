@@ -173,5 +173,24 @@
     <string name="settings_connection">連線</string>
     <string name="settings_client_cert">用戶端憑證</string>
     <string name="settings_client_cert_hint">僅在伺服器要求時需要。請先在 Android 設定中安裝，然後輕觸這裡。</string>
-    <string name="settings_client_cert_remove">移除</string>
+    <string name="settings_client_cert_remove">停止使用憑證</string>
+    <string name="settings_client_cert_hint_restricted">只有在伺服器要求時才需要。這支手機無法安裝憑證，請從檔案匯入。</string>
+    <string name="settings_client_cert_import">從檔案匯入</string>
+    <string name="settings_client_cert_import_hint">.p12 或 .pfx 檔案及其密碼。憑證只由 Seiðr 保存，且只在這部裝置上。</string>
+    <string name="cert_password_title">憑證密碼</string>
+    <string name="cert_password_message">輸入 %1$s 的密碼。</string>
+    <string name="cert_password">密碼</string>
+    <string name="cert_import">匯入</string>
+    <string name="cert_imported">正在使用 %1$s 的憑證。</string>
+    <string name="cert_error_password">這個密碼無法開啟這個檔案。</string>
+    <string name="cert_error_no_key">這個檔案有憑證，但沒有它的私密金鑰。請連同金鑰重新匯出。</string>
+    <string name="cert_error_unreadable">Seiðr 無法讀取。請選擇憑證所在的 .p12 或 .pfx 檔案。</string>
+    <string name="cert_offer_title">你的伺服器要求提供憑證</string>
+    <string name="cert_offer_text">匯入你收到的 .p12 或 .pfx 檔案及其密碼。它只由 Seiðr 保存，且只在這部裝置上。</string>
+    <string name="cert_offer_choose">選擇檔案</string>
+    <string name="cert_link_title">使用這個憑證？</string>
+    <string name="cert_link_text">某個連結提供了 %1$s 的憑證。要用它連線到 %2$s 嗎？只有在你是從伺服器的設定頁面開啟此連結時才同意。</string>
+    <string name="cert_link_text_signed_out">某個連結提供了 %1$s 的憑證。要用它連線到你的伺服器嗎？只有在你是從伺服器的設定頁面開啟此連結時才同意。</string>
+    <string name="cert_link_use">使用</string>
+    <string name="cert_link_unreadable">這個憑證連結無效。請從設定頁面重新開啟。</string>
 </resources>

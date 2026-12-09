@@ -173,5 +173,24 @@
     <string name="settings_connection">Forbindelse</string>
     <string name="settings_client_cert">Klientcertifikat</string>
     <string name="settings_client_cert_hint">Kun nødvendigt, hvis din server beder om et. Installer det først i Androids indstillinger, og tryk så her.</string>
-    <string name="settings_client_cert_remove">Fjern</string>
+    <string name="settings_client_cert_remove">Brug ikke længere certifikatet</string>
+    <string name="settings_client_cert_hint_restricted">Kun nødvendigt, hvis din server beder om et. Denne telefon kan ikke installere certifikater, så importér dit fra en fil.</string>
+    <string name="settings_client_cert_import">Importér fra en fil</string>
+    <string name="settings_client_cert_import_hint">En .p12- eller .pfx-fil og dens adgangskode. Seiðr holder certifikatet for sig selv, kun på denne enhed.</string>
+    <string name="cert_password_title">Certifikatets adgangskode</string>
+    <string name="cert_password_message">Indtast adgangskoden til %1$s.</string>
+    <string name="cert_password">Adgangskode</string>
+    <string name="cert_import">Importér</string>
+    <string name="cert_imported">Bruger certifikatet til %1$s.</string>
+    <string name="cert_error_password">Den adgangskode åbner ikke filen.</string>
+    <string name="cert_error_no_key">Filen har et certifikat, men ikke dets private nøgle. Eksportér den igen med nøglen.</string>
+    <string name="cert_error_unreadable">Seiðr kan ikke læse det. Vælg den .p12- eller .pfx-fil, dit certifikat kom i.</string>
+    <string name="cert_offer_title">Din server beder om et certifikat</string>
+    <string name="cert_offer_text">Importér den .p12- eller .pfx-fil, du har fået, med dens adgangskode. Seiðr holder den for sig selv, kun på denne enhed.</string>
+    <string name="cert_offer_choose">Vælg fil</string>
+    <string name="cert_link_title">Brug dette certifikat?</string>
+    <string name="cert_link_text">Et link tilbyder certifikatet til %1$s. Brug det til at oprette forbindelse til %2$s? Sig kun ja, hvis du åbnede linket fra din servers opsætningsside.</string>
+    <string name="cert_link_text_signed_out">Et link tilbyder certifikatet til %1$s. Brug det til at oprette forbindelse til din server? Sig kun ja, hvis du åbnede linket fra din servers opsætningsside.</string>
+    <string name="cert_link_use">Brug det</string>
+    <string name="cert_link_unreadable">Certifikatlinket virkede ikke. Åbn det igen fra opsætningssiden.</string>
 </resources>

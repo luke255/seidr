@@ -81,6 +81,9 @@ class MainActivity : ComponentActivity() {
                         androidx.compose.runtime.key(view) { MainScreen(graph, nav) }
                         FirstRunPrompts()
                     }
+                    // A server asks for a certificate the system picker can't give (ClientCert.offer).
+                    eu.bradshaw.seidr.ui.components.CertOffer(graph)
+                    eu.bradshaw.seidr.ui.components.CertLinkDialog(graph)
                 }
             }
             }
@@ -146,6 +149,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        val data = intent?.data
+        if (intent?.action == Intent.ACTION_VIEW && data?.scheme == "seidr-cert" && data.host == "client-cert") {
+            // Handled once: it carries a key, and recreation mustn't offer it again.
+            setIntent(Intent(this, MainActivity::class.java))
+            lifecycleScope.launch {
+                val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { graph.clientCert.offerLink(data) }
+                if (result !is eu.bradshaw.seidr.data.ClientCert.Import.Done) {
+                    android.widget.Toast.makeText(this@MainActivity, R.string.cert_link_unreadable, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+            return
+        }
         if (intent?.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
             graph.player.playFromSearch(intent.getStringExtra(android.app.SearchManager.QUERY).orEmpty())
             return

@@ -173,5 +173,24 @@
     <string name="settings_connection">Bağlantı</string>
     <string name="settings_client_cert">İstemci sertifikası</string>
     <string name="settings_client_cert_hint">Yalnızca sunucun isterse gerekir. Önce Android ayarlarından yükle, sonra buraya dokun.</string>
-    <string name="settings_client_cert_remove">Kaldır</string>
+    <string name="settings_client_cert_remove">Sertifikayı kullanmayı bırak</string>
+    <string name="settings_client_cert_hint_restricted">Yalnızca sunucun isterse gerekir. Bu telefon sertifika yükleyemiyor, bu yüzden kendininkini bir dosyadan içe aktar.</string>
+    <string name="settings_client_cert_import">Dosyadan içe aktar</string>
+    <string name="settings_client_cert_import_hint">Bir .p12 veya .pfx dosyası ve parolası. Seiðr sertifikayı kendine saklar, yalnızca bu cihazda.</string>
+    <string name="cert_password_title">Sertifika parolası</string>
+    <string name="cert_password_message">%1$s için parolayı gir.</string>
+    <string name="cert_password">Parola</string>
+    <string name="cert_import">İçe aktar</string>
+    <string name="cert_imported">%1$s sertifikası kullanılıyor.</string>
+    <string name="cert_error_password">Bu parola dosyayı açmıyor.</string>
+    <string name="cert_error_no_key">Bu dosyada sertifika var ama özel anahtarı yok. Anahtarla birlikte yeniden dışa aktar.</string>
+    <string name="cert_error_unreadable">Seiðr bunu okuyamıyor. Sertifikanın geldiği .p12 veya .pfx dosyasını seç.</string>
+    <string name="cert_offer_title">Sunucun bir sertifika istiyor</string>
+    <string name="cert_offer_text">Sana verilen .p12 veya .pfx dosyasını parolasıyla içe aktar. Seiðr onu kendine saklar, yalnızca bu cihazda.</string>
+    <string name="cert_offer_choose">Dosya seç</string>
+    <string name="cert_link_title">Bu sertifika kullanılsın mı?</string>
+    <string name="cert_link_text">Bir bağlantı %1$s sertifikasını sunuyor. %2$s sunucusuna bağlanmak için kullanılsın mı? Yalnızca bağlantıyı sunucunun kurulum sayfasından açtıysan kabul et.</string>
+    <string name="cert_link_text_signed_out">Bir bağlantı %1$s sertifikasını sunuyor. Sunucuna bağlanmak için kullanılsın mı? Yalnızca bağlantıyı sunucunun kurulum sayfasından açtıysan kabul et.</string>
+    <string name="cert_link_use">Kullan</string>
+    <string name="cert_link_unreadable">Sertifika bağlantısı çalışmadı. Kurulum sayfasından yeniden aç.</string>
 </resources>

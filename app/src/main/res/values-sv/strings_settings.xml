@@ -173,5 +173,24 @@
     <string name="settings_connection">Anslutning</string>
     <string name="settings_client_cert">Klientcertifikat</string>
     <string name="settings_client_cert_hint">Behövs bara om servern ber om ett. Installera det först i Androids inställningar och tryck sedan här.</string>
-    <string name="settings_client_cert_remove">Ta bort</string>
+    <string name="settings_client_cert_remove">Sluta använda certifikatet</string>
+    <string name="settings_client_cert_hint_restricted">Behövs bara om din server ber om ett. Den här telefonen kan inte installera certifikat, så importera ditt från en fil.</string>
+    <string name="settings_client_cert_import">Importera från en fil</string>
+    <string name="settings_client_cert_import_hint">En .p12- eller .pfx-fil och dess lösenord. Seiðr håller certifikatet för sig själv, bara på den här enheten.</string>
+    <string name="cert_password_title">Certifikatets lösenord</string>
+    <string name="cert_password_message">Ange lösenordet för %1$s.</string>
+    <string name="cert_password">Lösenord</string>
+    <string name="cert_import">Importera</string>
+    <string name="cert_imported">Använder certifikatet för %1$s.</string>
+    <string name="cert_error_password">Det lösenordet öppnar inte filen.</string>
+    <string name="cert_error_no_key">Filen har ett certifikat men inte dess privata nyckel. Exportera den igen med nyckeln.</string>
+    <string name="cert_error_unreadable">Seiðr kan inte läsa det. Välj .p12- eller .pfx-filen som ditt certifikat kom i.</string>
+    <string name="cert_offer_title">Din server ber om ett certifikat</string>
+    <string name="cert_offer_text">Importera .p12- eller .pfx-filen du fått, med dess lösenord. Seiðr håller den för sig själv, bara på den här enheten.</string>
+    <string name="cert_offer_choose">Välj fil</string>
+    <string name="cert_link_title">Använda det här certifikatet?</string>
+    <string name="cert_link_text">En länk erbjuder certifikatet för %1$s. Använda det för att ansluta till %2$s? Säg bara ja om du öppnade länken från serverns konfigurationssida.</string>
+    <string name="cert_link_text_signed_out">En länk erbjuder certifikatet för %1$s. Använda det för att ansluta till din server? Säg bara ja om du öppnade länken från serverns konfigurationssida.</string>
+    <string name="cert_link_use">Använd det</string>
+    <string name="cert_link_unreadable">Certifikatlänken fungerade inte. Öppna den igen från konfigurationssidan.</string>
 </resources>

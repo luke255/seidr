@@ -173,5 +173,24 @@
     <string name="settings_connection">Ligação</string>
     <string name="settings_client_cert">Certificado de cliente</string>
     <string name="settings_client_cert_hint">Só é necessário se o teu servidor pedir um. Instala-o primeiro nas definições do Android e depois toca aqui.</string>
-    <string name="settings_client_cert_remove">Remover</string>
+    <string name="settings_client_cert_remove">Deixar de usar o certificado</string>
+    <string name="settings_client_cert_hint_restricted">Só é necessário se o seu servidor pedir um. Este telemóvel não pode instalar certificados, por isso importe o seu a partir de um ficheiro.</string>
+    <string name="settings_client_cert_import">Importar de um ficheiro</string>
+    <string name="settings_client_cert_import_hint">Um ficheiro .p12 ou .pfx e a respetiva palavra-passe. O Seiðr guarda o certificado só para si, apenas neste dispositivo.</string>
+    <string name="cert_password_title">Palavra-passe do certificado</string>
+    <string name="cert_password_message">Introduza a palavra-passe de %1$s.</string>
+    <string name="cert_password">Palavra-passe</string>
+    <string name="cert_import">Importar</string>
+    <string name="cert_imported">A usar o certificado de %1$s.</string>
+    <string name="cert_error_password">Essa palavra-passe não abre este ficheiro.</string>
+    <string name="cert_error_no_key">Este ficheiro tem um certificado, mas não a respetiva chave privada. Exporte-o novamente com a chave incluída.</string>
+    <string name="cert_error_unreadable">O Seiðr não consegue ler isso. Escolha o ficheiro .p12 ou .pfx em que veio o seu certificado.</string>
+    <string name="cert_offer_title">O seu servidor pede um certificado</string>
+    <string name="cert_offer_text">Importe o ficheiro .p12 ou .pfx que recebeu, com a respetiva palavra-passe. O Seiðr guarda-o só para si, apenas neste dispositivo.</string>
+    <string name="cert_offer_choose">Escolher ficheiro</string>
+    <string name="cert_link_title">Usar este certificado?</string>
+    <string name="cert_link_text">Uma ligação oferece o certificado de %1$s. Usá-lo para ligar a %2$s? Só aceite se abriu a ligação a partir da página de configuração do seu servidor.</string>
+    <string name="cert_link_text_signed_out">Uma ligação oferece o certificado de %1$s. Usá-lo para ligar ao seu servidor? Só aceite se abriu a ligação a partir da página de configuração do seu servidor.</string>
+    <string name="cert_link_use">Usar</string>
+    <string name="cert_link_unreadable">Essa ligação de certificado não funcionou. Abra-a novamente a partir da página de configuração.</string>
 </resources>

@@ -58,6 +58,13 @@
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- A client certificate from a set-up page (ClientCert.offerLink); always confirmed first. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="seidr-cert" android:host="client-cert" />
+            </intent-filter>
         </activity>
         <!-- The MilkDrop visualiser, opened from Now Playing. Resizes in place (Fold,
              rotation) instead of restarting, which would recompile every shader. -->

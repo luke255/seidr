@@ -173,5 +173,24 @@
     <string name="settings_connection">连接</string>
     <string name="settings_client_cert">客户端证书</string>
     <string name="settings_client_cert_hint">仅在服务器要求时需要。请先在 Android 设置中安装，然后点按此处。</string>
-    <string name="settings_client_cert_remove">移除</string>
+    <string name="settings_client_cert_remove">停止使用证书</string>
+    <string name="settings_client_cert_hint_restricted">仅在服务器要求时需要。这部手机无法安装证书，请从文件导入。</string>
+    <string name="settings_client_cert_import">从文件导入</string>
+    <string name="settings_client_cert_import_hint">.p12 或 .pfx 文件及其密码。证书仅由 Seiðr 保存，且只在此设备上。</string>
+    <string name="cert_password_title">证书密码</string>
+    <string name="cert_password_message">输入 %1$s 的密码。</string>
+    <string name="cert_password">密码</string>
+    <string name="cert_import">导入</string>
+    <string name="cert_imported">正在使用 %1$s 的证书。</string>
+    <string name="cert_error_password">此密码无法打开该文件。</string>
+    <string name="cert_error_no_key">此文件包含证书，但没有其私钥。请连同私钥重新导出。</string>
+    <string name="cert_error_unreadable">Seiðr 无法读取。请选择证书所在的 .p12 或 .pfx 文件。</string>
+    <string name="cert_offer_title">你的服务器要求提供证书</string>
+    <string name="cert_offer_text">导入你收到的 .p12 或 .pfx 文件及其密码。它仅由 Seiðr 保存，且只在此设备上。</string>
+    <string name="cert_offer_choose">选择文件</string>
+    <string name="cert_link_title">使用此证书？</string>
+    <string name="cert_link_text">某个链接提供了 %1$s 的证书。要用它连接到 %2$s 吗？仅当你是从服务器的设置页面打开此链接时才同意。</string>
+    <string name="cert_link_text_signed_out">某个链接提供了 %1$s 的证书。要用它连接到你的服务器吗？仅当你是从服务器的设置页面打开此链接时才同意。</string>
+    <string name="cert_link_use">使用</string>
+    <string name="cert_link_unreadable">此证书链接无效。请从设置页面重新打开。</string>
 </resources>

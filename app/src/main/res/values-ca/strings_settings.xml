@@ -173,5 +173,24 @@
     <string name="settings_connection">Connexió</string>
     <string name="settings_client_cert">Certificat de client</string>
     <string name="settings_client_cert_hint">Només cal si el servidor en demana un. Instal·la\'l primer a la configuració d\'Android i després toca aquí.</string>
-    <string name="settings_client_cert_remove">Elimina</string>
+    <string name="settings_client_cert_remove">Deixa d\'utilitzar el certificat</string>
+    <string name="settings_client_cert_hint_restricted">Només cal si el teu servidor en demana un. Aquest telèfon no pot instal·lar certificats, així que importa el teu des d\'un fitxer.</string>
+    <string name="settings_client_cert_import">Importa des d\'un fitxer</string>
+    <string name="settings_client_cert_import_hint">Un fitxer .p12 o .pfx i la seva contrasenya. Seiðr es guarda el certificat per a si, només en aquest dispositiu.</string>
+    <string name="cert_password_title">Contrasenya del certificat</string>
+    <string name="cert_password_message">Introdueix la contrasenya de %1$s.</string>
+    <string name="cert_password">Contrasenya</string>
+    <string name="cert_import">Importa</string>
+    <string name="cert_imported">S\'utilitza el certificat de %1$s.</string>
+    <string name="cert_error_password">Aquesta contrasenya no obre aquest fitxer.</string>
+    <string name="cert_error_no_key">Aquest fitxer té un certificat però no la seva clau privada. Torna\'l a exportar amb la clau inclosa.</string>
+    <string name="cert_error_unreadable">Seiðr no pot llegir això. Tria el fitxer .p12 o .pfx en què venia el teu certificat.</string>
+    <string name="cert_offer_title">El teu servidor demana un certificat</string>
+    <string name="cert_offer_text">Importa el fitxer .p12 o .pfx que et van donar, amb la seva contrasenya. Seiðr se\'l guarda per a si, només en aquest dispositiu.</string>
+    <string name="cert_offer_choose">Tria un fitxer</string>
+    <string name="cert_link_title">Vols utilitzar aquest certificat?</string>
+    <string name="cert_link_text">Un enllaç ofereix el certificat de %1$s. Vols utilitzar-lo per connectar-te a %2$s? Accepta només si has obert l\'enllaç des de la pàgina de configuració del teu servidor.</string>
+    <string name="cert_link_text_signed_out">Un enllaç ofereix el certificat de %1$s. Vols utilitzar-lo per connectar-te al teu servidor? Accepta només si has obert l\'enllaç des de la pàgina de configuració del teu servidor.</string>
+    <string name="cert_link_use">Utilitza\'l</string>
+    <string name="cert_link_unreadable">Aquest enllaç de certificat no ha funcionat. Torna\'l a obrir des de la pàgina de configuració.</string>
 </resources>

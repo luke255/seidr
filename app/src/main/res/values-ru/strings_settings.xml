@@ -173,5 +173,24 @@
     <string name="settings_connection">Подключение</string>
     <string name="settings_client_cert">Сертификат клиента</string>
     <string name="settings_client_cert_hint">Нужен, только если сервер его запрашивает. Сначала установите его в настройках Android, затем нажмите здесь.</string>
-    <string name="settings_client_cert_remove">Удалить</string>
+    <string name="settings_client_cert_remove">Не использовать сертификат</string>
+    <string name="settings_client_cert_hint_restricted">Нужен, только если сервер его запрашивает. На этом телефоне нельзя устанавливать сертификаты, поэтому импортируйте свой из файла.</string>
+    <string name="settings_client_cert_import">Импортировать из файла</string>
+    <string name="settings_client_cert_import_hint">Файл .p12 или .pfx и его пароль. Seiðr хранит сертификат только у себя и только на этом устройстве.</string>
+    <string name="cert_password_title">Пароль сертификата</string>
+    <string name="cert_password_message">Введите пароль для %1$s.</string>
+    <string name="cert_password">Пароль</string>
+    <string name="cert_import">Импортировать</string>
+    <string name="cert_imported">Используется сертификат для %1$s.</string>
+    <string name="cert_error_password">Этот пароль не открывает файл.</string>
+    <string name="cert_error_no_key">В файле есть сертификат, но нет его закрытого ключа. Экспортируйте его заново вместе с ключом.</string>
+    <string name="cert_error_unreadable">Seiðr не может это прочитать. Выберите файл .p12 или .pfx, в котором пришёл ваш сертификат.</string>
+    <string name="cert_offer_title">Сервер запрашивает сертификат</string>
+    <string name="cert_offer_text">Импортируйте полученный файл .p12 или .pfx с его паролем. Seiðr хранит его только у себя и только на этом устройстве.</string>
+    <string name="cert_offer_choose">Выбрать файл</string>
+    <string name="cert_link_title">Использовать этот сертификат?</string>
+    <string name="cert_link_text">Ссылка предлагает сертификат для %1$s. Использовать его для подключения к %2$s? Соглашайтесь, только если открыли ссылку со страницы настройки своего сервера.</string>
+    <string name="cert_link_text_signed_out">Ссылка предлагает сертификат для %1$s. Использовать его для подключения к вашему серверу? Соглашайтесь, только если открыли ссылку со страницы настройки своего сервера.</string>
+    <string name="cert_link_use">Использовать</string>
+    <string name="cert_link_unreadable">Ссылка на сертификат не сработала. Откройте её снова со страницы настройки.</string>
 </resources>

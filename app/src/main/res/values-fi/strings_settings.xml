@@ -173,5 +173,24 @@
     <string name="settings_connection">Yhteys</string>
     <string name="settings_client_cert">Asiakasvarmenne</string>
     <string name="settings_client_cert_hint">Tarvitaan vain, jos palvelin pyytää sitä. Asenna se ensin Androidin asetuksissa ja napauta sitten tästä.</string>
-    <string name="settings_client_cert_remove">Poista</string>
+    <string name="settings_client_cert_remove">Lopeta varmenteen käyttö</string>
+    <string name="settings_client_cert_hint_restricted">Tarvitaan vain, jos palvelimesi pyytää sellaista. Tähän puhelimeen ei voi asentaa varmenteita, joten tuo omasi tiedostosta.</string>
+    <string name="settings_client_cert_import">Tuo tiedostosta</string>
+    <string name="settings_client_cert_import_hint">.p12- tai .pfx-tiedosto ja sen salasana. Seiðr pitää varmenteen itsellään, vain tällä laitteella.</string>
+    <string name="cert_password_title">Varmenteen salasana</string>
+    <string name="cert_password_message">Anna tiedoston %1$s salasana.</string>
+    <string name="cert_password">Salasana</string>
+    <string name="cert_import">Tuo</string>
+    <string name="cert_imported">Käytetään varmennetta %1$s.</string>
+    <string name="cert_error_password">Salasana ei avaa tätä tiedostoa.</string>
+    <string name="cert_error_no_key">Tiedostossa on varmenne mutta ei sen yksityistä avainta. Vie se uudelleen avaimen kanssa.</string>
+    <string name="cert_error_unreadable">Seiðr ei pysty lukemaan sitä. Valitse .p12- tai .pfx-tiedosto, jossa varmenteesi tuli.</string>
+    <string name="cert_offer_title">Palvelimesi pyytää varmennetta</string>
+    <string name="cert_offer_text">Tuo saamasi .p12- tai .pfx-tiedosto salasanoineen. Seiðr pitää sen itsellään, vain tällä laitteella.</string>
+    <string name="cert_offer_choose">Valitse tiedosto</string>
+    <string name="cert_link_title">Käytetäänkö tätä varmennetta?</string>
+    <string name="cert_link_text">Linkki tarjoaa varmenteen %1$s. Käytetäänkö sitä yhteyteen palvelimeen %2$s? Hyväksy vain, jos avasit linkin palvelimesi asetussivulta.</string>
+    <string name="cert_link_text_signed_out">Linkki tarjoaa varmenteen %1$s. Käytetäänkö sitä yhteyteen palvelimeesi? Hyväksy vain, jos avasit linkin palvelimesi asetussivulta.</string>
+    <string name="cert_link_use">Käytä</string>
+    <string name="cert_link_unreadable">Varmennelinkki ei toiminut. Avaa se uudelleen asetussivulta.</string>
 </resources>

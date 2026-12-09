@@ -173,5 +173,24 @@
     <string name="settings_connection">Conexiune</string>
     <string name="settings_client_cert">Certificat de client</string>
     <string name="settings_client_cert_hint">Necesar doar dacă serverul tău cere unul. Instalează-l mai întâi în setările Android, apoi atinge aici.</string>
-    <string name="settings_client_cert_remove">Elimină</string>
+    <string name="settings_client_cert_remove">Nu mai folosi certificatul</string>
+    <string name="settings_client_cert_hint_restricted">Necesar doar dacă serverul tău cere unul. Acest telefon nu poate instala certificate, așa că importă-l pe al tău dintr-un fișier.</string>
+    <string name="settings_client_cert_import">Importă dintr-un fișier</string>
+    <string name="settings_client_cert_import_hint">Un fișier .p12 sau .pfx și parola lui. Seiðr păstrează certificatul doar pentru sine, numai pe acest dispozitiv.</string>
+    <string name="cert_password_title">Parola certificatului</string>
+    <string name="cert_password_message">Introdu parola pentru %1$s.</string>
+    <string name="cert_password">Parolă</string>
+    <string name="cert_import">Importă</string>
+    <string name="cert_imported">Se folosește certificatul pentru %1$s.</string>
+    <string name="cert_error_password">Parola nu deschide acest fișier.</string>
+    <string name="cert_error_no_key">Fișierul conține un certificat, dar nu și cheia lui privată. Exportă-l din nou, cu cheia inclusă.</string>
+    <string name="cert_error_unreadable">Seiðr nu poate citi asta. Alege fișierul .p12 sau .pfx în care ți-a venit certificatul.</string>
+    <string name="cert_offer_title">Serverul tău cere un certificat</string>
+    <string name="cert_offer_text">Importă fișierul .p12 sau .pfx primit, cu parola lui. Seiðr îl păstrează doar pentru sine, numai pe acest dispozitiv.</string>
+    <string name="cert_offer_choose">Alege fișierul</string>
+    <string name="cert_link_title">Folosești acest certificat?</string>
+    <string name="cert_link_text">Un link oferă certificatul pentru %1$s. Îl folosești pentru a te conecta la %2$s? Acceptă doar dacă ai deschis linkul din pagina de configurare a serverului tău.</string>
+    <string name="cert_link_text_signed_out">Un link oferă certificatul pentru %1$s. Îl folosești pentru a te conecta la serverul tău? Acceptă doar dacă ai deschis linkul din pagina de configurare a serverului tău.</string>
+    <string name="cert_link_use">Folosește-l</string>
+    <string name="cert_link_unreadable">Linkul certificatului nu a funcționat. Deschide-l din nou din pagina de configurare.</string>
 </resources>

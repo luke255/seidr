@@ -173,5 +173,24 @@
     <string name="settings_connection">Connessione</string>
     <string name="settings_client_cert">Certificato client</string>
     <string name="settings_client_cert_hint">Serve solo se il tuo server lo richiede. Installalo prima nelle impostazioni di Android, poi tocca qui.</string>
-    <string name="settings_client_cert_remove">Rimuovi</string>
+    <string name="settings_client_cert_remove">Non usare più il certificato</string>
+    <string name="settings_client_cert_hint_restricted">Serve solo se il tuo server ne chiede uno. Questo telefono non può installare certificati, quindi importa il tuo da un file.</string>
+    <string name="settings_client_cert_import">Importa da un file</string>
+    <string name="settings_client_cert_import_hint">Un file .p12 o .pfx e la sua password. Seiðr tiene il certificato per sé, solo su questo dispositivo.</string>
+    <string name="cert_password_title">Password del certificato</string>
+    <string name="cert_password_message">Inserisci la password di %1$s.</string>
+    <string name="cert_password">Password</string>
+    <string name="cert_import">Importa</string>
+    <string name="cert_imported">In uso il certificato di %1$s.</string>
+    <string name="cert_error_password">Questa password non apre il file.</string>
+    <string name="cert_error_no_key">Questo file contiene un certificato ma non la sua chiave privata. Esportalo di nuovo includendo la chiave.</string>
+    <string name="cert_error_unreadable">Seiðr non riesce a leggerlo. Scegli il file .p12 o .pfx in cui è arrivato il tuo certificato.</string>
+    <string name="cert_offer_title">Il tuo server chiede un certificato</string>
+    <string name="cert_offer_text">Importa il file .p12 o .pfx che ti hanno dato, con la sua password. Seiðr lo tiene per sé, solo su questo dispositivo.</string>
+    <string name="cert_offer_choose">Scegli file</string>
+    <string name="cert_link_title">Usare questo certificato?</string>
+    <string name="cert_link_text">Un link offre il certificato di %1$s. Usarlo per connettersi a %2$s? Accetta solo se hai aperto il link dalla pagina di configurazione del tuo server.</string>
+    <string name="cert_link_text_signed_out">Un link offre il certificato di %1$s. Usarlo per connettersi al tuo server? Accetta solo se hai aperto il link dalla pagina di configurazione del tuo server.</string>
+    <string name="cert_link_use">Usalo</string>
+    <string name="cert_link_unreadable">Il link del certificato non ha funzionato. Riaprilo dalla pagina di configurazione.</string>
 </resources>

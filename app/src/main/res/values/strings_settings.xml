@@ -238,5 +238,24 @@
     <string name="settings_connection">Connection</string>
     <string name="settings_client_cert">Client certificate</string>
     <string name="settings_client_cert_hint">Only needed if your server asks for one. Install it in Android\'s settings first, then tap here.</string>
-    <string name="settings_client_cert_remove">Remove</string>
+    <string name="settings_client_cert_remove">Stop using the certificate</string>
+    <string name="settings_client_cert_hint_restricted">Only needed if your server asks for one. This phone can\'t install certificates, so import yours from a file.</string>
+    <string name="settings_client_cert_import">Import from a file</string>
+    <string name="settings_client_cert_import_hint">A .p12 or .pfx file and its password. Seiðr keeps the certificate to itself, on this device only.</string>
+    <string name="cert_password_title">Certificate password</string>
+    <string name="cert_password_message">Enter the password for %1$s.</string>
+    <string name="cert_password">Password</string>
+    <string name="cert_import">Import</string>
+    <string name="cert_imported">Using the certificate for %1$s.</string>
+    <string name="cert_error_password">That password doesn\'t open this file.</string>
+    <string name="cert_error_no_key">This file has a certificate but not its private key. Export it again with the key included.</string>
+    <string name="cert_error_unreadable">Seiðr can\'t read that. Choose the .p12 or .pfx file your certificate came in.</string>
+    <string name="cert_offer_title">Your server asks for a certificate</string>
+    <string name="cert_offer_text">Import the .p12 or .pfx file you were given, with its password. Seiðr keeps it to itself, on this device only.</string>
+    <string name="cert_offer_choose">Choose file</string>
+    <string name="cert_link_title">Use this certificate?</string>
+    <string name="cert_link_text">A link offers the certificate for %1$s. Use it to connect to %2$s? Only say yes if you opened the link from your server\'s set-up page.</string>
+    <string name="cert_link_text_signed_out">A link offers the certificate for %1$s. Use it to connect to your server? Only say yes if you opened the link from your server\'s set-up page.</string>
+    <string name="cert_link_use">Use it</string>
+    <string name="cert_link_unreadable">That certificate link didn\'t work. Try opening it again from the set-up page.</string>
 </resources>

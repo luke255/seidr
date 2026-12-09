@@ -173,5 +173,24 @@
     <string name="settings_connection">Verbinding</string>
     <string name="settings_client_cert">Clientcertificaat</string>
     <string name="settings_client_cert_hint">Alleen nodig als je server erom vraagt. Installeer het eerst in de Android-instellingen en tik dan hier.</string>
-    <string name="settings_client_cert_remove">Verwijderen</string>
+    <string name="settings_client_cert_remove">Certificaat niet meer gebruiken</string>
+    <string name="settings_client_cert_hint_restricted">Alleen nodig als je server erom vraagt. Deze telefoon kan geen certificaten installeren, dus importeer het jouwe uit een bestand.</string>
+    <string name="settings_client_cert_import">Importeren uit bestand</string>
+    <string name="settings_client_cert_import_hint">Een .p12- of .pfx-bestand en het wachtwoord ervan. Seiðr houdt het certificaat voor zichzelf, alleen op dit apparaat.</string>
+    <string name="cert_password_title">Certificaatwachtwoord</string>
+    <string name="cert_password_message">Voer het wachtwoord voor %1$s in.</string>
+    <string name="cert_password">Wachtwoord</string>
+    <string name="cert_import">Importeren</string>
+    <string name="cert_imported">Het certificaat voor %1$s wordt gebruikt.</string>
+    <string name="cert_error_password">Dit wachtwoord opent dit bestand niet.</string>
+    <string name="cert_error_no_key">Dit bestand bevat een certificaat maar niet de privésleutel ervan. Exporteer het opnieuw, met de sleutel erbij.</string>
+    <string name="cert_error_unreadable">Seiðr kan dit niet lezen. Kies het .p12- of .pfx-bestand waarin je certificaat kwam.</string>
+    <string name="cert_offer_title">Je server vraagt om een certificaat</string>
+    <string name="cert_offer_text">Importeer het .p12- of .pfx-bestand dat je hebt gekregen, met het wachtwoord. Seiðr houdt het voor zichzelf, alleen op dit apparaat.</string>
+    <string name="cert_offer_choose">Bestand kiezen</string>
+    <string name="cert_link_title">Dit certificaat gebruiken?</string>
+    <string name="cert_link_text">Een link biedt het certificaat voor %1$s aan. Gebruiken om verbinding te maken met %2$s? Zeg alleen ja als je de link via de instellingenpagina van je server hebt geopend.</string>
+    <string name="cert_link_text_signed_out">Een link biedt het certificaat voor %1$s aan. Gebruiken om verbinding te maken met je server? Zeg alleen ja als je de link via de instellingenpagina van je server hebt geopend.</string>
+    <string name="cert_link_use">Gebruiken</string>
+    <string name="cert_link_unreadable">Deze certificaatlink werkte niet. Open hem opnieuw via de instellingenpagina.</string>
 </resources>

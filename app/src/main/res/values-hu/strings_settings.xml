@@ -173,5 +173,24 @@
     <string name="settings_connection">Kapcsolat</string>
     <string name="settings_client_cert">Ügyféltanúsítvány</string>
     <string name="settings_client_cert_hint">Csak akkor kell, ha a szervered kéri. Előbb telepítsd az Android beállításaiban, aztán koppints ide.</string>
-    <string name="settings_client_cert_remove">Eltávolítás</string>
+    <string name="settings_client_cert_remove">Tanúsítvány használatának leállítása</string>
+    <string name="settings_client_cert_hint_restricted">Csak akkor kell, ha a szerver kér egyet. Erre a telefonra nem lehet tanúsítványt telepíteni, ezért importáld a sajátodat fájlból.</string>
+    <string name="settings_client_cert_import">Importálás fájlból</string>
+    <string name="settings_client_cert_import_hint">Egy .p12- vagy .pfx-fájl és a jelszava. A Seiðr megtartja magának a tanúsítványt, csak ezen az eszközön.</string>
+    <string name="cert_password_title">A tanúsítvány jelszava</string>
+    <string name="cert_password_message">Add meg a(z) %1$s jelszavát.</string>
+    <string name="cert_password">Jelszó</string>
+    <string name="cert_import">Importálás</string>
+    <string name="cert_imported">A(z) %1$s tanúsítványa van használatban.</string>
+    <string name="cert_error_password">Ez a jelszó nem nyitja meg a fájlt.</string>
+    <string name="cert_error_no_key">A fájlban van tanúsítvány, de a privát kulcsa nincs benne. Exportáld újra a kulccsal együtt.</string>
+    <string name="cert_error_unreadable">A Seiðr nem tudja ezt beolvasni. Válaszd ki azt a .p12- vagy .pfx-fájlt, amelyben a tanúsítványod érkezett.</string>
+    <string name="cert_offer_title">A szervered tanúsítványt kér</string>
+    <string name="cert_offer_text">Importáld a kapott .p12- vagy .pfx-fájlt a jelszavával. A Seiðr megtartja magának, csak ezen az eszközön.</string>
+    <string name="cert_offer_choose">Fájl kiválasztása</string>
+    <string name="cert_link_title">Használod ezt a tanúsítványt?</string>
+    <string name="cert_link_text">Egy link felajánlja a(z) %1$s tanúsítványát. Használod a(z) %2$s eléréséhez? Csak akkor fogadd el, ha a linket a szervered beállítási oldaláról nyitottad meg.</string>
+    <string name="cert_link_text_signed_out">Egy link felajánlja a(z) %1$s tanúsítványát. Használod a szervered eléréséhez? Csak akkor fogadd el, ha a linket a szervered beállítási oldaláról nyitottad meg.</string>
+    <string name="cert_link_use">Használat</string>
+    <string name="cert_link_unreadable">A tanúsítványlink nem működött. Nyisd meg újra a beállítási oldalról.</string>
 </resources>

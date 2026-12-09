@@ -50,6 +50,8 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material.icons.outlined.VpnKey
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -95,6 +97,7 @@ import eu.bradshaw.seidr.ui.components.BackTopBar
 import eu.bradshaw.seidr.ui.components.CardDivider
 import eu.bradshaw.seidr.ui.components.CardGroup
 import eu.bradshaw.seidr.ui.components.CardItem
+import eu.bradshaw.seidr.ui.components.rememberCertImport
 import eu.bradshaw.seidr.ui.components.CardLabel
 import eu.bradshaw.seidr.ui.components.ToggleItem
 import eu.bradshaw.seidr.ui.components.Chevron
@@ -352,19 +355,31 @@ private fun AccountCard(onSignOut: () -> Unit) {
     }
 }
 
-/** A client certificate from Android's KeyChain, for servers behind a proxy that asks for one (`ClientCert`). */
+/**
+ * A client certificate for servers behind a proxy that asks for one (`ClientCert`):
+ * from Android's KeyChain, or imported from a file where installing one is blocked.
+ * Remove is its own row, so no button sits inside a clickable one (TV focus).
+ */
 @Composable
 private fun ClientCertSection() {
-    val cert = LocalActions.current.graph.clientCert
+    val graph = LocalActions.current.graph
+    val cert = graph.clientCert
     val activity = androidx.activity.compose.LocalActivity.current ?: return
-    val alias by cert.alias.collectAsStateWithLifecycle()
+    val label by cert.label.collectAsStateWithLifecycle()
+    val import = rememberCertImport(graph)
+    val restricted = remember { cert.restricted }
     CardLabel(stringResource(R.string.settings_connection))
     CardGroup {
+        // Where Android won't install certificates, the KeyChain picker has nothing: import instead.
         CardItem(
             Icons.Outlined.VpnKey, stringResource(R.string.settings_client_cert),
-            alias ?: stringResource(R.string.settings_client_cert_hint),
-            trailing = alias?.let { { TextButton(onClick = cert::clear) { Text(stringResource(R.string.settings_client_cert_remove)) } } },
-        ) { cert.choose(activity) }
+            label ?: stringResource(if (restricted) R.string.settings_client_cert_hint_restricted else R.string.settings_client_cert_hint),
+        ) { if (restricted) import() else cert.choose(activity) }
+        CardItem(Icons.Outlined.FileOpen, stringResource(R.string.settings_client_cert_import),
+            stringResource(R.string.settings_client_cert_import_hint)) { import() }
+        if (label != null) {
+            CardItem(Icons.Outlined.Delete, stringResource(R.string.settings_client_cert_remove), null) { cert.clear() }
+        }
     }
 }
 

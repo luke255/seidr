@@ -173,5 +173,24 @@
     <string name="settings_connection">接続</string>
     <string name="settings_client_cert">クライアント証明書</string>
     <string name="settings_client_cert_hint">サーバーが求める場合にのみ必要です。先に Android の設定でインストールしてから、ここをタップしてください。</string>
-    <string name="settings_client_cert_remove">削除</string>
+    <string name="settings_client_cert_remove">証明書の使用をやめる</string>
+    <string name="settings_client_cert_hint_restricted">サーバーが求める場合にのみ必要です。このスマートフォンには証明書をインストールできないため、ファイルからインポートしてください。</string>
+    <string name="settings_client_cert_import">ファイルからインポート</string>
+    <string name="settings_client_cert_import_hint">.p12 または .pfx ファイルとそのパスワード。証明書は Seiðr だけが、このデバイス上でのみ保持します。</string>
+    <string name="cert_password_title">証明書のパスワード</string>
+    <string name="cert_password_message">%1$s のパスワードを入力してください。</string>
+    <string name="cert_password">パスワード</string>
+    <string name="cert_import">インポート</string>
+    <string name="cert_imported">%1$s の証明書を使用しています。</string>
+    <string name="cert_error_password">このパスワードではファイルを開けません。</string>
+    <string name="cert_error_no_key">このファイルには証明書がありますが、秘密鍵が含まれていません。鍵を含めてもう一度エクスポートしてください。</string>
+    <string name="cert_error_unreadable">Seiðr はこれを読み取れません。証明書が入っていた .p12 または .pfx ファイルを選んでください。</string>
+    <string name="cert_offer_title">サーバーが証明書を求めています</string>
+    <string name="cert_offer_text">受け取った .p12 または .pfx ファイルを、パスワードと一緒にインポートしてください。Seiðr だけが、このデバイス上でのみ保持します。</string>
+    <string name="cert_offer_choose">ファイルを選択</string>
+    <string name="cert_link_title">この証明書を使いますか？</string>
+    <string name="cert_link_text">リンクが %1$s の証明書を提供しています。%2$s への接続に使いますか？サーバーのセットアップページからリンクを開いた場合のみ許可してください。</string>
+    <string name="cert_link_text_signed_out">リンクが %1$s の証明書を提供しています。サーバーへの接続に使いますか？サーバーのセットアップページからリンクを開いた場合のみ許可してください。</string>
+    <string name="cert_link_use">使用する</string>
+    <string name="cert_link_unreadable">証明書のリンクが機能しませんでした。セットアップページからもう一度開いてください。</string>
 </resources>

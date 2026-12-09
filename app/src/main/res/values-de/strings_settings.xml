@@ -173,5 +173,24 @@
     <string name="settings_connection">Verbindung</string>
     <string name="settings_client_cert">Client-Zertifikat</string>
     <string name="settings_client_cert_hint">Nur nötig, wenn dein Server eins verlangt. Installiere es zuerst in den Android-Einstellungen und tippe dann hier.</string>
-    <string name="settings_client_cert_remove">Entfernen</string>
+    <string name="settings_client_cert_remove">Zertifikat nicht mehr verwenden</string>
+    <string name="settings_client_cert_hint_restricted">Nur nötig, wenn dein Server eins verlangt. Dieses Telefon kann keine Zertifikate installieren, also importiere deins aus einer Datei.</string>
+    <string name="settings_client_cert_import">Aus Datei importieren</string>
+    <string name="settings_client_cert_import_hint">Eine .p12- oder .pfx-Datei mit ihrem Passwort. Seiðr behält das Zertifikat für sich, nur auf diesem Gerät.</string>
+    <string name="cert_password_title">Zertifikatspasswort</string>
+    <string name="cert_password_message">Gib das Passwort für %1$s ein.</string>
+    <string name="cert_password">Passwort</string>
+    <string name="cert_import">Importieren</string>
+    <string name="cert_imported">Das Zertifikat für %1$s wird verwendet.</string>
+    <string name="cert_error_password">Mit diesem Passwort lässt sich die Datei nicht öffnen.</string>
+    <string name="cert_error_no_key">Diese Datei enthält ein Zertifikat, aber nicht seinen privaten Schlüssel. Exportiere sie noch einmal mit dem Schlüssel.</string>
+    <string name="cert_error_unreadable">Seiðr kann das nicht lesen. Wähle die .p12- oder .pfx-Datei, in der dein Zertifikat kam.</string>
+    <string name="cert_offer_title">Dein Server verlangt ein Zertifikat</string>
+    <string name="cert_offer_text">Importiere die .p12- oder .pfx-Datei, die du bekommen hast, mit ihrem Passwort. Seiðr behält sie für sich, nur auf diesem Gerät.</string>
+    <string name="cert_offer_choose">Datei auswählen</string>
+    <string name="cert_link_title">Dieses Zertifikat verwenden?</string>
+    <string name="cert_link_text">Ein Link bietet das Zertifikat für %1$s an. Damit mit %2$s verbinden? Sag nur Ja, wenn du den Link auf der Einrichtungsseite deines Servers geöffnet hast.</string>
+    <string name="cert_link_text_signed_out">Ein Link bietet das Zertifikat für %1$s an. Damit mit deinem Server verbinden? Sag nur Ja, wenn du den Link auf der Einrichtungsseite deines Servers geöffnet hast.</string>
+    <string name="cert_link_use">Verwenden</string>
+    <string name="cert_link_unreadable">Dieser Zertifikatslink hat nicht funktioniert. Öffne ihn noch einmal auf der Einrichtungsseite.</string>
 </resources>

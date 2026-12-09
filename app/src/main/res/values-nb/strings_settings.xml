@@ -173,5 +173,24 @@
     <string name="settings_connection">Tilkobling</string>
     <string name="settings_client_cert">Klientsertifikat</string>
     <string name="settings_client_cert_hint">Trengs bare hvis serveren ber om et. Installer det først i Android-innstillingene, og trykk så her.</string>
-    <string name="settings_client_cert_remove">Fjern</string>
+    <string name="settings_client_cert_remove">Slutt å bruke sertifikatet</string>
+    <string name="settings_client_cert_hint_restricted">Bare nødvendig hvis serveren din ber om et. Denne telefonen kan ikke installere sertifikater, så importer ditt fra en fil.</string>
+    <string name="settings_client_cert_import">Importer fra en fil</string>
+    <string name="settings_client_cert_import_hint">En .p12- eller .pfx-fil og passordet til den. Seiðr holder sertifikatet for seg selv, bare på denne enheten.</string>
+    <string name="cert_password_title">Passord for sertifikatet</string>
+    <string name="cert_password_message">Skriv inn passordet for %1$s.</string>
+    <string name="cert_password">Passord</string>
+    <string name="cert_import">Importer</string>
+    <string name="cert_imported">Bruker sertifikatet for %1$s.</string>
+    <string name="cert_error_password">Det passordet åpner ikke filen.</string>
+    <string name="cert_error_no_key">Filen har et sertifikat, men ikke den private nøkkelen. Eksporter den på nytt med nøkkelen.</string>
+    <string name="cert_error_unreadable">Seiðr kan ikke lese det. Velg .p12- eller .pfx-filen sertifikatet ditt kom i.</string>
+    <string name="cert_offer_title">Serveren din ber om et sertifikat</string>
+    <string name="cert_offer_text">Importer .p12- eller .pfx-filen du har fått, med passordet. Seiðr holder den for seg selv, bare på denne enheten.</string>
+    <string name="cert_offer_choose">Velg fil</string>
+    <string name="cert_link_title">Bruke dette sertifikatet?</string>
+    <string name="cert_link_text">En lenke tilbyr sertifikatet for %1$s. Bruke det til å koble til %2$s? Si bare ja hvis du åpnet lenken fra oppsettsiden til serveren din.</string>
+    <string name="cert_link_text_signed_out">En lenke tilbyr sertifikatet for %1$s. Bruke det til å koble til serveren din? Si bare ja hvis du åpnet lenken fra oppsettsiden til serveren din.</string>
+    <string name="cert_link_use">Bruk det</string>
+    <string name="cert_link_unreadable">Sertifikatlenken virket ikke. Åpne den på nytt fra oppsettsiden.</string>
 </resources>

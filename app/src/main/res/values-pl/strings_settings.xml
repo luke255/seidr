@@ -173,5 +173,24 @@
     <string name="settings_connection">Połączenie</string>
     <string name="settings_client_cert">Certyfikat klienta</string>
     <string name="settings_client_cert_hint">Potrzebny tylko wtedy, gdy serwer go wymaga. Najpierw zainstaluj go w ustawieniach Androida, potem dotknij tutaj.</string>
-    <string name="settings_client_cert_remove">Usuń</string>
+    <string name="settings_client_cert_remove">Przestań używać certyfikatu</string>
+    <string name="settings_client_cert_hint_restricted">Potrzebny tylko wtedy, gdy serwer o niego prosi. Ten telefon nie może instalować certyfikatów, więc zaimportuj swój z pliku.</string>
+    <string name="settings_client_cert_import">Importuj z pliku</string>
+    <string name="settings_client_cert_import_hint">Plik .p12 lub .pfx i jego hasło. Seiðr zatrzymuje certyfikat dla siebie, tylko na tym urządzeniu.</string>
+    <string name="cert_password_title">Hasło certyfikatu</string>
+    <string name="cert_password_message">Wpisz hasło do %1$s.</string>
+    <string name="cert_password">Hasło</string>
+    <string name="cert_import">Importuj</string>
+    <string name="cert_imported">Używany jest certyfikat dla %1$s.</string>
+    <string name="cert_error_password">To hasło nie otwiera tego pliku.</string>
+    <string name="cert_error_no_key">Ten plik zawiera certyfikat, ale nie jego klucz prywatny. Wyeksportuj go ponownie razem z kluczem.</string>
+    <string name="cert_error_unreadable">Seiðr nie może tego odczytać. Wybierz plik .p12 lub .pfx, w którym przyszedł twój certyfikat.</string>
+    <string name="cert_offer_title">Twój serwer prosi o certyfikat</string>
+    <string name="cert_offer_text">Zaimportuj otrzymany plik .p12 lub .pfx razem z hasłem. Seiðr zatrzymuje go dla siebie, tylko na tym urządzeniu.</string>
+    <string name="cert_offer_choose">Wybierz plik</string>
+    <string name="cert_link_title">Użyć tego certyfikatu?</string>
+    <string name="cert_link_text">Link oferuje certyfikat dla %1$s. Użyć go do połączenia z %2$s? Zgódź się tylko wtedy, gdy link otwarto ze strony konfiguracji twojego serwera.</string>
+    <string name="cert_link_text_signed_out">Link oferuje certyfikat dla %1$s. Użyć go do połączenia z twoim serwerem? Zgódź się tylko wtedy, gdy link otwarto ze strony konfiguracji twojego serwera.</string>
+    <string name="cert_link_use">Użyj</string>
+    <string name="cert_link_unreadable">Link do certyfikatu nie zadziałał. Otwórz go ponownie ze strony konfiguracji.</string>
 </resources>

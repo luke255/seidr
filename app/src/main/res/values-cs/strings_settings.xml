@@ -173,5 +173,24 @@
     <string name="settings_connection">Připojení</string>
     <string name="settings_client_cert">Klientský certifikát</string>
     <string name="settings_client_cert_hint">Potřeba jen tehdy, když ho server vyžaduje. Nejdřív ho nainstaluj v nastavení Androidu, pak klepni sem.</string>
-    <string name="settings_client_cert_remove">Odebrat</string>
+    <string name="settings_client_cert_remove">Přestat používat certifikát</string>
+    <string name="settings_client_cert_hint_restricted">Potřeba jen tehdy, když o něj server žádá. Tento telefon nemůže instalovat certifikáty, takže svůj importujte ze souboru.</string>
+    <string name="settings_client_cert_import">Importovat ze souboru</string>
+    <string name="settings_client_cert_import_hint">Soubor .p12 nebo .pfx a jeho heslo. Seiðr si certifikát nechá pro sebe, jen na tomto zařízení.</string>
+    <string name="cert_password_title">Heslo certifikátu</string>
+    <string name="cert_password_message">Zadejte heslo k %1$s.</string>
+    <string name="cert_password">Heslo</string>
+    <string name="cert_import">Importovat</string>
+    <string name="cert_imported">Používá se certifikát pro %1$s.</string>
+    <string name="cert_error_password">Toto heslo soubor neotevře.</string>
+    <string name="cert_error_no_key">Soubor obsahuje certifikát, ale ne jeho soukromý klíč. Exportujte ho znovu i s klíčem.</string>
+    <string name="cert_error_unreadable">Seiðr to nedokáže přečíst. Vyberte soubor .p12 nebo .pfx, ve kterém váš certifikát přišel.</string>
+    <string name="cert_offer_title">Váš server žádá o certifikát</string>
+    <string name="cert_offer_text">Importujte soubor .p12 nebo .pfx, který jste dostali, i s heslem. Seiðr si ho nechá pro sebe, jen na tomto zařízení.</string>
+    <string name="cert_offer_choose">Vybrat soubor</string>
+    <string name="cert_link_title">Použít tento certifikát?</string>
+    <string name="cert_link_text">Odkaz nabízí certifikát pro %1$s. Použít ho k připojení k %2$s? Souhlaste jen tehdy, pokud jste odkaz otevřeli ze stránky nastavení svého serveru.</string>
+    <string name="cert_link_text_signed_out">Odkaz nabízí certifikát pro %1$s. Použít ho k připojení k vašemu serveru? Souhlaste jen tehdy, pokud jste odkaz otevřeli ze stránky nastavení svého serveru.</string>
+    <string name="cert_link_use">Použít</string>
+    <string name="cert_link_unreadable">Odkaz na certifikát nefungoval. Otevřete ho znovu ze stránky nastavení.</string>
 </resources>

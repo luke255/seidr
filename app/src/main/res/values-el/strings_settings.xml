@@ -173,5 +173,24 @@
     <string name="settings_connection">Σύνδεση</string>
     <string name="settings_client_cert">Πιστοποιητικό πελάτη</string>
     <string name="settings_client_cert_hint">Χρειάζεται μόνο αν το ζητά ο διακομιστής σου. Εγκατάστησέ το πρώτα στις ρυθμίσεις του Android και μετά πάτησε εδώ.</string>
-    <string name="settings_client_cert_remove">Αφαίρεση</string>
+    <string name="settings_client_cert_remove">Διακοπή χρήσης του πιστοποιητικού</string>
+    <string name="settings_client_cert_hint_restricted">Χρειάζεται μόνο αν το ζητά ο διακομιστής σου. Αυτό το τηλέφωνο δεν μπορεί να εγκαταστήσει πιστοποιητικά, οπότε εισήγαγε το δικό σου από αρχείο.</string>
+    <string name="settings_client_cert_import">Εισαγωγή από αρχείο</string>
+    <string name="settings_client_cert_import_hint">Ένα αρχείο .p12 ή .pfx και ο κωδικός του. Το Seiðr κρατά το πιστοποιητικό για τον εαυτό του, μόνο σε αυτή τη συσκευή.</string>
+    <string name="cert_password_title">Κωδικός πιστοποιητικού</string>
+    <string name="cert_password_message">Πληκτρολόγησε τον κωδικό για το %1$s.</string>
+    <string name="cert_password">Κωδικός</string>
+    <string name="cert_import">Εισαγωγή</string>
+    <string name="cert_imported">Χρησιμοποιείται το πιστοποιητικό για %1$s.</string>
+    <string name="cert_error_password">Αυτός ο κωδικός δεν ανοίγει το αρχείο.</string>
+    <string name="cert_error_no_key">Το αρχείο έχει πιστοποιητικό αλλά όχι το ιδιωτικό του κλειδί. Κάνε ξανά εξαγωγή μαζί με το κλειδί.</string>
+    <string name="cert_error_unreadable">Το Seiðr δεν μπορεί να το διαβάσει. Διάλεξε το αρχείο .p12 ή .pfx με το οποίο ήρθε το πιστοποιητικό σου.</string>
+    <string name="cert_offer_title">Ο διακομιστής σου ζητά πιστοποιητικό</string>
+    <string name="cert_offer_text">Εισήγαγε το αρχείο .p12 ή .pfx που σου έδωσαν, με τον κωδικό του. Το Seiðr το κρατά για τον εαυτό του, μόνο σε αυτή τη συσκευή.</string>
+    <string name="cert_offer_choose">Επιλογή αρχείου</string>
+    <string name="cert_link_title">Χρήση αυτού του πιστοποιητικού;</string>
+    <string name="cert_link_text">Ένας σύνδεσμος προσφέρει το πιστοποιητικό για %1$s. Να χρησιμοποιηθεί για σύνδεση στο %2$s; Αποδέξου μόνο αν άνοιξες τον σύνδεσμο από τη σελίδα ρύθμισης του διακομιστή σου.</string>
+    <string name="cert_link_text_signed_out">Ένας σύνδεσμος προσφέρει το πιστοποιητικό για %1$s. Να χρησιμοποιηθεί για σύνδεση στον διακομιστή σου; Αποδέξου μόνο αν άνοιξες τον σύνδεσμο από τη σελίδα ρύθμισης του διακομιστή σου.</string>
+    <string name="cert_link_use">Χρήση</string>
+    <string name="cert_link_unreadable">Ο σύνδεσμος πιστοποιητικού δεν λειτούργησε. Άνοιξέ τον ξανά από τη σελίδα ρύθμισης.</string>
 </resources>
