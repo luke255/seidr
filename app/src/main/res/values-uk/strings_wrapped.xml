@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Улюблені виконавці</string>
     <string name="wrapped_top_songs">Улюблені пісні</string>
     <string name="wrapped_top_genre">Улюблений жанр</string>
-    <string name="wrapped_share_failed">Не вдалося поділитися зображенням</string>
+    <string name="common_share_failed">Не вдалося поділитися зображенням</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s хвилина</item>
         <item quantity="few">%1$s хвилини</item>

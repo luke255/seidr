@@ -105,6 +105,7 @@ import eu.bradshaw.seidr.data.WrappedTop
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.LocalIsTv
+import eu.bradshaw.seidr.ui.components.sharePicture
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.isSelect
@@ -219,13 +220,13 @@ fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, ba
     val arts = rememberArts(stats, show.playlist)
     val card = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
-    val shareFailed = stringResource(R.string.wrapped_share_failed)
+    val shareFailed = stringResource(R.string.common_share_failed)
     val share = {
         if (!sharing) {
             sharing = true
             actions.launch {
                 try {
-                    shareCard(context, card, show.wrapped.year)
+                    sharePicture(context, card, "Wrapped-${show.wrapped.year}")
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     actions.toast(shareFailed)
@@ -638,7 +639,7 @@ private fun Summary(
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                 Icon(Icons.Outlined.Share, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.log_share), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.common_share), fontWeight = FontWeight.Bold)
             }
             Button(onClose, button.focusRequester(doneFocus).focusRing(CircleShape, WrappedColours.Cream),
                 colors = ButtonDefaults.buttonColors(WrappedColours.Cream.copy(alpha = 0.2f), WrappedColours.Cream)) {

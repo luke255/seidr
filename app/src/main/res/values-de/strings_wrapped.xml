@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Top-Künstler</string>
     <string name="wrapped_top_songs">Top-Songs</string>
     <string name="wrapped_top_genre">Top-Genre</string>
-    <string name="wrapped_share_failed">Das Bild konnte nicht geteilt werden</string>
+    <string name="common_share_failed">Das Bild konnte nicht geteilt werden</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s Minute</item>
         <item quantity="other">%1$s Minuten</item>

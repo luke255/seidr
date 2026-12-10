@@ -31,6 +31,8 @@ class AppActions(
 
     /** Songs waiting for the "Add to playlist" picker, or null when it's closed. */
     var addToPlaylist by mutableStateOf<List<Song>?>(null)
+    /** The song whose card is up to share (the song menu's Share), or null. */
+    var shareSong by mutableStateOf<Song?>(null)
     /** An add waiting on "Already added": the song is in that playlist already. */
     var alreadyAdded by mutableStateOf<PendingAdd?>(null)
     var nowPlayingOpen by mutableStateOf(false)

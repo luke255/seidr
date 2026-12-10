@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">For en feilrapport, uten pålogging og adresser</string>
     <string name="log_title">Del en logg</string>
     <string name="log_intro">Seiðrs nylige logg, til å legge ved en feilrapport. Serveradresser, brukernavn, passord og enhetsnavn er fjernet. Les gjennom den før du deler den.</string>
-    <string name="log_share">Del</string>
+    <string name="common_share">Del</string>
     <string name="log_copy">Kopier</string>
     <string name="log_copied">Logg kopiert</string>
     <string name="log_no_app">Ingen app på denne enheten kan dele den. Prøv Kopier i stedet.</string>

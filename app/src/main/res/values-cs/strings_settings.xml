@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Pro hlášení chyby, bez přihlašovacích údajů a adres</string>
     <string name="log_title">Sdílet protokol</string>
     <string name="log_intro">Nedávný protokol Seiðru, k přiložení k hlášení chyby. Adresy serveru, uživatelská jména, hesla a názvy zařízení byly odstraněny. Než ho nasdílíš, projdi si ho.</string>
-    <string name="log_share">Sdílet</string>
+    <string name="common_share">Sdílet</string>
     <string name="log_copy">Kopírovat</string>
     <string name="log_copied">Protokol zkopírován</string>
     <string name="log_no_app">Žádná aplikace v tomto zařízení ho neumí sdílet. Zkus Kopírovat.</string>

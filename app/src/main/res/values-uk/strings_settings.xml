@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Для звіту про помилку, без даних входу та адрес</string>
     <string name="log_title">Поділитися журналом</string>
     <string name="log_intro">Нещодавній журнал Seiðr, щоб додати до звіту про помилку. Адреси сервера, імена користувачів, паролі та назви пристроїв вилучено. Перегляньте його, перш ніж ділитися.</string>
-    <string name="log_share">Поділитися</string>
+    <string name="common_share">Поділитися</string>
     <string name="log_copy">Копіювати</string>
     <string name="log_copied">Журнал скопійовано</string>
     <string name="log_no_app">Жоден застосунок на цьому пристрої не може ним поділитися. Спробуйте «Копіювати».</string>

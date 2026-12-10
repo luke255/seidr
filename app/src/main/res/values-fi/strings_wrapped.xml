@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Suosituimmat artistit</string>
     <string name="wrapped_top_songs">Suosituimmat kappaleet</string>
     <string name="wrapped_top_genre">Suosituin tyylilaji</string>
-    <string name="wrapped_share_failed">Kuvan jakaminen ei onnistunut</string>
+    <string name="common_share_failed">Kuvan jakaminen ei onnistunut</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minuutti</item>
         <item quantity="other">%1$s minuuttia</item>

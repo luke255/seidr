@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Ulubieni wykonawcy</string>
     <string name="wrapped_top_songs">Ulubione utwory</string>
     <string name="wrapped_top_genre">Ulubiony gatunek</string>
-    <string name="wrapped_share_failed">Nie udało się udostępnić obrazu</string>
+    <string name="common_share_failed">Nie udało się udostępnić obrazu</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minuta</item>
         <item quantity="few">%1$s minuty</item>

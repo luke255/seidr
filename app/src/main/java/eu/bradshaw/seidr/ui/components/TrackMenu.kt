@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,17 +47,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.Route
 
 /** [keepOpen]: the action changes what the menu shows rather than finishing with it. */
 data class MenuAction(val label: String, val icon: ImageVector, val keepOpen: Boolean = false, val onClick: () -> Unit)
 
-/** The track overflow menu: add to playlist, queue, go to album/artist, like. */
+/** The track overflow menu: add to playlist, queue, go to album/artist, share, like. */
 @Composable
 fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<MenuAction> = emptyList()) {
     val actions = LocalActions.current
     val starred by actions.graph.browse.starredSongs.collectAsStateWithLifecycle()
     val liked = song.id in starred
+    val isTv = LocalIsTv.current
     val badOn by actions.graph.bad.enabled.collectAsStateWithLifecycle()
     var reporting by remember(expanded) { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, modifier = Modifier.ignoreHeldSelect()) {
@@ -76,6 +79,8 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
             add(item(stringResource(R.string.menu_add_to_queue), Icons.AutoMirrored.Filled.QueueMusic) { actions.queue(listOf(song)) })
             song.albumId?.let { id -> add(item(stringResource(R.string.menu_go_to_album), Icons.Filled.Album) { actions.open(Route.Album(id)) }) }
             song.artistId?.let { id -> add(item(stringResource(R.string.menu_go_to_artist), Icons.Filled.Person) { actions.open(Route.Artist(id)) }) }
+            // TV has no share sheet worth the name.
+            if (!isTv) add(item(stringResource(R.string.common_share), Icons.Outlined.Share) { actions.shareSong = song })
             addAll(extra)
             if (badOn && !readOnly) add(MenuAction(stringResource(R.string.menu_report_a_problem), Icons.Outlined.Flag, keepOpen = true) { reporting = true })
         }

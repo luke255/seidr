@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Do zgłoszenia błędu, bez danych logowania i adresów</string>
     <string name="log_title">Udostępnij dziennik</string>
     <string name="log_intro">Ostatni dziennik Seiðr do dołączenia do zgłoszenia błędu. Adresy serwera, nazwy użytkowników, hasła i nazwy urządzeń zostały usunięte. Przeczytaj go przed udostępnieniem.</string>
-    <string name="log_share">Udostępnij</string>
+    <string name="common_share">Udostępnij</string>
     <string name="log_copy">Kopiuj</string>
     <string name="log_copied">Skopiowano dziennik</string>
     <string name="log_no_app">Żadna aplikacja na tym urządzeniu nie może go udostępnić. Spróbuj Kopiuj.</string>

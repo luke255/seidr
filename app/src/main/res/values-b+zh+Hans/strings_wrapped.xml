@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">热门艺人</string>
     <string name="wrapped_top_songs">热门歌曲</string>
     <string name="wrapped_top_genre">热门流派</string>
-    <string name="wrapped_share_failed">无法分享图片</string>
+    <string name="common_share_failed">无法分享图片</string>
     <plurals name="wrapped_minutes">
         <item quantity="other">%1$s 分钟</item>
     </plurals>

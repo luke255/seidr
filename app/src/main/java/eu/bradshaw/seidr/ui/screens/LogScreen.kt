@@ -87,7 +87,7 @@ fun LogScreen() {
             ) {
                 Icon(Icons.Outlined.Share, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.log_share))
+                Text(stringResource(R.string.common_share))
             }
             OutlinedButton(
                 enabled = log != null,

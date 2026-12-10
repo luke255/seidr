@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Κορυφαίοι καλλιτέχνες</string>
     <string name="wrapped_top_songs">Κορυφαία τραγούδια</string>
     <string name="wrapped_top_genre">Κορυφαίο είδος</string>
-    <string name="wrapped_share_failed">Δεν ήταν δυνατή η κοινοποίηση της εικόνας</string>
+    <string name="common_share_failed">Δεν ήταν δυνατή η κοινοποίηση της εικόνας</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s λεπτό</item>
         <item quantity="other">%1$s λεπτά</item>

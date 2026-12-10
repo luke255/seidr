@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">최고 아티스트</string>
     <string name="wrapped_top_songs">최고 곡</string>
     <string name="wrapped_top_genre">최고 장르</string>
-    <string name="wrapped_share_failed">이미지를 공유할 수 없어요</string>
+    <string name="common_share_failed">이미지를 공유할 수 없어요</string>
     <plurals name="wrapped_minutes">
         <item quantity="other">%1$s분</item>
     </plurals>

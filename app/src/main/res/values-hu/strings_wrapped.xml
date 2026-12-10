@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Kedvenc előadók</string>
     <string name="wrapped_top_songs">Kedvenc dalok</string>
     <string name="wrapped_top_genre">Kedvenc műfaj</string>
-    <string name="wrapped_share_failed">Nem sikerült megosztani a képet</string>
+    <string name="common_share_failed">Nem sikerült megosztani a képet</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s perc</item>
         <item quantity="other">%1$s perc</item>

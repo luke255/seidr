@@ -21,7 +21,7 @@
     <string name="wrapped_top_artists">Top artists</string>
     <string name="wrapped_top_songs">Top songs</string>
     <string name="wrapped_top_genre">Top genre</string>
-    <string name="wrapped_share_failed">Couldn\'t share the picture</string>
+    <string name="common_share_failed">Couldn\'t share the picture</string>
     <!-- %1$s is the number, already written out with its separators -->
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minute</item>

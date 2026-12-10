@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Öne çıkan sanatçılar</string>
     <string name="wrapped_top_songs">Öne çıkan şarkılar</string>
     <string name="wrapped_top_genre">Öne çıkan tür</string>
-    <string name="wrapped_share_failed">Resim paylaşılamadı</string>
+    <string name="common_share_failed">Resim paylaşılamadı</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s dakika</item>
         <item quantity="other">%1$s dakika</item>

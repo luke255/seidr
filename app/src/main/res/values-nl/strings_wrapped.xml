@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Topartiesten</string>
     <string name="wrapped_top_songs">Topnummers</string>
     <string name="wrapped_top_genre">Topgenre</string>
-    <string name="wrapped_share_failed">Kan de afbeelding niet delen</string>
+    <string name="common_share_failed">Kan de afbeelding niet delen</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minuut</item>
         <item quantity="other">%1$s minuten</item>

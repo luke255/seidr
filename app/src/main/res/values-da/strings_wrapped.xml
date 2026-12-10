@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Topkunstnere</string>
     <string name="wrapped_top_songs">Topsange</string>
     <string name="wrapped_top_genre">Topgenre</string>
-    <string name="wrapped_share_failed">Billedet kunne ikke deles</string>
+    <string name="common_share_failed">Billedet kunne ikke deles</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minut</item>
         <item quantity="other">%1$s minutter</item>

@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Hibajelentéshez, bejelentkezési adatok és címek nélkül</string>
     <string name="log_title">Napló megosztása</string>
     <string name="log_intro">A Seiðr friss naplója, hibajelentéshez csatolva. A szerverek címeit, a felhasználóneveket, a jelszavakat és az eszközök nevét eltávolítottuk. Megosztás előtt olvasd át.</string>
-    <string name="log_share">Megosztás</string>
+    <string name="common_share">Megosztás</string>
     <string name="log_copy">Másolás</string>
     <string name="log_copied">Napló másolva</string>
     <string name="log_no_app">Ezen az eszközön egyetlen alkalmazás sem tudja megosztani. Próbáld a Másolást.</string>

@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">トップアーティスト</string>
     <string name="wrapped_top_songs">トップソング</string>
     <string name="wrapped_top_genre">トップジャンル</string>
-    <string name="wrapped_share_failed">画像を共有できませんでした</string>
+    <string name="common_share_failed">画像を共有できませんでした</string>
     <plurals name="wrapped_minutes">
         <item quantity="other">%1$s分</item>
     </plurals>

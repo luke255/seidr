@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Nejoblíbenější interpreti</string>
     <string name="wrapped_top_songs">Nejoblíbenější skladby</string>
     <string name="wrapped_top_genre">Nejoblíbenější žánr</string>
-    <string name="wrapped_share_failed">Obrázek se nepodařilo sdílet</string>
+    <string name="common_share_failed">Obrázek se nepodařilo sdílet</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minuta</item>
         <item quantity="few">%1$s minuty</item>

@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Voor een foutmelding, zonder inloggegevens en adressen</string>
     <string name="log_title">Logboek delen</string>
     <string name="log_intro">Het recente logboek van Seiðr, om bij een foutmelding te voegen. Serveradressen, gebruikersnamen, wachtwoorden en apparaatnamen zijn eruit gehaald. Lees het door voordat je het deelt.</string>
-    <string name="log_share">Delen</string>
+    <string name="common_share">Delen</string>
     <string name="log_copy">Kopiëren</string>
     <string name="log_copied">Logboek gekopieerd</string>
     <string name="log_no_app">Geen app op dit apparaat kan het delen. Probeer Kopiëren.</string>

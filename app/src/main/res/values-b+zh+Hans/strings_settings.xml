@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">用于报告问题，已去除登录信息和地址</string>
     <string name="log_title">分享日志</string>
     <string name="log_intro">Seiðr 的近期日志，可附在问题报告中。服务器地址、用户名、密码和设备名称已被去除。分享前请先通读一遍。</string>
-    <string name="log_share">分享</string>
+    <string name="common_share">分享</string>
     <string name="log_copy">复制</string>
     <string name="log_copied">日志已复制</string>
     <string name="log_no_app">此设备上没有可以分享它的应用。请改用“复制”。</string>

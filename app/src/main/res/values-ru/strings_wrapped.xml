@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Любимые исполнители</string>
     <string name="wrapped_top_songs">Любимые треки</string>
     <string name="wrapped_top_genre">Любимый жанр</string>
-    <string name="wrapped_share_failed">Не удалось поделиться картинкой</string>
+    <string name="common_share_failed">Не удалось поделиться картинкой</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s минута</item>
         <item quantity="few">%1$s минуты</item>

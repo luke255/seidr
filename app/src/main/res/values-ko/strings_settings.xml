@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">버그 신고용, 로그인 정보와 주소는 제거됩니다</string>
     <string name="log_title">로그 공유</string>
     <string name="log_intro">버그 신고에 첨부할 Seiðr의 최근 로그입니다. 서버 주소, 사용자 이름, 비밀번호, 기기 이름은 제거되었습니다. 공유하기 전에 한번 읽어 보세요.</string>
-    <string name="log_share">공유</string>
+    <string name="common_share">공유</string>
     <string name="log_copy">복사</string>
     <string name="log_copied">로그를 복사했습니다</string>
     <string name="log_no_app">이 기기에는 공유할 수 있는 앱이 없습니다. 대신 복사를 사용해 보세요.</string>

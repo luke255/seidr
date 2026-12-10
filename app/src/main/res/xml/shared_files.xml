@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the shared log and Wrapped! picture: FileProvider can hand out nothing else. -->
+<!-- Only the shared log and shared pictures (Wrapped!, a song's card): FileProvider can hand out nothing else. -->
 <paths>
     <cache-path name="logs" path="logs/" />
-    <cache-path name="wrapped" path="wrapped/" />
+    <cache-path name="pictures" path="pictures/" />
 </paths>

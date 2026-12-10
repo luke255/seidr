@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Pentru raportarea unei erori, fără date de conectare și adrese</string>
     <string name="log_title">Partajează un jurnal</string>
     <string name="log_intro">Jurnalul recent al Seiðr, de atașat la un raport de eroare. Adresele serverului, numele de utilizator, parolele și numele dispozitivelor au fost eliminate. Citește-l înainte să-l partajezi.</string>
-    <string name="log_share">Partajează</string>
+    <string name="common_share">Partajează</string>
     <string name="log_copy">Copiază</string>
     <string name="log_copied">Jurnal copiat</string>
     <string name="log_no_app">Nicio aplicație de pe acest dispozitiv nu îl poate partaja. Încearcă Copiază.</string>

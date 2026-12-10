@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Artistes préférés</string>
     <string name="wrapped_top_songs">Titres préférés</string>
     <string name="wrapped_top_genre">Genre préféré</string>
-    <string name="wrapped_share_failed">Impossible de partager l\'image</string>
+    <string name="common_share_failed">Impossible de partager l\'image</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minute</item>
         <item quantity="many">%1$s de minutes</item>

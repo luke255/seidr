@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Hata bildirimi için, giriş bilgileri ve adresler çıkarılmış olarak</string>
     <string name="log_title">Günlük paylaş</string>
     <string name="log_intro">Hata bildirimine eklemek için Seiðr\'ın son günlüğü. Sunucu adresleri, kullanıcı adları, parolalar ve cihaz adları çıkarıldı. Paylaşmadan önce göz gezdir.</string>
-    <string name="log_share">Paylaş</string>
+    <string name="common_share">Paylaş</string>
     <string name="log_copy">Kopyala</string>
     <string name="log_copied">Günlük kopyalandı</string>
     <string name="log_no_app">Bu cihazdaki hiçbir uygulama bunu paylaşamıyor. Bunun yerine Kopyala\'yı dene.</string>

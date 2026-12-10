@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">熱門藝人</string>
     <string name="wrapped_top_songs">熱門歌曲</string>
     <string name="wrapped_top_genre">熱門類型</string>
-    <string name="wrapped_share_failed">無法分享圖片</string>
+    <string name="common_share_failed">無法分享圖片</string>
     <plurals name="wrapped_minutes">
         <item quantity="other">%1$s 分鐘</item>
     </plurals>

@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.14.0
+
+- Share a song as a picture: Share in any song's ⋮ menu makes a card with its cover, title and artist, in the cover's colours, ready for a chat or a story.
+
 ## 1.13.0
 
 - On phones that can't install certificates, such as ones supervised with Family Link, you can now import your client certificate from a .p12 file in Settings → Connection, or with one tap from your server's set-up page. Seiðr always asks before using a certificate from a link.

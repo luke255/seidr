@@ -152,7 +152,7 @@
     <string name="settings_share_log_hint">Para comunicar um erro, sem dados de início de sessão nem endereços</string>
     <string name="log_title">Partilhar um registo</string>
     <string name="log_intro">O registo recente do Seiðr, para anexar a um relatório de erro. Os endereços do servidor, nomes de utilizador, palavras-passe e nomes de dispositivos foram removidos. Lê-o antes de o partilhares.</string>
-    <string name="log_share">Partilhar</string>
+    <string name="common_share">Partilhar</string>
     <string name="log_copy">Copiar</string>
     <string name="log_copied">Registo copiado</string>
     <string name="log_no_app">Nenhuma app neste dispositivo o pode partilhar. Experimenta Copiar.</string>

@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Artiști preferați</string>
     <string name="wrapped_top_songs">Melodii preferate</string>
     <string name="wrapped_top_genre">Gen preferat</string>
-    <string name="wrapped_share_failed">Imaginea nu a putut fi distribuită</string>
+    <string name="common_share_failed">Imaginea nu a putut fi distribuită</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minut</item>
         <item quantity="few">%1$s minute</item>

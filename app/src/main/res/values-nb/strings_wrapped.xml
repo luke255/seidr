@@ -16,7 +16,7 @@
     <string name="wrapped_top_artists">Toppartister</string>
     <string name="wrapped_top_songs">Topplåter</string>
     <string name="wrapped_top_genre">Toppsjanger</string>
-    <string name="wrapped_share_failed">Kunne ikke dele bildet</string>
+    <string name="common_share_failed">Kunne ikke dele bildet</string>
     <plurals name="wrapped_minutes">
         <item quantity="one">%1$s minutt</item>
         <item quantity="other">%1$s minutter</item>
