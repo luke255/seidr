@@ -121,6 +121,7 @@
     <string name="menu_add_to_queue">Lisää jonoon</string>
     <string name="menu_go_to_album">Siirry albumiin</string>
     <string name="menu_go_to_artist">Siirry artistiin</string>
+    <string name="menu_share_picture">Jaa kuvana</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Lisätty jonoon</item>
         <item quantity="other">%d kappaletta lisätty jonoon</item>

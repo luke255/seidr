@@ -21,7 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -80,7 +80,7 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
             song.albumId?.let { id -> add(item(stringResource(R.string.menu_go_to_album), Icons.Filled.Album) { actions.open(Route.Album(id)) }) }
             song.artistId?.let { id -> add(item(stringResource(R.string.menu_go_to_artist), Icons.Filled.Person) { actions.open(Route.Artist(id)) }) }
             // TV has no share sheet worth the name.
-            if (!isTv) add(item(stringResource(R.string.common_share), Icons.Outlined.Share) { actions.shareSong = song })
+            if (!isTv) add(item(stringResource(R.string.menu_share_picture), Icons.Outlined.Image) { actions.shareCard = songCard(song) })
             addAll(extra)
             if (badOn && !readOnly) add(MenuAction(stringResource(R.string.menu_report_a_problem), Icons.Outlined.Flag, keepOpen = true) { reporting = true })
         }

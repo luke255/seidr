@@ -25,7 +25,8 @@ class TonalPalette(private val hue: Double, private val chroma: Double) {
  * hue is most vivid (yellows and greens light, blues and reds deeper), instead of
  * Material's pastel tone 80. Backgrounds carry a visible tint of [neutralHue].
  * A lower [chroma] gives a muted accent, a lower [neutralChroma] greyer
- * backgrounds (both for album-art schemes).
+ * backgrounds (both for album-art schemes). [lowestRed]: how deep a red
+ * primary may go (see [vividTone]).
  */
 fun vividDarkScheme(
     hue: Double,
@@ -34,7 +35,7 @@ fun vividDarkScheme(
     neutralHue: Double = hue,
     chroma: Double = 90.0,
     neutralChroma: Double = 10.0,
-    deepReds: Boolean = false,
+    lowestRed: Int = LIGHT_FLOOR,
 ): ColorScheme {
     val p = TonalPalette(hue, chroma)
     val t = TonalPalette(tertiaryHue, chroma)
@@ -44,7 +45,7 @@ fun vividDarkScheme(
     val s = TonalPalette(secondaryHue, minOf(40.0, chroma))
     val n = TonalPalette(neutralHue, neutralChroma)
     val nv = TonalPalette(neutralHue, neutralChroma * 1.8)
-    val pt = vividTone(hue, deepReds)
+    val pt = vividTone(hue, lowestRed)
     val tt = vividTone(tertiaryHue)
     return darkColorScheme(
         primary = p(pt), onPrimary = p(10), primaryContainer = pc(30), onPrimaryContainer = pc(90), inversePrimary = p(40),
@@ -62,17 +63,36 @@ fun vividDarkScheme(
 
 private const val MAX_CHROMA = 150.0
 
+/** The lowest primary tone for most hues: readable on tone-6 backgrounds, and tone-10 content on it. */
+private const val LIGHT_FLOOR = 65
+/** The deepest a red may ever go: still about 4.6:1 on tone 6, both ways. */
+internal const val RED_FLOOR = 55
+
 /**
  * The tone in 65..85 where [hue] holds the most chroma. Text and icons in the
  * primary colour stay readable on tone-6 backgrounds anywhere in that range,
- * and tone-10 content on a primary button does too. With [deepReds] (the app
- * theme, on near-black; not Now Playing's lighter washes) reds may go down
- * to 55, still about 4.6:1 both ways: red peaks near tone 53, and at 65 it's
- * salmon.
+ * and tone-10 content on a primary button does too. Reds may go down to
+ * [lowestRed] (no lower than [RED_FLOOR]): red peaks near tone 53, and held
+ * at 65 it's salmon, not red.
  */
-internal fun vividTone(hue: Double, deepReds: Boolean = false): Int {
-    val lowest = if (deepReds && ((hue % 360) + 360) % 360 in 25.0..50.0) 55 else 65
+internal fun vividTone(hue: Double, lowestRed: Int = LIGHT_FLOOR): Int {
+    val lowest = if (((hue % 360) + 360) % 360 in 25.0..50.0) lowestRed.coerceIn(RED_FLOOR, LIGHT_FLOOR) else LIGHT_FLOOR
     return (lowest..85).maxBy { maxChroma(it.toDouble(), hue) }
+}
+
+/**
+ * How deep a red primary may go over a background of tone [under] (an art
+ * scheme's wash): at least 3:1 against it, as UI parts need, and never below
+ * [RED_FLOOR]. A dark wash allows a true red; the lightest stay at 65.
+ */
+internal fun lowestRedOver(under: Double): Int =
+    (RED_FLOOR..LIGHT_FLOOR).firstOrNull { contrast(it.toDouble(), under) >= 3.0 } ?: LIGHT_FLOOR
+
+/** WCAG contrast between two CIELAB tones (greys of those lightnesses). */
+internal fun contrast(a: Double, b: Double): Double {
+    fun y(l: Double) = labInv((l + 16) / 116)
+    val (hi, lo) = if (a > b) y(a) to y(b) else y(b) to y(a)
+    return (hi + 0.05) / (lo + 0.05)
 }
 
 internal fun maxChroma(l: Double, hue: Double): Double {

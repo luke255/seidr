@@ -35,12 +35,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.IntOffset
 import eu.bradshaw.seidr.ui.player.artFadeProgress
+import eu.bradshaw.seidr.ui.player.lookOrDefault
+import eu.bradshaw.seidr.ui.player.rememberArtLook
 import eu.bradshaw.seidr.ui.player.rememberSchemeFade
-import eu.bradshaw.seidr.ui.player.rememberArtColours
 import eu.bradshaw.seidr.ui.player.rememberLyrics
 import eu.bradshaw.seidr.ui.theme.LocalColourful
-import eu.bradshaw.seidr.ui.theme.artScheme
-import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
 import eu.bradshaw.seidr.vis.xr.XrVisualiserActivity
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -291,11 +290,9 @@ fun VisOverlay(
                         // Colours follow the track's art, like Now Playing's (not under Neutral).
                         val ui by player.ui.collectAsStateWithLifecycle()
                         val colourful = LocalColourful.current
-                        val art = rememberArtColours(if (colourful) ui.current?.coverArt else null)
+                        val look = rememberArtLook(ui.current?.coverArt)
                         val base = MaterialTheme.colorScheme
-                        val artTarget = remember(art, base) {
-                            art?.let(::artScheme)?.scheme ?: if (colourful) monochromeArtScheme.scheme else base
-                        }
+                        val artTarget = remember(look, colourful, base) { lookOrDefault(look, colourful, base).scheme }
                         // Borrowed pieces' greys go white: a dim grey vanishes over a bright preset.
                         val scheme = rememberSchemeFade(artTarget, Color.Transparent, artFadeProgress(false)).scheme.copy(
                             onBackground = Color.White, onSurface = Color.White, onSurfaceVariant = Color.White.copy(alpha = 0.85f),

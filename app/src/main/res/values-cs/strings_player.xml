@@ -127,6 +127,7 @@
     <string name="menu_add_to_queue">Přidat do fronty</string>
     <string name="menu_go_to_album">Přejít na album</string>
     <string name="menu_go_to_artist">Přejít na interpreta</string>
+    <string name="menu_share_picture">Sdílet jako obrázek</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Přidáno do fronty</item>
         <item quantity="few">Do fronty přidány %d skladby</item>

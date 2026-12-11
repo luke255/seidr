@@ -4,6 +4,14 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.15.0
+
+- Albums, playlists and Loved can be shared as a picture too: Share as picture in their ⋮ menu. A playlist without a picture of its own shows its four-cover mosaic.
+- Red covers now give Now Playing and album pages a true red, not a salmon pink, wherever it's still easy to read.
+- Covers made of two big colours, like pink and yellow, now use one for the background and the other for buttons and highlights, instead of the same colour twice.
+- Covers with a vivid subject on a dull background, like fire on dark water, now take their buttons and highlights from the vivid part instead of a muddy average.
+- Dark covers now get a background as dark as they are, instead of being lifted to a lighter shade.
+
 ## 1.14.0
 
 - Share a song as a picture: Share in any song's ⋮ menu makes a card with its cover, title and artist, in the cover's colours, ready for a chat or a story.

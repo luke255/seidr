@@ -121,6 +121,7 @@
     <string name="menu_add_to_queue">Toevoegen aan wachtrij</string>
     <string name="menu_go_to_album">Naar album</string>
     <string name="menu_go_to_artist">Naar artiest</string>
+    <string name="menu_share_picture">Delen als afbeelding</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Toegevoegd aan wachtrij</item>
         <item quantity="other">%d nummers toegevoegd aan wachtrij</item>

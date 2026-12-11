@@ -83,6 +83,8 @@ import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.CollectionLayout
+import eu.bradshaw.seidr.ui.components.ShareCard
+import eu.bradshaw.seidr.ui.components.cardCovers
 import eu.bradshaw.seidr.ui.components.LocalWideShell
 import eu.bradshaw.seidr.ui.wrapped.WrappedCover
 import eu.bradshaw.seidr.ui.wrapped.WrappedLook
@@ -322,6 +324,13 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                 }) { Icon(Icons.Filled.Check, stringResource(R.string.playlist_done)) }
             }
         },
+        // A Wrapped! has its own picture to share, in the story.
+        share = if (wrapped != null) null else ShareCard(
+            playlist.name, (playlist.owner ?: me)?.let { stringResource(R.string.playlist_by_owner, it) },
+            listOfNotNull(songsText(playlist.songCount), formatLongDuration(playlist.duration)).joinToString(" · "),
+            if (picture != null) listOf(picture) else cardCovers(songs.distinctBy { it.albumId }.mapNotNull { it.coverArt }, playlist.coverArt),
+            playlist.name,
+        ),
         showMenu = !editing,
         // After Download (the layout's): the switches, then the edits, then Delete.
         menu = if (!(editable || ownSmart || canShare || canCopy)) null else { close ->

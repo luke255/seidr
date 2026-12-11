@@ -124,6 +124,7 @@
     <string name="menu_add_to_queue">Adaugă în coadă</string>
     <string name="menu_go_to_album">Mergi la album</string>
     <string name="menu_go_to_artist">Mergi la artist</string>
+    <string name="menu_share_picture">Partajează ca imagine</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Adăugată în coadă</item>
         <item quantity="few">%d melodii adăugate în coadă</item>

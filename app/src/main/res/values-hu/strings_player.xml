@@ -121,6 +121,7 @@
     <string name="menu_add_to_queue">Hozzáadás a sorhoz</string>
     <string name="menu_go_to_album">Ugrás az albumhoz</string>
     <string name="menu_go_to_artist">Ugrás az előadóhoz</string>
+    <string name="menu_share_picture">Megosztás képként</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Hozzáadva a sorhoz</item>
         <item quantity="other">%d dal hozzáadva a sorhoz</item>

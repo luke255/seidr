@@ -363,7 +363,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
             SnackbarHost(snackbar)
         }
         AddToPlaylistDialog()
-        eu.bradshaw.seidr.ui.components.ShareSongDialog()
+        eu.bradshaw.seidr.ui.components.ShareCardDialog()
         eu.bradshaw.seidr.ui.screens.CheckCode(graph.connect, graph.settings.server.collectAsStateWithLifecycle().value?.username)
     }
 }

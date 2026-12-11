@@ -73,8 +73,8 @@ private fun systemScheme(context: Context): ColorScheme = runCatching {
     }
     val (_, chroma, hue) = lch("system_accent1_500")
     if (chroma < 8) return@runCatching dynamicDarkColorScheme(context)
-    vividDarkScheme(hue, secondaryHue = lch("system_accent2_500").third, neutralHue = lch("system_neutral1_500").third, deepReds = true)
-}.getOrElse { vividDarkScheme(FallbackHue, deepReds = true) }
+    vividDarkScheme(hue, secondaryHue = lch("system_accent2_500").third, neutralHue = lch("system_neutral1_500").third, lowestRed = RED_FLOOR)
+}.getOrElse { vividDarkScheme(FallbackHue, lowestRed = RED_FLOOR) }
 
 /**
  * [key] as another device can show it: System becomes this phone's hue
@@ -92,7 +92,7 @@ fun portableTheme(key: String, context: Context): String {
 
 /** A theme key from [portableTheme]: a choice, or "hue:<degrees>". */
 fun colorSchemeForKey(key: String, context: Context): ColorScheme =
-    key.removePrefix("hue:").takeIf { key.startsWith("hue:") }?.toDoubleOrNull()?.let { vividDarkScheme(it, deepReds = true) }
+    key.removePrefix("hue:").takeIf { key.startsWith("hue:") }?.toDoubleOrNull()?.let { vividDarkScheme(it, lowestRed = RED_FLOOR) }
         ?: colorSchemeFor(ThemeChoice.fromKey(key), context)
 
 fun colorSchemeFor(choice: ThemeChoice, context: Context): ColorScheme = when (choice) {
@@ -101,7 +101,7 @@ fun colorSchemeFor(choice: ThemeChoice, context: Context): ColorScheme = when (c
     ThemeChoice.NEUTRAL -> runCatching { dynamicDarkColorScheme(context) }.getOrElse {
         darkColorScheme(primary = Color(0xFFFFB4A2), secondary = Color(0xFFE7BDB3))
     }.copy(background = Color(0xFF121212), surface = Color(0xFF121212))
-    else -> vividDarkScheme(choice.hue!!, deepReds = true)
+    else -> vividDarkScheme(choice.hue!!, lowestRed = RED_FLOOR)
 }
 
 /** False for Neutral: screens skip their colour washes and keep the plain near-black look. */

@@ -26,7 +26,9 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import eu.bradshaw.seidr.CoverArt
+import androidx.compose.material3.ColorScheme
 import eu.bradshaw.seidr.ui.theme.ArtColours
+import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.theme.ArtScheme
 import eu.bradshaw.seidr.ui.theme.artScheme
 import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
@@ -61,21 +63,6 @@ private suspend fun load(context: Context, id: String): Picked? {
 }
 
 private fun Bitmap.pixels(): IntArray = IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }
-
-/**
- * Colours for the cover [id], or null (no art, monochrome art, or not loaded).
- * While a new cover loads, the previous colours stay, so skipping tracks
- * doesn't flash back to the app theme.
- */
-@Composable
-fun rememberArtColours(id: String?): ArtColours? {
-    val context = LocalContext.current
-    var colours by remember { mutableStateOf(id?.let { cache.get(it)?.colours }) }
-    LaunchedEffect(id) {
-        colours = if (id == null) null else load(context.applicationContext, id)?.colours
-    }
-    return colours
-}
 
 /**
  * How long Now Playing takes to move to a new track: the colours and the cover's
@@ -116,16 +103,36 @@ internal fun artFadeProgress(justBack: Boolean): AnimationSpec<Float> =
     if (justBack) snap() else tween(ART_CHANGE_MS, easing = EaseOutCubic)
 
 /**
- * Now Playing's look for the cover [id]: its [artScheme], or the monochrome one
- * for black-and-white art. Null while loading, if the art can't be loaded, or
- * for a null [id], so a page keeps the app's theme rather than going grey.
+ * The one rule for colours from cover art, used everywhere (Now Playing, the
+ * visualiser, album and playlist pages, full-screen art, a playlist picture's
+ * frame, shared cards): the art's [artScheme], or grey for black-and-white art.
+ */
+fun artLookOf(colours: ArtColours?): ArtScheme = colours?.let(::artScheme) ?: monochromeArtScheme
+
+/**
+ * Now Playing's look when there's no art look to use ([look] null: no art, not loaded,
+ * or Neutral): grey, or under Neutral the theme on its own background.
+ */
+fun lookOrDefault(look: ArtScheme?, colourful: Boolean, base: ColorScheme): ArtScheme =
+    look ?: if (colourful) monochromeArtScheme else ArtScheme(base, base.background)
+
+/**
+ * The look for the cover [id] ([artLookOf]). Null under Neutral, for a null [id], or if
+ * the art can't be loaded: a page then keeps the app's theme, Now Playing goes to
+ * [lookOrDefault]. While a new cover loads the previous look stays, so skipping
+ * tracks doesn't flash back to the theme.
  */
 @Composable
 fun rememberArtLook(id: String?): ArtScheme? {
     val context = LocalContext.current
-    var picked by remember { mutableStateOf(id?.let { cache.get(it) }) }
-    LaunchedEffect(id) {
-        picked = if (id == null) null else load(context.applicationContext, id)
+    val shown = id?.takeIf { LocalColourful.current }
+    var picked by remember { mutableStateOf(shown?.let { cache.get(it) }) }
+    LaunchedEffect(shown) {
+        picked = if (shown == null) null else load(context.applicationContext, shown)
     }
-    return remember(picked) { picked?.let { p -> p.colours?.let(::artScheme) ?: monochromeArtScheme } }
+    return remember(picked) { picked?.let { artLookOf(it.colours) } }
 }
+
+/** [rememberArtLook] once, for the cover [id]: null under Neutral ([colourful] false) or if it can't be loaded. */
+suspend fun loadArtLook(context: Context, id: String, colourful: Boolean): ArtScheme? =
+    if (!colourful) null else load(context.applicationContext, id)?.let { artLookOf(it.colours) }

@@ -24,7 +24,6 @@ import eu.bradshaw.seidr.CoverArt
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.player.rememberArtLook
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.washBrush
 import eu.bradshaw.seidr.ui.wrapped.WrappedCover
 import eu.bradshaw.seidr.ui.wrapped.WrappedLook
@@ -45,7 +44,7 @@ data class FullArt(val cover: String?, val mosaic: List<String>? = null, val wra
  */
 @Composable
 fun FullArtView(art: FullArt, back: () -> Float, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val look = if (art.wrapped != null) WrappedLook else rememberArtLook(if (LocalColourful.current && art.mosaic == null) art.cover else null)
+    val look = if (art.wrapped != null) WrappedLook else rememberArtLook(if (art.mosaic == null) art.cover else null)
     val background = MaterialTheme.colorScheme.background
     val wash = washBrush()
     val shape = RoundedCornerShape(8.dp)

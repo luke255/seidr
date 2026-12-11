@@ -23,7 +23,7 @@ data class ArtColours(
     val accentChroma: Double,
     val washHue: Double,
     val washChroma: Double,
-    /** Tone of the background wash: darker for dark art, kept in 20..32 so text stays readable. */
+    /** Tone of the background wash: as dark as the art, down to the page's own (6); at most 32 so text stays readable. */
     val washTone: Double,
     val splash: Boolean = false,
 )
@@ -33,6 +33,8 @@ data class ArtScheme(val scheme: ColorScheme, val wash: Color)
 
 private const val BUCKETS = 36
 private const val BUCKET_DEG = 360.0 / BUCKETS
+/** The page background's tone (`vividDarkScheme`'s background): the wash's floor. */
+private const val PAGE_TONE = 6.0
 /** LCh chroma below this counts as grey (black, white, greys, near-greys). */
 private const val GREY_CHROMA = 10.0
 /** Art with less colourful area than this is treated as monochrome. */
@@ -81,6 +83,30 @@ private const val ACCENT_SPLASH_RATIO = 1.8
 /** Most other colour (neither background nor splash) the art may have. */
 private const val MAX_ACCENT_OTHER = 0.03
 
+// Two-colour art: two big, distinct colours, like Forza Horizon 4's pink and yellow
+// (too big for an accent splash). When the accent would be the background's own
+// colour, the other one takes it. Tuned on 1104 covers: 60 change, all approved
+// (Conspiracy of One, Hercules, Wheatus, Teenage Dream…).
+/** How far in hue the second colour must be from the background's. */
+private const val SECOND_FAR = 60.0
+/** How much of the art the second colour must cover (with its neighbours). */
+private const val MIN_SECOND_SHARE = 0.10
+/** How vivid the second colour must be. */
+private const val SECOND_CHROMA = 40.0
+
+// Vivid foreground: a dull ground with a vivid part of the same colour, like the fire
+// on A Death-Grip on Yesterday's dark water. The bucket's mean is muddy; the accent
+// takes the vivid part instead, the background keeps the dull one. Tuned on 1104
+// covers: 93 change, all approved (St. Anger's fist, DMX, Toy Story, portraits' warmth).
+/** How vivid a pixel must be to be the foreground. */
+private const val FOREGROUND_CHROMA = 40.0
+/** Degrees either side of the accent's hue that count as its colour. */
+private const val FOREGROUND_SPREAD = 25.0
+/** How much of the art the vivid part must cover. */
+private const val MIN_FOREGROUND = 0.02
+/** How much more vivid it must be than the colour's mean. */
+private const val FOREGROUND_RATIO = 1.5
+
 /**
  * Picks [ArtColours] from ARGB pixels of the cover at 112px, or null for
  * monochrome art, which goes grey. [finePixels] (the cover at 224px) is only
@@ -89,7 +115,8 @@ private const val MAX_ACCENT_OTHER = 0.03
  */
 fun extractArtColours(pixels: IntArray, finePixels: IntArray? = null): ArtColours? {
     val art = Lch.of(pixels) ?: return null
-    val washTone = (art.ls.sum() / art.n * 0.45).coerceIn(20.0, 32.0)
+    // No lower than the page's background, which the wash fades down into.
+    val washTone = (art.ls.sum() / art.n * 0.45).coerceIn(PAGE_TONE, 32.0)
     return splash(art.cs, art.hs, art.n, washTone)
         ?: dominant(art.cs, art.hs, art.n, washTone)
         ?: (finePixels?.let(Lch::of) ?: art).let { monoSplash(it.cs, it.hs, it.n, washTone) }
@@ -223,9 +250,19 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, n: Int, washTone: Double)
             share(b) * 70 + (c - 48) * (if (c < 48) 0.1 else 0.3)
         } ?: wash
     val splash = accentSplash(cs, hs, n, means[wash].hue, means[wash].chroma)
+    // The accent is the background's own colour: a second big colour, far enough away, takes it.
+    val second = if (hueDistance(means[accent].hue, means[wash].hue) >= SECOND_FAR) null
+        else occupied.filter {
+            pop[it].toDouble() / n >= MIN_ACCENT_SHARE && share(it) >= MIN_SECOND_SHARE &&
+                means[it].chroma >= SECOND_CHROMA && hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR
+        }.maxByOrNull { share(it) }
+    val chosen = second ?: accent
+    val vivid = HueMean()
+    for (i in 0 until n) if (cs[i] >= FOREGROUND_CHROMA && hueDistance(hs[i], means[chosen].hue) <= FOREGROUND_SPREAD) vivid.add(cs[i], hs[i])
+    val foreground = vivid.takeIf { it.count >= n * MIN_FOREGROUND && it.chroma >= means[chosen].chroma * FOREGROUND_RATIO }
     return ArtColours(
-        accentHue = splash?.hue ?: means[accent].hue,
-        accentChroma = splash?.chroma ?: means[accent].chroma,
+        accentHue = splash?.hue ?: foreground?.hue ?: means[chosen].hue,
+        accentChroma = splash?.chroma ?: foreground?.chroma ?: means[chosen].chroma,
         washHue = means[wash].hue,
         washChroma = means[wash].chroma,
         washTone = washTone,
@@ -275,6 +312,7 @@ fun artScheme(art: ArtColours): ArtScheme {
             secondaryHue = art.accentHue,
             neutralHue = art.washHue,
             chroma = chroma,
+            lowestRed = lowestRedOver(art.washTone),
             // As grey as the art: true grey for black and white, a hint of tint for a cool photo.
             neutralChroma = art.washChroma.coerceAtMost(4.0),
         )
@@ -286,6 +324,7 @@ fun artScheme(art: ArtColours): ArtScheme {
         secondaryHue = art.washHue,
         neutralHue = art.washHue,
         chroma = chroma,
+        lowestRed = lowestRedOver(art.washTone),
     )
     val wash = Color(lchToArgb(art.washTone, art.washChroma.coerceIn(8.0, 50.0), art.washHue))
     return ArtScheme(scheme, wash)

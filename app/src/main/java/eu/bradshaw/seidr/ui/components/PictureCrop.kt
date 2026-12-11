@@ -50,9 +50,8 @@ import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.PictureFrame
 import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.theme.ArtScheme
-import eu.bradshaw.seidr.ui.theme.artScheme
 import eu.bradshaw.seidr.ui.theme.extractArtColours
-import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
+import eu.bradshaw.seidr.ui.player.artLookOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -83,7 +82,7 @@ suspend fun loadPicture(context: Context, uri: Uri): PickedPicture = withContext
         val b = Bitmap.createScaledBitmap(bitmap, px, (px * bitmap.height / bitmap.width).coerceAtLeast(1), true)
         return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
     }
-    val look = extractArtColours(pixels(112), pixels(224))?.let(::artScheme) ?: monochromeArtScheme
+    val look = artLookOf(extractArtColours(pixels(112), pixels(224)))
     PickedPicture(bitmap, look)
 }
 

@@ -324,7 +324,9 @@ and "Rules that must hold" before changing sync or playback.
     (`ArtPalette.kt`; not under Neutral), and so do album pages (`ArtPage`
     in `Wash.kt`; the shell draws its gradient), and playlists with a picture of
     their own (from it; the mosaic doesn't count). Other playlists and
-    artists keep the theme. The palette's thresholds were tuned on the
+    artists keep the theme. Every colour-from-art look goes through one rule
+    (`artLookOf`, `rememberArtLook`/`loadArtLook`, `lookOrDefault` in
+    `ArtColourLoader`), shared cards (`ShareCard`) included. The palette's thresholds were tuned on the
     real library, so check changes against many covers, not one. A new
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.

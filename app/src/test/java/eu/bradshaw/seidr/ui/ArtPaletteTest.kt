@@ -130,11 +130,14 @@ class ArtPaletteTest {
         val dark = extractArtColours(art(1000 to 0xFF101A40))!!
         val light = extractArtColours(art(1000 to 0xFF8FB0FF))!!
         assertTrue(dark.washTone < light.washTone)
-        assertTrue(dark.washTone in 20.0..32.0 && light.washTone in 20.0..32.0)
+        // As dark as the art, down to the page's own background (6), which the wash fades into.
+        assertTrue(dark.washTone < 20 && dark.washTone >= 6.0 && light.washTone in 6.0..32.0)
+        val darkest = extractArtColours(art(950 to 0xFF000000, 50 to 0xFFFF9A1E))!!
+        assertTrue(abs(darkest.washTone - 6.0) < 0.01)
     }
 
     @Test fun artSchemesStayReadable() {
-        for (hue in 0 until 360 step 15) for (chroma in listOf(10.0, 30.0, 60.0, 120.0)) for (tone in listOf(20.0, 32.0))
+        for (hue in 0 until 360 step 15) for (chroma in listOf(10.0, 30.0, 60.0, 120.0)) for (tone in listOf(6.0, 12.0, 20.0, 32.0))
         for (splash in listOf(false, true)) {
             val (cs, wash) = artScheme(ArtColours(hue.toDouble(), chroma, (hue + 90.0) % 360, chroma, tone, splash))
             val tag = "hue $hue chroma $chroma tone $tone splash $splash"
@@ -143,6 +146,37 @@ class ArtPaletteTest {
             assertTrue("$tag text on wash", contrast(cs.onBackground, wash) >= 4.5)
             assertTrue("$tag icons in primary on wash", contrast(cs.primary, wash) >= 3.0)
         }
+    }
+
+    @Test fun twoColourArtUsesBoth() {
+        // Forza Horizon 4: big pink lettering and big yellow lettering on black.
+        val pink = 0xFFF0148C; val yellow = 0xFFFFC21A
+        val c = extractArtColours(art(420 to pink, 220 to yellow, 360 to 0xFF050505))!!
+        assertTrue(hueDistance(c.washHue, hueOf(pink)) < 5)
+        assertTrue(hueDistance(c.accentHue, hueOf(yellow)) < 5)
+        // A small second colour isn't enough: the accent stays the background's own.
+        val one = extractArtColours(art(600 to pink, 50 to yellow, 350 to 0xFF050505))!!
+        assertTrue(hueDistance(one.accentHue, hueOf(yellow)) > 30)
+    }
+
+    @Test fun vividForegroundIsTheAccent() {
+        // A Death-Grip on Yesterday: fire on dark, dull water of the same orange family.
+        val water = 0xFF3A2E1C; val fire = 0xFFFF9A1E
+        val c = extractArtColours(art(850 to water, 80 to fire, 70 to 0xFF0A0A0A))!!
+        val dull = extractArtColours(art(850 to water, 150 to 0xFF0A0A0A))!!
+        assertTrue(c.accentChroma > dull.accentChroma * 1.5)
+        assertTrue(c.washChroma < c.accentChroma)
+    }
+
+    @Test fun redArtGetsRedNotSalmon() {
+        // Red peaks near tone 53. Over a dark wash it may go that deep; over the lightest it stays at 65.
+        fun tone(hue: Double, washTone: Double, splash: Boolean = false) =
+            argbToLch(artScheme(ArtColours(hue, 80.0, hue, 40.0, washTone, splash)).scheme.primary.toArgbInt()).first
+        assertTrue(tone(40.0, 20.0) < 60)
+        assertTrue(tone(40.0, 20.0, splash = true) < 60)
+        assertTrue(tone(40.0, 32.0) >= 62)
+        // Other hues are as before.
+        assertTrue(abs(tone(250.0, 20.0) - tone(250.0, 32.0)) < 1)
     }
 
     @Test fun mutedArtGetsMutedAccent() {

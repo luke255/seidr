@@ -118,6 +118,7 @@
     <string name="menu_add_to_queue">添加到播放队列</string>
     <string name="menu_go_to_album">查看专辑</string>
     <string name="menu_go_to_artist">查看歌手</string>
+    <string name="menu_share_picture">以图片分享</string>
     <plurals name="menu_added_to_queue">
         <item quantity="other">已将 %d 首歌曲添加到播放队列</item>
     </plurals>

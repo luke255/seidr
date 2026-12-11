@@ -121,6 +121,7 @@
     <string name="menu_add_to_queue">Føj til kø</string>
     <string name="menu_go_to_album">Gå til album</string>
     <string name="menu_go_to_artist">Gå til kunstner</string>
+    <string name="menu_share_picture">Del som billede</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">Føjet til køen</item>
         <item quantity="other">%d sange føjet til køen</item>

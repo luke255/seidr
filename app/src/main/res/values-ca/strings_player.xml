@@ -124,6 +124,7 @@
     <string name="menu_add_to_queue">Afegeix a la cua</string>
     <string name="menu_go_to_album">Ves a l\'àlbum</string>
     <string name="menu_go_to_artist">Ves a l\'artista</string>
+    <string name="menu_share_picture">Comparteix com a imatge</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">S\'ha afegit a la cua</item>
         <item quantity="many">S\'han afegit %d cançons a la cua</item>

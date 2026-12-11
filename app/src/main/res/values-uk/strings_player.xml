@@ -127,6 +127,7 @@
     <string name="menu_add_to_queue">Додати до черги</string>
     <string name="menu_go_to_album">Перейти до альбому</string>
     <string name="menu_go_to_artist">Перейти до виконавця</string>
+    <string name="menu_share_picture">Поділитися як зображенням</string>
     <plurals name="menu_added_to_queue">
         <item quantity="one">До черги додано %d пісню</item>
         <item quantity="few">До черги додано %d пісні</item>

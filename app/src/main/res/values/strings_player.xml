@@ -155,6 +155,7 @@
     <string name="menu_add_to_queue">Add to queue</string>
     <string name="menu_go_to_album">Go to album</string>
     <string name="menu_go_to_artist">Go to artist</string>
+    <string name="menu_share_picture">Share as picture</string>
     <!-- Toast after adding songs to the queue. -->
     <plurals name="menu_added_to_queue">
         <item quantity="one">Added to queue</item>

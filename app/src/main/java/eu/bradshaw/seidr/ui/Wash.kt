@@ -30,7 +30,6 @@ import eu.bradshaw.seidr.ui.player.SchemeFade
 import eu.bradshaw.seidr.ui.player.lerpScheme
 import eu.bradshaw.seidr.ui.player.rememberArtLook
 import eu.bradshaw.seidr.ui.theme.ArtScheme
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.theme.topWash
 
 /**
@@ -67,7 +66,7 @@ fun artGradient(wash: Color, under: Color): Brush = Brush.verticalGradient(listO
 fun ArtPage(coverId: String?, fixed: ArtScheme? = null, backdrop: (@Composable (Modifier) -> Unit)? = null, content: @Composable () -> Unit) {
     val state = LocalWash.current
     val base = MaterialTheme.colorScheme
-    val look = fixed ?: rememberArtLook(if (LocalColourful.current) coverId else null)
+    val look = fixed ?: rememberArtLook(coverId)
     // The last look, kept while fading back out.
     val kept = remember { arrayOfNulls<ArtScheme>(1) }
     if (look != null) kept[0] = look

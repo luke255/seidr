@@ -29,6 +29,7 @@ import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.CollectionLayout
+import eu.bradshaw.seidr.ui.components.ShareCard
 import eu.bradshaw.seidr.ui.components.HeaderFacts
 import eu.bradshaw.seidr.ui.components.Load
 import eu.bradshaw.seidr.ui.components.LoadContent
@@ -118,6 +119,7 @@ fun LovedScreen() {
             offline = Loved.source,
             trackCount = songs.size,
             topActions = { StarButton(Star.OfLoved(null)) },
+            share = ShareCard(Loved.title, null, songsText(songs.size), emptyList(), Loved.title, loved = true),
         ) {
             itemsIndexed(songs, key = { _, s -> s.id }) { i, song ->
                 TrackRow(song, onClick = { play(i) }, playing = ui.current?.songId == song.id)

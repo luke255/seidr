@@ -31,6 +31,7 @@ import eu.bradshaw.seidr.ui.ArtPage
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.components.CollectionLayout
+import eu.bradshaw.seidr.ui.components.ShareCard
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.FullArt
 import eu.bradshaw.seidr.ui.components.HeaderFacts
@@ -108,6 +109,8 @@ fun AlbumScreen(id: String) {
             offline = OfflineSource(SourceType.sourceId(SourceType.ALBUM, album.id), SourceType.ALBUM, album.id, album.name, coverArt = album.coverArt),
             trackCount = songs.size,
             topActions = { StarButton(Star.OfAlbum(album, null)) },
+            share = ShareCard(album.name, album.artistLine.ifBlank { null }, listOfNotNull(album.year?.toString(), songsText(album.songCount)).joinToString(" · "),
+                listOfNotNull(album.coverArt), listOfNotNull(album.name, album.artistLine.ifBlank { null }).joinToString(" - ")),
             headerExtra = { ListeningStrip(listening) },
         ) {
             var lastDisc: Int? = null

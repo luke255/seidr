@@ -107,11 +107,8 @@ import androidx.media3.common.Player
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.ui.LocalActions
-import eu.bradshaw.seidr.ui.theme.ArtScheme
 import eu.bradshaw.seidr.ui.theme.LocalColourful
-import eu.bradshaw.seidr.ui.theme.artScheme
 import eu.bradshaw.seidr.ui.artGradient
-import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.TrackMenu
 import eu.bradshaw.seidr.ui.components.formatDuration
@@ -193,8 +190,8 @@ fun NowPlayingScreen(onClose: (() -> Unit)?, onQueue: () -> Unit, modifier: Modi
     val ui by LocalActions.current.player.ui.collectAsStateWithLifecycle()
     val colourful = LocalColourful.current
     val base = MaterialTheme.colorScheme
-    val art = rememberArtColours(if (colourful) ui.current?.coverArt else null)
-    val target = remember(art, base) { art?.let(::artScheme) ?: if (colourful) monochromeArtScheme else ArtScheme(base, base.primaryContainer) }
+    val look = rememberArtLook(ui.current?.coverArt)
+    val target = remember(look, colourful, base) { lookOrDefault(look, colourful, base) }
     val justBack = rememberJustBack()
     // Stepped for the theme, smooth for the background: see SchemeFade.
     val fade = rememberSchemeFade(target.scheme, target.wash, artFadeProgress(justBack()))

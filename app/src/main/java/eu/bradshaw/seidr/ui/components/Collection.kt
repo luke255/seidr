@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowCircleDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -180,7 +181,8 @@ private fun DownloadMenuItem(source: OfflineSource, close: () -> Unit) {
 /**
  * Shared layout for playlist, album and Liked Songs: art, title, subtitle,
  * play buttons, then rows. The top bar's ⋮ menu has Download (for
- * [offline], not on TV or read-only) and then [menu]'s items, while
+ * [offline], not on TV or read-only), Share as picture ([share], not on TV)
+ * and then [menu]'s items, while
  * [showMenu]. Stacked and centred on the cover
  * screen; art beside the text on wide panes, so tracks start on screen.
  */
@@ -201,6 +203,8 @@ fun CollectionLayout(
     trackCount: Int,
     topActions: @Composable RowScope.() -> Unit = {},
     menu: (@Composable (close: () -> Unit) -> Unit)? = null,
+    /** The card Share as picture offers, after Download; null: none. */
+    share: ShareCard? = null,
     showMenu: Boolean = true,
     headerExtra: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
@@ -220,13 +224,17 @@ fun CollectionLayout(
         val download = offline?.takeIf { !tv && !readOnly }
         BackTopBar(title, showTitle = showTitle) {
             topActions()
-            if (showMenu && (download != null || menu != null)) {
+            // TV has no share sheet worth the name.
+            val shareCard = share?.takeIf { !tv }
+            if (showMenu && (download != null || menu != null || shareCard != null)) {
                 Box {
                     var open by remember { mutableStateOf(false) }
                     val close = { open = false }
                     IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
                     DropdownMenu(open, close) {
                         if (download != null) DownloadMenuItem(download, close)
+                        if (shareCard != null) DropdownMenuItem({ Text(stringResource(R.string.menu_share_picture)) },
+                            leadingIcon = { Icon(Icons.Outlined.Image, null) }, onClick = { close(); actions.shareCard = shareCard })
                         menu?.invoke(close)
                     }
                 }
