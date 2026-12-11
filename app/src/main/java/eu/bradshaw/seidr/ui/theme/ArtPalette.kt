@@ -142,6 +142,17 @@ private const val GROUND_EDGE = 0.5
 private const val MUTED_SIZE = 0.8
 private const val MUTED_RATIO = 1.5
 
+// Skin: when faces take both picks, a second look leaves skin tones out and compares the
+// colours left among themselves (Step One's pink and blue). Kept only if it finds a colour
+// well away from skin, not hair or sepia paper. Tuned on 1104 covers: 13 change, approved.
+private val SKIN_HUES = 25.0..85.0
+private const val SKIN_CHROMA = 45.0
+private val SKIN_TONES = 30.0..90.0
+private val SKIN_NEIGHBOURS = 10.0..110.0
+/** Enough other colour for a second look: of the whole cover, and of its colour. */
+private const val MIN_NOT_SKIN = 0.10
+private const val MIN_NOT_SKIN_PART = 0.3
+
 /**
  * Picks [ArtColours] from ARGB pixels of the cover at 112px, or null for
  * monochrome art, which goes grey. [finePixels] (the cover at 224px) is only
@@ -153,7 +164,7 @@ fun extractArtColours(pixels: IntArray, finePixels: IntArray? = null, width: Int
     // No lower than the page's background, which the wash fades down into.
     val washTone = (art.ls.sum() / art.n * 0.45).coerceIn(PAGE_TONE, 32.0)
     return splash(art.cs, art.hs, art.n, washTone)
-        ?: dominant(art.cs, art.hs, art.edge, art.n, washTone)
+        ?: dominant(art.ls, art.cs, art.hs, art.edge, art.n, washTone)
         ?: (finePixels?.let { Lch.of(it, width * 2) } ?: art).let { monoSplash(it.cs, it.hs, it.n, washTone) }
 }
 
@@ -269,7 +280,27 @@ private fun monoSplash(cs: DoubleArray, hs: DoubleArray, n: Int, washTone: Doubl
  * The general case. Hues are bucketed in 10° steps; each bucket's share
  * counts its ±10° neighbours, so a hue spread over a gradient isn't split.
  */
-private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: Int, washTone: Double): ArtColours? {
+private fun dominant(ls: DoubleArray, cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: Int, washTone: Double): ArtColours? {
+    val first = dominant(ls, cs, hs, edge, n, washTone, skipSkin = false) ?: return null
+    // Skin took both picks (Step One's faces): the other colours, if there are enough, judged among themselves.
+    fun skinHue(h: Double) = h in SKIN_HUES
+    if (!skinHue(first.washHue) || !skinHue(first.accentHue) || first.accentChroma >= SKIN_CHROMA) return first
+    var others = 0; var anyColour = 0
+    for (i in 0 until n) if (cs[i] >= GREY_CHROMA) { anyColour++; if (!isSkin(ls[i], cs[i], hs[i])) others++ }
+    if (others < n * MIN_NOT_SKIN || others < anyColour * MIN_NOT_SKIN_PART) return first
+    // Only if that finds a colour well away from skin, not just hair or paper.
+    return dominant(ls, cs, hs, edge, n, washTone, skipSkin = true)
+        ?.takeIf { it.washHue !in SKIN_NEIGHBOURS || it.accentHue !in SKIN_NEIGHBOURS } ?: first
+}
+
+private fun isSkin(l: Double, c: Double, h: Double) = h in SKIN_HUES && c < SKIN_CHROMA && l in SKIN_TONES
+
+private fun dominant(
+    ls: DoubleArray, cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: Int, washTone: Double, skipSkin: Boolean,
+): ArtColours? {
+    fun skin(i: Int) = isSkin(ls[i], cs[i], hs[i])
+    // Without skin, shares are of the colour that's left.
+    val total = if (!skipSkin) n else (0 until n).count { cs[it] >= GREY_CHROMA && !skin(it) }
     val pop = IntArray(BUCKETS)
     val edgePop = IntArray(BUCKETS)
     val means = Array(BUCKETS) { HueMean() }
@@ -277,17 +308,18 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: In
     for (i in 0 until n) {
         if (cs[i] < GREY_CHROMA) continue
         colourful++
+        if (skipSkin && skin(i)) continue
         val b = bucket(hs[i])
         pop[b]++
         if (edge[i]) edgePop[b]++
         means[b].add(cs[i], hs[i])
     }
-    if (colourful < n * MIN_COLOURFUL) return null
+    if (colourful < n * MIN_COLOURFUL || total == 0) return null
 
-    fun share(b: Int) = pop.excited(b).toDouble() / n
+    fun share(b: Int) = pop.excited(b).toDouble() / total
     val occupied = (0 until BUCKETS).filter { pop[it] > 0 }
     val biggest = occupied.maxBy { share(it) }
-    val accent = occupied.filter { pop[it].toDouble() / n >= MIN_ACCENT_SHARE }
+    val accent = occupied.filter { pop[it].toDouble() / total >= MIN_ACCENT_SHARE }
         .maxByOrNull { b ->
             val c = means[b].chroma
             share(b) * 70 + (c - 48) * (if (c < 48) 0.1 else 0.3)
@@ -297,7 +329,7 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: In
     // The accent is the background's own colour: a second big colour, far enough away, takes it.
     val second = if (hueDistance(means[accent].hue, means[wash].hue) >= SECOND_FAR) null
         else occupied.filter {
-            pop[it].toDouble() / n >= MIN_ACCENT_SHARE && (share(it) >= MIN_SECOND_SHARE && means[it].chroma >= SECOND_CHROMA ||
+            pop[it].toDouble() / total >= MIN_ACCENT_SHARE && (share(it) >= MIN_SECOND_SHARE && means[it].chroma >= SECOND_CHROMA ||
                     share(it) >= VIVID_SECOND_SHARE && means[it].chroma >= VIVID_SECOND_CHROMA) && hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR
         }.maxByOrNull { share(it) }
     var chosen = second ?: accent

@@ -192,6 +192,17 @@ class ArtPaletteTest {
         assertTrue(hueDistance(c.accentHue, hueOf(red)) < 15)
     }
 
+    @Test fun facesDontTakeBothColours() {
+        // Step One: faces on white, with pink and blue banners and shirts.
+        val skin = 0xFFE0B08C; val pink = 0xFFC8508A; val blue = 0xFF5070C0
+        val c = extractArtColours(art(300 to skin, 90 to pink, 80 to blue, 530 to 0xFFF4F4F4))!!
+        val hues = listOf(c.washHue, c.accentHue)
+        assertTrue(hues.any { hueDistance(it, hueOf(pink)) < 20 } && hues.any { hueDistance(it, hueOf(blue)) < 20 })
+        // Sepia faces with nothing else: still skin.
+        val sepia = extractArtColours(art(500 to skin, 100 to 0xFFC8A060, 400 to 0xFFF4F4F4))!!
+        assertTrue(hueDistance(sepia.washHue, hueOf(skin)) < 30)
+    }
+
     @Test fun smallVividSecondColourIsTheAccent() {
         // Ecuador: orange bubbles, 7% of a blue cover.
         val c = extractArtColours(art(930 to 0xFF4A86C8, 70 to 0xFFFF6A10))!!

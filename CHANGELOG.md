@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.15.3
+
+- Covers full of faces no longer take their colours from skin tones when there's another colour to use, like pink and blue banners around a group photo.
+
 ## 1.15.2
 
 - Covers with a vivid colour and nearly as much of a dull one, like red under dark green, now use the dull one for the background and the vivid one for buttons and highlights.
