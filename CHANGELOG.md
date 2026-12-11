@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.15.2
+
+- Covers with a vivid colour and nearly as much of a dull one, like red under dark green, now use the dull one for the background and the vivid one for buttons and highlights.
+- Covers that are mostly one dull colour with a small, bright title or detail, like a red title on a sandy sky, now use the bright part for buttons and highlights.
+
 ## 1.15.1
 
 - Covers with a subject on a coloured background, like a red heart in a blue sky, now use the background's colour for the page and the subject's for buttons and highlights, instead of the other way round or the same colour twice.

@@ -79,6 +79,14 @@ private const val MAX_ACCENT_SPLASH = 0.15
 /** How far from the background hue the splash must be. */
 private const val ACCENT_SPLASH_FAR = 60.0
 /** How much more vivid the splash must be than the background colour. */
+/**
+ * With one colour picked twice, a splash nearer in hue counts if it's this much more vivid
+ * than the background and [NEAR_OVER_ACCENT] times the accent (Toxicity's red title).
+ * Tuned on 1104 covers: 17 change, approved.
+ */
+private const val NEAR_SPLASH_FAR = 25.0
+private const val NEAR_SPLASH_RATIO = 2.0
+private const val NEAR_OVER_ACCENT = 1.3
 private const val ACCENT_SPLASH_RATIO = 1.8
 /** Most other colour (neither background nor splash) the art may have. */
 private const val MAX_ACCENT_OTHER = 0.03
@@ -126,6 +134,13 @@ private const val RIVAL_SIZE = 0.6
 /** Border share of a colour's own pixels: a subject's at most, a ground's at least (an even spread is 0.44). */
 private const val SUBJECT_EDGE = 0.25
 private const val GROUND_EDGE = 0.5
+/**
+ * A far-off colour at least this big (share of the picked one's), too muted for an accent,
+ * is the background when the accent is this much more vivid (Ashes of the Wake's dark
+ * green over its red). Tuned on 1104 covers: 10 change, approved.
+ */
+private const val MUTED_SIZE = 0.8
+private const val MUTED_RATIO = 1.5
 
 /**
  * Picks [ArtColours] from ARGB pixels of the cover at 112px, or null for
@@ -296,13 +311,22 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: In
         val rival = occupied.filter { hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR && share(it) >= share(wash) * RIVAL_SIZE }
             .maxByOrNull { share(it) }
         if (rival != null && edgeRatio(wash) <= SUBJECT_EDGE && edgeRatio(rival) >= GROUND_EDGE) wash = rival
+        // Or a far-off colour nearly as big, too muted for an accent: it's the background, the vivid one the accent.
+        else if (rival != null && share(rival) >= share(wash) * MUTED_SIZE && means[rival].chroma < SECOND_CHROMA &&
+            means[chosen].chroma >= means[rival].chroma * MUTED_RATIO) wash = rival
     }
     val vivid = HueMean()
     for (i in 0 until n) if (cs[i] >= FOREGROUND_CHROMA && hueDistance(hs[i], means[chosen].hue) <= FOREGROUND_SPREAD) vivid.add(cs[i], hs[i])
     val foreground = vivid.takeIf { it.count >= n * MIN_FOREGROUND && it.chroma >= means[chosen].chroma * FOREGROUND_RATIO }
+    val picked = foreground ?: means[chosen]
+    // Still the background's own colour: a much more vivid splash nearer in hue will do, if it beats the accent too.
+    val near = if (splash != null || hueDistance(picked.hue, means[wash].hue) >= NEAR_SPLASH_FAR) null
+        else accentSplash(cs, hs, n, means[wash].hue, means[wash].chroma, NEAR_SPLASH_FAR, NEAR_SPLASH_RATIO)
+            ?.takeIf { it.chroma >= picked.chroma * NEAR_OVER_ACCENT }
+    val shown = splash ?: near ?: picked
     return ArtColours(
-        accentHue = splash?.hue ?: foreground?.hue ?: means[chosen].hue,
-        accentChroma = splash?.chroma ?: foreground?.chroma ?: means[chosen].chroma,
+        accentHue = shown.hue,
+        accentChroma = shown.chroma,
         washHue = means[wash].hue,
         washChroma = means[wash].chroma,
         washTone = washTone,
@@ -313,11 +337,14 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: In
  * A small, single vivid colour well away from [washHue] on art that's
  * otherwise consistently coloured, or null.
  */
-private fun accentSplash(cs: DoubleArray, hs: DoubleArray, n: Int, washHue: Double, washChroma: Double): HueMean? {
+private fun accentSplash(
+    cs: DoubleArray, hs: DoubleArray, n: Int, washHue: Double, washChroma: Double,
+    minFar: Double = ACCENT_SPLASH_FAR, ratio: Double = ACCENT_SPLASH_RATIO,
+): HueMean? {
     val far = IntArray(BUCKETS)
     var farTotal = 0
     for (i in 0 until n) {
-        if (cs[i] >= ACCENT_SPLASH_CHROMA && hueDistance(hs[i], washHue) > ACCENT_SPLASH_FAR) { far[bucket(hs[i])]++; farTotal++ }
+        if (cs[i] >= ACCENT_SPLASH_CHROMA && hueDistance(hs[i], washHue) > minFar) { far[bucket(hs[i])]++; farTotal++ }
     }
     if (farTotal < n * MIN_ACCENT_SPLASH || farTotal > n * MAX_ACCENT_SPLASH) return null
     val top = (0 until BUCKETS).maxBy { far.excited(it) }
@@ -326,10 +353,10 @@ private fun accentSplash(cs: DoubleArray, hs: DoubleArray, n: Int, washHue: Doub
     val centre = (top + 0.5) * BUCKET_DEG
     val accent = HueMean()
     for (i in 0 until n) {
-        if (cs[i] >= ACCENT_SPLASH_CHROMA && hueDistance(hs[i], washHue) > ACCENT_SPLASH_FAR &&
+        if (cs[i] >= ACCENT_SPLASH_CHROMA && hueDistance(hs[i], washHue) > minFar &&
             hueDistance(hs[i], centre) <= BUCKET_DEG * 1.5) accent.add(cs[i], hs[i])
     }
-    if (accent.chroma < washChroma * ACCENT_SPLASH_RATIO) return null
+    if (accent.chroma < washChroma * ratio) return null
     var other = 0
     for (i in 0 until n) {
         if (cs[i] >= 15.0 && hueDistance(hs[i], washHue) > 40.0 && hueDistance(hs[i], accent.hue) > SPLASH_SPREAD) other++

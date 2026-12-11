@@ -176,6 +176,22 @@ class ArtPaletteTest {
         assertTrue(hueDistance(two.accentHue, hueOf(0xFFFF8A1E)) < 20)
     }
 
+    @Test fun bigMutedColourIsTheBackground() {
+        // Ashes of the Wake: vivid red, nearly as much dull dark green, black.
+        val red = 0xFFB4281E; val green = 0xFF2E4A3A
+        val c = extractArtColours(art(450 to red, 400 to green, 150 to 0xFF050505))!!
+        assertTrue(hueDistance(c.washHue, hueOf(green)) < 20)
+        assertTrue(hueDistance(c.accentHue, hueOf(red)) < 20)
+    }
+
+    @Test fun vividTitleNearInHueIsTheAccent() {
+        // Toxicity: a sandy sky and a small, much more vivid red title.
+        val sand = 0xFF9A8460; val red = 0xFFE0281E
+        val c = extractArtColours(art(900 to sand, 30 to red, 70 to 0xFF101010))!!
+        assertTrue(hueDistance(c.washHue, hueOf(sand)) < 15)
+        assertTrue(hueDistance(c.accentHue, hueOf(red)) < 15)
+    }
+
     @Test fun smallVividSecondColourIsTheAccent() {
         // Ecuador: orange bubbles, 7% of a blue cover.
         val c = extractArtColours(art(930 to 0xFF4A86C8, 70 to 0xFFFF6A10))!!
