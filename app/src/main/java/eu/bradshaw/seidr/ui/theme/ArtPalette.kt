@@ -93,6 +93,9 @@ private const val SECOND_FAR = 60.0
 private const val MIN_SECOND_SHARE = 0.10
 /** How vivid the second colour must be. */
 private const val SECOND_CHROMA = 40.0
+/** A smaller second colour still counts when it's this vivid (Ecuador's orange bubbles in blue). */
+private const val VIVID_SECOND_SHARE = 0.05
+private const val VIVID_SECOND_CHROMA = 60.0
 
 // Vivid foreground: a dull ground with a vivid part of the same colour, like the fire
 // on A Death-Grip on Yesterday's dark water. The bucket's mean is muddy; the accent
@@ -107,36 +110,59 @@ private const val MIN_FOREGROUND = 0.02
 /** How much more vivid it must be than the colour's mean. */
 private const val FOREGROUND_RATIO = 1.5
 
+// Which colour is the background. With two far-apart colours picked, the one covering
+// more of the border swaps to the background if it's at least half the size (Dimension's
+// blue round its pink egg). With one colour picked twice, sitting in the middle, a big
+// far-off colour mostly round the border takes the background (Luvstruck's blue sky round
+// its red heart). Tuned on 1104 covers: 21 change, approved.
+/** The border's width, as a fraction of the sample's width. */
+private const val BORDER = 1.0 / 8
+/** How much more of the border the accent must cover to swap places. */
+private const val FLIP_EDGE = 1.2
+/** And how big it must be, as a share of the background's size. */
+private const val FLIP_SIZE = 0.5
+/** The far-off colour's size, as a share of the subject's. */
+private const val RIVAL_SIZE = 0.6
+/** Border share of a colour's own pixels: a subject's at most, a ground's at least (an even spread is 0.44). */
+private const val SUBJECT_EDGE = 0.25
+private const val GROUND_EDGE = 0.5
+
 /**
  * Picks [ArtColours] from ARGB pixels of the cover at 112px, or null for
  * monochrome art, which goes grey. [finePixels] (the cover at 224px) is only
  * read for monochrome art, to find a thin line of colour that blurs away at
- * 112px; every other rule was tuned at 112px.
+ * 112px; every other rule was tuned at 112px. [width]: the sample's, to find its border.
  */
-fun extractArtColours(pixels: IntArray, finePixels: IntArray? = null): ArtColours? {
-    val art = Lch.of(pixels) ?: return null
+fun extractArtColours(pixels: IntArray, finePixels: IntArray? = null, width: Int = 112): ArtColours? {
+    val art = Lch.of(pixels, width) ?: return null
     // No lower than the page's background, which the wash fades down into.
     val washTone = (art.ls.sum() / art.n * 0.45).coerceIn(PAGE_TONE, 32.0)
     return splash(art.cs, art.hs, art.n, washTone)
-        ?: dominant(art.cs, art.hs, art.n, washTone)
-        ?: (finePixels?.let(Lch::of) ?: art).let { monoSplash(it.cs, it.hs, it.n, washTone) }
+        ?: dominant(art.cs, art.hs, art.edge, art.n, washTone)
+        ?: (finePixels?.let { Lch.of(it, width * 2) } ?: art).let { monoSplash(it.cs, it.hs, it.n, washTone) }
 }
 
-/** LCh of the opaque pixels; the first [n] entries are used. */
-private class Lch(val ls: DoubleArray, val cs: DoubleArray, val hs: DoubleArray, val n: Int) {
+/** LCh of the opaque pixels, and whether each is in the border; the first [n] entries are used. */
+private class Lch(val ls: DoubleArray, val cs: DoubleArray, val hs: DoubleArray, val edge: BooleanArray, val n: Int) {
     companion object {
-        fun of(pixels: IntArray): Lch? {
+        fun of(pixels: IntArray, width: Int): Lch? {
             val ls = DoubleArray(pixels.size)
             val cs = DoubleArray(pixels.size)
             val hs = DoubleArray(pixels.size)
+            val edge = BooleanArray(pixels.size)
+            val w = width.coerceAtLeast(1)
+            val height = pixels.size / w
+            val ring = (w * BORDER).toInt().coerceAtLeast(1)
             var n = 0
-            for (px in pixels) {
+            for ((i, px) in pixels.withIndex()) {
                 if ((px ushr 24) < 128) continue
                 val (l, c, h) = argbToLch(px)
                 ls[n] = l; cs[n] = c; hs[n] = h
+                val x = i % w; val y = i / w
+                edge[n] = x < ring || x >= w - ring || y < ring || y >= height - ring
                 n++
             }
-            return if (n == 0) null else Lch(ls, cs, hs, n)
+            return if (n == 0) null else Lch(ls, cs, hs, edge, n)
         }
     }
 }
@@ -228,8 +254,9 @@ private fun monoSplash(cs: DoubleArray, hs: DoubleArray, n: Int, washTone: Doubl
  * The general case. Hues are bucketed in 10° steps; each bucket's share
  * counts its ±10° neighbours, so a hue spread over a gradient isn't split.
  */
-private fun dominant(cs: DoubleArray, hs: DoubleArray, n: Int, washTone: Double): ArtColours? {
+private fun dominant(cs: DoubleArray, hs: DoubleArray, edge: BooleanArray, n: Int, washTone: Double): ArtColours? {
     val pop = IntArray(BUCKETS)
+    val edgePop = IntArray(BUCKETS)
     val means = Array(BUCKETS) { HueMean() }
     var colourful = 0
     for (i in 0 until n) {
@@ -237,26 +264,39 @@ private fun dominant(cs: DoubleArray, hs: DoubleArray, n: Int, washTone: Double)
         colourful++
         val b = bucket(hs[i])
         pop[b]++
+        if (edge[i]) edgePop[b]++
         means[b].add(cs[i], hs[i])
     }
     if (colourful < n * MIN_COLOURFUL) return null
 
     fun share(b: Int) = pop.excited(b).toDouble() / n
     val occupied = (0 until BUCKETS).filter { pop[it] > 0 }
-    val wash = occupied.maxBy { share(it) }
+    val biggest = occupied.maxBy { share(it) }
     val accent = occupied.filter { pop[it].toDouble() / n >= MIN_ACCENT_SHARE }
         .maxByOrNull { b ->
             val c = means[b].chroma
             share(b) * 70 + (c - 48) * (if (c < 48) 0.1 else 0.3)
-        } ?: wash
-    val splash = accentSplash(cs, hs, n, means[wash].hue, means[wash].chroma)
+        } ?: biggest
+    val splash = accentSplash(cs, hs, n, means[biggest].hue, means[biggest].chroma)
+    var wash = biggest
     // The accent is the background's own colour: a second big colour, far enough away, takes it.
     val second = if (hueDistance(means[accent].hue, means[wash].hue) >= SECOND_FAR) null
         else occupied.filter {
-            pop[it].toDouble() / n >= MIN_ACCENT_SHARE && share(it) >= MIN_SECOND_SHARE &&
-                means[it].chroma >= SECOND_CHROMA && hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR
+            pop[it].toDouble() / n >= MIN_ACCENT_SHARE && (share(it) >= MIN_SECOND_SHARE && means[it].chroma >= SECOND_CHROMA ||
+                    share(it) >= VIVID_SECOND_SHARE && means[it].chroma >= VIVID_SECOND_CHROMA) && hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR
         }.maxByOrNull { share(it) }
-    val chosen = second ?: accent
+    var chosen = second ?: accent
+    val other = chosen.takeIf { hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR } ?: -1
+    if (splash == null && other >= 0 && share(other) >= share(wash) * FLIP_SIZE &&
+        edgePop.excited(other) >= edgePop.excited(wash) * FLIP_EDGE) {
+        chosen = wash; wash = other
+    } else if (splash == null && chosen.let { hueDistance(means[it].hue, means[wash].hue) < SECOND_FAR }) {
+        // Both picked the same colour, and it sits in the middle: a big far-off colour round it is the background.
+        fun edgeRatio(b: Int) = edgePop.excited(b).toDouble() / pop.excited(b).coerceAtLeast(1)
+        val rival = occupied.filter { hueDistance(means[it].hue, means[wash].hue) >= SECOND_FAR && share(it) >= share(wash) * RIVAL_SIZE }
+            .maxByOrNull { share(it) }
+        if (rival != null && edgeRatio(wash) <= SUBJECT_EDGE && edgeRatio(rival) >= GROUND_EDGE) wash = rival
+    }
     val vivid = HueMean()
     for (i in 0 until n) if (cs[i] >= FOREGROUND_CHROMA && hueDistance(hs[i], means[chosen].hue) <= FOREGROUND_SPREAD) vivid.add(cs[i], hs[i])
     val foreground = vivid.takeIf { it.count >= n * MIN_FOREGROUND && it.chroma >= means[chosen].chroma * FOREGROUND_RATIO }

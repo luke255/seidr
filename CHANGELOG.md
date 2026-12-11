@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.15.1
+
+- Covers with a subject on a coloured background, like a red heart in a blue sky, now use the background's colour for the page and the subject's for buttons and highlights, instead of the other way round or the same colour twice.
+- Covers with small but vivid touches of a second colour, like orange bubbles on blue, now use it for buttons and highlights.
+
 ## 1.15.0
 
 - Albums, playlists and Loved can be shared as a picture too: Share as picture in their ⋮ menu. A playlist without a picture of its own shows its four-cover mosaic.

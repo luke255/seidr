@@ -17,6 +17,12 @@ class ArtPaletteTest {
     private fun art(vararg parts: Pair<Int, Long>): IntArray =
         parts.flatMap { (n, argb) -> List(n) { argb.toInt() } }.toIntArray()
 
+    /** A 112px square: [inside] for a centred disc of [radius], [outside] round it. */
+    private fun disc(radius: Int, inside: Long, outside: Long): IntArray = IntArray(112 * 112) { i ->
+        val dx = i % 112 - 56; val dy = i / 112 - 56
+        (if (dx * dx + dy * dy <= radius * radius) inside else outside).toInt()
+    }
+
     private fun hueOf(argb: Long) = argbToLch(argb.toInt()).third
     private fun hueDistance(a: Double, b: Double) = abs(((a - b) % 360 + 540) % 360 - 180)
 
@@ -154,9 +160,27 @@ class ArtPaletteTest {
         val c = extractArtColours(art(420 to pink, 220 to yellow, 360 to 0xFF050505))!!
         assertTrue(hueDistance(c.washHue, hueOf(pink)) < 5)
         assertTrue(hueDistance(c.accentHue, hueOf(yellow)) < 5)
-        // A small second colour isn't enough: the accent stays the background's own.
-        val one = extractArtColours(art(600 to pink, 50 to yellow, 350 to 0xFF050505))!!
+        // A tiny second colour isn't enough (even a vivid one needs 5%): the accent stays the background's own.
+        val one = extractArtColours(art(620 to pink, 30 to yellow, 350 to 0xFF050505))!!
         assertTrue(hueDistance(one.accentHue, hueOf(yellow)) > 30)
+    }
+
+    @Test fun groundRoundTheSubjectIsTheBackground() {
+        // Luvstruck: a red heart a little bigger than the muted blue sky round it.
+        val c = extractArtColours(disc(46, 0xFFC8201E, 0xFF35507A))!!
+        assertTrue(hueDistance(c.washHue, hueOf(0xFF35507A)) < 20)
+        assertTrue(hueDistance(c.accentHue, hueOf(0xFFC8201E)) < 20)
+        // Two vivid colours picked: the one round the border swaps to the background.
+        val two = extractArtColours(disc(46, 0xFFFF8A1E, 0xFF2EA84A))!!
+        assertTrue(hueDistance(two.washHue, hueOf(0xFF2EA84A)) < 20)
+        assertTrue(hueDistance(two.accentHue, hueOf(0xFFFF8A1E)) < 20)
+    }
+
+    @Test fun smallVividSecondColourIsTheAccent() {
+        // Ecuador: orange bubbles, 7% of a blue cover.
+        val c = extractArtColours(art(930 to 0xFF4A86C8, 70 to 0xFFFF6A10))!!
+        assertTrue(hueDistance(c.washHue, hueOf(0xFF4A86C8)) < 20)
+        assertTrue(hueDistance(c.accentHue, hueOf(0xFFFF6A10)) < 20)
     }
 
     @Test fun vividForegroundIsTheAccent() {
