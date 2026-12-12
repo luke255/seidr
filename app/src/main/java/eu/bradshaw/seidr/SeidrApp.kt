@@ -50,6 +50,7 @@ class SeidrApp : Application(), SingletonImageLoader.Factory {
         // Sync whenever the app comes to the foreground (which includes app start).
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                graph.accounts.opening()
                 graph.connect.startDiscovery()
                 graph.presetPack.downloadIfUnmetered()
                 if (graph.settings.server.value == null) return
@@ -65,11 +66,12 @@ class SeidrApp : Application(), SingletonImageLoader.Factory {
 
             // Live updates only while on screen: an open connection in the background costs battery.
             override fun onStop(owner: LifecycleOwner) {
+                graph.accounts.leaving()
                 graph.live.stop()
                 graph.connect.stopDiscovery()
             }
         })
-        if (graph.settings.server.value != null) graph.sync.schedulePeriodic()
+        if (graph.settings.profiles.value.isNotEmpty()) graph.sync.schedulePeriodic()
     }
 
     /**

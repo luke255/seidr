@@ -40,8 +40,6 @@
     <string name="settings_build">Koontiversio %1$d</string>
     <string name="settings_new_badge">UUSI</string>
 
-    <string name="settings_sign_out_title">Kirjaudutaanko ulos?</string>
-    <string name="settings_sign_out_message">Toisto pysähtyy ja synkronointi keskeytyy, kunnes kirjaudut uudelleen sisään. Ladatut tiedostot säilyvät.</string>
     <string name="settings_sign_out">Kirjaudu ulos</string>
     <string name="settings_cancel">Peruuta</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Järjestelmä (taustakuva)</string>
     <string name="settings_theme_neutral">Neutraali</string>
 
-    <string name="kids_title">Lapset</string>
     <string name="kids_view_as_description">Katso käyttäjänä %1$s</string>
     <string name="kids_remove_description">Poista %1$s</string>
     <string name="kids_add">Lisää lapsen tili</string>

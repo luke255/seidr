@@ -40,8 +40,6 @@
     <string name="settings_build">构建 %1$d</string>
     <string name="settings_new_badge">新</string>
 
-    <string name="settings_sign_out_title">退出登录？</string>
-    <string name="settings_sign_out_message">播放会停止，同步会暂停，直到你再次登录。已下载的文件会保留。</string>
     <string name="settings_sign_out">退出登录</string>
     <string name="settings_cancel">取消</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">系统（壁纸）</string>
     <string name="settings_theme_neutral">中性</string>
 
-    <string name="kids_title">儿童</string>
     <string name="kids_view_as_description">以 %1$s 的视角浏览</string>
     <string name="kids_remove_description">移除 %1$s</string>
     <string name="kids_add">添加儿童账号</string>

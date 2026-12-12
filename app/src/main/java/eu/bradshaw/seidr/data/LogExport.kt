@@ -43,14 +43,13 @@ object LogExport {
     /** The exact values to take out, and what each becomes. */
     private fun known(graph: Graph): Map<String, String> = buildMap {
         fun host(url: String?) = url?.substringAfter("://")?.substringBefore('/')?.substringBefore(':')?.takeIf { it.isNotBlank() }
-        val logins = listOfNotNull(graph.settings.server.value, graph.guest.value?.config)
+        val logins = graph.settings.profiles.value.map { it.config } + listOfNotNull(graph.guest.value?.config)
         for (l in logins) {
             put(l.url.trimEnd('/'), "<server>")
             host(l.url)?.let { put(it, "<server>") }
-            put(l.username, "<user>")
+            put(l.username, if (l.isKid) "<kid>" else "<user>")
             l.kidOf?.let { put(it, "<user>") }
         }
-        for (k in graph.settings.kidLogins.value) put(k.username, "<kid>")
         // A device that was never named goes by its model, which the header shows anyway.
         val names = runCatching { listOf(graph.connect.name) + graph.connect.devices.value.map { it.name } }.getOrDefault(emptyList())
         for (n in names) if (!n.equals(Build.MODEL, ignoreCase = true)) put(n, "<device>")

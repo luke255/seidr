@@ -118,6 +118,9 @@ class Navigator : ViewModel() {
     /** The kid view the stacks were built under (see `MainActivity`). */
     var kidView: Any? = null
 
+    /** Whose account the stacks were built for (see `MainActivity`). */
+    var account: String? = null
+
     /** Every tab back to its root, on [t], with fresh ViewModels (e.g. browsing as a kid starts or ends). */
     fun reset(t: Tab = Tab.HOME) {
         stacks.values.forEach { s ->

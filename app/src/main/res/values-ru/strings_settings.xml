@@ -40,8 +40,6 @@
     <string name="settings_build">Сборка %1$d</string>
     <string name="settings_new_badge">НОВОЕ</string>
 
-    <string name="settings_sign_out_title">Выйти?</string>
-    <string name="settings_sign_out_message">Воспроизведение остановится, а синхронизация приостановится, пока вы снова не войдёте. Скачанные файлы останутся.</string>
     <string name="settings_sign_out">Выйти</string>
     <string name="settings_cancel">Отмена</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Системный (обои)</string>
     <string name="settings_theme_neutral">Нейтральный</string>
 
-    <string name="kids_title">Дети</string>
     <string name="kids_view_as_description">Смотреть как %1$s</string>
     <string name="kids_remove_description">Удалить %1$s</string>
     <string name="kids_add">Добавить детский аккаунт</string>

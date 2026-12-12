@@ -9,10 +9,9 @@ import eu.bradshaw.seidr.data.api.SubsonicClient
 import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.getAndUpdate
-import kotlinx.coroutines.launch
 import java.io.File
 
-/** Signing in and out: from the login form, or from another device over Connect. */
+/** Checking logins before they're used: from the login form, or from another device over Connect. `Accounts` signs them in. */
 object Account {
     /**
      * Pings [config] with a throwaway client. Returns an error message, or null if
@@ -51,30 +50,45 @@ object Account {
         }
     }
 
-    /** Signs in with a config [probe] accepted. On the main thread. */
-    fun commit(graph: Graph, config: ServerConfig) {
-        graph.client.clearCache()
-        graph.settings.saveServer(config)
-        graph.sync.schedulePeriodic()
-        graph.sync.request()
-        graph.live.start()
-        graph.connect.startDiscovery() // held back while signed out
-        // On the app scope: the login screen leaves composition as soon as the config is saved.
-        graph.scope.launch { runCatching { graph.library.refreshStarred() } }
-        // Bad: playlists of this login's own mean it reports problems (from another
-        // device, say), so Reporting comes on. Only at sign-in: turning it off sticks.
-        if (!config.isKid && !graph.settings.badReports.value) graph.scope.launch {
-            val me = config.username.trim()
-            val own = runCatching { graph.library.fetchAllPlaylists() }.getOrNull().orEmpty()
-                .filter { it.owner == null || it.owner.trim().equals(me, ignoreCase = true) }
-            if (BadReports.find(own).isNotEmpty() && graph.settings.server.value == config) graph.settings.setBadReports(true)
+    /** What came of making an account on the server. */
+    sealed interface Created {
+        data class Done(val config: ServerConfig) : Created
+        /** There's already someone called that; a new password would take them over, so ask first. */
+        data object Exists : Created
+        data class Failed(val message: String) : Created
+    }
+
+    /**
+     * Makes a kid's or guest's account called [username] on the server, as the
+     * admin in use, with a password nobody needs to know: this device keeps it
+     * and signs other devices in with it. One that's there already gets a new
+     * password only with [takeOver] (it was made here before, and forgotten);
+     * an admin never does.
+     */
+    suspend fun createLogin(graph: Graph, username: String, takeOver: Boolean): Created {
+        val own = graph.settings.server.value ?: return Created.Failed(graph.app.getString(R.string.account_not_grownup))
+        val api = NavidromeApi(graph.baseHttp) { own }
+        val password = ByteArray(24).also { java.security.SecureRandom().nextBytes(it) }
+            .let { java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
+        return try {
+            val there = api.user(username)
+            when {
+                there == null -> api.createUser(username, password)
+                there.isAdmin -> return Created.Failed(graph.app.getString(R.string.account_kid_is_admin, there.username))
+                !takeOver -> return Created.Exists
+                else -> api.setPassword(there, password)
+            }
+            Created.Done(ServerConfig(own.url, there?.username ?: username, password))
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Created.Failed(graph.app.getString(R.string.accounts_create_failed, username, e.message ?: e.javaClass.simpleName))
         }
     }
 
     /** Whether [config]'s login is a server admin (strict: null if the server can't say). */
     suspend fun isAdmin(graph: Graph, config: ServerConfig): Boolean? =
         try {
-            graph.client.strict.getUser(config.username).ok().user?.adminRole
+            graph.client.strictFor(config).getUser(config.username).ok().user?.adminRole
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             null
@@ -92,7 +106,7 @@ object Account {
             false -> return graph.app.getString(R.string.account_admin_only)
             true -> {}
         }
-        val view = KidView(ServerConfig(own.url, kid.username, kid.password, kidOf = own.username), graph)
+        val view = KidView(ServerConfig(own.url, kid.username, kid.password, kidOf = own.username, guest = kid.guest), graph)
         try {
             view.kids.refresh()
         } catch (e: Exception) {
@@ -103,20 +117,6 @@ object Account {
         if (graph.settings.server.value != own) { view.close(); return graph.app.getString(R.string.account_someone_else) }
         graph.kidView.getAndUpdate { view }?.close()
         return null
-    }
-
-    /** Playback stops and sync pauses; downloaded files are kept. On the main thread. */
-    fun signOut(graph: Graph) {
-        graph.player.stopAndClear()
-        graph.sync.cancelAll()
-        graph.live.reset()
-        graph.library.clear()
-        graph.bad.clear()
-        graph.listening.clear()
-        graph.lyricsOffsets.clear()
-        graph.kids.cleanOff()
-        graph.client.clearCache()
-        graph.settings.clearServer()
     }
 
     fun needsLanPermission(context: Context): Boolean =

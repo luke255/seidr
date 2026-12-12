@@ -1,0 +1,71 @@
+package eu.bradshaw.seidr.data
+
+import eu.bradshaw.seidr.data.api.SubsonicClient
+import eu.bradshaw.seidr.data.db.Pools
+import kotlinx.serialization.Serializable
+
+/**
+ * An account signed in on this device. Several can be; one is active at a time
+ * (`Settings.active`), and everyone on the same server shares its [pool] of
+ * downloaded files, each with their own claims on them.
+ */
+@Serializable
+data class Profile(
+    val pool: String = Pools.MAIN,
+    val url: String,
+    val username: String,
+    val password: String,
+    /** A kid's or the guest's account: the grown-up whose lists it goes by (see [ServerConfig.kidOf]). */
+    val kidOf: String? = null,
+    /** The shared guest account: a kid's rules, and read-only. At most one per grown-up. */
+    val guest: Boolean = false,
+    val lastUsed: Long = 0,
+) {
+    /** Who this is to everything kept per account: the same person on the same server, whatever address it's reached at. */
+    val id: String get() = idOf(pool, username)
+
+    /** [id] as a file name. */
+    val key: String get() = keyOf(id)
+
+    val config: ServerConfig get() = ServerConfig(url, username, password, kidOf, guest)
+
+    companion object {
+        fun idOf(pool: String, username: String) = pool + "|" + username.trim().lowercase()
+        fun keyOf(id: String) = SubsonicClient.md5(id)
+    }
+}
+
+/** What can be said about a list of profiles without Android: `ProfilesTest` pins it down. */
+object ProfileRules {
+    /** Adds [p], or updates the account it already is (a new password or address, say). */
+    fun put(all: List<Profile>, p: Profile): List<Profile> =
+        if (all.any { it.id == p.id }) all.map { if (it.id == p.id) p else it } else all + p
+
+    /** The kids and guest [grownUp] looks after here. */
+    fun under(all: List<Profile>, grownUp: Profile): List<Profile> =
+        if (grownUp.kidOf != null) emptyList()
+        else all.filter { it.pool == grownUp.pool && it.kidOf?.trim().equals(grownUp.username.trim(), ignoreCase = true) && it.id != grownUp.id }
+
+    /** Grown-ups first, then kids, then the guest; otherwise in the order they were added. */
+    fun shown(all: List<Profile>): List<Profile> = all.sortedBy { if (it.guest) 2 else if (it.kidOf != null) 1 else 0 }
+
+    /**
+     * Which pool a server at [url] uses, when its address alone can say: one seen
+     * before ([known], address to pool). Null: ask the server itself (see `Account.poolFor`).
+     */
+    fun poolByUrl(known: Map<String, String>, url: String): String? = known[urlKey(url)]
+
+    fun urlKey(url: String) = url.trim().trimEnd('/').lowercase()
+
+    /** An id for a server not seen before. */
+    fun newPool(used: Set<String>): String =
+        if (Pools.MAIN !in used) Pools.MAIN else generateSequence(2) { it + 1 }.map { "s$it" }.first { it !in used }
+
+    /**
+     * Whether a sample of downloaded files is this server's: [found] of [asked]
+     * were there with the same id and size. Ids are random on Navidrome but count
+     * up from 1 on some servers, so the sizes matter, and one match isn't enough
+     * unless it was all there was.
+     */
+    fun sameServer(asked: Int, found: Int): Boolean = asked > 0 && found * 2 > asked
+}

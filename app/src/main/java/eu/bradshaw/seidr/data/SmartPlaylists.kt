@@ -37,6 +37,9 @@ class SmartPlaylists(
     /** Smart playlists seen in the last listing (anyone's): Subsonic marks others' ordinary playlists read-only too. */
     val ids: StateFlow<Set<String>> = _ids.asStateFlow()
 
+    /** Another account is in use: its listing is on its way. */
+    fun loginChanged() { _ids.value = emptySet() }
+
     /** A listing from Navidrome's own API (null: the server isn't Navidrome). Notes what it shows. */
     suspend fun listed(list: List<NdPlaylist>?, me: String?) {
         setAvailable(list != null)

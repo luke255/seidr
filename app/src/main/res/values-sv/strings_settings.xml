@@ -40,8 +40,6 @@
     <string name="settings_build">Bygge %1$d</string>
     <string name="settings_new_badge">NY</string>
 
-    <string name="settings_sign_out_title">Logga ut?</string>
-    <string name="settings_sign_out_message">Uppspelningen stoppas och synkningen pausas tills du loggar in igen. Nedladdade filer finns kvar.</string>
     <string name="settings_sign_out">Logga ut</string>
     <string name="settings_cancel">Avbryt</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">System (bakgrundsbild)</string>
     <string name="settings_theme_neutral">Neutral</string>
 
-    <string name="kids_title">Barn</string>
     <string name="kids_view_as_description">Visa som %1$s</string>
     <string name="kids_remove_description">Ta bort %1$s</string>
     <string name="kids_add">Lägg till ett barnkonto</string>

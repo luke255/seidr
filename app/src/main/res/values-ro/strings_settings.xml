@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NOU</string>
 
-    <string name="settings_sign_out_title">Ieși din cont?</string>
-    <string name="settings_sign_out_message">Redarea se oprește, iar sincronizarea rămâne în pauză până te autentifici din nou. Fișierele descărcate se păstrează.</string>
     <string name="settings_sign_out">Ieși din cont</string>
     <string name="settings_cancel">Anulează</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistem (imagine de fundal)</string>
     <string name="settings_theme_neutral">Neutru</string>
 
-    <string name="kids_title">Copii</string>
     <string name="kids_view_as_description">Vezi ca %1$s</string>
     <string name="kids_remove_description">Elimină %1$s</string>
     <string name="kids_add">Adaugă un cont de copil</string>

@@ -1,5 +1,10 @@
 package eu.bradshaw.seidr.ui.components
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -77,6 +82,11 @@ suspend fun loadPicture(context: Context, uri: Uri): PickedPicture = withContext
     } catch (e: Exception) {
         throw IOException("not a picture", e)
     }
+    pickedPicture(bitmap)
+}
+
+/** A picture already in memory (an album's cover, say), ready to frame. */
+suspend fun pickedPicture(bitmap: Bitmap): PickedPicture = withContext(Dispatchers.Default) {
     // The same colour picking as Now Playing: 112px, and 224px for thin lines of colour.
     fun pixels(px: Int): IntArray {
         val b = Bitmap.createScaledBitmap(bitmap, px, (px * bitmap.height / bitmap.width).coerceAtLeast(1), true)
@@ -116,10 +126,10 @@ const val PICTURE_SIZE = 1200
 /**
  * Framing a new playlist picture: pinch and drag, or Fill (covering the square)
  * and Fit (all of it, on the picture's own colours). A let-go near either snaps
- * to it, centred.
+ * to it, centred. [round]: it will be shown as a circle (a profile picture), so the corners are dimmed.
  */
 @Composable
-fun PictureCropDialog(picture: PickedPicture, onSave: (PictureFrame) -> Unit, onDismiss: () -> Unit) {
+fun PictureCropDialog(picture: PickedPicture, onSave: (PictureFrame) -> Unit, onDismiss: () -> Unit, title: String = stringResource(R.string.playlist_picture_change), round: Boolean = false) {
     val image = remember(picture) { picture.bitmap.asImageBitmap() }
     val scope = rememberCoroutineScope()
     var frame by remember { mutableStateOf<PictureFrame?>(null) }
@@ -140,7 +150,7 @@ fun PictureCropDialog(picture: PickedPicture, onSave: (PictureFrame) -> Unit, on
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.playlist_picture_change)) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
@@ -174,6 +184,7 @@ fun PictureCropDialog(picture: PickedPicture, onSave: (PictureFrame) -> Unit, on
                         }) {
                             drawImage(image, IntOffset.Zero, IntSize(image.width, image.height))
                         }
+                        if (round) clipPath(Path().apply { addOval(Rect(Offset.Zero, size)) }, ClipOp.Difference) { drawRect(Color.Black.copy(alpha = 0.6f)) }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

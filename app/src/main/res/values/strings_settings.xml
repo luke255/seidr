@@ -54,8 +54,6 @@
     <string name="settings_new_badge">NEW</string>
 
     <!-- Settings: sign out dialog -->
-    <string name="settings_sign_out_title">Sign out?</string>
-    <string name="settings_sign_out_message">Playback stops and sync pauses until you sign in again. Downloaded files are kept.</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_cancel">Cancel</string>
 
@@ -74,7 +72,6 @@
     <string name="settings_theme_neutral">Neutral</string>
 
     <!-- Settings: kids' accounts (grown-ups only) -->
-    <string name="kids_title">Kids</string>
     <!-- %1$s is the kid\'s username -->
     <string name="kids_view_as_description">View as %1$s</string>
     <!-- %1$s is the kid\'s username -->

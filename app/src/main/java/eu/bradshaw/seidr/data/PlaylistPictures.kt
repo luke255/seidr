@@ -34,21 +34,35 @@ class PlaylistPictures(
 
     private fun key() = login()?.let { SubsonicClient.md5("${it.url}|${it.username.trim().lowercase()}") }
 
+    init {
+        // Before several accounts there was one set, of whoever was signed in last.
+        prefs.getString("key", null)?.let { k ->
+            prefs.edit().putStringSet("ids:$k", prefs.getStringSet("ids", null).orEmpty()).putBoolean("supported:$k", prefs.getBoolean("supported", false))
+                .remove("key").remove("ids").remove("supported").apply()
+        }
+    }
+
     private val _ids = MutableStateFlow(stored())
     /** Playlists with a picture of their own: their header shows it instead of a mosaic. */
     val ids: StateFlow<Set<String>> = _ids.asStateFlow()
 
-    private val _supported = MutableStateFlow(prefs.getBoolean("supported", false) && prefs.getString("key", null) == key())
+    private val _supported = MutableStateFlow(storedSupport())
     /** Whether this server takes playlist pictures. */
     val supported: StateFlow<Boolean> = _supported.asStateFlow()
 
-    private fun stored(): Set<String> =
-        if (prefs.getString("key", null) == key()) prefs.getStringSet("ids", null).orEmpty() else emptySet()
+    private fun stored(): Set<String> = key()?.let { prefs.getStringSet("ids:$it", null) }.orEmpty()
+    private fun storedSupport(): Boolean = key()?.let { prefs.getBoolean("supported:$it", false) } == true
+
+    /** Another account is in use: what was kept for it, until its listing says better. */
+    fun loginChanged() {
+        _ids.value = stored()
+        _supported.value = storedSupport()
+    }
 
     init {
         scope.launch {
             library.allPlaylists.filterNotNull()
-                .map { list -> list.associate { it.id to it.coverArt } }
+                .map { list -> key() to list.associate { it.id to it.coverArt } }
                 .distinctUntilChanged()
                 .collect { runCatching { refresh() }.onFailure { Log.i(TAG, "refresh failed: $it") } }
         }
@@ -68,7 +82,7 @@ class PlaylistPictures(
         if (key() != k) return
         _ids.value = ids
         _supported.value = found != null
-        prefs.edit().putString("key", k).putStringSet("ids", ids).putBoolean("supported", found != null).apply()
+        prefs.edit().putStringSet("ids:$k", ids).putBoolean("supported:$k", found != null).apply()
     }
 
     /** Makes [jpeg] [playlistId]'s picture. Throws [IOException] if it can't. */
@@ -85,7 +99,7 @@ class PlaylistPictures(
 
     private suspend fun changed(playlistId: String, has: Boolean) {
         _ids.value = if (has) _ids.value + playlistId else _ids.value - playlistId
-        prefs.edit().putStringSet("ids", _ids.value).apply()
+        key()?.let { prefs.edit().putStringSet("ids:$it", _ids.value).apply() }
         // A kid's own pictures count once the rules have heard of them.
         if (kids.isKid) runCatching { kids.refresh() }
         // Its cover id moves with the picture: fetch it, so every screen and download follows.

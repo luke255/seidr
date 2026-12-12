@@ -48,8 +48,18 @@ class Library(
 ) {
     /** The main library's safety net, told of every full fetch and listing; null for a kid view's. */
     var history: PlaylistHistory? = null
+    /** Whose history a fetch starting now is for. */
+    var historyOwner: () -> String = { "" }
 
     private val api get() = client.api
+
+    /**
+     * Bumped by [clear] when another account takes over. Whatever was being
+     * fetched for the last one is dropped when it arrives, not shown to the next.
+     */
+    private var epoch = 0
+    private fun epoch() = synchronized(this) { epoch }
+    private inline fun ifStill(e: Int, block: () -> Unit) = synchronized(this) { if (e == epoch) block() }
     private val kid: KidRules? get() = kids.current
 
     private val _allPlaylists = MutableStateFlow<List<Playlist>?>(null)
@@ -80,7 +90,7 @@ class Library(
     private fun visible(list: List<Playlist>): List<Playlist> {
         // The kids' and Bad: lists run kid mode and reporting, and status lists carry Listening now; they're not for listening.
         val shown = list.filterNot {
-            ListeningRules.isStatusList(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
+            ListeningRules.isStatusList(it.name) || Avatars.isProfileList(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
                 (!showOthersPrivate.value && isOthersPrivate(it))
         }
         val today = LocalDate.now()
@@ -169,20 +179,29 @@ class Library(
      * downloads follow, whatever made the change.
      */
     suspend fun fetchAllPlaylists(): List<Playlist> {
+        val e = epoch()
+        val owner = historyOwner()
         val list = api.getPlaylists().ok().playlists?.playlist.orEmpty()
-        val before = _allPlaylists.value
-        setAll(list)
-        if (before != null) changedPlaylists(before, list).forEach(::notifyPlaylistEdited)
-        history?.let { h -> scope.launch { h.listed(list) } }
+        ifStill(e) {
+            val before = _allPlaylists.value
+            setAll(list)
+            if (before != null) changedPlaylists(before, list).forEach(::notifyPlaylistEdited)
+            history?.let { h -> scope.launch { h.listed(list, owner) } }
+        }
         return list
     }
 
-    suspend fun playlist(id: String): Playlist =
-        (api.getPlaylist(id).ok().playlist ?: error("No playlist")).also(::rememberSongs)
-            .also { p -> history?.takeUnless { isOthers(p) }?.let { h -> scope.launch { h.seen(p) } } }
-            .also(::checkListing)
-            .let(::named)
-            .let(::forKid)
+    suspend fun playlist(id: String): Playlist {
+        val e = epoch()
+        val owner = historyOwner()
+        val p = api.getPlaylist(id).ok().playlist ?: error("No playlist")
+        ifStill(e) {
+            rememberSongs(p)
+            history?.takeUnless { isOthers(p) }?.let { h -> scope.launch { h.seen(p, owner) } }
+            checkListing(p)
+        }
+        return forKid(named(p))
+    }
 
     private var listingJob: Job? = null
 
@@ -230,10 +249,12 @@ class Library(
 
     /** Fills [playlists] and [playlistSongs] from the display cache, without the network. */
     fun loadCachedPlaylists() {
+        val e = epoch()
         val list = runCatching { client.cached("getPlaylists.view")?.ok()?.playlists?.playlist }.getOrNull() ?: return
-        if (_allPlaylists.value == null) setAll(list)
+        ifStill(e) { if (_allPlaylists.value == null) setAll(list) }
         for (p in list) {
-            runCatching { client.cached("getPlaylist.view", "id" to p.id)?.ok()?.playlist }.getOrNull()?.let(::rememberSongs)
+            if (epoch() != e) return
+            runCatching { client.cached("getPlaylist.view", "id" to p.id)?.ok()?.playlist }.getOrNull()?.let { ifStill(e) { rememberSongs(it) } }
         }
     }
 
@@ -259,8 +280,9 @@ class Library(
         ?.let { s -> kid.let { k -> if (k == null) s else k.song(s) } }
 
     suspend fun artists(refresh: Boolean = false): List<Artist> {
+        val e = epoch()
         val all = artistsCache.takeUnless { refresh }
-            ?: api.getArtists().ok().artists?.index.orEmpty().flatMap { it.artist }.also { artistsCache = it }
+            ?: api.getArtists().ok().artists?.index.orEmpty().flatMap { it.artist }.also { ifStill(e) { artistsCache = it } }
         return kid?.artists(all) ?: all
     }
 
@@ -271,6 +293,8 @@ class Library(
     }
 
     private suspend fun fetchAllAlbums(): List<Album> {
+        val e = epoch()
+        val api = api
         val out = mutableListOf<Album>()
         var offset = 0
         while (true) {
@@ -279,7 +303,7 @@ class Library(
             if (page.size < 500) break
             offset += 500
         }
-        return out.also { albumsCache = it }
+        return out.also { ifStill(e) { albumsCache = it } }
     }
 
     suspend fun albumList(type: String, size: Int = 20): List<Album> {
@@ -290,13 +314,16 @@ class Library(
 
     /** Loved songs, most recently loved first (the server's order isn't defined). */
     suspend fun starredSongsList(): List<Song> {
+        val e = epoch()
         val s = api.getStarred2().ok().starred2
         val songs = s?.song.orEmpty().sortedByDescending { it.starred ?: "" }
-        _starredSongs.value = songs.map { it.id }.toSet()
-        _lastLoved.value = songs.firstOrNull()?.starred
         val albums = s?.album.orEmpty().let { a -> kid?.albums(a) ?: a }.map { Star.OfAlbum(it, it.starred) }
         val artists = s?.artist.orEmpty().let { a -> kid?.artists(a) ?: a }.map { Star.OfArtist(it, it.starred) }
-        _stars.update { Star.sorted(albums + artists + it.filterIsInstance<Star.OfPlaylist>()) }
+        ifStill(e) {
+            _starredSongs.value = songs.map { it.id }.toSet()
+            _lastLoved.value = songs.firstOrNull()?.starred
+            _stars.update { Star.sorted(albums + artists + it.filterIsInstance<Star.OfPlaylist>()) }
+        }
         return kid?.songs(songs) ?: songs
     }
 
@@ -308,10 +335,11 @@ class Library(
 
     private suspend fun refreshPlaylistStars() {
         val nd = navidrome ?: return
+        val began = epoch()
         val list = try {
-            nd.starredPlaylists().also { _canStarPlaylists.value = true }
+            nd.starredPlaylists().also { ifStill(began) { _canStarPlaylists.value = true } }
         } catch (e: NotNavidromeException) {
-            _canStarPlaylists.value = false
+            ifStill(began) { _canStarPlaylists.value = false }
             emptyList()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -319,12 +347,13 @@ class Library(
             return // Out of reach: keep what's showing.
         }
         val playlists = list.map { (id, at) -> Star.OfPlaylist(id, at) }
-        _stars.update { Star.sorted(it.filterNot { s -> s is Star.OfPlaylist } + playlists) }
+        ifStill(began) { _stars.update { Star.sorted(it.filterNot { s -> s is Star.OfPlaylist } + playlists) } }
     }
 
     /** Optimistic: stars or unstars [star] at once, then writes to the server; reverts on failure. */
     suspend fun setStarred(star: Star, on: Boolean): Boolean {
         if (star is Star.OfLoved) return lovedStar?.let { it.set(on); true } ?: false
+        val began = epoch()
         val old = _stars.value.find { it.id == star.id }
         val now = when (star) {
             is Star.OfAlbum -> star.copy(at = java.time.Instant.now().toString())
@@ -346,7 +375,7 @@ class Library(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            _stars.update { list -> Star.sorted(list.filterNot { it.id == star.id } + listOfNotNull(old)) }
+            ifStill(began) { _stars.update { list -> Star.sorted(list.filterNot { it.id == star.id } + listOfNotNull(old)) } }
             false
         }
     }
@@ -366,12 +395,14 @@ class Library(
 
     /** Optimistic: flips the heart, then writes to the server; reverts on failure. */
     suspend fun setSongStarred(id: String, starred: Boolean): Boolean {
+        val began = epoch()
+        val api = client.strict
         _starredSongs.update { if (starred) it + id else it - id }
         return try {
-            if (starred) client.strict.star(id).ok() else client.strict.unstar(id).ok()
+            if (starred) api.star(id).ok() else api.unstar(id).ok()
             true
         } catch (e: Exception) {
-            _starredSongs.update { if (starred) it - id else it + id }
+            ifStill(began) { _starredSongs.update { if (starred) it - id else it + id } }
             false
         }
     }
@@ -389,6 +420,7 @@ class Library(
         // Kids get lyrics with approved songs only.
         if (kid?.playable(songId) == false) return null
         synchronized(lyricsCache) { if (lyricsCache.containsKey(songId)) return lyricsCache[songId] }
+        val began = epoch()
         val result = try {
             Lyrics.from(api.getLyricsBySongId(songId).ok().lyricsList?.structuredLyrics.orEmpty())
         } catch (e: Exception) {
@@ -396,12 +428,17 @@ class Library(
             if (e !is SubsonicException && e !is HttpException) throw e
             Lyrics.from(api.getLyrics(artist, title).ok().lyrics)
         }
-        synchronized(lyricsCache) { lyricsCache[songId] = result }
+        ifStill(began) { synchronized(lyricsCache) { lyricsCache[songId] = result } }
         return result
     }
 
-    fun clear() {
+    /** Signed out, or over to another account: nothing here is theirs. */
+    fun clear() = synchronized(this) {
+        epoch++
         synchronized(lyricsCache) { lyricsCache.clear() }
+        synchronized(seenChanged) { seenChanged.clear() }
+        _playlistSongs.value = emptyMap()
+        lastWarm = 0
         setAll(null)
         artistsCache = null
         albumsCache = null
@@ -444,7 +481,7 @@ internal fun changedPlaylists(before: List<Playlist>, after: List<Playlist>): Li
     val now = after.associateBy { it.id }
     return (old.keys + now.keys).filter { id ->
         // A status list changes with every song someone plays (Listening now), which is nothing to reload for.
-        if ((now[id] ?: old[id])?.name?.let(ListeningRules::isStatusList) == true) return@filter false
+        if ((now[id] ?: old[id])?.name?.let { ListeningRules.isStatusList(it) || Avatars.isProfileList(it) } == true) return@filter false
         val a = old[id]
         val b = now[id]
         when {

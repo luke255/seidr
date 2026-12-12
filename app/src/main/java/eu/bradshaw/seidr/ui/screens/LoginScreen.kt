@@ -65,9 +65,11 @@ import eu.bradshaw.seidr.data.PlainHttp
 fun LoginScreen(graph: Graph, onBack: () -> Unit) {
     val context = LocalContext.current
     // After a restore from backup only the password is missing: start from the rest.
+    // Adding someone beside others: most likely on the same server, but not the same person.
+    val others = remember { graph.settings.profiles.value.isNotEmpty() }
     val last = remember { graph.settings.lastLogin }
     var url by rememberSaveable { mutableStateOf(last?.first.orEmpty()) }
-    var user by rememberSaveable { mutableStateOf(last?.second.orEmpty()) }
+    var user by rememberSaveable { mutableStateOf(last?.second.takeUnless { others }.orEmpty()) }
     var pass by rememberSaveable { mutableStateOf("") }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -83,7 +85,7 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
             error = Account.probe(graph, context, config)
             if (error == null) {
                 if (withContext(Dispatchers.IO) { PlainHttp.exposed(config.url) }) exposed = config
-                else Account.commit(graph, config)
+                else graph.accounts.signIn(config)
             }
             busy = false
         }
@@ -99,7 +101,7 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
             text = {
                 Text(stringResource(R.string.login_unencrypted_message))
             },
-            confirmButton = { TextButton(onClick = { exposed = null; Account.commit(graph, config) }) { Text(stringResource(R.string.login_connect_anyway)) } },
+            confirmButton = { TextButton(onClick = { exposed = null; graph.scope.launch { graph.accounts.signIn(config) } }) { Text(stringResource(R.string.login_connect_anyway)) } },
             dismissButton = { TextButton(onClick = { exposed = null }) { Text(stringResource(R.string.login_go_back)) } },
         )
     }

@@ -40,8 +40,6 @@
     <string name="settings_build">ビルド%1$d</string>
     <string name="settings_new_badge">NEW</string>
 
-    <string name="settings_sign_out_title">サインアウトしますか？</string>
-    <string name="settings_sign_out_message">もう一度サインインするまで、再生は止まり、同期は一時停止します。ダウンロード済みのファイルは残ります。</string>
     <string name="settings_sign_out">サインアウト</string>
     <string name="settings_cancel">キャンセル</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">システム（壁紙）</string>
     <string name="settings_theme_neutral">ニュートラル</string>
 
-    <string name="kids_title">子ども</string>
     <string name="kids_view_as_description">%1$sの画面を表示</string>
     <string name="kids_remove_description">%1$sを削除</string>
     <string name="kids_add">子ども用アカウントを追加</string>

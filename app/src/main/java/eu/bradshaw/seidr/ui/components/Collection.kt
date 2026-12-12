@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowCircleDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -226,7 +227,9 @@ fun CollectionLayout(
             topActions()
             // TV has no share sheet worth the name.
             val shareCard = share?.takeIf { !tv }
-            if (showMenu && (download != null || menu != null || shareCard != null)) {
+            // A cover of its own, not a mosaic's four or Loved's heart.
+            val face = share?.covers?.singleOrNull()?.takeIf { !share.loved && eu.bradshaw.seidr.ui.accounts.canSetProfilePicture(actions.graph) }
+            if (showMenu && (download != null || menu != null || shareCard != null || face != null)) {
                 Box {
                     var open by remember { mutableStateOf(false) }
                     val close = { open = false }
@@ -235,6 +238,8 @@ fun CollectionLayout(
                         if (download != null) DownloadMenuItem(download, close)
                         if (shareCard != null) DropdownMenuItem({ Text(stringResource(R.string.menu_share_picture)) },
                             leadingIcon = { Icon(Icons.Outlined.Image, null) }, onClick = { close(); actions.shareCard = shareCard })
+                        if (face != null) DropdownMenuItem({ Text(stringResource(R.string.accounts_use_as_picture)) },
+                            leadingIcon = { Icon(Icons.Outlined.AccountCircle, null) }, onClick = { close(); actions.profileArt = face })
                         menu?.invoke(close)
                     }
                 }

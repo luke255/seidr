@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NIEUW</string>
 
-    <string name="settings_sign_out_title">Afmelden?</string>
-    <string name="settings_sign_out_message">Het afspelen stopt en synchroniseren pauzeert tot je je weer aanmeldt. Gedownloade bestanden blijven bewaard.</string>
     <string name="settings_sign_out">Afmelden</string>
     <string name="settings_cancel">Annuleren</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Systeem (achtergrond)</string>
     <string name="settings_theme_neutral">Neutraal</string>
 
-    <string name="kids_title">Kinderen</string>
     <string name="kids_view_as_description">Bekijken als %1$s</string>
     <string name="kids_remove_description">%1$s verwijderen</string>
     <string name="kids_add">Kinderaccount toevoegen</string>

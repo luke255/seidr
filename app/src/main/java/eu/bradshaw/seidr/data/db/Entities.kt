@@ -1,9 +1,19 @@
 package eu.bradshaw.seidr.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+
+/**
+ * A server's downloads, shared by everyone who signs in to it here: one file
+ * per track, whoever wants it. [MAIN] is the first server's, and where
+ * downloads from before there were several accounts are.
+ */
+object Pools {
+    const val MAIN = "main"
+}
 
 object SourceType {
     const val PLAYLIST = "playlist"
@@ -15,10 +25,14 @@ object SourceType {
     const val STARRED_ID = "starred:starred"
 }
 
-/** Something the user has switched Download on for. Its id is "<type>:<serverId>". */
-@Entity(tableName = "offline_source")
+/**
+ * Something a user has switched Download on for. Its id is "<type>:<serverId>",
+ * so two people downloading the same playlist are two rows: [owner] is a
+ * `Profile`'s id, and [pool] its server's.
+ */
+@Entity(tableName = "offline_source", primaryKeys = ["owner", "id"])
 data class OfflineSource(
-    @PrimaryKey val id: String,
+    val id: String,
     val type: String,
     val serverId: String,
     val name: String,
@@ -28,19 +42,29 @@ data class OfflineSource(
     /** Wall-clock millis of the last complete fetch; forces a periodic full re-check. */
     val lastFullFetch: Long = 0,
     val coverArt: String? = null,
+    @ColumnInfo(defaultValue = "") val owner: String = "",
+    @ColumnInfo(defaultValue = Pools.MAIN) val pool: String = Pools.MAIN,
 )
 
-/** Source [sourceId] wants track [trackId] on the phone. A file lives while it has at least one claim. */
+/**
+ * [owner]'s source [sourceId] wants track [trackId] on the phone. A file lives
+ * while anyone in its [pool] claims it.
+ */
 @Entity(
     tableName = "claim",
-    primaryKeys = ["trackId", "sourceId"],
-    indices = [Index("sourceId")],
+    primaryKeys = ["owner", "sourceId", "trackId"],
+    indices = [Index("pool", "trackId")],
     foreignKeys = [ForeignKey(
-        entity = OfflineSource::class, parentColumns = ["id"], childColumns = ["sourceId"],
+        entity = OfflineSource::class, parentColumns = ["owner", "id"], childColumns = ["owner", "sourceId"],
         onDelete = ForeignKey.CASCADE,
     )],
 )
-data class Claim(val trackId: String, val sourceId: String)
+data class Claim(
+    val trackId: String,
+    val sourceId: String,
+    @ColumnInfo(defaultValue = "") val owner: String = "",
+    @ColumnInfo(defaultValue = Pools.MAIN) val pool: String = Pools.MAIN,
+)
 
 object DownloadState {
     const val QUEUED = "queued"
@@ -49,10 +73,13 @@ object DownloadState {
     const val FAILED = "failed"
 }
 
-/** A track file on the phone (or on its way). Track metadata is kept for the Downloads screen. */
-@Entity(tableName = "download")
+/**
+ * A track file on the phone (or on its way), one per server however many people
+ * want it. Track metadata is kept for the Downloads screen.
+ */
+@Entity(tableName = "download", primaryKeys = ["pool", "trackId"])
 data class Download(
-    @PrimaryKey val trackId: String,
+    val trackId: String,
     val state: String,
     /** Absolute path once complete; while a re-download is under way, the previous version's. */
     val path: String? = null,
@@ -69,6 +96,7 @@ data class Download(
     val coverArt: String? = null,
     val duration: Int = 0,
     val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = Pools.MAIN) val pool: String = Pools.MAIN,
 )
 
 object EditType {
@@ -91,6 +119,8 @@ data class PendingEdit(
     val indexHint: Int? = null,
     val name: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Whose it is: a `Profile`'s id. */
+    @ColumnInfo(defaultValue = "") val owner: String = "",
 )
 
 /** A play that couldn't be reported to the server yet. */
@@ -99,6 +129,8 @@ data class PendingScrobble(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val songId: String,
     val time: Long,
+    /** Whose it is: a `Profile`'s id. */
+    @ColumnInfo(defaultValue = "") val owner: String = "",
 )
 
 /**
@@ -118,6 +150,8 @@ data class PlaylistVersion(
     val deletedAt: Long? = null,
     /** A smart playlist's rules (Navidrome's JSON); its songs aren't kept, as the rules make them. */
     val rules: String? = null,
+    /** Whose it is: a `Profile`'s id. */
+    @ColumnInfo(defaultValue = "") val owner: String = "",
 ) {
     val songs: List<String> get() = if (songIds.isEmpty()) emptyList() else songIds.split('\n')
 }

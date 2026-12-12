@@ -32,7 +32,11 @@ interface SyncServer {
     suspend fun starredSongs(): List<ServerTrack>
 }
 
-/** Storage the engine reads and writes (Room in the app, in-memory in tests). */
+/**
+ * Storage the engine reads and writes (Room in the app, in-memory in tests).
+ * Sources and claims are one person's; files are shared with everyone else on
+ * the server, so [claimedTrackIds] is what anyone wants.
+ */
 interface SyncStore {
     suspend fun sources(): List<OfflineSource>
     suspend fun updateSource(source: OfflineSource)
@@ -40,6 +44,7 @@ interface SyncStore {
     suspend fun removeSource(id: String)
     suspend fun claimsFor(sourceId: String): Set<String>
     suspend fun applyClaims(sourceId: String, add: Set<String>, remove: Set<String>)
+    /** Claimed by anyone, not just this store's person: files outside it are deleted. */
     suspend fun claimedTrackIds(): Set<String>
     suspend fun downloads(): List<Download>
     suspend fun upsertDownloads(rows: List<Download>)
@@ -80,6 +85,9 @@ data class SyncReport(
  * its files, exactly as they were. Deletion happens only in the file pass, and
  * only for files with zero claims.
  *
+ * One engine per account. They share [lock], as they share files: claims and
+ * the file pass that follows from them are never interleaved.
+ *
  * @param protectedIds track ids that must not be deleted right now (the playing track)
  * @param now clock, injectable for tests
  */
@@ -94,12 +102,11 @@ class SyncEngine(
      * Throws when they can't be fetched, and the pass then changes nothing.
      */
     private val gate: suspend () -> TrackGate? = { null },
+    /** Held for a whole pass, and by the downloader while it commits a file, so they never race. */
+    val lock: Mutex = Mutex(),
 ) {
     /** The gate the last clean pass applied in full. */
     private var lastGateKey: Any? = null
-
-    /** Held for a whole pass, and by the downloader while it commits a file, so they never race. */
-    val lock = Mutex()
 
     private sealed interface Outcome {
         data class Complete(val tracks: List<ServerTrack>, val updated: OfflineSource) : Outcome

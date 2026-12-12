@@ -84,20 +84,6 @@ class ConnectSession(
                 launch { serve(socket) }
             }
         }
-        // The advertised tag is per account (or none, signed out). Either way the old
-        // connections were made under the other key.
-        scope.launch {
-            // (Connect re-advertises itself, once the new account key is ready.)
-            graph.settings.server.drop(1).collect {
-                if (it == null) {
-                    link?.let(::dropLink)
-                    cast?.let { c -> endCast(c) }
-                    clients.toList().forEach { c -> c.close() }
-                } else {
-                    endGuest(connect.str(R.string.connect_peer_signed_in, connect.name))
-                }
-            }
-        }
         // Controllers show this device's clean mode (and its Approved count).
         scope.launch {
             kotlinx.coroutines.flow.combine(graph.kids.clean, graph.kids.cleanRules) { _, _ -> }.drop(1).collect { scheduleBroadcast() }
@@ -116,6 +102,24 @@ class ConnectSession(
                 }
             }
         }
+    }
+
+    /**
+     * The account in use is about to change ([Accounts][eu.bradshaw.seidr.data.Accounts]):
+     * every connection was made under its key, or for a guest while there was none.
+     * Music playing elsewhere comes back to this device's queue, paused, so it's
+     * saved with the rest. (Connect re-advertises itself, once the new key is ready.)
+     */
+    fun leaveAccount() {
+        link?.let { l ->
+            val state = l.player.state
+            val queue = l.player.queue
+            dropLink(l)
+            if (state != null && queue.isNotEmpty()) adopt(state, queue, play = false)
+        }
+        cast?.let { c -> endCast(c)?.let { adopt(it.copy(play = false)) } }
+        endGuest(connect.str(R.string.connect_peer_signed_in, connect.name))
+        clients.toList().forEach { it.close() }
     }
 
     fun close() {
@@ -377,7 +381,7 @@ class ConnectSession(
                 }
                 when (wants) {
                     is ConnectMessage.SignIn -> {
-                        val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf))
+                        val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf), guest = wants.guestAccount)
                         // The code protects the sender, not this device: ask here before anything is tried.
                         val host = runCatching { java.net.URI(config.url).host }.getOrNull() ?: config.url
                         val req = Connect.SignInRequest(hello.name, config.username, host, config.isKid)
@@ -395,7 +399,7 @@ class ConnectSession(
                             false -> connect.str(R.string.connect_not_allowed, connect.name)
                             true -> Account.probe(graph, context, config)
                         }
-                        if (error == null) withContext(Dispatchers.Main) { Account.commit(graph, config) }
+                        if (error == null) graph.accounts.signIn(config)
                         ch.send(ConnectMessage.SignedIn(error))
                         Log.i(Connect.TAG, "${hello.name} signed this device in: ${error ?: "ok"}")
                         ch.close()

@@ -23,22 +23,35 @@ import kotlinx.coroutines.sync.withLock
  * with any other comment belong to the user or another app and are never changed. Local prefs hold the current values; changes not yet on the
  * server are marked dirty and pushed on the next [sync].
  */
-class LyricsOffsets(context: Context, private val api: () -> SubsonicApi, private val scope: CoroutineScope) {
+class LyricsOffsets(
+    context: Context,
+    /** Whose nudges these are now (a `Profile`'s id); each account has its own. */
+    private val owner: () -> String?,
+    /** [owner]'s login; null for none. */
+    private val api: (String) -> SubsonicApi?,
+    private val scope: CoroutineScope,
+) {
     private val values = context.getSharedPreferences("lyrics_offsets", Context.MODE_PRIVATE)
     private val dirty = context.getSharedPreferences("lyrics_offsets_dirty", Context.MODE_PRIVATE)
     private val lock = Mutex()
+
+    /** One person's values within a shared prefs file, as `<owner>/<song id>`. */
+    private fun ids(prefs: android.content.SharedPreferences, owner: String) =
+        prefs.all.keys.filter { it.startsWith("$owner/") }.map { it.removePrefix("$owner/") }.toSet()
 
     private val _version = MutableStateFlow(0)
     /** Bumped when a sync changes a value, so an open lyrics view re-reads it. */
     val version: StateFlow<Int> = _version.asStateFlow()
 
-    fun get(songId: String): Long = values.getLong(songId, 0)
+    fun get(songId: String): Long = owner()?.let { get(it, songId) } ?: 0
+    private fun get(owner: String, songId: String): Long = values.getLong("$owner/$songId", 0)
 
     fun set(songId: String, ms: Long) {
+        val owner = owner() ?: return
         synchronized(this) {
-            if (ms == get(songId) && !dirty.contains(songId)) return
-            write(songId, ms)
-            dirty.edit().putBoolean(songId, true).apply()
+            if (ms == get(owner, songId) && !dirty.contains("$owner/$songId")) return
+            write(owner, songId, ms)
+            dirty.edit().putBoolean("$owner/$songId", true).apply()
         }
         scope.launch { sync() }
     }
@@ -46,7 +59,9 @@ class LyricsOffsets(context: Context, private val api: () -> SubsonicApi, privat
     /** Pushes local changes, then takes everything else from the server. Never throws. */
     suspend fun sync() = lock.withLock {
         runCatching {
-            val api = api()
+            val owner = owner() ?: return@runCatching
+            val api = api(owner) ?: return@runCatching
+            fun get(id: String) = get(owner, id)
             val marks = api.getBookmarks().ok().bookmarks?.bookmark.orEmpty()
             val ours = HashMap<String, Long>()
             val foreign = HashSet<String>()
@@ -57,7 +72,7 @@ class LyricsOffsets(context: Context, private val api: () -> SubsonicApi, privat
                 if (ms != null) ours[id] = ms else if (!b.comment.isNullOrBlank()) foreign += id
             }
 
-            for (id in dirty.all.keys) {
+            for (id in ids(dirty, owner)) {
                 val ms = get(id)
                 when {
                     id in foreign -> Log.i(TAG, "song $id has someone else's bookmark; keeping its offset on this device only")
@@ -65,30 +80,44 @@ class LyricsOffsets(context: Context, private val api: () -> SubsonicApi, privat
                     ms != 0L && ours[id] != ms -> api.createBookmark(id, 0, format(ms)).ok()
                 }
                 if (ms == 0L) ours -= id else if (id !in foreign) ours[id] = ms
-                synchronized(this) { if (get(id) == ms) dirty.edit().remove(id).apply() }
+                synchronized(this) { if (get(id) == ms) dirty.edit().remove("$owner/$id").apply() }
             }
 
             // The server is the truth for everything not changed here since.
             var changed = false
             synchronized(this) {
-                val pending = dirty.all.keys
-                for ((id, ms) in ours) if (id !in pending && get(id) != ms) { write(id, ms); changed = true }
-                for (id in values.all.keys) if (id !in ours && id !in pending && id !in foreign) { write(id, 0); changed = true }
+                val pending = ids(dirty, owner)
+                for ((id, ms) in ours) if (id !in pending && get(id) != ms) { write(owner, id, ms); changed = true }
+                for (id in ids(values, owner)) if (id !in ours && id !in pending && id !in foreign) { write(owner, id, 0); changed = true }
             }
             if (changed) _version.value++
         }.onFailure { Log.w(TAG, "sync failed: $it") }
         Unit
     }
 
-    /** Sign-out: offsets belong to the account. */
-    fun clear() {
-        values.edit().clear().apply()
-        dirty.edit().clear().apply()
+    /** Another account is in use: an open lyrics view re-reads. Values from before there were several are its. */
+    fun ownerChanged() {
+        owner()?.let { o ->
+            for (prefs in listOf(values, dirty)) prefs.edit().apply {
+                for ((k, v) in prefs.all) if ('/' !in k) {
+                    remove(k)
+                    if (v is Long) putLong("$o/$k", v) else if (v is Boolean) putBoolean("$o/$k", v)
+                }
+            }.apply()
+        }
         _version.value++
     }
 
-    private fun write(songId: String, ms: Long) {
-        values.edit().apply { if (ms == 0L) remove(songId) else putLong(songId, ms) }.apply()
+    init { ownerChanged() }
+
+    /** [owner] signed out: offsets belong to the account. */
+    fun clear(owner: String) {
+        for (prefs in listOf(values, dirty)) prefs.edit().apply { prefs.all.keys.filter { it.startsWith("$owner/") }.forEach(::remove) }.apply()
+        _version.value++
+    }
+
+    private fun write(owner: String, songId: String, ms: Long) {
+        values.edit().apply { if (ms == 0L) remove("$owner/$songId") else putLong("$owner/$songId", ms) }.apply()
     }
 
     companion object {

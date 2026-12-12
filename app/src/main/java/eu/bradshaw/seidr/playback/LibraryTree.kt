@@ -106,7 +106,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()
 
     private suspend fun playlistItems(): List<MediaItem> =
-        listOf(lovedItem(withCount = true)) +
+        listOfNotNull(if (graph.guestAccount) null else lovedItem(withCount = true)) +
             playlists().sortedWith(byName).map { playable("shuffle/$PL${it.id}", it.name, songCount(it.songCount), it.coverArt, MediaMetadata.MEDIA_TYPE_PLAYLIST) }
 
     /** Loved, with the newest loved song's cover (it has none of its own). */
@@ -122,12 +122,12 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         val (played, unplayed) = playlists().partition { it.id in last }
         val loved = last[Loved.PLAYS_KEY]
         val pls = played.map { p -> last.getValue(p.id) to playlistItem(p) } +
-            listOfNotNull(loved?.let { it to lovedItem(withCount = false) })
+            listOfNotNull(loved?.takeUnless { graph.guestAccount }?.let { it to lovedItem(withCount = false) })
         val albums = KidGate.recentAlbums(graph.albumPlays.recent(), graph.kids.current).map { a ->
             a.at to playable("play/$AL${a.id}/0", a.name, a.artist, a.coverArt, MediaMetadata.MEDIA_TYPE_ALBUM)
         }
         return (pls + albums).sortedByDescending { it.first }.take(RECENT_COUNT).map { it.second } +
-            listOfNotNull(if (loved == null) lovedItem(withCount = false) else null) +
+            listOfNotNull(if (loved == null && !graph.guestAccount) lovedItem(withCount = false) else null) +
             unplayed.sortedWith(byName).map(::playlistItem)
     }
 

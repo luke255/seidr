@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NY</string>
 
-    <string name="settings_sign_out_title">Log ud?</string>
-    <string name="settings_sign_out_message">Afspilningen stopper, og synkroniseringen holder pause, indtil du logger ind igen. Downloadede filer bliver liggende.</string>
     <string name="settings_sign_out">Log ud</string>
     <string name="settings_cancel">Annuller</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">System (baggrund)</string>
     <string name="settings_theme_neutral">Neutral</string>
 
-    <string name="kids_title">Børn</string>
     <string name="kids_view_as_description">Se som %1$s</string>
     <string name="kids_remove_description">Fjern %1$s</string>
     <string name="kids_add">Tilføj en børnekonto</string>

@@ -40,8 +40,6 @@
     <string name="settings_build">%1$d. build</string>
     <string name="settings_new_badge">ÚJ</string>
 
-    <string name="settings_sign_out_title">Kijelentkezel?</string>
-    <string name="settings_sign_out_message">A lejátszás leáll, a szinkronizálás pedig szünetel, amíg újra be nem jelentkezel. A letöltött fájlok megmaradnak.</string>
     <string name="settings_sign_out">Kijelentkezés</string>
     <string name="settings_cancel">Mégse</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Rendszer (háttérkép)</string>
     <string name="settings_theme_neutral">Semleges</string>
 
-    <string name="kids_title">Gyerekek</string>
     <string name="kids_view_as_description">Megtekintés %1$s nevében</string>
     <string name="kids_remove_description">Eltávolítás: %1$s</string>
     <string name="kids_add">Gyerekfiók hozzáadása</string>

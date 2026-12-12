@@ -19,10 +19,7 @@ import eu.bradshaw.seidr.sync.DownloadIndex
 import eu.bradshaw.seidr.sync.MusicFiles
 import eu.bradshaw.seidr.sync.PlaylistEditor
 import eu.bradshaw.seidr.sync.asEditQueue
-import eu.bradshaw.seidr.sync.RoomSyncStore
-import eu.bradshaw.seidr.sync.SubsonicSyncServer
 import eu.bradshaw.seidr.sync.SyncCoordinator
-import eu.bradshaw.seidr.sync.SyncEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,13 +66,30 @@ class Graph(val app: Application) {
         kotlinx.coroutines.flow.combine(settings.theme, settings.server, guest) { own, s, g -> if (s == null) g?.theme ?: own else own }
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.theme.value)
 
-    val client = SubsonicClient({ settings.server.value ?: guest.value?.config }, settings.coverSalt, baseHttp, ResponseStore(File(app.filesDir, "api")), status)
+    /** Each login's last-seen responses, kept apart: what one may see isn't another's. */
+    private fun responses(config: eu.bradshaw.seidr.data.ServerConfig?): ResponseStore {
+        val p = config?.let { c -> settings.profiles.value.find { it.config == c } }
+        val dir = File(app.filesDir, "responses")
+        // A guest's (or a login being tried out) is thrown away with it.
+        if (p == null) return ResponseStore(File(app.cacheDir, "responses-guest"))
+        // From before several accounts: the first one's.
+        if (p.id == settings.active.value?.id) File(app.filesDir, "api").takeIf { it.isDirectory }?.let { dir.mkdirs(); it.renameTo(File(dir, p.key)) }
+        return ResponseStore(File(dir, p.key))
+    }
+
+    /** [p] signed out: what it last saw goes too. */
+    fun forgetResponses(p: eu.bradshaw.seidr.data.Profile) {
+        client.forget(p.config)
+        File(app.filesDir, "responses/${p.key}").deleteRecursively()
+    }
+
+    val client = SubsonicClient({ settings.server.value ?: guest.value?.config }, settings.coverSalt, baseHttp, ::responses, status)
     /** Kid mode's rules, while the login in use is a kid's (see `Kids`). */
     val kids = eu.bradshaw.seidr.data.Kids(
         loginNow = { settings.server.value ?: guest.value?.config },
         logins = kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> s ?: g?.config }
             .distinctUntilChanged(),
-        api = { client.strict },
+        apiFor = { client.strictFor(it) },
         dir = File(app.filesDir, "kids"),
         scope = scope,
         context = app,
@@ -110,50 +124,64 @@ class Graph(val app: Application) {
     val browseLogin: kotlinx.coroutines.flow.StateFlow<eu.bradshaw.seidr.data.ServerConfig?> =
         kotlinx.coroutines.flow.combine(settings.server, kidView) { s, v -> v?.config ?: s }
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.server.value)
-    /** Browsing as a kid: the screens offer nothing that writes. */
-    val readOnly: Boolean get() = kidView.value != null
+    /** The guest account is in use (or an admin is browsing as it). */
+    val guestAccount: Boolean get() = (kidView.value?.config ?: settings.server.value)?.guest == true
+    /** Browsing as a kid, or the guest account: the screens offer nothing that writes. */
+    val readOnly: Boolean get() = kidView.value != null || guestAccount
+    /** What to say when [readOnly] gets in the way. */
+    val readOnlyWhy: Int get() = if (kidView.value != null) R.string.common_read_only_kid else R.string.common_read_only_guest
 
     fun stopKidView() { kidView.getAndUpdate { null }?.close() }
-    val db = AppDatabase.build(app)
-    /** Earlier versions of the user's playlists, and deleted ones (see `PlaylistHistory`). */
-    val history = eu.bradshaw.seidr.data.PlaylistHistory(db.history()).also { library.history = it }
-    val files = MusicFiles(app)
-    val downloads = DownloadIndex(db.offline(), scope)
-    /** Covers and lyrics beside the downloads, for offline. */
-    val companions = eu.bradshaw.seidr.sync.Companions(files, client, library, db.offline())
+    val db = AppDatabase.build(app) { settings.active.value?.id.orEmpty() }
 
-    val engine = SyncEngine(
-        server = SubsonicSyncServer { client.strict },
-        store = RoomSyncStore(db.offline()),
-        files = files,
+    /** The account in use's id, for everything kept per account; "" for nobody. */
+    private val owner: String get() = settings.active.value?.id.orEmpty()
+
+    /** Who's using the app, switching, locks and signing in and out. */
+    val accounts by lazy { eu.bradshaw.seidr.data.Accounts(this) }
+    /** Everyone's pictures, for the account picker. */
+    val avatars by lazy { eu.bradshaw.seidr.data.Avatars(this) }
+
+    /** Earlier versions of the user's playlists, and deleted ones (see `PlaylistHistory`). */
+    val history = eu.bradshaw.seidr.data.PlaylistHistory(db.history(), { owner }).also { library.history = it; library.historyOwner = { owner } }
+    val files = MusicFiles(app)
+    val downloads = DownloadIndex(db.offline(), settings.active, scope)
+    /** Covers and lyrics beside the downloads, for offline. */
+    val companions = eu.bradshaw.seidr.sync.Companions(files, client, library, db.offline()) { settings.active.value }
+
+    /** Sync and downloads for each account signed in here, as that account. */
+    val logins = eu.bradshaw.seidr.sync.Logins(
+        settings, client, { kids }, db.offline(), files,
         protectedIds = { setOfNotNull(NowPlaying.currentSongId) },
-        gate = {
-            // Kid mode: only approved songs download, by lists fetched fresh for this pass.
-            if (!kids.isKid) null
-            else (kids.refresh() ?: throw java.io.IOException("signed in as someone else")).let { r ->
-                eu.bradshaw.seidr.sync.TrackGate(r.lists.approved.map { it.id }.toSet())
-            }
-        },
+        replayEdits = { editorFor(it).replayPending() },
     )
 
-    val playlistPlays = PlaylistPlays(app)
+    val playlistPlays = PlaylistPlays(app, user, scope)
     val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
-    val albumPlays = AlbumPlays(app)
+    val albumPlays = AlbumPlays(app) { user.value }
 
-    val lyricsOffsets = LyricsOffsets(app, { client.strict }, scope)
+    val lyricsOffsets = LyricsOffsets(app, { settings.active.value?.id }, { id -> settings.profile(id)?.let { client.strictFor(it.config) } }, scope)
 
     val sync: SyncCoordinator
 
-    val editor = PlaylistEditor(
-        api = { client.strict },
-        dao = db.offline().asEditQueue(),
+    /**
+     * Playlist writes as the account in use. Read it for each edit: it stays that
+     * account's until the edit is done, whoever is in use by then.
+     */
+    val editor: PlaylistEditor get() = editorFor(settings.active.value)
+
+    private fun editorFor(p: eu.bradshaw.seidr.data.Profile?) = PlaylistEditor(
+        api = { p?.let { client.strictFor((settings.profile(it.id) ?: it).config) } ?: client.strict },
+        dao = db.offline().asEditQueue(p?.id.orEmpty()),
         afterEdit = { id ->
-            library.notifyPlaylistEdited(id)
-            // Home and Library show the listing's counts, so fetch it again too.
-            scope.launch { runCatching { library.refreshPlaylists() } }
+            if (p?.id == settings.active.value?.id) {
+                library.notifyPlaylistEdited(id)
+                // Home and Library show the listing's counts, so fetch it again too.
+                scope.launch { runCatching { library.refreshPlaylists() } }
+            }
         },
         text = { app.getString(it) },
-        onCreated = { playlistPlays.record(it) },
+        onCreated = { if (p?.id == settings.active.value?.id) playlistPlays.record(it) },
     )
 
     /** Smart playlists' rules: reading, saving and making them (Navidrome's own API). */
@@ -198,7 +226,7 @@ class Graph(val app: Application) {
         if (id in downloads.sources.value) sync.request(setOf(id))
     }
 
-    val bad = BadReports(badReportsOn, library, editor, db.offline(), scope, app) { client.strict }
+    val bad = BadReports(badReportsOn, library, { editor }, { db.offline().edits(owner) }, scope, app) { client.strict }
 
     init {
         // New kid rules (an approval, say) change what every screen shows. Unchanged
@@ -206,26 +234,14 @@ class Graph(val app: Application) {
         scope.launch { kids.rules.drop(1).distinctUntilChanged { a, b -> a === b }.collect { _changes.tryEmit(Change.KIDS) } }
         // Signed out or in as someone else: whatever kid view was open was theirs.
         scope.launch { settings.server.drop(1).collect { stopKidView() } }
-        // The history is one login's: someone else signing in starts it afresh.
-        scope.launch {
-            val prefs = app.getSharedPreferences("device", android.content.Context.MODE_PRIVATE)
-            settings.server.collect { s ->
-                val who = s?.let { "${it.url.trimEnd('/')}|${it.username.lowercase()}" } ?: return@collect
-                if (prefs.getString("history_login", null) != who) {
-                    history.clear()
-                    prefs.edit().putString("history_login", who).apply()
-                }
-            }
-        }
-        sync = SyncCoordinator(app, engine, db.offline(), companions, settings, scope, beforeSync = {
-            editor.replayPending()
-            NowPlaying.flushScrobbles(this)
+        sync = SyncCoordinator(app, logins, db.offline(), companions, settings, scope, beforeSync = {
             lyricsOffsets.sync()
         }, afterSync = {
             // Keep every playlist openable offline (see Library.warmPlaylists). Wi-Fi only.
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             if (status.online.value && !cm.isActiveNetworkMetered) library.warmPlaylists()
             bad.refresh()
+            settings.active.value?.let { runCatching { avatars.refresh(it) } }
         })
         // Every playlist change, wherever it came from (an edit here, a live event, a
         // listing that moved): the kid view's screens reload too, and a downloaded

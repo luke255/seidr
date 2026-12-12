@@ -31,11 +31,12 @@ data class SyncStatus(
 /**
  * Decides when sync runs and wires its results to the download worker. All
  * triggers (app start, foreground, opening a playlist, after edits, periodic
- * work, reconnect) funnel through [request] or [runNow].
+ * work, reconnect) funnel through [request] or [runNow], which sync the
+ * account in use. The periodic work also does everyone else's ([runOthers]).
  */
 class SyncCoordinator(
     private val context: Context,
-    private val engine: SyncEngine,
+    private val logins: Logins,
     private val dao: OfflineDao,
     private val companions: Companions,
     private val settings: Settings,
@@ -55,17 +56,19 @@ class SyncCoordinator(
     }
 
     suspend fun runNow(force: Set<String> = emptySet()): SyncReport? = runLock.withLock {
-        if (settings.server.value == null) return null
+        val me = settings.active.value ?: return null
         _status.value = _status.value.copy(running = true)
         try {
+            // Signing out does this at once; this is for when it was cut short.
+            logins.letGo()
             // Replay offline playlist edits first so the mirror reflects them.
-            runCatching { beforeSync() }.onFailure { Log.w("Sync", "pending replay failed: $it") }
-            val report = engine.sync(force)
+            runCatching { logins.catchUp(me); beforeSync() }.onFailure { Log.w("Sync", "pending replay failed: $it") }
+            val report = logins.engine(me).sync(force)
             Log.i("Sync", "pass: ok=${report.ok.size} unchanged=${report.unchanged.size} failed=${report.failed} " +
                 "gone=${report.gone} queued=${report.queued} redl=${report.redownload} deleted=${report.deleted.size} deferred=${report.deferred}")
             // The download run also catches up on downloads' covers and lyrics.
             val reached = report.ok.isNotEmpty() || report.unchanged.isNotEmpty()
-            if (dao.pendingDownloads().isNotEmpty() || (reached && companions.missing())) enqueueDownloads()
+            if (downloadable() || (reached && companions.missing())) enqueueDownloads()
             if (report.failed.isNotEmpty()) enqueueRetryOnReconnect()
             _status.value = SyncStatus(false, System.currentTimeMillis(), report)
             scope.launch { runCatching { afterSync() }.onFailure { Log.w("Sync", "after-sync failed: $it") } }
@@ -77,26 +80,49 @@ class SyncCoordinator(
         }
     }
 
-    fun sweep() {
-        scope.launch { runCatching { engine.sweep() } }
+    /** Anything queued that someone signed in here wants. */
+    private suspend fun downloadable(): Boolean =
+        dao.pendingDownloads().any { logins.oneOf(dao.claimants(it.pool, it.trackId)) != null }
+
+    /**
+     * A pass for every other account signed in here, each as itself: their
+     * waiting edits and plays go to the server, and their downloads follow
+     * their playlists, so nobody has to switch to them for that.
+     */
+    suspend fun runOthers() = runLock.withLock {
+        for (p in settings.profiles.value) {
+            if (p.id == settings.active.value?.id) continue
+            runCatching { logins.catchUp(p) }.onFailure { Log.w("Sync", "pending replay failed for another account: $it") }
+            if (dao.sources(p.id).isEmpty()) continue
+            runCatching { logins.engine(p).sync() }
+                .onSuccess { r -> Log.i("Sync", "other account: ok=${r.ok.size} unchanged=${r.unchanged.size} failed=${r.failed.size} queued=${r.queued} deleted=${r.deleted.size}") }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.w("Sync", "other account's pass crashed: $it") }
+        }
+        if (downloadable()) enqueueDownloads()
+    }
+
+    /** Deletes files nobody wants any more, on the account in use's server or [pool]'s. */
+    fun sweep(pool: String? = settings.active.value?.pool) {
+        if (pool != null) scope.launch { runCatching { logins.sweep(pool) } }
     }
 
     /** The Download toggle. Switching on fetches straight away; switching off removes now-unclaimed files. */
     fun setOffline(source: OfflineSource, enabled: Boolean) {
+        val me = settings.active.value ?: return
         scope.launch {
             if (enabled) {
-                dao.upsertSource(source)
-                runNow(setOf(source.id))
+                dao.upsertSource(source.copy(owner = me.id, pool = me.pool))
+                if (settings.active.value?.id == me.id) runNow(setOf(source.id))
             } else {
-                engine.lock.withLock { dao.deleteSource(source.id) }
-                engine.sweep()
+                logins.lock.withLock { dao.deleteSource(me.id, source.id) }
+                logins.sweep(me.pool)
             }
         }
     }
 
     fun retryFailed() {
         scope.launch {
-            dao.retryFailed()
+            dao.retryAllFailed()
             enqueueDownloads()
         }
     }
@@ -118,7 +144,7 @@ class SyncCoordinator(
     /** Called when the Wi-Fi-only setting changes, so the queued work picks up the new constraint. */
     fun requeueDownloads() {
         work.cancelUniqueWork("downloads")
-        scope.launch { if (dao.pendingDownloads().isNotEmpty()) enqueueDownloads() }
+        scope.launch { if (downloadable()) enqueueDownloads() }
     }
 
     private fun enqueueRetryOnReconnect() {

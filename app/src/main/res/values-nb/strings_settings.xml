@@ -40,8 +40,6 @@
     <string name="settings_build">Bygg %1$d</string>
     <string name="settings_new_badge">NY</string>
 
-    <string name="settings_sign_out_title">Logge ut?</string>
-    <string name="settings_sign_out_message">Avspillingen stopper, og synkroniseringen settes på pause til du logger inn igjen. Nedlastede filer beholdes.</string>
     <string name="settings_sign_out">Logg ut</string>
     <string name="settings_cancel">Avbryt</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">System (bakgrunnsbilde)</string>
     <string name="settings_theme_neutral">Nøytral</string>
 
-    <string name="kids_title">Barn</string>
     <string name="kids_view_as_description">Vis som %1$s</string>
     <string name="kids_remove_description">Fjern %1$s</string>
     <string name="kids_add">Legg til en barnekonto</string>

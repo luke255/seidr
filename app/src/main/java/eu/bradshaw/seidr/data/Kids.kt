@@ -36,11 +36,11 @@ class Kids(
     /** The login in use right now: signed in, else the guest's. */
     private val loginNow: () -> ServerConfig?,
     logins: Flow<ServerConfig?>,
-    private val api: () -> SubsonicApi,
+    private val apiFor: (ServerConfig) -> SubsonicApi,
     private val dir: File,
     private val scope: CoroutineScope,
     private val context: Context,
-    http: okhttp3.OkHttpClient,
+    private val http: okhttp3.OkHttpClient,
     /** True while the login in use is a guest's (this device is signed out). */
     private val guestNow: () -> Boolean = { false },
 ) {
@@ -68,7 +68,15 @@ class Kids(
     val rules: StateFlow<KidRules?> = _rules.asStateFlow()
 
     private val device = context.getSharedPreferences("device", Context.MODE_PRIVATE)
-    private val _clean = MutableStateFlow(device.getBoolean("clean_mode", false))
+    /** Each person's own choice: switching to someone else and back leaves it as they had it. */
+    private fun cleanKey() = loginNow()?.let { "clean_mode:" + it.username.trim().lowercase() } ?: "clean_mode"
+    private val _clean = MutableStateFlow(run {
+        // Before several accounts it was the device's.
+        if (device.contains("clean_mode") && loginNow() != null) {
+            device.edit().putBoolean(cleanKey(), device.getBoolean("clean_mode", false)).remove("clean_mode").apply()
+        }
+        device.getBoolean(cleanKey(), false)
+    })
     /**
      * Clean mode, this device's (Now Playing's queue, or the car): for a
      * grown-up, only the songs on their own Kids Approved list play here. The
@@ -85,12 +93,18 @@ class Kids(
     init {
         scope.launch {
             logins.collect {
-                _rules.value = current
-                _cleanRules.value = cleanCurrent()
+                loginChanged()
                 if (it?.isKid == true && !guestNow()) runCatching { refresh() }.onFailure { e -> Log.w(TAG, "refresh failed: $e") }
                 else if (it != null && _clean.value) runCatching { refreshClean() }.onFailure { e -> Log.w(TAG, "clean refresh failed: $e") }
             }
         }
+    }
+
+    /** Another login is in use: from now on, its rules and its own clean mode. */
+    fun loginChanged() {
+        _clean.value = device.getBoolean(cleanKey(), false)
+        _rules.value = current
+        _cleanRules.value = cleanCurrent()
     }
 
     /** True while the login in use is a kid's. */
@@ -136,14 +150,24 @@ class Kids(
      * copy, and keeps what it had). Returns the new rules, or null if the
      * login isn't a kid's.
      */
-    suspend fun refresh(): KidRules? = lock.withLock {
+    suspend fun refresh(): KidRules? {
         val c = loginNow()?.takeIf { it.isKid } ?: return null
         // A guest's rules are what their own device sends (see [vouched]).
         if (guestNow()) return current
+        return refreshFor(c)?.takeIf { loginNow() == c }
+    }
+
+    /**
+     * [c]'s rules, fetched as [c]: for its own downloads, whether or not it's the
+     * login in use. Only then do they become the rules here. Null if [c] isn't a kid's.
+     */
+    suspend fun refreshFor(c: ServerConfig): KidRules? = lock.withLock {
+        if (!c.isKid) return null
         val owner = c.kidOf!!
         val key = keyOf(c)
         val saved = read(key)
-        val lists = fetchLists(owner, saved)
+        val lists = fetchLists(apiFor(c), owner, saved)
+        val native = if (loginNow() == c) native else NavidromeApi(http) { c }
         // Pictures are one small call, so they're checked every time. Only the grown-up's
         // playlists and the kid's own count. Unreachable keeps what we had; a server without them has none.
         val pictures = try {
@@ -156,9 +180,9 @@ class Kids(
             (saved ?: lists).pictures
         }
         val withPictures = if (pictures == lists.pictures) lists else lists.copy(pictures = pictures)
-        // Signed out or in as someone else meanwhile: these lists aren't theirs.
-        if (loginNow() != c) return null
         if (withPictures !== saved) write(key, withPictures)
+        // Signed out or in as someone else meanwhile: these aren't the rules here.
+        if (loginNow() != c || guestNow()) return KidRules(withPictures)
         // Unchanged lists keep the rules already loaded, so nothing downstream redoes its filtering.
         val rules = loaded?.takeIf { it.key == key && withPictures === saved }?.rules ?: KidRules(withPictures)
         loaded = Loaded(key, rules)
@@ -171,8 +195,8 @@ class Kids(
      * [owner]'s three lists, fetched strictly and completely, or [saved] (the
      * same object) when the listing says none has changed since.
      */
-    private suspend fun fetchLists(owner: String, saved: KidLists?): KidLists {
-        val listing = api().getPlaylists().ok().playlists?.playlist.orEmpty()
+    private suspend fun fetchLists(api: SubsonicApi, owner: String, saved: KidLists?): KidLists {
+        val listing = api.getPlaylists().ok().playlists?.playlist.orEmpty()
         val trusted = KidRules.NAMES.associateWith { name -> listing.filter { KidRules.trusted(it, name, owner) } }
         val versions = trusted.values.flatten().associate { it.id to "${it.changed}|${it.songCount}" }
         // The lists run to thousands of songs (megabytes each), so they're
@@ -181,7 +205,7 @@ class Kids(
         else coroutineScope {
             suspend fun fetch(name: String): List<KidSong> {
                 val out = LinkedHashMap<String, KidSong>()
-                val fulls = trusted.getValue(name).map { p -> async { api().getPlaylist(p.id).ok().playlist ?: throw IOException("no playlist in response") } }
+                val fulls = trusted.getValue(name).map { p -> async { api.getPlaylist(p.id).ok().playlist ?: throw IOException("no playlist in response") } }
                 for (full in fulls.awaitAll()) {
                     if (full.entry.size != full.songCount) throw IOException("$name incomplete (${full.entry.size} of ${full.songCount})")
                     full.entry.forEach { s: Song -> out.putIfAbsent(s.id, KidRules.kidSong(s)) }
@@ -207,7 +231,7 @@ class Kids(
         val c = loginNow()?.takeIf { !it.isKid } ?: return false
         val known = read(keyOf(c)) != null
         if (!known) runCatching { lock.withLock { loadClean(c) } }.onFailure { Log.w(TAG, "clean lists: $it"); return false }
-        device.edit().putBoolean("clean_mode", true).apply()
+        device.edit().putBoolean(cleanKey(), true).apply()
         _clean.value = true
         _cleanRules.value = cleanCurrent()
         if (known) scope.launch { runCatching { refreshClean() }.onFailure { Log.w(TAG, "clean refresh failed: $it") } }
@@ -215,7 +239,7 @@ class Kids(
     }
 
     fun cleanOff() {
-        device.edit().putBoolean("clean_mode", false).apply()
+        device.edit().putBoolean(cleanKey(), false).apply()
         _clean.value = false
         _cleanRules.value = null
     }
@@ -246,7 +270,7 @@ class Kids(
     private suspend fun loadClean(c: ServerConfig): KidRules? {
         val key = keyOf(c)
         val saved = read(key)
-        val lists = fetchLists(c.username, saved)
+        val lists = fetchLists(apiFor(c), c.username, saved)
         if (loginNow() != c) return null
         if (lists !== saved) write(key, lists)
         val rules = loadedClean?.takeIf { it.key == key && lists === saved }?.rules ?: KidRules(lists)
@@ -264,18 +288,19 @@ class Kids(
      */
     suspend fun ensureLists(): String? = lock.withLock {
         val me = loginNow()?.takeIf { !it.isKid } ?: return context.getString(R.string.kids_signed_in_as_kid)
-        suspend fun mine() = api().getPlaylists().ok().playlists?.playlist.orEmpty()
+        val api = apiFor(me)
+        suspend fun mine() = api.getPlaylists().ok().playlists?.playlist.orEmpty()
             .filter { p -> KidRules.NAMES.any { KidRules.trusted(p, it, me.username) } }
         return try {
             val first = mine()
             val missing = KidRules.NAMES.filter { n -> first.none { it.name.trim() == n } }
                 .intersect(mine().let { again -> KidRules.NAMES.filter { n -> again.none { it.name.trim() == n } }.toSet() })
             for (name in missing) {
-                val id = api().createPlaylist(name, emptyList()).ok().playlist?.id ?: throw IOException("no id for $name")
-                api().updatePlaylist(id, public = true).ok()
+                val id = api.createPlaylist(name, emptyList()).ok().playlist?.id ?: throw IOException("no id for $name")
+                api.updatePlaylist(id, public = true).ok()
                 Log.i(TAG, "created $name")
             }
-            for (p in first.filter { !it.public }) api().updatePlaylist(p.id, public = true).ok()
+            for (p in first.filter { !it.public }) api.updatePlaylist(p.id, public = true).ok()
             null
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e

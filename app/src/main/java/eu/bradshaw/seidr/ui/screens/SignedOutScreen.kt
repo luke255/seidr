@@ -95,7 +95,10 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
     val scope = rememberCoroutineScope()
     val actions = remember(nav) { AppActions(graph, nav, snackbar, scope) }
     val guest by graph.guest.collectAsStateWithLifecycle()
-    var login by rememberSaveable { mutableStateOf(false) }
+    // + on the account picker: straight to Log in, and Back to the picker.
+    val others = graph.settings.profiles.collectAsStateWithLifecycle().value.isNotEmpty()
+    var login by rememberSaveable { mutableStateOf(others) }
+    fun back() { if (!graph.accounts.stopAdding()) login = false }
     LaunchedEffect(actions) { graph.connect.messages.collect { actions.toast(it) } }
 
     CompositionLocalProvider(LocalActions provides actions) {
@@ -107,14 +110,14 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
                 var swiping by remember { mutableStateOf(false) }
                 PredictiveBackHandler(enabled = login) { events ->
                     followBack(swipe, scope, onStart = { swiping = true }, onCancelled = { swiping = false }) { events.collect(it) }
-                    login = false
+                    back()
                     swiping = false
                     swipe.snapTo(0f)
                 }
                 val bg = MaterialTheme.colorScheme.background
-                SwipeStack(top = login, below = false.takeIf { login }, swipe = if (swiping) swipe.value else null,
+                SwipeStack(top = login, below = false.takeIf { login && !others }, swipe = if (swiping) swipe.value else null,
                     parallax = 0.25f, shape = RectangleShape, page = { Modifier.background(bg) }) { loggingIn ->
-                    if (loggingIn) LoginScreen(graph, onBack = { login = false }) else Idle(onLogin = { login = true })
+                    if (loggingIn) LoginScreen(graph, onBack = ::back) else Idle(onLogin = { login = true })
                 }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 16.dp))

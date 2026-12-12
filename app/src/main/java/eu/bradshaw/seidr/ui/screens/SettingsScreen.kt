@@ -102,6 +102,9 @@ import eu.bradshaw.seidr.ui.components.CardLabel
 import eu.bradshaw.seidr.ui.components.ToggleItem
 import eu.bradshaw.seidr.ui.components.Chevron
 import eu.bradshaw.seidr.ui.components.LocalBottomChrome
+import eu.bradshaw.seidr.ui.accounts.AccountsSection
+import eu.bradshaw.seidr.ui.accounts.Avatar
+import eu.bradshaw.seidr.ui.accounts.SignOutDialog
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.theme.ThemeChoice
 import eu.bradshaw.seidr.ui.theme.colorSchemeFor
@@ -119,6 +122,7 @@ fun SettingsScreen() {
     var signOut by remember { mutableStateOf(false) }
     val tv = LocalIsTv.current
     val kid = graph.settings.server.collectAsStateWithLifecycle().value?.isKid == true
+    val guest = graph.guestAccount
     var exempt by remember { mutableStateOf(isBatteryExempt(context)) }
     LifecycleResumeEffect(Unit) { exempt = isBatteryExempt(context); onPauseOrDispose {} }
 
@@ -129,6 +133,7 @@ fun SettingsScreen() {
         Column(Modifier.verticalScroll(scroll)) {
             ViewingAsBanner()
             AccountCard(onSignOut = { signOut = true })
+            AccountsSection()
 
             CardLabel(stringResource(R.string.settings_appearance))
             CardGroup { ThemePicker(ThemeChoice.fromKey(theme)) { graph.settings.setTheme(it.key) } }
@@ -164,8 +169,9 @@ fun SettingsScreen() {
                     ) { requestBatteryExemption(context) }
                     CardDivider()
                     MobileStreamingItem()
-                    CardDivider()
-                    CardItem(Icons.Outlined.Download, stringResource(R.string.settings_downloads_storage), stringResource(R.string.settings_downloads_storage_hint),
+                    // The guest streams: downloads are other people's.
+                    if (!guest) CardDivider()
+                    if (!guest) CardItem(Icons.Outlined.Download, stringResource(R.string.settings_downloads_storage), stringResource(R.string.settings_downloads_storage_hint),
                         trailing = { Chevron() }) { actions.open(Route.Downloads) }
                 }
             }
@@ -286,20 +292,7 @@ fun SettingsScreen() {
         }
     }
 
-    if (signOut) {
-        AlertDialog(
-            onDismissRequest = { signOut = false },
-            title = { Text(stringResource(R.string.settings_sign_out_title)) },
-            text = { Text(stringResource(R.string.settings_sign_out_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    signOut = false
-                    eu.bradshaw.seidr.data.Account.signOut(graph)
-                }) { Text(stringResource(R.string.settings_sign_out)) }
-            },
-            dismissButton = { TextButton(onClick = { signOut = false }) { Text(stringResource(R.string.settings_cancel)) } },
-        )
-    }
+    if (signOut) graph.settings.active.collectAsStateWithLifecycle().value?.let { SignOutDialog(it) { signOut = false } }
 }
 
 /** Who's signed in, to which server, with the two things to do about it. */
@@ -315,9 +308,7 @@ private fun AccountCard(onSignOut: () -> Unit) {
             .clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerHigh).padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(cs.primary), contentAlignment = Alignment.Center) {
-                Text(server?.username?.firstOrNull()?.uppercase() ?: "?", color = cs.onPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
+            Avatar(actions.graph, actions.graph.settings.active.collectAsStateWithLifecycle().value, Modifier.size(52.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(server?.username ?: stringResource(R.string.settings_not_signed_in), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
@@ -327,7 +318,8 @@ private fun AccountCard(onSignOut: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         server?.url?.substringAfter("://")?.trimEnd('/').let { host ->
-                            if (server?.kidOf != null) stringResource(R.string.settings_server_kid, host ?: stringResource(R.string.settings_not_connected))
+                            if (server?.guest == true) stringResource(R.string.accounts_server_guest, host ?: stringResource(R.string.settings_not_connected))
+                            else if (server?.kidOf != null) stringResource(R.string.settings_server_kid, host ?: stringResource(R.string.settings_not_connected))
                             else host ?: stringResource(R.string.settings_not_connected)
                         },
                         style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant,
@@ -341,7 +333,8 @@ private fun AccountCard(onSignOut: () -> Unit) {
                 modifier = Modifier.padding(top = 12.dp))
         }
         Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(
+            // A guest only listens here; letting people in is for whoever's account this is under.
+            if (server?.guest != true) FilledTonalButton(
                 onClick = { actions.open(Route.SignInDevice) },
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 modifier = Modifier.weight(1f).focusRing(CircleShape),

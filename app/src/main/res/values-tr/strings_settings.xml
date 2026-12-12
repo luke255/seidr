@@ -40,8 +40,6 @@
     <string name="settings_build">Derleme %1$d</string>
     <string name="settings_new_badge">YENİ</string>
 
-    <string name="settings_sign_out_title">Oturum kapatılsın mı?</string>
-    <string name="settings_sign_out_message">Yeniden oturum açana kadar çalma durur, eşitleme de duraklar. İndirilen dosyalar saklanır.</string>
     <string name="settings_sign_out">Oturumu kapat</string>
     <string name="settings_cancel">İptal</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistem (duvar kâğıdı)</string>
     <string name="settings_theme_neutral">Nötr</string>
 
-    <string name="kids_title">Çocuklar</string>
     <string name="kids_view_as_description">%1$s olarak görüntüle</string>
     <string name="kids_remove_description">Kaldır: %1$s</string>
     <string name="kids_add">Çocuk hesabı ekle</string>

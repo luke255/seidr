@@ -184,13 +184,17 @@ fun HomeScreen() {
                 }
                 val d = vm.data
                 // The user's own, then (on a shelf of their own) everyone else's.
-                val (shared, pls) = playlists.orEmpty().partition(graph.browse::isOthers)
-                if (playlists != null) {
+                // The guest has none of their own (nor Loved): theirs is everyone else's.
+                val guest = graph.guestAccount
+                val (others, own) = playlists.orEmpty().partition(graph.browse::isOthers)
+                val shared = if (guest) emptyList() else others
+                val pls = if (guest) others else own
+                if (playlists != null && (!guest || pls.isNotEmpty())) {
                     // Home has no tab header, so the first shelf sits where the other tabs' titles do.
                     item { SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) }
                     item {
                         // Always most recent first. null is Loved.
-                        val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, LovedAt(lastPlayed[Loved.PLAYS_KEY], lastLoved)).take(SHELF)
+                        val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, if (guest) null else LovedAt(lastPlayed[Loved.PLAYS_KEY], lastLoved)).take(SHELF)
                         LazyRow(state = shelfState(shelf.firstOrNull()?.id ?: "loved"), contentPadding = PaddingValues(horizontal = 10.dp)) {
                             itemsIndexed(shelf, key = { _, p -> p?.id ?: "loved" }) { i, p ->
                                 val focus = if (i == 0) Modifier.primaryFocus() else Modifier
@@ -228,7 +232,7 @@ fun HomeScreen() {
                     }
                 }
                 // Starred albums, artists and playlists (and Loved) together, newest first. Every one: it has no See all.
-                val starredShelf = stars.filter { it !is Star.OfPlaylist || it.id in byId }
+                val starredShelf = if (guest) emptyList() else stars.filter { it !is Star.OfPlaylist || it.id in byId }
                 if (starredShelf.isNotEmpty()) {
                     item(key = "h:starred") { SectionHeader(stringResource(R.string.home_starred)) }
                     item(key = "s:starred") {

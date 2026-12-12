@@ -23,96 +23,161 @@ class SubsonicException(val code: Int, message: String) : IOException(message)
 /** Thrown when there is no server configured yet. */
 class NotLoggedInException : IOException("Not logged in")
 
+/** Another account took over while a screen's request was under way: its answer is nobody's now. */
+class AccountChangedException : IOException("signed in as someone else")
+
 /**
  * Builds the two API instances:
  *  - [api] for screens: falls back to the last-seen response when offline.
  *  - [strict] for sync and edits: a network failure is always an exception.
+ *
+ * Both are bound to the login in use when they're read ([Bound]), not when a
+ * request goes out: something made of several requests should read it once and
+ * hold on to it, so switching accounts part-way can't finish it as someone else.
  */
 class SubsonicClient(
-    /** The configured server, read on every request so logging in/out takes effect at once. */
+    /** The login in use, read on every call so logging in, out or over takes effect at once. */
     private val server: () -> ServerConfig?,
     /** Fixed salt for cover-art URLs (see [coverArtUrl]). */
     private val coverSalt: String,
-    baseClient: OkHttpClient,
-    private val store: ResponseStore,
+    private val baseClient: OkHttpClient,
+    /** Where each login's last-seen responses are kept. */
+    private val storeFor: (ServerConfig?) -> ResponseStore,
     private val status: ServerStatus,
 ) {
+    constructor(server: () -> ServerConfig?, coverSalt: String, baseClient: OkHttpClient, store: ResponseStore, status: ServerStatus) :
+        this(server, coverSalt, baseClient, { store }, status)
+
     val json = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
     private val random = SecureRandom()
 
-    private val authInterceptor = Interceptor { chain ->
-        val req = chain.request()
-        val server = server() ?: throw NotLoggedInException()
-        val url = rewrite(req.url, server)
-        chain.proceed(req.newBuilder().url(url).build())
-    }
+    /** Everything that talks to the server as one login, whoever is in use since. */
+    private inner class Bound(val config: ServerConfig?) {
+        val store = storeFor(config)
 
-    // Tracks reachability from real traffic so offline mode reacts quickly. A proxy's
-    // 502-504 (the server restarting or updating behind it) counts as out of reach.
-    // A cancelled call (a screen reloading over itself) throws too, but says nothing
-    // about the server: counting it flashed offline mode on every burst of changes.
-    private val statusInterceptor = Interceptor { chain ->
-        val resp = try {
-            chain.proceed(chain.request())
-        } catch (e: IOException) {
-            if (e !is NotLoggedInException && !chain.call().isCanceled()) status.reportFailure()
-            throw e
+        private val authInterceptor = Interceptor { chain ->
+            val req = chain.request()
+            val server = config ?: throw NotLoggedInException()
+            val url = rewrite(req.url, server)
+            chain.proceed(req.newBuilder().url(url).build())
         }
-        if (resp.code in UNAVAILABLE) status.reportFailure() else status.reportSuccess()
-        resp
-    }
 
-    private val fallbackInterceptor = Interceptor { chain ->
-        val req = chain.request()
-        val endpoint = req.url.pathSegments.lastOrNull().orEmpty()
-        if (req.method != "GET" || endpoint !in ResponseStore.CACHEABLE) return@Interceptor chain.proceed(req)
-        val key = cacheKey(req.url)
-        fun cached(body: String) = Response.Builder()
-            .request(req).protocol(Protocol.HTTP_1_1).code(200).message("cached")
-            .header("X-Seidr-Cached", "1")
-            .body(body.toResponseBody("application/json".toMediaType()))
+        // Tracks reachability from real traffic so offline mode reacts quickly. A proxy's
+        // 502-504 (the server restarting or updating behind it) counts as out of reach.
+        // A cancelled call (a screen reloading over itself) throws too, but says nothing
+        // about the server: counting it flashed offline mode on every burst of changes.
+        // Nor does another account's (its sync, in the background): that may be another server.
+        private val statusInterceptor = Interceptor { chain ->
+            val resp = try {
+                chain.proceed(chain.request())
+            } catch (e: IOException) {
+                if (e !is NotLoggedInException && !chain.call().isCanceled() && server() == config) status.reportFailure()
+                throw e
+            }
+            if (server() == config) { if (resp.code in UNAVAILABLE) status.reportFailure() else status.reportSuccess() }
+            resp
+        }
+
+        private val fallbackInterceptor = Interceptor { chain ->
+            val req = chain.request()
+            val endpoint = req.url.pathSegments.lastOrNull().orEmpty()
+            if (req.method != "GET" || endpoint !in ResponseStore.CACHEABLE) return@Interceptor chain.proceed(req)
+            val key = cacheKey(req.url)
+            fun cached(body: String) = Response.Builder()
+                .request(req).protocol(Protocol.HTTP_1_1).code(200).message("cached")
+                .header("X-Seidr-Cached", "1")
+                .body(body.toResponseBody("application/json".toMediaType()))
+                .build()
+            // Known offline: answer from the last-seen copy at once rather than wait out a
+            // connect timeout. SeidrApp's probe notices when the server is back.
+            if (!status.online.value) store.get(key)?.let { return@Interceptor cached(it) }
+            try {
+                val resp = chain.proceed(req)
+                if (resp.code in UNAVAILABLE) store.get(key)?.let { resp.close(); return@Interceptor cached(it) }
+                if (!resp.isSuccessful) return@Interceptor resp
+                val body = resp.body.string()
+                if (body.contains("\"status\":\"ok\"")) runCatching { store.put(key, body) }
+                resp.newBuilder().body(body.toResponseBody("application/json".toMediaType())).build()
+            } catch (e: IOException) {
+                // Cancelled: nobody's waiting for it, and after a switch the copy isn't theirs.
+                if (chain.call().isCanceled()) throw e
+                cached(store.get(key) ?: throw e)
+            }
+        }
+
+        /** Outermost for screens: an answer that arrives after a switch isn't for the account on screen now. */
+        private val ownerInterceptor = Interceptor { chain ->
+            if (server() != config) throw AccountChangedException()
+            val resp = chain.proceed(chain.request())
+            if (server() != config) { resp.close(); throw AccountChangedException() }
+            resp
+        }
+
+        private val strictHttp = baseClient.newBuilder()
+            .addInterceptor(statusInterceptor)
+            .addInterceptor(authInterceptor)
+            .readTimeout(60, TimeUnit.SECONDS)
             .build()
-        // Known offline: answer from the last-seen copy at once rather than wait out a
-        // connect timeout. SeidrApp's probe notices when the server is back.
-        if (!status.online.value) store.get(key)?.let { return@Interceptor cached(it) }
-        try {
-            val resp = chain.proceed(req)
-            if (resp.code in UNAVAILABLE) store.get(key)?.let { resp.close(); return@Interceptor cached(it) }
-            if (!resp.isSuccessful) return@Interceptor resp
-            val body = resp.body.string()
-            if (body.contains("\"status\":\"ok\"")) runCatching { store.put(key, body) }
-            resp.newBuilder().body(body.toResponseBody("application/json".toMediaType())).build()
-        } catch (e: IOException) {
-            cached(store.get(key) ?: throw e)
-        }
+
+        private val lenientHttp = baseClient.newBuilder()
+            .addInterceptor(ownerInterceptor)
+            .addInterceptor(fallbackInterceptor)
+            .addInterceptor(statusInterceptor)
+            .addInterceptor(authInterceptor)
+            .build()
+
+        val api: SubsonicApi = retrofit(lenientHttp)
+        val strict: SubsonicApi = retrofit(strictHttp)
+
+        val mediaHttp: OkHttpClient = baseClient.newBuilder()
+            .addInterceptor(statusInterceptor)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
     }
+
+    /** One per login used lately: few people share a device, and each is cheap (they share connections). */
+    private val bounds = object : LinkedHashMap<ServerConfig?, Bound>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ServerConfig?, Bound>?) = size > 12
+    }
+
+    private fun bound(config: ServerConfig?): Bound = synchronized(bounds) { bounds.getOrPut(config) { Bound(config) } }
+    private val now: Bound get() = bound(server())
+
+    val api: SubsonicApi get() = now.api
+    val strict: SubsonicApi get() = now.strict
+
+    /** The strict API as [config], whoever is in use: for work that must finish as the login it began with. */
+    fun strictFor(config: ServerConfig): SubsonicApi = bound(config).strict
+
+    /** Plain authenticated client for streams and downloads. */
+    val mediaHttp: OkHttpClient get() = now.mediaHttp
+    fun mediaHttpFor(config: ServerConfig): OkHttpClient = bound(config).mediaHttp
 
     /** The last-seen response for a cacheable GET, without touching the network. */
     fun cached(endpoint: String, vararg params: Pair<String, String>): Envelope? =
-        store.get(storeKey(endpoint, *params))?.let { runCatching { json.decodeFromString<Envelope>(it) }.getOrNull() }
+        now.store.get(storeKey(endpoint, *params))?.let { runCatching { json.decodeFromString<Envelope>(it) }.getOrNull() }
 
     /** Whether there's a last-seen response for a cacheable GET (no reading or parsing). */
     fun hasCached(endpoint: String, vararg params: Pair<String, String>): Boolean =
-        store.has(storeKey(endpoint, *params))
+        now.store.has(storeKey(endpoint, *params))
 
     private fun storeKey(endpoint: String, vararg params: Pair<String, String>) =
         endpoint + "?" + params.sortedWith(compareBy({ it.first }, { it.second }))
             .joinToString("&") { "${it.first}=${it.second}" }
 
-    /** Forgets last-seen responses (sign-out, or a different server). */
-    fun clearCache() = store.clear()
+    /** The playlists [config] last saw, without the network. */
+    fun seenPlaylists(config: ServerConfig): List<Playlist> =
+        bound(config).store.get(storeKey("getPlaylists.view"))?.let { runCatching { json.decodeFromString<Envelope>(it) }.getOrNull() }
+            ?.response?.playlists?.playlist.orEmpty()
 
-    private val strictHttp = baseClient.newBuilder()
-        .addInterceptor(statusInterceptor)
-        .addInterceptor(authInterceptor)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build()
+    /** Forgets the login in use's last-seen responses. */
+    fun clearCache() = now.store.clear()
 
-    private val lenientHttp = baseClient.newBuilder()
-        .addInterceptor(fallbackInterceptor)
-        .addInterceptor(statusInterceptor)
-        .addInterceptor(authInterceptor)
-        .build()
+    /** [config] has just become one of this device's accounts: what it sees is kept as that from now on. */
+    fun adopt(config: ServerConfig) { synchronized(bounds) { bounds.remove(config) } }
+
+    /** [config] signed out: it would start from nothing. */
+    fun forget(config: ServerConfig) { synchronized(bounds) { bounds.remove(config) } }
 
     private fun retrofit(client: OkHttpClient) = Retrofit.Builder()
         // Placeholder; authInterceptor swaps in the configured server.
@@ -121,15 +186,6 @@ class SubsonicClient(
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(SubsonicApi::class.java)
-
-    val api: SubsonicApi = retrofit(lenientHttp)
-    val strict: SubsonicApi = retrofit(strictHttp)
-
-    /** Plain authenticated client for streams and downloads. */
-    val mediaHttp: OkHttpClient = baseClient.newBuilder()
-        .addInterceptor(statusInterceptor)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .build()
 
     private fun rewrite(url: HttpUrl, server: ServerConfig, salt: String? = null): HttpUrl {
         val endpoint = url.pathSegments.last()
@@ -191,14 +247,13 @@ class SubsonicClient(
         }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; null }
     }
 
-    fun downloadUrl(id: String): String? = server()?.let {
-        endpointUrl("download.view", it, null, "id" to id)
-    }
+    fun downloadUrl(id: String, config: ServerConfig): String = endpointUrl("download.view", config, null, "id" to id)
+
+    fun coverArtUrl(id: String, size: Int, config: ServerConfig): String =
+        endpointUrl("getCoverArt.view", config, coverSalt, "id" to id, "size" to size.toString())
 
     /** Stable for a given id and size, so image caches can key on it. */
-    fun coverArtUrl(id: String, size: Int): String? = server()?.let {
-        endpointUrl("getCoverArt.view", it, coverSalt, "id" to id, "size" to size.toString())
-    }
+    fun coverArtUrl(id: String, size: Int): String? = server()?.let { coverArtUrl(id, size, it) }
 
     private fun cacheKey(url: HttpUrl): String {
         val skip = setOf("u", "t", "s", "p", "v", "c", "f")

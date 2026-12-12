@@ -137,10 +137,18 @@ fun Modifier.focusRing(shape: Shape, color: Color = MaterialTheme.colorScheme.on
  * For text fields, with a remote or keyboard: focus stops on the field's outline
  * and only goes into it (bringing up the on-screen keyboard) on select. Moving
  * through a form would otherwise pop the keyboard up at every field.
+ *
+ * Whichever way it works when focus goes in, it keeps until focus leaves: the
+ * first key typed after a tap switches Android out of touch mode, and changing
+ * these modifiers then would drop the focus and every key after the first.
  */
 @Composable
 fun Modifier.selectToEdit(shape: Shape = RoundedCornerShape(4.dp)): Modifier {
-    if (!LocalInputModeManager.current.keys) return this
+    val keys = LocalInputModeManager.current.keys
+    var inside by remember { mutableStateOf(false) }
+    val was = remember { booleanArrayOf(keys) }
+    if (!inside) was[0] = keys
+    if (!was[0]) return this.onFocusChanged { inside = it.hasFocus }
     var editing by remember { mutableStateOf(false) }
     val field = remember { FocusRequester() }
     return this
@@ -155,7 +163,7 @@ fun Modifier.selectToEdit(shape: Shape = RoundedCornerShape(4.dp)): Modifier {
         // Everything after applies to the text field's own focus target.
         .focusRequester(field)
         .focusProperties { canFocus = editing }
-        .onFocusChanged { if (!it.hasFocus) editing = false }
+        .onFocusChanged { inside = it.hasFocus; if (!it.hasFocus) editing = false }
 }
 
 /** The last focused item on one screen, so Back can return to it however deep it was. */

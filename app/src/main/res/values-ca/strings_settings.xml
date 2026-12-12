@@ -40,8 +40,6 @@
     <string name="settings_build">Compilació %1$d</string>
     <string name="settings_new_badge">NOU</string>
 
-    <string name="settings_sign_out_title">Vols tancar la sessió?</string>
-    <string name="settings_sign_out_message">La reproducció s\'atura i la sincronització queda en pausa fins que tornis a iniciar la sessió. Els fitxers baixats es conserven.</string>
     <string name="settings_sign_out">Tanca la sessió</string>
     <string name="settings_cancel">Cancel·la</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistema (fons de pantalla)</string>
     <string name="settings_theme_neutral">Neutre</string>
 
-    <string name="kids_title">Infants</string>
     <string name="kids_view_as_description">Mostra com a %1$s</string>
     <string name="kids_remove_description">Treu %1$s</string>
     <string name="kids_add">Afegeix un compte infantil</string>

@@ -13,10 +13,12 @@ object NowPlaying {
 
     /** Reports a play to the server, or (with [keepForLater]) keeps it for later if the server is out of reach. */
     suspend fun scrobble(graph: Graph, songId: String, timeMs: Long, keepForLater: Boolean = true) {
+        // Whoever it was playing for, even if they switch before the server answers.
+        val owner = graph.settings.active.value?.id
         try {
             graph.client.strict.scrobble(songId, timeMs, true).ok()
         } catch (e: IOException) {
-            if (keepForLater) graph.db.offline().insertScrobble(PendingScrobble(songId = songId, time = timeMs))
+            if (keepForLater && owner != null) graph.db.offline().insertScrobble(PendingScrobble(songId = songId, time = timeMs, owner = owner))
         } catch (e: Exception) {
             Log.w("Scrobble", "rejected: $e")
         }
@@ -26,19 +28,5 @@ object NowPlaying {
     suspend fun nowPlaying(graph: Graph, songId: String) {
         if (!graph.listening.reportsNowPlaying()) return
         runCatching { graph.client.strict.scrobble(songId, System.currentTimeMillis(), false).ok() }
-    }
-
-    suspend fun flushScrobbles(graph: Graph) {
-        val dao = graph.db.offline()
-        for (s in dao.scrobbles()) {
-            try {
-                graph.client.strict.scrobble(s.songId, s.time, true).ok()
-                dao.deleteScrobble(s.id)
-            } catch (e: IOException) {
-                return
-            } catch (e: Exception) {
-                dao.deleteScrobble(s.id)
-            }
-        }
     }
 }

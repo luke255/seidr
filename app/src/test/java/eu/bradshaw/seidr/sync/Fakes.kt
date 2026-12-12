@@ -80,10 +80,13 @@ class FakeServer {
     }
 }
 
-class FakeStore : SyncStore {
+/** One account's store. [pool]: files it shares with the other accounts on the server. */
+class FakeStore(private val pool: MutableList<FakeStore> = mutableListOf()) : SyncStore {
     val sources = linkedMapOf<String, OfflineSource>()
     val claims = mutableSetOf<Pair<String, String>>() // trackId to sourceId
-    val downloads = linkedMapOf<String, Download>()
+    val downloads: LinkedHashMap<String, Download> = pool.firstOrNull()?.downloads ?: linkedMapOf()
+
+    init { pool += this }
 
     override suspend fun sources() = sources.values.toList()
     override suspend fun updateSource(source: OfflineSource) { sources[source.id] = source }
@@ -96,7 +99,7 @@ class FakeStore : SyncStore {
         add.forEach { claims += it to sourceId }
         remove.forEach { claims -= it to sourceId }
     }
-    override suspend fun claimedTrackIds() = claims.map { it.first }.toSet()
+    override suspend fun claimedTrackIds() = pool.flatMap { it.claims }.map { it.first }.toSet()
     override suspend fun downloads() = downloads.values.toList()
     override suspend fun upsertDownloads(rows: List<Download>) { rows.forEach { downloads[it.trackId] = it } }
     override suspend fun deleteDownload(trackId: String) { downloads.remove(trackId) }

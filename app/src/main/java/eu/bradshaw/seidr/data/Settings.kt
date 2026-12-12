@@ -12,19 +12,27 @@ import java.util.UUID
  * grown-up named there: the app then shows and plays only what that person's
  * "Seidr: Kids" playlists allow (see `Kids`).
  */
-data class ServerConfig(val url: String, val username: String, val password: String, val kidOf: String? = null) {
+data class ServerConfig(
+    val url: String, val username: String, val password: String, val kidOf: String? = null,
+    /** The shared guest account: a kid's rules, and read-only as well. */
+    val guest: Boolean = false,
+) {
     val isKid: Boolean get() = kidOf != null
 }
 
-/** A kid's login, kept by a grown-up's device purely to sign other devices in with. */
+/** A kid's (or the guest's) login under the grown-up signed in: theirs to use here, and to sign other devices in with. */
 @kotlinx.serialization.Serializable
-data class KidLogin(val username: String, val password: String)
+data class KidLogin(val username: String, val password: String, val guest: Boolean = false)
 
 /**
  * App preferences in SharedPreferences (app-private storage). The password
  * has to be stored recoverably because Subsonic token auth hashes it with a
  * fresh salt on every request, so it and the kids' logins are encrypted under
  * a Keystore key ([Secrets]).
+ *
+ * Several accounts can be signed in ([profiles]), one of them in use
+ * ([active]). How things look is each person's own ([own], by username);
+ * what this device does (Wi-Fi only, updates) is shared.
  */
 class Settings(context: Context) {
     /** Backed up and moved to a new phone (`data_extraction_rules.xml`), so nothing secret or device-specific. */
@@ -36,8 +44,44 @@ class Settings(context: Context) {
     /** The Keystore wouldn't encrypt a login, so it's stored plain (see [Secrets]). */
     val secretsUnprotected: StateFlow<Boolean> = Secrets.unprotected
 
-    private val _server = MutableStateFlow(readServer())
+    private val _profiles = MutableStateFlow(readProfiles())
+    /** Every account signed in on this device. */
+    val profiles: StateFlow<List<Profile>> = _profiles.asStateFlow()
+
+    private val _active = MutableStateFlow(device.getString("active_profile", null)?.let { id -> _profiles.value.find { it.id == id } })
+    /** The account in use; null when nobody is signed in, or nobody has been picked yet. */
+    val active: StateFlow<Profile?> = _active.asStateFlow()
+
+    private val _server = MutableStateFlow(_active.value?.config)
+    /** [active]'s login. */
     val server: StateFlow<ServerConfig?> = _server.asStateFlow()
+
+    private val user: String? get() = _active.value?.username?.trim()?.lowercase()
+
+    /** The active person's own copy of preference [name]. Nobody in use: a name nothing is saved under. */
+    private fun own(name: String, user: String? = this.user) = "$name:${user.orEmpty()}"
+
+    init { _active.value?.let { adoptShared(it) } }
+
+    /** Before several accounts, these were one set for the device: they're the first person's. */
+    private fun adoptShared(p: Profile) {
+        val u = p.username.trim().lowercase()
+        val edit = prefs.edit()
+        val all = prefs.all
+        for (name in OWN) {
+            val v = all[name] ?: continue
+            if (own(name, u) !in all) when (v) {
+                is Boolean -> edit.putBoolean(own(name, u), v)
+                is String -> edit.putString(own(name, u), v)
+            }
+            edit.remove(name)
+        }
+        (all["bad_reports"] as? Boolean)?.let { old ->
+            if (badReportsKey(p.config) !in all) edit.putBoolean(badReportsKey(p.config), old)
+            edit.remove("bad_reports")
+        }
+        edit.apply()
+    }
 
     private val _wifiOnly = MutableStateFlow(prefs.getBoolean("wifi_only", true))
     /** Downloads only run on unmetered networks while this is set (the default). */
@@ -51,57 +95,43 @@ class Settings(context: Context) {
     /** Stream lower-bitrate MP3 on metered networks (`StreamQuality`); off by default. */
     val saveMobileData: StateFlow<Boolean> = _saveMobileData.asStateFlow()
 
-    private val _theme = MutableStateFlow(run {
-        // Before themes were per login, one "theme" served everyone: it's the signed-in login's.
-        prefs.getString("theme", null)?.let { old ->
-            _server.value?.let { prefs.edit().putString(themeKey(it.username), old).apply() }
-            prefs.edit().remove("theme").apply()
-        }
-        readTheme(_server.value?.username)
-    })
+    private val _theme = MutableStateFlow(readTheme())
     /**
      * Colour theme key (see `ThemeChoice`): "system", "neutral" or a colour
      * name. Each login keeps its own; signed out, it's always Red.
      */
     val theme: StateFlow<String> = _theme.asStateFlow()
 
-    private fun themeKey(username: String) = "theme:" + username.trim().lowercase()
+    private fun readTheme(): String = if (_active.value == null) SIGNED_OUT_THEME else prefs.getString(own("theme"), null) ?: "system"
 
-    private fun readTheme(username: String?): String =
-        username?.let { prefs.getString(themeKey(it), null) } ?: if (username == null) SIGNED_OUT_THEME else "system"
+    /** The colour someone chose, for drawing them on the account picker. */
+    fun themeOf(p: Profile): String = prefs.getString(own("theme", p.username.trim().lowercase()), null) ?: "system"
 
-    private val _playlistsSort = MutableStateFlow(
-        // Before Home and Library shared one, Home's was a choice of A–Z or recent.
-        PlaylistSort.of(prefs.getString("playlists_sort", null),
-            if (prefs.getBoolean("home_playlists_alpha", false)) PlaylistSort.NAME else PlaylistSort.RECENT)
-    )
+    private val _playlistsSort = MutableStateFlow(readPlaylistsSort())
     /** How playlists are ordered, on Home's shelves and in Library alike. */
     val playlistsSort: StateFlow<PlaylistSort> = _playlistsSort.asStateFlow()
 
-    private val _albumSort = MutableStateFlow(AlbumSort.of(prefs.getString("album_sort", null)))
+    private val _albumSort = MutableStateFlow(readAlbumSort())
     /** Library's Albums order. */
     val albumSort: StateFlow<AlbumSort> = _albumSort.asStateFlow()
 
-    private val _artistSort = MutableStateFlow(ArtistSort.of(prefs.getString("artist_sort", null)))
+    private val _artistSort = MutableStateFlow(readArtistSort())
     /** Library's Artists order. */
     val artistSort: StateFlow<ArtistSort> = _artistSort.asStateFlow()
 
-    private val _libraryGrid = MutableStateFlow(prefs.getBoolean("library_grid", false))
+    private val _libraryGrid = MutableStateFlow(prefs.getBoolean(own("library_grid"), false))
     /** Library shows a grid of covers rather than a list. */
     val libraryGrid: StateFlow<Boolean> = _libraryGrid.asStateFlow()
 
-    private val _libraryShared = MutableStateFlow(prefs.getBoolean("library_shared", false))
+    private val _libraryShared = MutableStateFlow(prefs.getBoolean(own("library_shared"), false))
     /** Library's playlists show other people's (shared with everyone, or an admin's view of private ones) instead of yours. */
     val libraryShared: StateFlow<Boolean> = _libraryShared.asStateFlow()
 
-    private val _playlistSorts = MutableStateFlow(
-        prefs.getString("playlist_sorts", null)
-            ?.let { runCatching { Json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty()
-    )
+    private val _playlistSorts = MutableStateFlow(readPlaylistSorts())
     /** Each playlist's chosen track order (id → [TrackOrder.key]); a playlist missing here shows [playlistSortDefault]. */
     val playlistSorts: StateFlow<Map<String, String>> = _playlistSorts.asStateFlow()
 
-    private val _playlistSortDefault = MutableStateFlow(TrackOrder.of(prefs.getString("playlist_sort_default", null), TrackOrder(TrackSort.ARTIST)))
+    private val _playlistSortDefault = MutableStateFlow(readSortDefault())
     /** How a playlist lists its songs until one is chosen for it (Settings → Library). */
     val playlistSortDefault: StateFlow<TrackOrder> = _playlistSortDefault.asStateFlow()
 
@@ -113,14 +143,7 @@ class Settings(context: Context) {
     /** Check GitHub for a newer release when the app comes to the front (`Updater`). */
     val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
 
-    private val _badReports = MutableStateFlow(run {
-        // Before this was per login, one switch served every server: it's the signed-in login's.
-        if (prefs.contains("bad_reports")) {
-            val old = prefs.getBoolean("bad_reports", false)
-            prefs.edit().apply { _server.value?.let { putBoolean(badReportsKey(it), old) } }.remove("bad_reports").apply()
-        }
-        readBadReports(_server.value)
-    })
+    private val _badReports = MutableStateFlow(readBadReports(_server.value))
     /**
      * Opt-in: use the server's "Bad: " playlists (see `BadReports`). Each login
      * on each server has its own, since on means creating playlists there; off
@@ -130,27 +153,27 @@ class Settings(context: Context) {
 
     private fun readBadReports(server: ServerConfig?): Boolean = server != null && prefs.getBoolean(badReportsKey(server), false)
 
-    private val _shareListening = MutableStateFlow(prefs.getBoolean("share_listening", true))
+    private val _shareListening = MutableStateFlow(prefs.getBoolean(own("share_listening"), true))
     /** On unless opted out: others on the server see what this login plays (see `Listening`). */
     val shareListening: StateFlow<Boolean> = _shareListening.asStateFlow()
 
-    private val _othersPrivatePlaylists = MutableStateFlow(prefs.getBoolean("others_private_playlists", false))
+    private val _othersPrivatePlaylists = MutableStateFlow(prefs.getBoolean(own("others_private_playlists"), false))
     /**
      * Opt-in: list other users' private playlists. The server gives them to
      * admins, but they're someone else's, so `Library` leaves them out by default.
      */
     val othersPrivatePlaylists: StateFlow<Boolean> = _othersPrivatePlaylists.asStateFlow()
 
-    private val _hideKidsPlaylists = MutableStateFlow(prefs.getBoolean("hide_kids_playlists", true))
+    private val _hideKidsPlaylists = MutableStateFlow(prefs.getBoolean(own("hide_kids_playlists"), true))
     /** On by default: `Library` leaves out the three "Seidr: Kids …" playlists. A kid's login never sees them. */
     val hideKidsPlaylists: StateFlow<Boolean> = _hideKidsPlaylists.asStateFlow()
 
-    private val _hideBadPlaylists = MutableStateFlow(prefs.getBoolean("hide_bad_playlists", true))
+    private val _hideBadPlaylists = MutableStateFlow(prefs.getBoolean(own("hide_bad_playlists"), true))
     /** On by default: `Library` leaves out the "Bad: " playlists. A kid's login never sees them. */
     val hideBadPlaylists: StateFlow<Boolean> = _hideBadPlaylists.asStateFlow()
 
-    private val _kidLogins = MutableStateFlow(readKids())
-    /** Kids' logins this (grown-up) device can sign other devices in as. */
+    private val _kidLogins = MutableStateFlow(kidsOfActive())
+    /** The kids' (and guest's) accounts the grown-up in use looks after here, which can sign other devices in. */
     val kidLogins: StateFlow<List<KidLogin>> = _kidLogins.asStateFlow()
 
     private val _recentSearches = MutableStateFlow(readRecent())
@@ -181,35 +204,104 @@ class Settings(context: Context) {
             return url to user
         }
 
-    private fun readServer(): ServerConfig? {
-        val url = prefs.getString("server_url", null) ?: return null
-        val user = prefs.getString("username", null) ?: return null
-        val pass = secrets.read("password") ?: return null
-        return ServerConfig(url, user, pass, prefs.getString("kid_of", null))
-    }
-
-    fun saveServer(config: ServerConfig) {
-        val edit = prefs.edit()
-            .putString("server_url", config.url)
-            .putString("username", config.username)
-        if (config.kidOf != null) edit.putString("kid_of", config.kidOf) else edit.remove("kid_of")
-        edit.apply()
-        secrets.write("password", config.password)
-        _badReports.value = false // never the last login's on this one's server, even for a moment
-        _server.value = config
-        _badReports.value = readBadReports(config)
-        _theme.value = readTheme(config.username)
-    }
-
-    fun clearServer() {
-        prefs.edit().remove("server_url").remove("username").remove("kid_of").apply()
+    private fun readProfiles(): List<Profile> {
+        secrets.read("profiles")?.let { saved ->
+            return runCatching { json.decodeFromString<List<Profile>>(saved) }.getOrNull().orEmpty()
+        }
+        // From before there were several: the one login, and the kids' kept with it.
+        val url = prefs.getString("server_url", null) ?: return emptyList()
+        val user = prefs.getString("username", null) ?: return emptyList()
+        val pass = secrets.read("password") ?: return emptyList()
+        val first = Profile(url = url, username = user, password = pass, kidOf = prefs.getString("kid_of", null), lastUsed = System.currentTimeMillis())
+        val kids = secrets.read("kid_logins")?.let { runCatching { json.decodeFromString<List<KidLogin>>(it) }.getOrNull() }.orEmpty()
+            .map { Profile(url = url, username = it.username, password = it.password, kidOf = user) }
+        val all = (listOf(first) + kids).distinctBy { it.id }
+        writeProfiles(all)
+        device.edit().putString("active_profile", first.id).putString("pool:" + ProfileRules.urlKey(url), first.pool).apply()
         secrets.write("password", null)
         secrets.write("kid_logins", null)
-        _badReports.value = false
-        _server.value = null
-        _kidLogins.value = emptyList()
-        _theme.value = SIGNED_OUT_THEME
+        prefs.edit().remove("kid_of").apply()
+        return all
     }
+
+    private fun writeProfiles(all: List<Profile>) = secrets.write("profiles", if (all.isEmpty()) null else json.encodeToString(all))
+
+    private fun setProfiles(all: List<Profile>) {
+        writeProfiles(all)
+        _profiles.value = all
+        _kidLogins.value = kidsOfActive()
+    }
+
+    private fun kidsOfActive(): List<KidLogin> =
+        _active.value?.let { ProfileRules.under(_profiles.value, it) }.orEmpty().map { KidLogin(it.username, it.password, it.guest) }
+
+    fun profile(id: String): Profile? = _profiles.value.find { it.id == id }
+
+    /** Keeps [p], new or changed, without switching to it. */
+    fun saveProfile(p: Profile) {
+        device.edit().putString("pool:" + ProfileRules.urlKey(p.url), p.pool).apply()
+        setProfiles(ProfileRules.put(_profiles.value, p))
+        if (_active.value?.id == p.id) { _active.value = p; _server.value = p.config; _kidLogins.value = kidsOfActive() }
+    }
+
+    fun removeProfile(id: String) { setProfiles(_profiles.value.filterNot { it.id == id }) }
+
+    /** Which pool each server address seen here uses. */
+    val knownPools: Map<String, String>
+        get() = device.all.mapNotNull { (k, v) -> if (k.startsWith("pool:")) k.removePrefix("pool:") to v.toString() else null }.toMap()
+
+    /**
+     * Puts [p] in use (null: nobody, with every account still signed in). Only
+     * `Accounts` calls this, once the last one's playback and screens are put away.
+     */
+    @Synchronized
+    fun activate(p: Profile?) {
+        val next = p?.copy(lastUsed = System.currentTimeMillis())
+        if (next != null) {
+            adoptShared(next)
+            setProfiles(ProfileRules.put(_profiles.value, next))
+            prefs.edit().putString("server_url", next.url).putString("username", next.username).apply()
+        }
+        device.edit().apply { if (next == null) remove("active_profile") else putString("active_profile", next.id) }.apply()
+        _badReports.value = false // never the last login's on this one's server, even for a moment
+        _active.value = next
+        // Before the login itself, which is what everything reacts to.
+        _theme.value = readTheme()
+        _playlistsSort.value = readPlaylistsSort()
+        _albumSort.value = readAlbumSort()
+        _artistSort.value = readArtistSort()
+        _libraryGrid.value = prefs.getBoolean(own("library_grid"), false)
+        _libraryShared.value = prefs.getBoolean(own("library_shared"), false)
+        _playlistSorts.value = readPlaylistSorts()
+        _playlistSortDefault.value = readSortDefault()
+        _shareListening.value = prefs.getBoolean(own("share_listening"), true)
+        _othersPrivatePlaylists.value = prefs.getBoolean(own("others_private_playlists"), false)
+        _hideKidsPlaylists.value = prefs.getBoolean(own("hide_kids_playlists"), true)
+        _hideBadPlaylists.value = prefs.getBoolean(own("hide_bad_playlists"), true)
+        _recentSearches.value = readRecent()
+        _kidLogins.value = kidsOfActive()
+        _server.value = next?.config
+        _badReports.value = readBadReports(_server.value)
+    }
+
+    /** Signed out for good: Login shouldn't offer their name next time. */
+    fun forgetLastLogin() { prefs.edit().remove("server_url").remove("username").apply() }
+
+    private val _askWho = MutableStateFlow(if (device.contains("ask_who")) device.getBoolean("ask_who", false) else null)
+    /** Ask who's listening when the app opens, rather than carry on as the last one; null until chosen here (TVs ask, phones don't). */
+    val askWho: StateFlow<Boolean?> = _askWho.asStateFlow()
+
+    fun setAskWho(value: Boolean) {
+        device.edit().putBoolean("ask_who", value).apply()
+        _askWho.value = value
+    }
+
+    private fun readPlaylistsSort() = PlaylistSort.of(prefs.getString(own("playlists_sort"), null), PlaylistSort.RECENT)
+    private fun readAlbumSort() = AlbumSort.of(prefs.getString(own("album_sort"), null))
+    private fun readArtistSort() = ArtistSort.of(prefs.getString(own("artist_sort"), null))
+    private fun readPlaylistSorts(): Map<String, String> = prefs.getString(own("playlist_sorts"), null)
+        ?.let { runCatching { Json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty()
+    private fun readSortDefault() = TrackOrder.of(prefs.getString(own("playlist_sort_default"), null), TrackOrder(TrackSort.ARTIST))
 
     fun setWifiOnly(value: Boolean) {
         prefs.edit().putBoolean("wifi_only", value).apply()
@@ -233,45 +325,45 @@ class Settings(context: Context) {
     fun setTranscodeSupport(url: String, ok: Boolean) { device.edit().putBoolean("transcode:$url", ok).apply() }
 
     fun setTheme(key: String) {
-        val user = _server.value?.username ?: return
-        prefs.edit().putString(themeKey(user), key).apply()
+        if (_active.value == null) return
+        prefs.edit().putString(own("theme"), key).apply()
         _theme.value = key
     }
 
     fun setPlaylistsSort(sort: PlaylistSort) {
-        prefs.edit().putString("playlists_sort", sort.key).remove("home_playlists_alpha").apply()
+        prefs.edit().putString(own("playlists_sort"), sort.key).apply()
         _playlistsSort.value = sort
     }
 
     fun setAlbumSort(sort: AlbumSort) {
-        prefs.edit().putString("album_sort", sort.key).apply()
+        prefs.edit().putString(own("album_sort"), sort.key).apply()
         _albumSort.value = sort
     }
 
     fun setArtistSort(sort: ArtistSort) {
-        prefs.edit().putString("artist_sort", sort.key).apply()
+        prefs.edit().putString(own("artist_sort"), sort.key).apply()
         _artistSort.value = sort
     }
 
     fun setLibraryGrid(value: Boolean) {
-        prefs.edit().putBoolean("library_grid", value).apply()
+        prefs.edit().putBoolean(own("library_grid"), value).apply()
         _libraryGrid.value = value
     }
 
     fun setLibraryShared(value: Boolean) {
-        prefs.edit().putBoolean("library_shared", value).apply()
+        prefs.edit().putBoolean(own("library_shared"), value).apply()
         _libraryShared.value = value
     }
 
     /** A choice equal to the default isn't kept, so the playlist follows the default if that changes. */
     fun setPlaylistSort(id: String, sort: TrackOrder) {
         val next = if (sort == _playlistSortDefault.value) _playlistSorts.value - id else _playlistSorts.value + (id to sort.key)
-        prefs.edit().putString("playlist_sorts", Json.encodeToString(next)).apply()
+        prefs.edit().putString(own("playlist_sorts"), Json.encodeToString(next)).apply()
         _playlistSorts.value = next
     }
 
     fun setPlaylistSortDefault(sort: TrackOrder) {
-        prefs.edit().putString("playlist_sort_default", sort.key).apply()
+        prefs.edit().putString(own("playlist_sort_default"), sort.key).apply()
         _playlistSortDefault.value = sort
     }
 
@@ -287,45 +379,34 @@ class Settings(context: Context) {
     }
 
     fun setShareListening(value: Boolean) {
-        prefs.edit().putBoolean("share_listening", value).apply()
+        prefs.edit().putBoolean(own("share_listening"), value).apply()
         _shareListening.value = value
     }
 
     fun setOthersPrivatePlaylists(value: Boolean) {
-        prefs.edit().putBoolean("others_private_playlists", value).apply()
+        prefs.edit().putBoolean(own("others_private_playlists"), value).apply()
         _othersPrivatePlaylists.value = value
     }
 
     fun setHideKidsPlaylists(value: Boolean) {
-        prefs.edit().putBoolean("hide_kids_playlists", value).apply()
+        prefs.edit().putBoolean(own("hide_kids_playlists"), value).apply()
         _hideKidsPlaylists.value = value
     }
 
     fun setHideBadPlaylists(value: Boolean) {
-        prefs.edit().putBoolean("hide_bad_playlists", value).apply()
+        prefs.edit().putBoolean(own("hide_bad_playlists"), value).apply()
         _hideBadPlaylists.value = value
     }
 
-    private fun readKids(): List<KidLogin> =
-        secrets.read("kid_logins")?.let {
-            runCatching { Json.decodeFromString<List<KidLogin>>(it) }.getOrNull()
-        } ?: emptyList()
-
-    /** Adds or replaces (by username) a kid's login. */
+    /** Adds (or updates) an account under the grown-up in use: a kid's, or the guest's. */
     fun saveKid(kid: KidLogin) {
-        val list = _kidLogins.value.filterNot { it.username.equals(kid.username, ignoreCase = true) } + kid
-        secrets.write("kid_logins", Json.encodeToString(list))
-        _kidLogins.value = list
-    }
-
-    fun removeKid(username: String) {
-        val list = _kidLogins.value.filterNot { it.username.equals(username, ignoreCase = true) }
-        secrets.write("kid_logins", Json.encodeToString(list))
-        _kidLogins.value = list
+        val me = _active.value?.takeIf { it.kidOf == null } ?: return
+        val was = profile(Profile.idOf(me.pool, kid.username))
+        saveProfile(Profile(me.pool, me.url, kid.username, kid.password, kidOf = me.username, guest = kid.guest, lastUsed = was?.lastUsed ?: 0))
     }
 
     private fun readRecent(): List<String> =
-        prefs.getString("recent_searches", null)?.let {
+        prefs.getString(own("recent_searches"), null)?.let {
             runCatching { Json.decodeFromString<List<String>>(it) }.getOrNull()
         } ?: emptyList()
 
@@ -333,16 +414,24 @@ class Settings(context: Context) {
         val q = query.trim()
         if (q.isEmpty()) return
         val list = (listOf(q) + _recentSearches.value.filterNot { it.equals(q, ignoreCase = true) }).take(15)
-        prefs.edit().putString("recent_searches", Json.encodeToString(list)).apply()
+        prefs.edit().putString(own("recent_searches"), Json.encodeToString(list)).apply()
         _recentSearches.value = list
     }
 
     fun clearRecentSearches() {
-        prefs.edit().remove("recent_searches").apply()
+        prefs.edit().remove(own("recent_searches")).apply()
         _recentSearches.value = emptyList()
     }
 
     companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /** Preferences each person has their own of. */
+        private val OWN = listOf(
+            "theme", "playlists_sort", "album_sort", "artist_sort", "library_grid", "library_shared", "playlist_sorts",
+            "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists",
+        )
+
         /** `ThemeChoice.RED`: signed out (sign-in, a TV waiting for a guest) is always the brand colour. */
         const val SIGNED_OUT_THEME = "red"
 

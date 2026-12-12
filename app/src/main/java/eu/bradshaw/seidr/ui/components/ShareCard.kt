@@ -115,7 +115,7 @@ fun cardCovers(coverIds: List<String>, fallback: String?): List<String> {
 /** The picture on the card, and the look from its cover ([look] null: none, so [lookOrDefault]'s). */
 private class CardArt(val picture: ImageBitmap?, val look: ArtScheme?)
 
-private suspend fun loadBitmap(context: Context, id: String, px: Int): Bitmap? {
+internal suspend fun loadBitmap(context: Context, id: String, px: Int): Bitmap? {
     val request = ImageRequest.Builder(context).data(CoverArt(id, ART_SIZE)).size(px).allowHardware(false).build()
     return (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
 }

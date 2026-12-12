@@ -4,6 +4,18 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.16.0
+
+- Several accounts on one device. Add one from the new Who's listening? screen, and switch from the button at the top of Library, above Settings on the side bar, or in Settings. Each keeps their own queue, downloads, colour and settings.
+- TVs ask who's listening when Seiðr opens, if there's more than one account. Phones carry on as the last person. Settings → Accounts changes either.
+- Lock your account on a device: with a PIN, or on a TV with a run of your remote's buttons that only you know.
+- Profile pictures: choose a photo in Settings, or Use as profile picture in the ⋮ menu of a song, album or playlist. On Navidrome, it follows you to your other devices.
+- A guest account for visitors: Settings → Kids and guests can make one for you, no password to think up. Guests hear the music you've approved for kids and the playlists people share, and can't change anything.
+- Kids you've added can now be picked on your own device too.
+- Accounts on the same server share downloads, so a song two people want is kept once.
+- Signing out now removes that account's downloads, except songs someone else on the device still wants.
+- Typing on a physical keyboard straight after tapping a box no longer stops after the first letter.
+
 ## 1.15.3
 
 - Covers full of faces no longer take their colours from skin tones when there's another colour to use, like pink and blue banners around a group photo.

@@ -51,24 +51,22 @@ class SubsonicSyncServer(private val api: () -> SubsonicApi) : SyncServer {
     }
 }
 
-class RoomSyncStore(private val dao: OfflineDao) : SyncStore {
-    override suspend fun sources() = dao.sources()
+/** [owner]'s sources and claims (a `Profile`'s id), over the files of their server's [pool]. */
+class RoomSyncStore(private val dao: OfflineDao, private val owner: String, private val pool: String) : SyncStore {
+    override suspend fun sources() = dao.sources(owner)
     override suspend fun updateSource(source: OfflineSource) {
         // The user may have switched Download off while the fetch ran: never resurrect it.
-        if (dao.source(source.id) != null) dao.upsertSource(source)
+        if (dao.source(owner, source.id) != null) dao.upsertSource(source)
     }
-    override suspend fun removeSource(id: String) = dao.deleteSource(id)
-    override suspend fun claimsFor(sourceId: String) = dao.claimsFor(sourceId).toSet()
-    override suspend fun applyClaims(sourceId: String, add: Set<String>, remove: Set<String>) {
-        if (dao.source(sourceId) == null) return
-        dao.applyClaims(sourceId, add, remove)
-    }
-    override suspend fun claimedTrackIds() = dao.claimedTrackIds().toSet()
-    override suspend fun downloads() = dao.downloads()
+    override suspend fun removeSource(id: String) = dao.deleteSource(owner, id)
+    override suspend fun claimsFor(sourceId: String) = dao.claimsFor(owner, sourceId).toSet()
+    override suspend fun applyClaims(sourceId: String, add: Set<String>, remove: Set<String>) = dao.applyClaims(owner, pool, sourceId, add, remove)
+    override suspend fun claimedTrackIds() = dao.claimedTrackIds(pool).toSet()
+    override suspend fun downloads() = dao.downloads(pool)
     override suspend fun upsertDownloads(rows: List<Download>) {
         // Keep the state of rows that already exist unless they're being re-queued.
-        dao.upsertDownloads(rows)
+        dao.upsertDownloads(rows.map { if (it.pool == pool) it else it.copy(pool = pool) })
     }
-    override suspend fun deleteDownload(trackId: String) = dao.deleteDownload(trackId)
-    override suspend fun retryFailed() = dao.retryFailed()
+    override suspend fun deleteDownload(trackId: String) = dao.deleteDownload(pool, trackId)
+    override suspend fun retryFailed() = dao.retryFailed(pool)
 }

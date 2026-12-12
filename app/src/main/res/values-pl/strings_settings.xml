@@ -40,8 +40,6 @@
     <string name="settings_build">Kompilacja %1$d</string>
     <string name="settings_new_badge">NOWE</string>
 
-    <string name="settings_sign_out_title">Wylogować się?</string>
-    <string name="settings_sign_out_message">Odtwarzanie się zatrzyma, a synchronizacja zostanie wstrzymana do ponownego zalogowania. Pobrane pliki zostaną.</string>
     <string name="settings_sign_out">Wyloguj się</string>
     <string name="settings_cancel">Anuluj</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Systemowy (tapeta)</string>
     <string name="settings_theme_neutral">Neutralny</string>
 
-    <string name="kids_title">Dzieci</string>
     <string name="kids_view_as_description">Zobacz jako %1$s</string>
     <string name="kids_remove_description">Usuń %1$s</string>
     <string name="kids_add">Dodaj konto dziecka</string>

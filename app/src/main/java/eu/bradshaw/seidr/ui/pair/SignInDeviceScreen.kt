@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material3.RadioButton
 import eu.bradshaw.seidr.data.KidLogin
 import androidx.compose.material3.Button
@@ -117,7 +118,7 @@ fun SignInDeviceScreen() {
                             CardItem(Icons.Filled.Person, server?.username.orEmpty(), stringResource(R.string.pair_you),
                                 trailing = { RadioButton(asKid == null, null) }) { asKid = null }
                             kids.forEach { kid ->
-                                CardItem(Icons.Outlined.ChildCare, kid.username, stringResource(R.string.pair_kid_approved_only),
+                                CardItem(if (kid.guest) Icons.Outlined.PersonOutline else Icons.Outlined.ChildCare, kid.username, stringResource(if (kid.guest) R.string.accounts_guest_summary else R.string.pair_kid_approved_only),
                                     trailing = { RadioButton(asKid == kid, null) }) { asKid = kid }
                             }
                         }

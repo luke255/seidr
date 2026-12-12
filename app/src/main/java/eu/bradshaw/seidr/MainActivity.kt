@@ -64,8 +64,13 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             graph.kidView.collect { if (nav.kidView !== it) { nav.kidView = it; nav.reset() } }
         }
+        // The same when someone else takes over.
+        lifecycleScope.launch {
+            graph.settings.active.collect { p -> if (nav.account != p?.id) { if (nav.account != null) nav.reset(); nav.account = p?.id } }
+        }
         setContent {
-            val server by graph.settings.server.collectAsStateWithLifecycle()
+            val active by graph.settings.active.collectAsStateWithLifecycle()
+            val asking by graph.accounts.asking.collectAsStateWithLifecycle()
             // Playing for someone else: their colour.
             val theme by graph.theme.collectAsStateWithLifecycle()
             val tv = remember { eu.bradshaw.seidr.ui.isTv(this) }
@@ -73,12 +78,15 @@ class MainActivity : ComponentActivity() {
             SeidrTheme(theme) {
                 Surface(Modifier.fillMaxSize()) {
                     AskPermissions()
-                    if (server == null) {
+                    val who = asking
+                    if (who != null) {
+                        eu.bradshaw.seidr.ui.accounts.WhoScreen(graph, who)
+                    } else if (active == null) {
                         SignedOutScreen(graph, nav)
                     } else {
                         // Browsing as a kid starts or ends: every screen comes back fresh, reading the other library.
                         val view by graph.kidView.collectAsStateWithLifecycle()
-                        androidx.compose.runtime.key(view) { MainScreen(graph, nav) }
+                        androidx.compose.runtime.key(view, active?.id) { MainScreen(graph, nav) }
                         FirstRunPrompts()
                     }
                     // A server asks for a certificate the system picker can't give (ClientCert.offer).

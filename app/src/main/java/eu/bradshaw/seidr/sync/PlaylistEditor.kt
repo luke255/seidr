@@ -37,9 +37,10 @@ interface EditQueue {
     suspend fun deleteEdit(id: Long)
 }
 
-fun OfflineDao.asEditQueue() = object : EditQueue {
-    override suspend fun insertEdit(edit: PendingEdit) = this@asEditQueue.insertEdit(edit)
-    override suspend fun edits() = this@asEditQueue.edits()
+/** [owner]'s waiting edits (a `Profile`'s id). */
+fun OfflineDao.asEditQueue(owner: String) = object : EditQueue {
+    override suspend fun insertEdit(edit: PendingEdit) = this@asEditQueue.insertEdit(edit.copy(owner = owner))
+    override suspend fun edits() = this@asEditQueue.edits(owner)
     override suspend fun deleteEdit(id: Long) = this@asEditQueue.deleteEdit(id)
 }
 
@@ -197,6 +198,8 @@ class PlaylistEditor(
                 }
                 dao.deleteEdit(edit.id)
             } catch (e: SubsonicException) {
+                // A login that needs putting right isn't the edit's fault.
+                if (e.code == 40) return
                 // The server rejected it (playlist deleted, song gone): nothing to retry.
                 Log.w("Editor", "dropping edit $edit: ${e.message}")
                 dao.deleteEdit(edit.id)

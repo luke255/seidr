@@ -109,6 +109,22 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
   need it. With it, they could use Navidrome's web player or another app,
   which don't filter anything.
 
+- **A guest account for visitors.** Settings → Kids and guests can create one,
+  with a random password nobody needs to know. Guests hear what you've approved
+  for kids and the playlists people share, and can't change anything.
+
+### Several accounts
+
+- **Who's listening?** Everyone in the house can sign in on the same phone or
+  TV, each with their own queue, downloads, colours and settings. TVs ask when
+  Seiðr opens, phones carry on as the last person, and you can change either.
+- **Profile pictures:** a photo, or the cover of any song, album or playlist.
+  On Navidrome, yours follows you between devices.
+- **Lock an account** with a PIN, or on a TV with a secret run of the remote's
+  buttons. It keeps the family out of your queue; it isn't strong security.
+- **One copy of each file.** Accounts on the same server share downloads, and a
+  song goes only when nobody on the device wants it.
+
 ### Also
 
 - **Colour themes:** Material You, a neutral dark look, or one of 16 colours.
@@ -213,7 +229,8 @@ Navidrome.
 
 **Not planned:**
 
-- **Several servers at once.** One server, one login (kids' logins aside).
+- **Several servers in one library.** Accounts can be on different servers,
+  but you listen as one account at a time.
 - **Jellyfin, Plex and other servers without the Subsonic API.** Jellyfin
   might happen one day, but it would mean a second version of everything that
   talks to the server, so not soon.
@@ -244,8 +261,9 @@ Android's Keystore. It isn't sent anywhere except your server, and to another
 device you choose to sign in or play on, encrypted with a key agreed when you
 checked the code on both screens. A device you play on keeps it in memory
 only, until you disconnect.
-Kids' logins you add are kept on your device the same way, only to sign their
-devices in.
+Every account you add is kept on your device the same way, kids' and the
+guest's included. A profile picture is kept on your server, as the picture of a
+private playlist called `Seidr: Profile`.
 
 ## How it's made
 

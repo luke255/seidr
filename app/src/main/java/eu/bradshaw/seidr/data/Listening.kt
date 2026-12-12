@@ -34,7 +34,7 @@ import kotlin.math.abs
 class Listening(private val graph: Graph) {
     /** This device shares: signed in, and a kid or not opted out. */
     val sharing: StateFlow<Boolean> =
-        combine(graph.settings.shareListening, graph.settings.server) { on, s -> s != null && (s.isKid || on) }
+        combine(graph.settings.shareListening, graph.settings.server) { on, s -> s != null && !s.guest && (s.isKid || on) }
             .stateIn(graph.scope, SharingStarted.Eagerly, false)
 
     /**
@@ -197,6 +197,25 @@ class Listening(private val graph: Graph) {
 
     private suspend fun findOrCreate(api: SubsonicApi, me: String): String? =
         find(api, me) ?: api.createPlaylist(ListeningRules.NAME, emptyList()).ok().playlist?.id
+
+    /**
+     * This account is about to be put away: nothing plays here for it any more.
+     * Sent as that account, however soon the next one is in use.
+     */
+    fun leave() {
+        val login = graph.settings.server.value ?: return
+        if (!sharing.value || sent == null) return
+        val api = graph.client.strictFor(login)
+        graph.scope.launch {
+            val now = System.currentTimeMillis()
+            val stopped = DeviceStatus(graph.connect.name, graph.connect.kind, state = DeviceStatus.STOP, at = now, until = now)
+            runCatching {
+                val id = find(api, login.username) ?: return@launch
+                val pl = api.getPlaylist(id).ok().playlist ?: return@launch
+                api.updatePlaylist(id, comment = ListeningRules.encode(ListeningRules.withDevice(ListeningRules.parse(pl.comment), graph.connect.deviceId, stopped, now))).ok()
+            }
+        }
+    }
 
     fun clear() {
         serverNow.value = emptyList()

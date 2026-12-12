@@ -40,8 +40,6 @@
     <string name="settings_build">Збірка %1$d</string>
     <string name="settings_new_badge">НОВЕ</string>
 
-    <string name="settings_sign_out_title">Вийти?</string>
-    <string name="settings_sign_out_message">Відтворення зупиниться, а синхронізація призупиниться, доки ви не ввійдете знову. Завантажені файли залишаться.</string>
     <string name="settings_sign_out">Вийти</string>
     <string name="settings_cancel">Скасувати</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Системний (шпалери)</string>
     <string name="settings_theme_neutral">Нейтральний</string>
 
-    <string name="kids_title">Діти</string>
     <string name="kids_view_as_description">Переглянути як %1$s</string>
     <string name="kids_remove_description">Вилучити %1$s</string>
     <string name="kids_add">Додати дитячий обліковий запис</string>

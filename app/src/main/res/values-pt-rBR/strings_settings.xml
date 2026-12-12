@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NOVO</string>
 
-    <string name="settings_sign_out_title">Sair da conta?</string>
-    <string name="settings_sign_out_message">A reprodução para e a sincronização fica pausada até você entrar de novo. Os arquivos baixados são mantidos.</string>
     <string name="settings_sign_out">Sair</string>
     <string name="settings_cancel">Cancelar</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistema (papel de parede)</string>
     <string name="settings_theme_neutral">Neutro</string>
 
-    <string name="kids_title">Crianças</string>
     <string name="kids_view_as_description">Ver como %1$s</string>
     <string name="kids_remove_description">Remover %1$s</string>
     <string name="kids_add">Adicionar uma conta infantil</string>

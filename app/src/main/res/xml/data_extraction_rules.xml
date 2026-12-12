@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Backup and phone-to-phone transfer: preferences and the queue only, an
+<!-- Backup and phone-to-phone transfer: preferences and the queues only, an
      allowlist, so nothing else goes unless it's named here.
      Never: secrets.xml (logins; their Keystore key can't leave the device
      anyway), connect.xml (this install's Connect identity), device.xml and
@@ -12,6 +12,8 @@
     <!-- Cloud backup only when it's end-to-end encrypted (a screen lock is set). -->
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="sharedpref" path="." />
+        <include domain="file" path="queues" />
+        <!-- Backups from before there were several accounts. -->
         <include domain="file" path="queue.json" />
         <include domain="file" path="queue-position" />
         <exclude domain="sharedpref" path="secrets.xml" />
@@ -23,6 +25,8 @@
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
+        <include domain="file" path="queues" />
+        <!-- Backups from before there were several accounts. -->
         <include domain="file" path="queue.json" />
         <include domain="file" path="queue-position" />
         <exclude domain="sharedpref" path="secrets.xml" />

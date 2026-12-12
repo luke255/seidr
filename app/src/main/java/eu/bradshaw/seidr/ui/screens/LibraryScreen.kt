@@ -242,7 +242,9 @@ fun LibraryScreen() {
     val playlists by graph.browse.playlists.collectAsStateWithLifecycle()
     // Shared swaps your playlists for other people's. With none to show, the pill hides,
     // so a remembered "on" mustn't leave the list empty.
-    val anyOthers = playlists.orEmpty().any(graph.browse::isOthers)
+    // The guest has none of their own: shared ones are the list, with nothing to swap.
+    val guest = graph.guestAccount
+    val anyOthers = !guest && playlists.orEmpty().any(graph.browse::isOthers)
     val othersOnly = withShared && anyOthers
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val downloads by graph.downloads.all.collectAsStateWithLifecycle()
@@ -281,7 +283,10 @@ fun LibraryScreen() {
             TabHeader(stringResource(R.string.library_title)) {
                 IconButton(onClick = { view.searching = true }) { Icon(Icons.Filled.Search, stringResource(R.string.library_search_library)) }
                 if (!graph.readOnly) IconButton(onClick = { creating = true }) { Icon(Icons.Filled.Add, stringResource(R.string.library_create_playlist)) }
-                if (!LocalWideShell.current) SettingsButton()
+                if (!LocalWideShell.current) {
+                    eu.bradshaw.seidr.ui.accounts.SwitchAccountButton()
+                    SettingsButton()
+                }
             }
         }
 
@@ -332,10 +337,10 @@ fun LibraryScreen() {
                         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     } else {
                         val shown = list.filter {
-                            graph.browse.isOthers(it) == othersOnly && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
+                            graph.browse.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
                         }
                         // Loved is yours, so it goes with your playlists.
-                        val withLoved = !othersOnly && (!downloadedOnly || lovedOffline) && matches(Loved.title)
+                        val withLoved = !othersOnly && !guest && (!downloadedOnly || lovedOffline) && matches(Loved.title)
                         // Loved (null) where the order places it, as on Home.
                         val sorted = playlistSort.sort(shown, lastPlayed, if (withLoved) LovedAt(lastPlayed[Loved.PLAYS_KEY], lastLoved) else null)
                         val items = sorted.map { p ->

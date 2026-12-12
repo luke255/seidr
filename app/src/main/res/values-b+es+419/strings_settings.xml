@@ -40,8 +40,6 @@
     <string name="settings_build">Compilación %1$d</string>
     <string name="settings_new_badge">NUEVO</string>
 
-    <string name="settings_sign_out_title">¿Cerrar sesión?</string>
-    <string name="settings_sign_out_message">La reproducción se detiene y la sincronización queda en pausa hasta que vuelvas a iniciar sesión. Los archivos descargados se conservan.</string>
     <string name="settings_sign_out">Cerrar sesión</string>
     <string name="settings_cancel">Cancelar</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistema (fondo de pantalla)</string>
     <string name="settings_theme_neutral">Neutro</string>
 
-    <string name="kids_title">Niños</string>
     <string name="kids_view_as_description">Ver como %1$s</string>
     <string name="kids_remove_description">Quitar a %1$s</string>
     <string name="kids_add">Agregar una cuenta infantil</string>

@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Seiðr (ASCII: Seidr): a native Android player for one Navidrome server. Its
+Seiðr (ASCII: Seidr): a native Android player for a Navidrome server, with
+several accounts per device (one in use at a time). Its
 behaviour and layout follow the classic (2016–2019) streaming apps (the exact
 reference, which is never named anywhere in the repo, is in `CLAUDE.local.md`),
 but never borrow their names, logos, colours, icons or code. Read "Principles"
@@ -29,24 +30,54 @@ and "Rules that must hold" before changing sync or playback.
 - **`data/api`**: Retrofit `SubsonicApi` and `SubsonicClient`. The client has
   two API instances:
   - `api` (lenient) is for screens. On a network failure it serves the
-    last-seen response from `ResponseStore` (files in `filesDir/api`).
+    last-seen response from `ResponseStore`.
   - `strict` is for sync, edits, stars and scrobbles. It never falls back.
 
   Auth, the base URL and `f=json` are added by an interceptor; the Retrofit
-  base URL is a placeholder. Writes are POST forms (OpenSubsonic `formPost`).
+  base URL is a placeholder. Every call is made as a given login
+  (`Bound`, one per `ServerConfig`, each with its own `ResponseStore` in
+  `filesDir/responses/<key>`), so work begun before a switch finishes as who began it. Writes are POST forms (OpenSubsonic `formPost`).
   Cover-art URLs use a fixed per-install salt, so image caches can key on them.
 - **`data/db`**: Room. `offline_source` → `claim` → `download` (the claims
   model), plus `pending_edit`, `pending_scrobble` and `playlist_version`. Sources are playlists,
   albums and Loved (the starred songs, `SourceType.STARRED_ID`), which also
   shows as a built-in playlist (`ui/screens/LovedScreen`), first A–Z.
+  Sources, claims, edits, scrobbles and history have an `owner`
+  (`Profile.id`); downloads belong to a `pool` (a server) and are shared by its
+  accounts.
+- **Accounts** (`data/Accounts`, `ui/accounts/`): `Settings.profiles` holds
+  every login on the device (`Profile`: pool + username is its id), `active` the
+  one in use. `Accounts.switchTo` is the only way to switch: it puts one person's
+  things away (queue via `PlaybackHandover`, library, live events) before the
+  next one's load. Anything holding per-user state needs a line in `leave` or
+  `arrive`. Per-user settings use `Settings.own(name)`; the queue is
+  `queues/<key>.json`.
+  - **Pools**: the same server by another address must be the same pool, or every
+    file would be kept twice, so `poolFor` checks by URL, then by what's on it.
+  - Signing out (or removing a kid) drops that account's claims:
+    `Logins.letGo`, also run at the start of each sync pass.
+  - `WhoScreen` is the picker, shown instead of the app, never over it. It comes
+    up on opening (or after 5 min away) when `asks()` (TVs by default) or the
+    account is locked. `Locks` are per device: a PIN, or on a TV the remote's own
+    buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one.
+  - `Avatars`: a profile picture is the picture of the user's private playlist
+    `Seidr: Profile` (hidden everywhere), so it needs Navidrome; kept on the
+    device otherwise.
+  - **Guest account** (not a Connect guest): one per server, a kid login with
+    `guest` set, under whoever added it. Read-only (`Graph.readOnly`): no
+    Loved, edits, reports, shared listening or signing in devices, and only other
+    people's shared playlists, filtered by the kids' rules.
 - **`sync/`**:
+  - `Logins` has one `SyncEngine` per account, each talking as its own login, all
+    under one lock. `runNow` syncs the account in use; `runOthers` (the periodic
+    pass) the rest.
   - `SyncPlanner` (pure) and `SyncEngine` (pure apart from its interfaces)
     hold every rule.
   - `SubsonicSyncServer` and `RoomSyncStore` adapt them to the app.
   - `SyncCoordinator` owns the triggers and WorkManager: periodic sync every
     45 min, retry on reconnect, and the downloads queue.
   - `DownloadWorker` downloads with Range resume, pauses on low storage, and
-    re-checks claims under `engine.lock` before committing a file.
+    re-checks claims under `Logins.lock` before committing a file.
     `Companions` keeps each download's cover (`MusicFiles`, found across
     Navidrome's changing cover ids by `stableCoverId`) and lyrics (as a
     `ResponseStore` reply) for offline; the download run catches up on both.
@@ -56,7 +87,7 @@ and "Rules that must hold" before changing sync or playback.
   - `PlaybackService` is a `MediaSessionService` around ExoPlayer. Items use
     `seidr://song/<id>` URIs, which a `ResolvingDataSource` maps to the
     local file if one exists, else to `stream.view?format=raw`. The service
-    also scrobbles, persists the queue to `queue.json`, and puts a like
+    also scrobbles, persists the queue to `queues/<key>.json`, and puts a like
     button in the notification. The session drives a `FadingPlayer`
     (a `ForwardingPlayer`), so play, pause and skips fade from every
     controller; the service's own calls use the ExoPlayer directly. It's a
@@ -83,7 +114,7 @@ and "Rules that must hold" before changing sync or playback.
 - **Secrets and backup**: logins and keys go through `data/Secrets`
   (Keystore AES-GCM, in their own `secrets` prefs file; if the Keystore
   fails they're kept plain and Settings says so). Backup and phone transfer
-  (`res/xml/data_extraction_rules.xml`) carry shared prefs and the queue,
+  (`res/xml/data_extraction_rules.xml`) carry shared prefs and the queues,
   never `secrets`, `connect` (Connect identity), `device`/`visualiser`
   (per-device), the DB or music; a restore comes back signed out with the
   server and username filled in. New prefs files are backed up by default,
@@ -110,11 +141,11 @@ and "Rules that must hold" before changing sync or playback.
   and other users' private ones (admins get them) unless Settings → Library
   asks (`allPlaylists` hides neither). `PlaybackService` hides `Bad: Songs` entries from the queue and
   puts them back in place when they leave that list (`HiddenQueue`, saved in
-  `queue.json`). The server's lists are the truth, plus unconfirmed edits (in
+  the queue file). The server's lists are the truth, plus unconfirmed edits (in
   flight or in `pending_edit`).
 - **`data/Kids`** (kid mode): a `ServerConfig` with `kidOf` is a kid's
-  login, set only through Connect sign-in (a grown-up's device keeps kids'
-  logins: Settings → Kids; Sign in a device asks who). `KidRules` (pure) come
+  login, set through Connect sign-in or by a grown-up adding it (Settings → Kids
+  and guests), which also puts the kid on that device's picker. `KidRules` (pure) come
   from the public playlists `Seidr: Kids Approved` / `Safe Titles` /
   `Safe Art`, trusted only when owned by `kidOf` (created, public, when a
   kid is added; hidden from everyone's browsing); missing counts as empty,
@@ -347,7 +378,7 @@ and "Rules that must hold" before changing sync or playback.
     and open the add-to-playlist dialog.
   - All user-visible text is in `res/values/strings*.xml` (by area: `strings`
     for non-UI, `strings_settings`, `strings_library`, `strings_player`,
-    `strings_smart`, `strings_wrapped`), one
+    `strings_smart`, `strings_wrapped`, `strings_accounts`), one
     whole sentence per string with positional args, `<plurals>` for counts;
     translations in `values-<lang>/`. Lint fails on a missing translation, so
     new text needs every language. Non-composable formatters read through
@@ -356,7 +387,8 @@ and "Rules that must hold" before changing sync or playback.
   - Android TV (leanback launcher, banner) is driven by remote; `ui/Focus.kt`
     holds the D-pad rules. Overlays trap focus (`overlayFocus`), screens open
     on their `primaryFocus` and Back returns via `rememberedFocus`, text
-    fields use `selectToEdit`, filled buttons get a `focusRing`. A focusable
+    fields use `selectToEdit` (its modifiers mustn't change while focus is in the
+    field, or typing loses it), filled buttons get a `focusRing`. A focusable
     must not sit inside another clickable (arrow keys can't reach it), and
     any custom gesture needs a key equivalent. `LocalIsTv` drops downloads,
     pull-to-refresh and battery settings on TV.
@@ -369,7 +401,7 @@ and "Rules that must hold" before changing sync or playback.
   a playlist needs both the listing and a direct fetch; an album needs two
   fetches. Never let the lenient client or `ResponseStore` feed sync.
 - Files are deleted only in `SyncEngine.filePass`, and only for tracks with
-  zero claims that aren't currently playing (`NowPlaying.currentSongId`).
+  zero claims from anyone on the device that aren't currently playing (`NowPlaying.currentSongId`).
   A re-download (size or suffix changed) keeps the old file, which plays
   until `DownloadWorker` replaces it.
 - Subsonic has no reorder call. Reorder sends the whole list, and only when

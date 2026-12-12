@@ -40,8 +40,6 @@
     <string name="settings_build">빌드 %1$d</string>
     <string name="settings_new_badge">NEW</string>
 
-    <string name="settings_sign_out_title">로그아웃할까요?</string>
-    <string name="settings_sign_out_message">다시 로그인할 때까지 재생이 멈추고 동기화가 일시 중지돼요. 다운로드한 파일은 그대로 남아요.</string>
     <string name="settings_sign_out">로그아웃</string>
     <string name="settings_cancel">취소</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">시스템(배경화면)</string>
     <string name="settings_theme_neutral">뉴트럴</string>
 
-    <string name="kids_title">어린이</string>
     <string name="kids_view_as_description">%1$s 화면으로 보기</string>
     <string name="kids_remove_description">%1$s 삭제</string>
     <string name="kids_add">어린이 계정 추가</string>

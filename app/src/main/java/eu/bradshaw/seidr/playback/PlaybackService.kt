@@ -63,7 +63,8 @@ class PlaybackService : MediaLibraryService() {
     /** Seiðr Connect: serves this device to others, and controls another one. */
     private lateinit var connect: eu.bradshaw.seidr.connect.ConnectSession
     private lateinit var tree: LibraryTree
-    private lateinit var queueStore: QueueStore
+    /** Where the queue is kept for the account it belongs to; null while it's nobody's (a guest's, which isn't kept). */
+    private var queueStore: QueueStore? = null
     /** Listening now: tells others what plays here. */
     private lateinit var listening: ListeningReporter
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -82,7 +83,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         graph = Graph.get(this)
-        queueStore = QueueStore(this)
+        queueStore = graph.settings.active.value?.let { QueueStore(this, it.key) }
         tree = LibraryTree(this, graph)
 
         // The audio sink is wrapped so the visualiser can see what's playing
@@ -130,6 +131,7 @@ class PlaybackService : MediaLibraryService() {
         if (isTv(this)) publicArt = PublicArt(graph, scope, player)
         player.addListener(listener)
         restoreQueue()
+        graph.accounts.playback = handover
         updateLikeButton()
         scope.launch { graph.library.starredSongs.collectLatest { updateLikeButton() } }
         scope.launch { graph.kids.clean.collectLatest { updateLikeButton() } }
@@ -139,6 +141,35 @@ class PlaybackService : MediaLibraryService() {
         }
         scope.launch { graph.sleep.mode.collectLatest(::sleep) }
         scope.launch { graph.loudness.on.collect { applyGain() } }
+    }
+
+    /** Another account is taking over (see `Accounts`): one queue goes away before the next comes out. */
+    private val handover = object : eu.bradshaw.seidr.data.PlaybackHandover {
+        override val playing: Boolean get() = session.player.playWhenReady && session.player.mediaItemCount > 0
+
+        override fun park() {
+            connect.leaveAccount()
+            player.pause()
+            saveQueue(now = true)
+            // From here the player's queue is nobody's: emptying it mustn't empty the saved one.
+            queueStore = null
+            hidden = emptyList()
+            player.stop()
+            player.clearMediaItems()
+            currentKey = null
+            NowPlaying.currentSongId = null
+            refreshedAt.clear()
+        }
+
+        override fun resume() {
+            // Whatever a guest was playing here while nobody was signed in stops.
+            connect.leaveAccount()
+            player.stop()
+            player.clearMediaItems()
+            queueStore = graph.settings.active.value?.let { QueueStore(this@PlaybackService, it.key) }
+            restoreQueue()
+            updateLikeButton()
+        }
     }
 
     /** ReplayGain for the current song, by its place in the queue ([Loudness]). */
@@ -242,6 +273,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         saveQueue(now = true)
+        if (graph.accounts.playback === handover) graph.accounts.playback = null
         listening.stop()
         connect.close()
         scope.cancel()
@@ -386,7 +418,7 @@ class PlaybackService : MediaLibraryService() {
     private fun saveQueue(now: Boolean = false) {
         if (!::player.isInitialized) return
         // Signed out, the queue is a guest's: it isn't kept.
-        if (graph.settings.server.value == null) { scope.launch(Dispatchers.IO) { queueStore.clear() }; return }
+        val queueStore = queueStore ?: return
         val n = player.mediaItemCount
         val snapshot = if (n == 0) null else SavedQueue(
             (0 until n).map { player.getMediaItemAt(it).toEntry() },
@@ -394,13 +426,13 @@ class PlaybackService : MediaLibraryService() {
             PlayerPrefs.shuffle(this), player.repeatMode, hidden,
         )
         val write = { if (snapshot == null) queueStore.clear() else queueStore.save(snapshot) }
-        if (now) { write(); return }
         saveJob?.cancel()
+        if (now) { write(); return }
         saveJob = scope.launch(Dispatchers.IO) { write() }
     }
 
     private fun checkpointPosition() {
-        if (graph.settings.server.value == null) return
+        val queueStore = queueStore ?: return
         val key = player.currentMediaItem?.mediaId ?: return
         val index = player.currentMediaItemIndex
         val pos = player.currentPosition
@@ -408,11 +440,11 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun restoreQueue() {
-        if (graph.settings.server.value == null) return
-        val saved = queueStore.load() ?: return
+        val saved = queueStore?.load() ?: return
         if (saved.entries.isEmpty()) return
         player.setMediaItems(saved.entries.map { it.toMediaItem(graph) }, saved.index.coerceIn(0, saved.entries.lastIndex), saved.positionMs)
         player.repeatMode = saved.repeat
+        if (PlayerPrefs.shuffle(this) != saved.shuffle) { PlayerPrefs.setShuffle(this, saved.shuffle); graph.player.syncShuffle(saved.shuffle) }
         hidden = saved.hidden
         // Not prepared here: preparing would hit the network (and, offline, skip
         // tracks via onPlayerError). PlayerConnection.playPause prepares on demand.
@@ -472,7 +504,9 @@ class PlaybackService : MediaLibraryService() {
         // actions, and Media3 drops per-controller preferences for its (legacy) controllers.
         // So the phone's notification shows the switch too while the car is connected.
         val clean = if (cars.isEmpty()) null else cleanButton()
-        session.setMediaButtonPreferences(if (clean == null) ImmutableList.of(button) else ImmutableList.of(button, clean))
+        // The guest account is read-only: nothing to love with.
+        val love = button.takeUnless { graph.guestAccount }
+        session.setMediaButtonPreferences(ImmutableList.copyOf(listOfNotNull(love, clean)))
     }
 
     /** Car controllers connected now (Android Auto, Automotive), kept from connect/disconnect callbacks. */
@@ -587,7 +621,7 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<SessionResult> {
             if (customCommand.customAction == CMD_LIKE) {
                 val id = session.player.currentMediaItem?.mediaId?.let(::songIdOf)
-                if (id != null) scope.launch {
+                if (id != null && !graph.guestAccount) scope.launch {
                     if (graph.library.setSongStarred(id, id !in graph.library.starredSongs.value)) graph.lovedChanged()
                     updateLikeButton()
                 }
@@ -622,7 +656,7 @@ class PlaybackService : MediaLibraryService() {
         override fun onPlaybackResumption(
             mediaSession: MediaSession, controller: MediaSession.ControllerInfo, isForPlayback: Boolean,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-            val saved = queueStore.load()
+            val saved = queueStore?.load()
                 ?: return Futures.immediateFailedFuture(UnsupportedOperationException("no saved queue"))
             return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(
                 saved.entries.map { it.toMediaItem(graph) }, saved.index, saved.positionMs,

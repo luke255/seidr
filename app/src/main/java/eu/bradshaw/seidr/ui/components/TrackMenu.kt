@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -70,7 +71,8 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
         Text(song.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(220.dp))
         fun item(label: String, icon: ImageVector, block: () -> Unit) = MenuAction(label, icon, onClick = block)
-        val readOnly = actions.graph.readOnly // browsing as a kid
+        val readOnly = actions.graph.readOnly // browsing as a kid, or the guest account
+        val pictures = eu.bradshaw.seidr.ui.accounts.canSetProfilePicture(actions.graph)
         val items = buildList {
             if (!readOnly) add(item(stringResource(if (liked) R.string.menu_unlove else R.string.menu_love), if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder) {
                 actions.toggleLike(song.id)
@@ -81,6 +83,7 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
             song.artistId?.let { id -> add(item(stringResource(R.string.menu_go_to_artist), Icons.Filled.Person) { actions.open(Route.Artist(id)) }) }
             // TV has no share sheet worth the name.
             if (!isTv) add(item(stringResource(R.string.menu_share_picture), Icons.Outlined.Image) { actions.shareCard = songCard(song) })
+            if (pictures) song.coverArt?.let { art -> add(item(stringResource(R.string.accounts_use_as_picture), Icons.Outlined.AccountCircle) { actions.profileArt = art }) }
             addAll(extra)
             if (badOn && !readOnly) add(MenuAction(stringResource(R.string.menu_report_a_problem), Icons.Outlined.Flag, keepOpen = true) { reporting = true })
         }

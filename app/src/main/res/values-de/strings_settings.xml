@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NEU</string>
 
-    <string name="settings_sign_out_title">Abmelden?</string>
-    <string name="settings_sign_out_message">Die Wiedergabe stoppt und die Synchronisierung pausiert, bis du dich wieder anmeldest. Heruntergeladene Dateien bleiben erhalten.</string>
     <string name="settings_sign_out">Abmelden</string>
     <string name="settings_cancel">Abbrechen</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">System (Hintergrundbild)</string>
     <string name="settings_theme_neutral">Neutral</string>
 
-    <string name="kids_title">Kinder</string>
     <string name="kids_view_as_description">Als %1$s ansehen</string>
     <string name="kids_remove_description">%1$s entfernen</string>
     <string name="kids_add">Kinderkonto hinzufügen</string>

@@ -40,8 +40,6 @@
     <string name="settings_build">版本號碼 %1$d</string>
     <string name="settings_new_badge">新</string>
 
-    <string name="settings_sign_out_title">要登出嗎？</string>
-    <string name="settings_sign_out_message">播放會停止，同步會暫停，直到你再次登入。已下載的檔案會保留。</string>
     <string name="settings_sign_out">登出</string>
     <string name="settings_cancel">取消</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">系統（桌布）</string>
     <string name="settings_theme_neutral">中性</string>
 
-    <string name="kids_title">兒童</string>
     <string name="kids_view_as_description">以 %1$s 的視角瀏覽</string>
     <string name="kids_remove_description">移除 %1$s</string>
     <string name="kids_add">新增兒童帳號</string>

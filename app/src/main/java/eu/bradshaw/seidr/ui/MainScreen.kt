@@ -364,6 +364,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         }
         AddToPlaylistDialog()
         eu.bradshaw.seidr.ui.components.ShareCardDialog()
+        eu.bradshaw.seidr.ui.accounts.ArtAsProfilePicture()
         eu.bradshaw.seidr.ui.screens.CheckCode(graph.connect, graph.settings.server.collectAsStateWithLifecycle().value?.username)
     }
 }
@@ -589,6 +590,7 @@ private fun WideLayout(
                 }
                 NowPlayingItem(actions, Modifier.width(76.dp).padding(vertical = 2.dp).height(60.dp))
                 Spacer(Modifier.weight(1f))
+                eu.bradshaw.seidr.ui.accounts.SwitchAccountButton(Modifier.width(76.dp).height(60.dp), label = true)
                 SettingsButton(Modifier.width(76.dp).height(60.dp), label = true)
             }
             CompositionLocalProvider(LocalWideShell provides true) {

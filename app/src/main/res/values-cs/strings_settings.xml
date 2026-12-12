@@ -40,8 +40,6 @@
     <string name="settings_build">Sestavení %1$d</string>
     <string name="settings_new_badge">NOVÉ</string>
 
-    <string name="settings_sign_out_title">Odhlásit se?</string>
-    <string name="settings_sign_out_message">Přehrávání se zastaví a synchronizace se pozastaví, dokud se znovu nepřihlásíš. Stažené soubory zůstanou.</string>
     <string name="settings_sign_out">Odhlásit se</string>
     <string name="settings_cancel">Zrušit</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Systémová (tapeta)</string>
     <string name="settings_theme_neutral">Neutrální</string>
 
-    <string name="kids_title">Děti</string>
     <string name="kids_view_as_description">Zobrazit jako %1$s</string>
     <string name="kids_remove_description">Odebrat %1$s</string>
     <string name="kids_add">Přidat dětský účet</string>

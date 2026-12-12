@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Several accounts on one device: the picker, locks, pictures, the guest account. -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_who">Who\'s listening?</string>
+    <string name="accounts_add">Add account</string>
+    <string name="accounts_switch">Switch account</string>
+    <string name="accounts_switch_hint">Or add another one to this device</string>
+    <string name="accounts_ask">Ask who\'s listening</string>
+    <string name="accounts_ask_hint">When Seiðr opens, rather than carrying on as the last person</string>
+
+    <!-- Locks -->
+    <string name="accounts_locked">Locked</string>
+    <string name="accounts_lock">Lock</string>
+    <string name="accounts_lock_off">Ask for a code before this account opens on this device</string>
+    <string name="accounts_lock_off_shared">Off: anyone using this device can open this account</string>
+    <string name="accounts_lock_on_pin">On, with a PIN</string>
+    <string name="accounts_lock_on_arrows">On, with a button combination</string>
+    <string name="accounts_lock_change">Choose a new code for this account, or stop asking for one.</string>
+    <string name="accounts_change">Change</string>
+    <string name="accounts_remove_lock">Remove lock</string>
+    <!-- %1$s: username -->
+    <string name="accounts_lock_title">Lock %1$s</string>
+    <string name="accounts_lock_choose_pin">Choose a four-digit PIN</string>
+    <!-- %1$d, %2$d: fewest and most presses -->
+    <string tools:ignore="PluralsCandidate" name="accounts_lock_choose_arrows">Press %1$d to %2$d arrows, then Next</string>
+    <string tools:ignore="PluralsCandidate" name="accounts_lock_choose_buttons">Press %1$d to %2$d buttons on your remote, then OK. Arrows, numbers, colours, channel and playback buttons all count.</string>
+    <string name="accounts_lock_again">Once more, to check</string>
+    <string name="accounts_lock_mismatch">Those didn\'t match. Start again.</string>
+    <string name="accounts_next">Next</string>
+    <string name="accounts_start_over">Start over</string>
+    <string name="accounts_enter_pin">Enter your PIN</string>
+    <string name="accounts_enter_arrows">Enter your button combination</string>
+    <string name="accounts_wrong_code">That\'s not it. Try again.</string>
+    <!-- %1$s: minutes and seconds, e.g. 00:30 -->
+    <string name="accounts_wait">Too many tries. Wait %1$s.</string>
+    <string name="accounts_someone_else">Someone else</string>
+    <string name="accounts_forgot">Forgot your code?</string>
+    <string name="accounts_remote_hint">Press Back for someone else, or OK if you\'ve forgotten it</string>
+    <!-- %1$s: username -->
+    <string name="accounts_forgot_message">Enter the server password for %1$s to take the lock off.</string>
+    <string name="accounts_wrong_password">That\'s not the password.</string>
+    <!-- For screen readers. %1$d of %2$d characters of a code are in -->
+    <string tools:ignore="PluralsCandidate" name="accounts_code_progress">%1$d of %2$d entered</string>
+    <string name="accounts_erase">Erase</string>
+    <string name="accounts_arrow_up">Up</string>
+    <string name="accounts_arrow_down">Down</string>
+    <string name="accounts_arrow_left">Left</string>
+    <string name="accounts_arrow_right">Right</string>
+
+    <!-- Profile pictures -->
+    <string name="accounts_picture">Profile picture</string>
+    <string name="accounts_picture_hint">A photo, or a cover: choose Use as profile picture in any song\'s, album\'s or playlist\'s menu</string>
+    <string name="accounts_picture_hint_tv">Choose Use as profile picture in any song\'s, album\'s or playlist\'s menu</string>
+    <string name="accounts_use_as_picture">Use as profile picture</string>
+    <string name="accounts_picture_changed">Profile picture changed</string>
+    <string name="accounts_picture_remove">Remove picture</string>
+    <string name="accounts_picture_removed">Profile picture removed</string>
+    <string name="accounts_picture_unloadable">Couldn\'t load that cover</string>
+
+    <!-- Signing out. %1$s: username, or usernames -->
+    <string name="accounts_sign_out_title">Sign out %1$s?</string>
+    <string name="accounts_sign_out_with">This also signs out: %1$s.</string>
+    <string name="accounts_sign_out_message">Playback stops, and downloads no other account here uses are removed.</string>
+    <string name="accounts_sign_out_message_tv">Playback stops on this device.</string>
+
+    <!-- The guest account -->
+    <string name="accounts_kids_and_guests">Kids and guests</string>
+    <string name="accounts_guest">Guest</string>
+    <string name="accounts_add_guest">Add a guest account</string>
+    <string name="accounts_add_guest_hint">For visitors: kids\' music only, and nothing can be changed</string>
+    <string name="accounts_guest_summary">Kids\' music, read-only</string>
+    <string name="accounts_guest_message">Guests hear the music you\'ve approved for kids and the playlists people share. They can\'t change anything.</string>
+    <!-- %1$s: server address -->
+    <string name="accounts_server_guest">%1$s · Guest account</string>
+    <string name="common_read_only_guest">The guest account is read-only</string>
+    <string name="accounts_create_new">New account</string>
+    <string name="accounts_existing">Existing account</string>
+    <!-- %1$s: server address -->
+    <string name="accounts_create_message">Makes an account on %1$s with a random password. Nobody needs to know it: this device signs other devices in.</string>
+    <!-- %1$s: username -->
+    <string name="accounts_exists">%1$s is already on the server. Give them a new random password? Their old one stops working everywhere.</string>
+    <string name="accounts_take_over">New password</string>
+    <!-- %1$s: username; %2$s: error -->
+    <string name="accounts_create_failed">Couldn\'t create %1$s: %2$s</string>
+    <string name="accounts_protect_yours">Added. You can lock your own account in Settings.</string>
+
+    <!-- Downloads -->
+    <string name="accounts_other_downloads">Other accounts</string>
+    <!-- %1$s: "12 songs · 300 MB" -->
+    <!-- %1$s: username -->
+</resources>

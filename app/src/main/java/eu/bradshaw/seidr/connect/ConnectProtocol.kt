@@ -186,9 +186,9 @@ sealed interface ConnectMessage {
     @Serializable @SerialName("guest")
     data class Guest(val url: String, val username: String, val password: String, val theme: String? = null, val kidOf: String? = null) : ConnectMessage
 
-    /** Controller → guest host: sign in with this login ([kidOf] as for [Guest]). */
+    /** Controller → guest host: sign in with this login ([kidOf] as for [Guest]; [guestAccount]: it's the shared, read-only one). */
     @Serializable @SerialName("signin")
-    data class SignIn(val url: String, val username: String, val password: String, val kidOf: String? = null) : ConnectMessage
+    data class SignIn(val url: String, val username: String, val password: String, val kidOf: String? = null, val guestAccount: Boolean = false) : ConnectMessage
 
     /** Guest host → controller: how a [SignIn] went (null: signed in). */
     @Serializable @SerialName("signedin")

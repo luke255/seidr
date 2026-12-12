@@ -112,7 +112,7 @@ class LiveServerTest {
         val sync = SubsonicSyncServer { client.strict }
         val song = sync.playlistListing().first { it.songCount > 0 }.let { sync.playlist(it.id).tracks.first() }
         val http = OkHttpClient()
-        http.newCall(Request.Builder().url(client.downloadUrl(song.id)!!).header("Range", "bytes=100-199").build()).execute().use {
+        http.newCall(Request.Builder().url(client.downloadUrl(song.id, config)).header("Range", "bytes=100-199").build()).execute().use {
             assertEquals("download Range", 206, it.code)
             assertEquals(100, it.body.bytes().size)
         }

@@ -2,18 +2,25 @@ package eu.bradshaw.seidr.sync
 
 import android.content.Context
 import android.os.storage.StorageManager
+import eu.bradshaw.seidr.data.db.Pools
 import java.io.File
 
-/** Where downloaded tracks and their cover art live: app-specific storage, one file per track named by id. */
-class MusicFiles(context: Context) : FileDeleter {
+/**
+ * Where downloaded tracks and their cover art live: app-specific storage, one
+ * file per track named by id, whoever asked for it. Each server has its own
+ * folder ([Pools]); the first one's is the music folder itself.
+ */
+class MusicFiles(context: Context) {
     private val storage = context.getSystemService(StorageManager::class.java)
     val musicDir = File(context.filesDir, "music").apply { mkdirs() }
     val coverDir = File(context.filesDir, "covers").apply { mkdirs() }
 
     private fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
 
-    fun trackFile(id: String, suffix: String) = File(musicDir, "${safe(id)}.${safe(suffix)}")
-    fun partFile(id: String) = File(musicDir, "${safe(id)}.part")
+    private fun dir(pool: String) = if (pool == Pools.MAIN) musicDir else File(musicDir, safe(pool)).apply { mkdirs() }
+
+    fun trackFile(pool: String, id: String, suffix: String) = File(dir(pool), "${safe(id)}.${safe(suffix)}")
+    fun partFile(pool: String, id: String) = File(dir(pool), "${safe(id)}.part")
     fun coverFile(coverId: String) = File(coverDir, "${safe(coverId)}.jpg")
 
     // Saved covers by [stableCoverId], so a cover id that has moved on (or an old one
@@ -57,12 +64,15 @@ class MusicFiles(context: Context) : FileDeleter {
         }
     }
 
-    override fun delete(trackId: String, path: String?) {
+    /** Deletes [pool]'s files, for its accounts' engines. */
+    fun deleter(pool: String) = FileDeleter { id, path -> delete(pool, id, path) }
+
+    fun delete(pool: String, trackId: String, path: String?) {
         android.util.Log.i("Downloads", "deleting $trackId")
         path?.let { File(it).delete() }
-        partFile(trackId).delete()
+        partFile(pool, trackId).delete()
         val prefix = safe(trackId) + "."
-        musicDir.listFiles { f -> f.name.startsWith(prefix) }?.forEach { it.delete() }
+        dir(pool).listFiles { f -> f.isFile && f.name.startsWith(prefix) }?.forEach { it.delete() }
     }
 
     /**
@@ -72,7 +82,7 @@ class MusicFiles(context: Context) : FileDeleter {
     fun freeBytes(): Long = runCatching { storage.getAllocatableBytes(storage.getUuidForPath(musicDir)) }
         .getOrElse { musicDir.freeSpace }
 
-    fun usedBytes(): Long = musicDir.listFiles()?.sumOf { it.length() } ?: 0L
+    fun usedBytes(): Long = musicDir.walk().filter { it.isFile }.sumOf { it.length() }
 }
 
 /**

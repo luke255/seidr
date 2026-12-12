@@ -94,9 +94,18 @@ class Connect(
      * sign-in, not on every start.
      */
     private fun storedKey(s: ServerConfig): ByteArray? {
-        val (id, key) = secrets.read("account_key")?.split(':')?.takeIf { it.size == 2 } ?: return null
+        val (id, key) = (secrets.read(keyName(s)) ?: secrets.read("account_key"))?.split(':')?.takeIf { it.size == 2 } ?: return null
         if (id != b64(ConnectKeys.loginId(s.username, s.password))) return null
         return runCatching { Base64.decode(key, Base64.NO_WRAP) }.getOrNull()?.takeIf { it.size == 32 }
+    }
+
+    /** Each account signed in here has its own, so switching back doesn't derive it again. */
+    private fun keyName(s: ServerConfig) = "account_key:" + eu.bradshaw.seidr.data.api.SubsonicClient.md5(b64(ConnectKeys.loginId(s.username, s.password)))
+
+    /** [s] signed out of this device: its key goes too. */
+    fun forget(s: ServerConfig) {
+        secrets.write(keyName(s), null)
+        if (storedKey(s) != null) secrets.write("account_key", null)
     }
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
@@ -115,7 +124,6 @@ class Connect(
             settings.server.collectLatest { s ->
                 if (s == null) {
                     keyState.value = AccountKey.SignedOut
-                    secrets.write("account_key", null)
                 } else {
                     val stored = storedKey(s)
                     if (stored != null) {
@@ -125,7 +133,7 @@ class Connect(
                         val started = android.os.SystemClock.elapsedRealtime()
                         val key = withContext(Dispatchers.Default) { ConnectKeys.account(s.username, s.password) }
                         Log.i(TAG, "account key derived in ${android.os.SystemClock.elapsedRealtime() - started} ms")
-                        secrets.write("account_key", b64(ConnectKeys.loginId(s.username, s.password)) + ":" + b64(key))
+                        secrets.write(keyName(s), b64(ConnectKeys.loginId(s.username, s.password)) + ":" + b64(key))
                         keyState.value = AccountKey.Ready(key)
                     }
                 }
@@ -246,7 +254,7 @@ class Connect(
      */
     suspend fun signIn(peer: Peer, kid: KidLogin? = null): SignInResult {
         val own = settings.server.value ?: return SignInResult.Failed(str(R.string.connect_not_signed_in))
-        val config = if (kid == null) own else ServerConfig(own.url, kid.username, kid.password, kidOf = own.username)
+        val config = if (kid == null) own else ServerConfig(own.url, kid.username, kid.password, kidOf = own.username, guest = kid.guest)
         val d = try {
             dial(peer, ask = true, signingIn = true, signingInAs = kid?.username) ?: return SignInResult.Cancelled
         } catch (e: IOException) {
@@ -258,7 +266,7 @@ class Connect(
         }
         return withContext(Dispatchers.IO) {
             try {
-                d.ch.send(ConnectMessage.SignIn(config.url, config.username, config.password, config.kidOf))
+                d.ch.send(ConnectMessage.SignIn(config.url, config.username, config.password, config.kidOf, config.guest))
                 // Someone there allows it, then it pings the server, then it answers.
                 d.socket.soTimeout = SIGN_IN_TIMEOUT_MS
                 when (val r = d.ch.receive()) {

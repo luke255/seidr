@@ -11,25 +11,34 @@ import kotlinx.serialization.json.Json
  * doesn't count. Local only, like [PlaylistPlays]; keeps enough to show the
  * album without a server round trip.
  */
-class AlbumPlays(context: Context) {
+class AlbumPlays(context: Context, private val user: () -> String?) {
     @Serializable
     data class Play(val id: String, val name: String, val artist: String, val coverArt: String?, val at: Long)
 
     private val prefs = context.getSharedPreferences("album_plays", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true }
 
-    @Volatile
-    private var plays: List<Play> = prefs.getString(KEY, null)
-        ?.let { runCatching { json.decodeFromString<List<Play>>(it) }.getOrNull() }
-        .orEmpty()
+    /** Each person's own, read once while they're in use. */
+    private var loaded: Pair<String, List<Play>>? = null
 
-    fun recent(): List<Play> = plays
+    @Synchronized
+    fun recent(): List<Play> {
+        val me = user() ?: return emptyList()
+        loaded?.takeIf { it.first == me }?.let { return it.second }
+        // From before several accounts: the first one's.
+        prefs.getString(KEY, null)?.let { prefs.edit().putString("$KEY:$me", it).remove(KEY).apply() }
+        val plays = prefs.getString("$KEY:$me", null)?.let { runCatching { json.decodeFromString<List<Play>>(it) }.getOrNull() }.orEmpty()
+        loaded = me to plays
+        return plays
+    }
 
     @Synchronized
     fun record(album: Album) {
         val play = Play(album.id, album.name, album.artistLine, album.coverArt, System.currentTimeMillis())
-        plays = (listOf(play) + plays.filter { it.id != album.id }).take(MAX)
-        prefs.edit().putString(KEY, json.encodeToString(plays)).apply()
+        val me = user() ?: return
+        val plays = (listOf(play) + recent().filter { it.id != album.id }).take(MAX)
+        loaded = me to plays
+        prefs.edit().putString("$KEY:$me", json.encodeToString(plays)).apply()
     }
 
     private companion object {

@@ -16,35 +16,36 @@ private class FakeHistoryDao : HistoryDao {
     val rows = mutableListOf<PlaylistVersion>()
     private var next = 1L
     override suspend fun insert(version: PlaylistVersion) = next++.also { rows += version.copy(id = it) }
-    override suspend fun newest(playlistId: String) = rows.filter { it.playlistId == playlistId }.maxByOrNull { it.id }
-    override fun versions(playlistId: String): Flow<List<PlaylistVersion>> = flowOf(rows.filter { it.playlistId == playlistId }.sortedByDescending { it.id })
-    override suspend fun playlistIds() = rows.map { it.playlistId }.distinct()
-    override fun deleted(): Flow<List<PlaylistVersion>> = flowOf(rows.filter { it.deletedAt != null })
+    override suspend fun newest(owner: String, playlistId: String) = rows.filter { it.owner == owner && it.playlistId == playlistId }.maxByOrNull { it.id }
+    override fun versions(owner: String, playlistId: String): Flow<List<PlaylistVersion>> = flowOf(rows.filter { it.owner == owner && it.playlistId == playlistId }.sortedByDescending { it.id })
+    override suspend fun playlistIds(owner: String) = rows.filter { it.owner == owner }.map { it.playlistId }.distinct()
+    override fun deleted(owner: String): Flow<List<PlaylistVersion>> = flowOf(rows.filter { it.owner == owner && it.deletedAt != null })
     override suspend fun setDeleted(versionId: Long, at: Long?) {
         rows.replaceAll { if (it.id == versionId) it.copy(deletedAt = at) else it }
     }
-    override suspend fun keepNewest(playlistId: String, keep: Int) {
-        val keepIds = rows.filter { it.playlistId == playlistId }.sortedByDescending { it.id }.take(keep).map { it.id }.toSet()
-        rows.removeAll { it.playlistId == playlistId && it.id !in keepIds }
+    override suspend fun keepNewest(owner: String, playlistId: String, keep: Int) {
+        val keepIds = rows.filter { it.owner == owner && it.playlistId == playlistId }.sortedByDescending { it.id }.take(keep).map { it.id }.toSet()
+        rows.removeAll { it.owner == owner && it.playlistId == playlistId && it.id !in keepIds }
     }
     override suspend fun dropOlderThan(before: Long) {
-        val newest = rows.groupBy { it.playlistId }.values.map { l -> l.maxOf { it.id } }.toSet()
+        val newest = rows.groupBy { it.owner to it.playlistId }.values.map { l -> l.maxOf { it.id } }.toSet()
         rows.removeAll { it.savedAt < before && it.id !in newest }
     }
-    override suspend fun dropDeletedBefore(before: Long) {
-        val gone = rows.filter { (it.deletedAt ?: Long.MAX_VALUE) < before }.map { it.playlistId }.toSet()
-        rows.removeAll { it.playlistId in gone }
+    override suspend fun dropDeletedBefore(owner: String, before: Long) {
+        val gone = rows.filter { it.owner == owner && (it.deletedAt ?: Long.MAX_VALUE) < before }.map { it.playlistId }.toSet()
+        rows.removeAll { it.owner == owner && it.playlistId in gone }
     }
-    override suspend fun clear() = rows.clear()
-    override suspend fun move(from: String, to: String) {
-        rows.replaceAll { if (it.playlistId == from) it.copy(playlistId = to, deletedAt = null) else it }
+    override suspend fun clear(owner: String) { rows.removeAll { it.owner == owner } }
+    override suspend fun move(owner: String, from: String, to: String) {
+        rows.replaceAll { if (it.owner == owner && it.playlistId == from) it.copy(playlistId = to, deletedAt = null) else it }
     }
 }
 
 class PlaylistHistoryTest {
     private val dao = FakeHistoryDao()
     private var clock = 1_000L
-    private val history = PlaylistHistory(dao) { clock }
+    private var me = "main|luke"
+    private val history = PlaylistHistory(dao, { me }) { clock }
 
     private fun pl(vararg ids: String, name: String = "Mix", id: String = "p", readonly: Boolean = false) =
         Playlist(id, name = name, readonly = readonly, entry = ids.map { Song(it) })
@@ -55,6 +56,18 @@ class PlaylistHistoryTest {
         history.seen(pl("a"))
         history.seen(pl("a", name = "Renamed"))
         assertEquals(listOf("a\nb", "a", "a"), dao.rows.map { it.songIds })
+    }
+
+    @Test fun eachAccountHasItsOwnHistory() = runTest {
+        history.seen(pl("a"))
+        me = "main|sam"
+        // The same shared playlist, seen for the first time by someone else.
+        history.seen(pl("a"))
+        history.seen(pl("b"))
+        history.clear(me)
+        me = "main|luke"
+        history.seen(pl("a"))
+        assertEquals(listOf("main|luke" to "a"), dao.rows.map { it.owner to it.songIds })
     }
 
     private fun rules(year: Int) = kotlinx.serialization.json.Json.parseToJsonElement(

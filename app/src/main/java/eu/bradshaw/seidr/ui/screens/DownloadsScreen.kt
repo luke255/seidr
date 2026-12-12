@@ -1,5 +1,7 @@
 package eu.bradshaw.seidr.ui.screens
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.outlined.Person
 import android.text.format.DateUtils
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.data.WrappedRules
@@ -72,13 +74,17 @@ import kotlinx.coroutines.withContext
 fun DownloadsScreen() {
     val actions = LocalActions.current
     val graph = actions.graph
-    val all by graph.downloads.all.collectAsStateWithLifecycle()
+    val all by graph.downloads.mine.collectAsStateWithLifecycle()
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val usage by graph.downloads.usage.collectAsStateWithLifecycle()
     val wifiOnly by graph.settings.wifiOnly.collectAsStateWithLifecycle()
     val sync by graph.sync.status.collectAsStateWithLifecycle()
     val batch by graph.downloads.batch.collectAsStateWithLifecycle()
-    val pendingEdits by graph.db.offline().editCount().collectAsStateWithLifecycle(0)
+    val me by graph.settings.active.collectAsStateWithLifecycle()
+    val pendingEdits by remember(me?.id) { graph.db.offline().editCount(me?.id.orEmpty()) }.collectAsStateWithLifecycle(0)
+    // Everyone else's, signed in or not: a song two people want counts for both, but is kept once.
+    val byOwner by remember { graph.db.offline().ownerUsageFlow() }.collectAsStateWithLifecycle(emptyList())
+    val people by graph.settings.profiles.collectAsStateWithLifecycle()
     var free by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) { while (true) { free = withContext(Dispatchers.IO) { graph.files.freeBytes() }; delay(5000) } }
 
@@ -223,6 +229,23 @@ fun DownloadsScreen() {
                                     color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Switch(true, { graph.sync.setOffline(s, false) })
+                        }
+                    }
+                }
+            }
+
+            val others = byOwner.filter { it.owner != me?.id && it.tracks > 0 }
+            // A kid's or guest's device isn't theirs to tidy.
+            if (others.isNotEmpty() && me?.kidOf == null) {
+                item { CardLabel(stringResource(R.string.accounts_other_downloads)) }
+                item {
+                    CardGroup {
+                        others.forEachIndexed { i, o ->
+                            if (i > 0) CardDivider()
+                            CardItem(
+                                Icons.Outlined.Person, people.find { it.id == o.owner }?.username ?: o.owner.substringAfter('|'),
+                                stringResource(R.string.downloads_summary, songsText(o.tracks), formatBytes(o.bytes)),
+                            )
                         }
                     }
                 }

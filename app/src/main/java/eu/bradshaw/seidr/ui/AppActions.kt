@@ -33,6 +33,8 @@ class AppActions(
     var addToPlaylist by mutableStateOf<List<Song>?>(null)
     /** The card up to share (Share as picture, in song, album and playlist menus), or null. */
     var shareCard by mutableStateOf<eu.bradshaw.seidr.ui.components.ShareCard?>(null)
+    /** A cover on its way to being this account's picture (Use as profile picture), or null. */
+    var profileArt by mutableStateOf<String?>(null)
     /** An add waiting on "Already added": the song is in that playlist already. */
     var alreadyAdded by mutableStateOf<PendingAdd?>(null)
     var nowPlayingOpen by mutableStateOf(false)
@@ -73,7 +75,7 @@ class AppActions(
     }
 
     fun toggleLike(songId: String) {
-        if (graph.readOnly) return toast(graph.app.getString(R.string.common_read_only_kid))
+        if (graph.readOnly) return toast(graph.app.getString(graph.readOnlyWhy))
         scope.launch {
             val now = songId !in graph.browse.starredSongs.value
             if (!graph.browse.setSongStarred(songId, now)) toast(graph.app.getString(R.string.common_cant_reach_server))
@@ -86,7 +88,7 @@ class AppActions(
 
     /** Reports [songId] to a "Bad: " playlist, or takes the report back. */
     fun reportBad(kind: BadKind, songId: String) {
-        if (graph.readOnly) return toast(graph.app.getString(R.string.common_read_only_kid))
+        if (graph.readOnly) return toast(graph.app.getString(graph.readOnlyWhy))
         scope.launch { toast(graph.bad.toggle(kind, songId)) }
     }
 

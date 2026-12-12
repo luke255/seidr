@@ -1,0 +1,80 @@
+package eu.bradshaw.seidr.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProfilesTest {
+    private fun p(name: String, kidOf: String? = null, guest: Boolean = false, pool: String = "main", url: String = "http://music") =
+        Profile(pool, url, name, "pw", kidOf, guest)
+
+    @Test fun `the same person at another address is the same account`() {
+        val all = ProfileRules.put(listOf(p("Luke")), p("luke ", url = "http://elsewhere"))
+        assertEquals(listOf("http://elsewhere"), all.map { it.url })
+    }
+
+    @Test fun `the same name on another server is someone else`() {
+        assertEquals(2, ProfileRules.put(listOf(p("luke")), p("luke", pool = "s2")).size)
+        assertNotEquals(p("luke").key, p("luke", pool = "s2").key)
+    }
+
+    @Test fun `a grown-up's kids and guest are theirs alone`() {
+        val luke = p("Luke"); val sam = p("Sam")
+        val all = listOf(luke, sam, p("jake", kidOf = "luke"), p("Guest", kidOf = "LUKE", guest = true), p("mia", kidOf = "sam"), p("elsewhere", kidOf = "luke", pool = "s2"))
+        assertEquals(listOf("jake", "Guest"), ProfileRules.under(all, luke).map { it.username })
+        assertEquals(emptyList<Profile>(), ProfileRules.under(all, all[2]))
+    }
+
+    @Test fun `grown-ups come first and the guest last`() {
+        val all = listOf(p("Guest", kidOf = "luke", guest = true), p("jake", kidOf = "luke"), p("luke"), p("sam"))
+        assertEquals(listOf("luke", "sam", "jake", "Guest"), ProfileRules.shown(all).map { it.username })
+    }
+
+    @Test fun `a server is known by its address, however it's written`() {
+        val known = mapOf(ProfileRules.urlKey("http://Music.lan:4533/") to "main")
+        assertEquals("main", ProfileRules.poolByUrl(known, "http://music.lan:4533"))
+        assertNull(ProfileRules.poolByUrl(known, "https://music.example"))
+    }
+
+    @Test fun `a new server gets a pool nobody has`() {
+        assertEquals("main", ProfileRules.newPool(emptySet()))
+        assertEquals("s2", ProfileRules.newPool(setOf("main")))
+        assertEquals("s3", ProfileRules.newPool(setOf("main", "s2")))
+    }
+
+    @Test fun `most of a sample has to be there`() {
+        assertFalse(ProfileRules.sameServer(0, 0))
+        assertTrue(ProfileRules.sameServer(1, 1))
+        assertFalse(ProfileRules.sameServer(5, 2))
+        assertTrue(ProfileRules.sameServer(5, 3))
+    }
+}
+
+class LockRulesTest {
+    @Test fun `what counts as a code`() {
+        assertTrue(LockRules.valid(LockKind.PIN, "0420"))
+        assertFalse(LockRules.valid(LockKind.PIN, "123"))
+        assertFalse(LockRules.valid(LockKind.PIN, "UDLR"))
+        assertTrue(LockRules.valid(LockKind.BUTTONS, "UUDD"))
+        assertFalse(LockRules.valid(LockKind.BUTTONS, "UDL"))
+        assertFalse(LockRules.valid(LockKind.BUTTONS, "UDLRUDLRU"))
+        assertTrue(LockRules.valid(LockKind.BUTTONS, "U1r+"))
+        assertFalse(LockRules.valid(LockKind.BUTTONS, "UUD "))
+    }
+
+    @Test fun `wrong tries earn longer and longer waits`() {
+        assertEquals(listOf(0L, 0L, 0L, 0L, 30_000L, 0L), (1..6).map(LockRules::waitAfter))
+        assertEquals(60_000L, LockRules.waitAfter(10))
+        assertEquals(15 * 60_000L, LockRules.waitAfter(500))
+    }
+
+    @Test fun `the same code hashes the same only with the same salt`() {
+        val a = ByteArray(16) { 1 }; val b = ByteArray(16) { 2 }
+        assertTrue(LockRules.hash("1234", a).contentEquals(LockRules.hash("1234", a)))
+        assertFalse(LockRules.hash("1234", a).contentEquals(LockRules.hash("1234", b)))
+        assertFalse(LockRules.hash("1234", a).contentEquals(LockRules.hash("1235", a)))
+    }
+}

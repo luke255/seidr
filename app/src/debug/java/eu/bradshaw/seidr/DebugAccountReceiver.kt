@@ -8,9 +8,7 @@ import eu.bradshaw.seidr.data.Account
 import eu.bradshaw.seidr.data.KidLogin
 import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.Settings
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -30,6 +28,7 @@ class DebugAccountReceiver : BroadcastReceiver() {
         val username: String,
         val password: String,
         val kidOf: String? = null,
+        val guest: Boolean = false,
     )
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -49,9 +48,9 @@ class DebugAccountReceiver : BroadcastReceiver() {
     private suspend fun handle(graph: Graph, context: Context, r: Request): String = when (r.cmd) {
         "signin" -> {
             val config = ServerConfig(Settings.normaliseUrl(r.url ?: return "FAILED: signin needs a url"),
-                r.username.trim(), r.password, r.kidOf?.trim()?.takeIf { it.isNotEmpty() })
+                r.username.trim(), r.password, r.kidOf?.trim()?.takeIf { it.isNotEmpty() }, guest = r.guest)
             Account.probe(graph, context, config)?.let { "FAILED: $it" } ?: run {
-                withContext(Dispatchers.Main) { Account.commit(graph, config) }
+                graph.accounts.signIn(config)
                 "OK: signed in as ${config.username}" + (config.kidOf?.let { " (kid of $it)" } ?: "")
             }
         }
@@ -59,7 +58,7 @@ class DebugAccountReceiver : BroadcastReceiver() {
             val own = graph.settings.server.value ?: return "FAILED: not signed in"
             if (own.isKid) return "FAILED: signed in as a kid"
             Account.probeKid(graph, context, ServerConfig(own.url, r.username.trim(), r.password))?.let { "FAILED: $it" } ?: run {
-                graph.settings.saveKid(KidLogin(r.username.trim(), r.password))
+                graph.settings.saveKid(KidLogin(r.username.trim(), r.password, r.guest))
                 "OK: added ${r.username.trim()}" + (graph.kids.ensureLists()?.let { "; $it" } ?: "")
             }
         }

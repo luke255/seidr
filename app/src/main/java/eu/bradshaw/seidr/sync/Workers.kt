@@ -8,6 +8,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.db.Download
 import eu.bradshaw.seidr.data.db.DownloadState
 import kotlinx.coroutines.Dispatchers
@@ -25,15 +26,19 @@ private const val TAG = "Downloads"
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val g = Graph.get(applicationContext)
-        if (g.settings.server.value == null) return Result.success()
+        if (g.settings.profiles.value.isEmpty()) return Result.success()
         val report = g.sync.runNow()
+        // Everyone else signed in here: their downloads follow their playlists too.
+        g.sync.runOthers()
+        g.avatars.refreshAll()
         Log.i("Sync", "worker pass: $report")
         return Result.success()
     }
 }
 
 /**
- * Works through the download queue one file at a time. Resumes partial files
+ * Works through the download queue one file at a time, each as someone signed
+ * in here who wants it. Resumes partial files
  * with a Range request, pauses (with a notification) when storage runs low,
  * and re-checks claims before committing so a track un-claimed mid-download
  * is thrown away rather than kept.
@@ -53,7 +58,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val dao = g.db.offline()
         dao.resetInterrupted()
         Notifications.clearStorageFull(applicationContext)
-        val attempted = mutableSetOf<String>()
+        val attempted = mutableSetOf<Pair<String, String>>()
         var networkTrouble = false
         // Bytes of the files finished this run: the notification's bar covers the whole
         // run, not each file (a FLAC over the LAN takes about a second, so a per-file bar
@@ -62,14 +67,17 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
         while (true) {
             ensureActive()
-            val pending = dao.pendingDownloads().filter { it.state != DownloadState.FAILED && it.trackId !in attempted }
+            val pending = dao.pendingDownloads().filter { it.state != DownloadState.FAILED && (it.pool to it.trackId) !in attempted }
             val next = pending.firstOrNull() ?: break
-            attempted += next.trackId
+            attempted += next.pool to next.trackId
 
-            if (dao.claimCount(next.trackId) == 0) {
-                g.engine.lock.withLock { discard(next) }
+            val claimants = dao.claimants(next.pool, next.trackId)
+            if (claimants.isEmpty()) {
+                g.logins.lock.withLock { if (dao.claimants(next.pool, next.trackId).isEmpty()) discard(next) }
                 continue
             }
+            // Wanted only by someone who has signed out: it waits for them.
+            val login = g.logins.oneOf(claimants)?.config ?: continue
 
             // Long runs get a foreground service; if Android refuses (background start
             // limits), carry on — WorkManager will reschedule if we're stopped.
@@ -78,7 +86,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             fun percent(written: Long) = if (runTotal > 0) ((doneBytes + written) * 100 / runTotal).toInt().coerceIn(0, 100) else -1
             runCatching { setForeground(foregroundInfo(title, pending.size, percent(0))) }
 
-            val part = g.files.partFile(next.trackId)
+            val part = g.files.partFile(next.pool, next.trackId)
             val need = (next.size - part.length()).coerceAtLeast(0) + RESERVE_BYTES
             if (g.files.freeBytes() < need) {
                 Log.w(TAG, "storage full, pausing (need ${need / 1_000_000} MB)")
@@ -86,18 +94,18 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 return@withContext Result.success()
             }
 
-            dao.setState(next.trackId, DownloadState.DOWNLOADING)
+            dao.setState(next.pool, next.trackId, DownloadState.DOWNLOADING)
             try {
-                val file = fetch(next, part) { written ->
+                val file = fetch(next, login, part) { written ->
                     runCatching { setForeground(foregroundInfo(title, pending.size, percent(written))) }
                 }
-                g.engine.lock.withLock {
-                    val row = dao.download(next.trackId)
-                    if (row == null || dao.claimCount(next.trackId) == 0) {
+                g.logins.lock.withLock {
+                    val row = dao.download(next.pool, next.trackId)
+                    if (row == null || dao.claimants(next.pool, next.trackId).isEmpty()) {
                         // Un-claimed while downloading: don't keep it (nor the version it replaced).
                         file.delete()
                         row?.path?.let { File(it).delete() }
-                        dao.deleteDownload(next.trackId)
+                        dao.deleteDownload(next.pool, next.trackId)
                     } else {
                         // A re-download in another format leaves the old file behind; the same
                         // name was replaced by the rename (a player reading it keeps the old one).
@@ -109,21 +117,21 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     }
                 }
                 doneBytes += next.size.coerceAtLeast(0)
-                runCatching { g.companions.fillFor(next) }
+                if (login == g.settings.server.value) runCatching { g.companions.fillFor(next) }
             } catch (e: IOException) {
                 Log.w(TAG, "download ${next.trackId} failed: $e")
                 val noSpace = e.message?.contains("ENOSPC") == true || e.message?.contains("No space") == true
-                dao.setState(next.trackId, DownloadState.FAILED, if (noSpace) "Storage full" else e.message)
+                dao.setState(next.pool, next.trackId, DownloadState.FAILED, if (noSpace) "Storage full" else e.message)
                 if (noSpace) {
                     Notifications.storageFull(applicationContext, need / 1_000_000)
                     return@withContext Result.success()
                 }
-                if (!g.status.online.value) { networkTrouble = true; break }
+                if (!g.status.online.value && login == g.settings.server.value) { networkTrouble = true; break }
             }
         }
         // Network dropped mid-run: WorkManager retries once the constraint is met again.
         if (networkTrouble) {
-            dao.retryFailed()
+            dao.retryAllFailed()
             Result.retry()
         } else {
             // Covers and lyrics for older downloads, or covers that changed on the server.
@@ -133,13 +141,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 
     private suspend fun discard(d: Download) {
-        g.files.delete(d.trackId, d.path)
-        g.db.offline().deleteDownload(d.trackId)
+        g.files.delete(d.pool, d.trackId, d.path)
+        g.db.offline().deleteDownload(d.pool, d.trackId)
     }
 
-    /** Downloads [d] into [part], then moves it into place. [progress] gets the bytes so far, now and then. */
-    private suspend fun fetch(d: Download, part: File, progress: suspend (Long) -> Unit): File {
-        val url = g.client.downloadUrl(d.trackId) ?: throw IOException("not logged in")
+    /** Downloads [d] as [login] into [part], then moves it into place. [progress] gets the bytes so far, now and then. */
+    private suspend fun fetch(d: Download, login: ServerConfig, part: File, progress: suspend (Long) -> Unit): File {
+        val url = g.client.downloadUrl(d.trackId, login)
         // The first response's Last-Modified/ETag, so a resume only continues the same file.
         val since = File(part.path + ".since")
         if (!part.exists()) since.delete()
@@ -149,7 +157,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (have > 0) header("Range", "bytes=$have-")
             if (validator != null) header("If-Range", validator)
         }.build()
-        g.client.mediaHttp.newCall(req).execute().use { resp ->
+        g.client.mediaHttpFor(login).newCall(req).execute().use { resp ->
             val append = when (val start = DownloadRules.start(resp.code, resp.header("Content-Type"), have)) {
                 DownloadRules.Start.Restart -> null
                 is DownloadRules.Start.Fail -> {
@@ -164,7 +172,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (append == null) {
                 // A part at or past full size: throw it away and start again (have is 0 next time).
                 part.delete(); since.delete()
-                return fetch(d, part, progress)
+                return fetch(d, login, part, progress)
             }
             if (!append) (resp.header("ETag") ?: resp.header("Last-Modified"))
                 ?.let { since.writeText(it) } ?: since.delete()
@@ -183,7 +191,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                         val now = System.currentTimeMillis()
                         if (now - lastUpdate > PROGRESS_MS) {
                             lastUpdate = now
-                            g.db.offline().setProgress(d.trackId, written)
+                            g.db.offline().setProgress(d.pool, d.trackId, written)
                             progress(written)
                         }
                     }
@@ -198,7 +206,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             }
         }
         since.delete()
-        val dest = g.files.trackFile(d.trackId, d.suffix)
+        val dest = g.files.trackFile(d.pool, d.trackId, d.suffix)
         if (!part.renameTo(dest)) throw IOException("could not move ${part.name} into place")
         return dest
     }

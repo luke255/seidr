@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -34,6 +35,9 @@ data class NdPlaylist(
     /** It has a picture of its own (uploaded, or from a URL). */
     val hasPicture: Boolean,
 )
+
+/** A user on the server, as an admin sees them. */
+data class NdUser(val id: String, val username: String, val isAdmin: Boolean)
 
 /**
  * Navidrome's own API (`/api/…`, what its web UI uses), for the few things
@@ -162,6 +166,40 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
     suspend fun createPlaylist(fields: JsonObject): String = call("playlist", { post(fields.body()) }) { resp ->
         (json.parseToJsonElement(resp.body.string()) as? JsonObject)?.get("id")?.jsonPrimitive?.contentOrNull
             ?: throw IOException("no id")
+    }
+
+    /** The user called [username], or null when there's none. Admins only. */
+    suspend fun user(username: String): NdUser? = call("user", {}) { resp ->
+        val list = json.parseToJsonElement(resp.body.string()) as? JsonArray ?: throw IOException("not a list")
+        list.mapNotNull { o ->
+            val u = o as? JsonObject ?: return@mapNotNull null
+            NdUser(
+                id = (u["id"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null,
+                username = (u["userName"] as? JsonPrimitive)?.contentOrNull.orEmpty(),
+                isAdmin = (u["isAdmin"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            )
+        }.find { it.username.equals(username.trim(), ignoreCase = true) }
+    }
+
+    private fun userBody(username: String, password: String) = buildJsonObject {
+        put("userName", JsonPrimitive(username))
+        put("name", JsonPrimitive(username))
+        put("email", JsonPrimitive(""))
+        put("password", JsonPrimitive(password))
+        put("isAdmin", JsonPrimitive(false))
+    }
+
+    /** Makes an ordinary user. Admins only. */
+    suspend fun createUser(username: String, password: String) {
+        call("user", { post(userBody(username, password).body()) }) {}
+    }
+
+    /** Gives [user], who isn't an admin, a new password. Admins only. */
+    suspend fun setPassword(user: NdUser, password: String) {
+        require(!user.isAdmin)
+        // Fetched and sent back whole: Navidrome clears the fields a save leaves out.
+        val now = call("user/${user.id}", {}) { resp -> json.parseToJsonElement(resp.body.string()).jsonObject }
+        call("user/${user.id}", { put(JsonObject(now + ("password" to JsonPrimitive(password))).body()) }) {}
     }
 
     /** Uploads [jpeg] as [playlistId]'s picture. */

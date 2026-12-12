@@ -40,8 +40,6 @@
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NUOVO</string>
 
-    <string name="settings_sign_out_title">Uscire?</string>
-    <string name="settings_sign_out_message">La riproduzione si ferma e la sincronizzazione resta in pausa finché non accedi di nuovo. I file scaricati vengono conservati.</string>
     <string name="settings_sign_out">Esci</string>
     <string name="settings_cancel">Annulla</string>
 
@@ -54,7 +52,6 @@
     <string name="settings_theme_system">Sistema (sfondo)</string>
     <string name="settings_theme_neutral">Neutro</string>
 
-    <string name="kids_title">Bambini</string>
     <string name="kids_view_as_description">Vedi come %1$s</string>
     <string name="kids_remove_description">Rimuovi %1$s</string>
     <string name="kids_add">Aggiungi un account bambino</string>

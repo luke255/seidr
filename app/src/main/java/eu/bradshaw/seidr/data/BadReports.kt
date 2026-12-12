@@ -9,7 +9,7 @@ import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import eu.bradshaw.seidr.data.db.EditType
-import eu.bradshaw.seidr.data.db.OfflineDao
+import eu.bradshaw.seidr.data.db.PendingEdit
 import eu.bradshaw.seidr.sync.EditResult
 import eu.bradshaw.seidr.sync.PlaylistEditor
 import kotlinx.coroutines.CoroutineScope
@@ -44,13 +44,15 @@ class BadReports(
     /** Settings → Reporting is on (and this isn't a kid's login). */
     val enabled: StateFlow<Boolean>,
     private val library: Library,
-    private val editor: PlaylistEditor,
-    private val dao: OfflineDao,
+    private val editorNow: () -> PlaylistEditor,
+    /** The login in use's edits still waiting for the server. */
+    private val waiting: suspend () -> List<PendingEdit>,
     private val scope: CoroutineScope,
     private val context: Context,
     /** The strict API: deciding a playlist is missing must never rest on a cached list. */
     private val api: () -> SubsonicApi,
 ) {
+    private val editor get() = editorNow()
     private val refreshLock = Mutex()
 
     /** The playlist for each kind, matched by name. A kind without one can't be reported. */
@@ -143,7 +145,7 @@ class BadReports(
     private suspend fun loadQueued(found: Map<BadKind, Playlist>) {
         val kindOf = found.entries.associate { (k, p) -> p.id to k }
         val out = mutableMapOf<BadKind, Map<String, Boolean>>()
-        for (e in runCatching { dao.edits() }.getOrDefault(emptyList())) {
+        for (e in runCatching { waiting() }.getOrDefault(emptyList())) {
             val kind = kindOf[e.playlistId] ?: continue
             val song = e.songId ?: continue
             when (e.type) {

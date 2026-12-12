@@ -21,33 +21,38 @@ import java.time.LocalDate
  * `SmartPlaylists`). So are the "Bad:" and kids' lists the app keeps, and
  * Wrapped! playlists, which nobody edits here.
  */
-class PlaylistHistory(private val dao: HistoryDao, private val now: () -> Long = System::currentTimeMillis) {
+class PlaylistHistory(
+    private val dao: HistoryDao,
+    /** Whose history this is now: the active `Profile`'s id. Read as each call starts, so a switch can't mix two people's. */
+    private val ownerNow: () -> String = { "" },
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     private val lock = Mutex()
 
     /** A full fetch of [p], one of this login's own. */
-    suspend fun seen(p: Playlist) = lock.withLock {
+    suspend fun seen(p: Playlist, owner: String = ownerNow()) = lock.withLock {
         if (!keeps(p)) return@withLock
         val ids = p.entry.joinToString("\n") { it.id }
-        val last = dao.newest(p.id)
+        val last = dao.newest(owner, p.id)
         if (last != null && last.songIds == ids && last.name == p.name) {
             if (last.deletedAt != null) dao.setDeleted(last.id, null)
             return@withLock
         }
-        dao.insert(PlaylistVersion(playlistId = p.id, name = p.name, songIds = ids, savedAt = now()))
-        dao.keepNewest(p.id, KEEP)
+        dao.insert(PlaylistVersion(playlistId = p.id, name = p.name, songIds = ids, savedAt = now(), owner = owner))
+        dao.keepNewest(owner, p.id, KEEP)
         dao.dropOlderThan(now() - MAX_AGE_MS)
     }
 
     /** Smart playlist [playlistId], named [name], has [rules] (Navidrome's JSON) on the server. */
-    suspend fun seenRules(playlistId: String, name: String, rules: JsonObject) = lock.withLock {
-        if (BadReports.isBadPlaylist(name) || KidRules.isKidsList(name)) return@withLock
-        val last = dao.newest(playlistId)
+    suspend fun seenRules(playlistId: String, name: String, rules: JsonObject, owner: String = ownerNow()) = lock.withLock {
+        if (BadReports.isBadPlaylist(name) || KidRules.isKidsList(name) || Avatars.isProfileList(name)) return@withLock
+        val last = dao.newest(owner, playlistId)
         if (last != null && last.name == name && last.rules?.let(::parseRules) == rules) {
             if (last.deletedAt != null) dao.setDeleted(last.id, null)
             return@withLock
         }
-        dao.insert(PlaylistVersion(playlistId = playlistId, name = name, songIds = "", savedAt = now(), rules = rules.toString()))
-        dao.keepNewest(playlistId, KEEP)
+        dao.insert(PlaylistVersion(playlistId = playlistId, name = name, songIds = "", savedAt = now(), rules = rules.toString(), owner = owner))
+        dao.keepNewest(owner, playlistId, KEEP)
         dao.dropOlderThan(now() - MAX_AGE_MS)
     }
 
@@ -55,30 +60,30 @@ class PlaylistHistory(private val dao: HistoryDao, private val now: () -> Long =
      * A listing of every playlist the login can see. One with history that isn't
      * in it has been deleted; one that's back wasn't.
      */
-    suspend fun listed(playlists: List<Playlist>) = lock.withLock {
+    suspend fun listed(playlists: List<Playlist>, owner: String = ownerNow()) = lock.withLock {
         val present = playlists.mapTo(HashSet()) { it.id }
-        for (id in dao.playlistIds()) {
-            val newest = dao.newest(id) ?: continue
+        for (id in dao.playlistIds(owner)) {
+            val newest = dao.newest(owner, id) ?: continue
             val gone = id !in present
             if (gone && newest.deletedAt == null) dao.setDeleted(newest.id, now())
             else if (!gone && newest.deletedAt != null) dao.setDeleted(newest.id, null)
         }
-        dao.dropDeletedBefore(now() - MAX_AGE_MS)
+        dao.dropDeletedBefore(owner, now() - MAX_AGE_MS)
     }
 
     /** This app just deleted [playlistId]. */
-    suspend fun deleted(playlistId: String) = lock.withLock {
-        dao.newest(playlistId)?.let { if (it.deletedAt == null) dao.setDeleted(it.id, now()) }
+    suspend fun deleted(playlistId: String, owner: String = ownerNow()) = lock.withLock {
+        dao.newest(owner, playlistId)?.let { if (it.deletedAt == null) dao.setDeleted(it.id, now()) }
     }
 
     /** Deleted playlist [from] was brought back as a new playlist, [to]: it's no longer deleted, and keeps its history. */
-    suspend fun restored(from: String, to: String) = lock.withLock { dao.move(from, to) }
+    suspend fun restored(from: String, to: String, owner: String = ownerNow()) = lock.withLock { dao.move(owner, from, to) }
 
-    /** Signed in as someone else: the history was the last login's. */
-    suspend fun clear() = lock.withLock { dao.clear() }
+    /** [owner] signed out of this device for good. */
+    suspend fun clear(owner: String) = lock.withLock { dao.clear(owner) }
 
-    fun versions(playlistId: String) = dao.versions(playlistId)
-    fun deleted() = dao.deleted()
+    fun versions(playlistId: String) = dao.versions(ownerNow(), playlistId)
+    fun deleted() = dao.deleted(ownerNow())
 
     companion object {
         const val KEEP = 30
@@ -88,7 +93,7 @@ class PlaylistHistory(private val dao: HistoryDao, private val now: () -> Long =
         fun parseRules(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s) as? JsonObject }.getOrNull()
 
         fun keeps(p: Playlist) = !p.readonly && !BadReports.isBadPlaylist(p.name) && !KidRules.isKidsList(p.name) &&
-            !ListeningRules.isStatusList(p.name) && WrappedRules.read(p, LocalDate.now()) == null
+            !ListeningRules.isStatusList(p.name) && !Avatars.isProfileList(p.name) && WrappedRules.read(p, LocalDate.now()) == null
 
         /** How [version] differs from [now]: songs it has that [now] lacks, and songs [now] has that it lacks. */
         fun diff(version: List<String>, now: List<String>): Pair<Int, Int> {
