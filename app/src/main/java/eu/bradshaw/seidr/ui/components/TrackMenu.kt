@@ -57,6 +57,10 @@ data class MenuAction(val label: String, val icon: ImageVector, val keepOpen: Bo
 /** The track overflow menu: add to playlist, queue, go to album/artist, share, like. */
 @Composable
 fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<MenuAction> = emptyList()) {
+    // Every row has one, so there's nothing to it until it's first opened (and then it stays, to fade out).
+    val opened = remember { booleanArrayOf(false) }
+    if (expanded) opened[0] = true
+    if (!opened[0]) return
     val actions = LocalActions.current
     val starred by actions.graph.browse.starredSongs.collectAsStateWithLifecycle()
     val liked = song.id in starred

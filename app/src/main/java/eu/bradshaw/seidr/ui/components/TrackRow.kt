@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.db.DownloadState
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.LocalIsTv
 
 /** Download state of one track, for its indicator. */
 enum class TrackOffline { NONE, QUEUED, DOWNLOADING, DONE, FAILED }
@@ -162,7 +163,8 @@ fun TrackRow(
         }
     }
 
-    if (!swipeToQueue || locked) { row(); return }
+    // A remote can't swipe, and the box adds to every row a held arrow has a slow TV make.
+    if (!swipeToQueue || locked || LocalIsTv.current) { row(); return }
     val swipe = rememberSwipeToDismissBoxState()
     LaunchedEffect(swipe.currentValue) {
         if (swipe.currentValue == SwipeToDismissBoxValue.StartToEnd) {

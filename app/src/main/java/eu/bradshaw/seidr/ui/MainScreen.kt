@@ -67,6 +67,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -101,6 +102,7 @@ import eu.bradshaw.seidr.ui.components.SettingsButton
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.ui.wrapped.LocalCovered
 import eu.bradshaw.seidr.ui.components.AddToPlaylistDialog
 import eu.bradshaw.seidr.ui.player.NowPlayingScreen
 import eu.bradshaw.seidr.ui.player.QueueScreen
@@ -617,10 +619,17 @@ private fun WideLayout(
                         val page: @Composable (Entry) -> Modifier = {
                             Modifier.clip(pane).background(cs.background).background(paneBrush).artBackground(washes[it])
                         }
-                        Box(Modifier.fillMaxHeight().weight(if (split) 0.4f else 1f)) {
-                            SwipeStack(if (split) nav.root else nav.top, nav.below.takeUnless { split }, swipe, 0f, pane, page) {
-                                PageBackdrop(washes[it])
-                                EntryHost(it, saveable, focus)
+                        // On a TV, the Wrapped! card beside an open page rests: moving, it redraws every
+                        // frame, which a slow GPU needs for the list being scrolled.
+                        val rest by rememberUpdatedState(split && LocalIsTv.current)
+                        val covered = LocalCovered.current
+                        val still = remember(covered) { { rest || covered() } }
+                        CompositionLocalProvider(LocalCovered provides still) {
+                            Box(Modifier.fillMaxHeight().weight(if (split) 0.4f else 1f)) {
+                                SwipeStack(if (split) nav.root else nav.top, nav.below.takeUnless { split }, swipe, 0f, pane, page) {
+                                    PageBackdrop(washes[it])
+                                    EntryHost(it, saveable, focus)
+                                }
                             }
                         }
                         if (split) Box(Modifier.fillMaxHeight().weight(0.6f)) {

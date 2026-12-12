@@ -1,6 +1,5 @@
 package eu.bradshaw.seidr.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -12,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,15 +38,17 @@ val RowArtShape = RoundedCornerShape(artCorner(RowPadding))
  * Clickable for cards and rows with art. With a remote or keyboard the focus
  * highlight is drawn *behind* the content, so it rings the art instead of
  * greying it out (the ripple's focus layer sits on top). Touch keeps the ripple.
+ * Focus is only read while drawing: read any earlier, each step of a held arrow
+ * would recompose the whole row it left and the one it reached.
  */
 @Composable
 fun Modifier.highlightClickable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val keys = LocalInputModeManager.current.keys
-    val fill = if (focused && keys) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f) else Color.Transparent
+    val fill = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
     return this
         .clip(RoundedCornerShape(HighlightCorner))
-        .background(fill)
+        .drawBehind { if (focused && keys) drawRect(fill) }
         .clickable(source, indication = if (keys) null else ripple(), enabled = enabled, onClick = onClick)
 }
