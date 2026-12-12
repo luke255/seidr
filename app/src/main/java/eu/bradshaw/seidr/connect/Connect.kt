@@ -367,6 +367,14 @@ class Connect(
     // --- Advertising ----------------------------------------------------------------
 
     private val nsd = app.getSystemService(NsdManager::class.java)
+    /**
+     * Advertising has its own [NsdManager] (one per context), so its own place in
+     * the queue: Android 14 refuses to register a service for a client that already
+     * has ten requests open, and discovery holds one for every device and speaker it
+     * finds. Sharing one, a switch of account in a house full of speakers took the
+     * old advert down and couldn't put the new one up.
+     */
+    private val advertiser = app.createAttributionContext(null).getSystemService(NsdManager::class.java)
     private var registration: NsdManager.RegistrationListener? = null
 
     /**
@@ -414,7 +422,7 @@ class Connect(
             override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) {}
         }
         registration = listener
-        runCatching { nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener) }
+        runCatching { advertiser.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener) }
             .onFailure { Log.w(TAG, "advertising failed", it); registration = null }
     }
 
@@ -425,7 +433,7 @@ class Connect(
     }
 
     private fun unregister() {
-        registration?.let { runCatching { nsd.unregisterService(it) } }
+        registration?.let { runCatching { advertiser.unregisterService(it) } }
         registration = null
     }
 

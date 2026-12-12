@@ -30,7 +30,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val report = g.sync.runNow()
         // Everyone else signed in here: their downloads follow their playlists too.
         g.sync.runOthers()
-        g.avatars.refreshAll()
+        g.accounts.refreshAll()
         Log.i("Sync", "worker pass: $report")
         return Result.success()
     }

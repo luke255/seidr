@@ -160,4 +160,4 @@ fun pluralAlbums(n: Int): String = AppText.res?.getQuantityString(R.plurals.comm
 
 /** "N songs", plus "by owner" only when someone else owns it (it's noise for your own). */
 fun playlistSubtitle(p: eu.bradshaw.seidr.data.api.Playlist, me: String?) =
-    listOfNotNull(p.owner?.takeIf { it != me }?.let { AppText.res?.getString(R.string.common_by_owner, it) ?: it }, pluralSongs(p.songCount)).joinToString(" · ")
+    listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { AppText.res?.getString(R.string.common_by_owner, it) ?: it }, pluralSongs(p.songCount)).joinToString(" · ")

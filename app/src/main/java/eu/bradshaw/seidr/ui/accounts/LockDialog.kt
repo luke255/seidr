@@ -35,7 +35,8 @@ import kotlinx.coroutines.withContext
 /**
  * Choosing a lock for [p] on this device: a PIN, or on a TV a run of the
  * remote's buttons (a PIN picked out on the screen would be there for the whole
- * room to see). Entered twice. Buttons have no set length, so OK ends the first go.
+ * room to see). Entered twice. Buttons have no set length, so Back ends
+ * the first go (and cancels, with nothing pressed yet).
  */
 @Composable
 fun SetLockDialog(graph: Graph, p: Profile, onDone: (set: Boolean) -> Unit) {
@@ -45,7 +46,9 @@ fun SetLockDialog(graph: Graph, p: Profile, onDone: (set: Boolean) -> Unit) {
     var first by remember { mutableStateOf<String?>(null) }
     var code by remember { mutableStateOf("") }
     var mismatch by remember { mutableStateOf(false) }
-    val length = first?.length ?: if (k == LockKind.PIN) LockRules.PIN_LENGTH else LockRules.BUTTONS_MAX
+    // Null while it can be any length.
+    val length = first?.length ?: LockRules.PIN_LENGTH.takeIf { k == LockKind.PIN }
+    val remote = keys && k == LockKind.BUTTONS
 
     fun entered(c: String) {
         val f = first
@@ -57,8 +60,8 @@ fun SetLockDialog(graph: Graph, p: Profile, onDone: (set: Boolean) -> Unit) {
     }
 
     AlertDialog(
-        onDismissRequest = { onDone(false) },
-        title = { Text(stringResource(R.string.accounts_lock_title, p.username)) },
+        onDismissRequest = { if (remote && code.isNotEmpty()) entered(code) else onDone(false) },
+        title = { Text(stringResource(R.string.accounts_lock_title, p.name)) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
@@ -66,27 +69,29 @@ fun SetLockDialog(graph: Graph, p: Profile, onDone: (set: Boolean) -> Unit) {
                         mismatch -> stringResource(R.string.accounts_lock_mismatch)
                         first != null -> stringResource(R.string.accounts_lock_again)
                         k == LockKind.PIN -> stringResource(R.string.accounts_lock_choose_pin)
-                        keys -> stringResource(R.string.accounts_lock_choose_buttons, LockRules.BUTTONS_MIN, LockRules.BUTTONS_MAX)
-                        else -> stringResource(R.string.accounts_lock_choose_arrows, LockRules.BUTTONS_MIN, LockRules.BUTTONS_MAX)
+                        keys -> stringResource(R.string.accounts_lock_choose_buttons)
+                        else -> stringResource(R.string.accounts_lock_choose_arrows)
                     },
                     textAlign = TextAlign.Center, color = if (mismatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CodeDots(code.length, length, wrong = false)
+                CodeDots(code.length, length ?: code.length, wrong = false)
                 CodePad(k, enabled = true, onKey = {
                     mismatch = false
-                    if (code.length < length) code += it
-                    if (code.length == length && (k == LockKind.PIN || first != null)) entered(code)
-                }, onErase = { code = code.dropLast(1) }, keySize = 56.dp,
-                    onSelect = { if (first == null && code.length >= LockRules.BUTTONS_MIN) entered(code) })
+                    code += it
+                    if (code.length == length) entered(code)
+                }, onErase = { code = code.dropLast(1) }, keySize = 56.dp)
             }
         },
         confirmButton = {
             // Only a button code's first go needs ending by hand.
-            if (k == LockKind.BUTTONS && first == null && !keys) TextButton(enabled = code.length >= LockRules.BUTTONS_MIN, onClick = { entered(code) }) { Text(stringResource(R.string.accounts_next)) }
+            if (k == LockKind.BUTTONS && first == null && !keys) TextButton(enabled = code.isNotEmpty(), onClick = { entered(code) }) { Text(stringResource(R.string.accounts_next)) }
         },
         dismissButton = {
-            if (code.isNotEmpty() && !(keys && k == LockKind.BUTTONS)) TextButton(onClick = { code = "" }) { Text(stringResource(R.string.accounts_start_over)) }
-            TextButton(onClick = { onDone(false) }) { Text(stringResource(R.string.common_cancel)) }
+            // A remote can't reach these: its arrows are the code.
+            if (!remote) {
+                if (code.isNotEmpty()) TextButton(onClick = { code = "" }) { Text(stringResource(R.string.accounts_start_over)) }
+                TextButton(onClick = { onDone(false) }) { Text(stringResource(R.string.common_cancel)) }
+            }
         },
     )
 }

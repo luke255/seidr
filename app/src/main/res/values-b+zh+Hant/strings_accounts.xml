@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">取消鎖定</string>
     <string name="accounts_lock_title">鎖定 %1$s</string>
     <string name="accounts_lock_choose_pin">設定四位數 PIN 碼</string>
-    <string name="accounts_lock_choose_arrows">按 %1$d 到 %2$d 次方向鍵，然後按「下一步」</string>
-    <string name="accounts_lock_choose_buttons">在遙控器上按 %1$d 到 %2$d 個按鍵，然後按 OK。方向鍵、數字鍵、彩色鍵、頻道鍵和播放鍵都可以。</string>
+    <string name="accounts_lock_choose_arrows">按任意多次方向鍵，然後按「下一步」</string>
+    <string name="accounts_lock_choose_buttons">在遙控器上按任意多個按鍵，然後按返回鍵完成設定。方向鍵、數字鍵、彩色鍵、頻道鍵和播放鍵都可以。</string>
     <string name="accounts_lock_again">再輸入一次以確認</string>
     <string name="accounts_lock_mismatch">兩次輸入不一致，請重新開始。</string>
     <string name="accounts_next">下一步</string>

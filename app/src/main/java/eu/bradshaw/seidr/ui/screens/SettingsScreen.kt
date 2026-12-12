@@ -311,7 +311,7 @@ private fun AccountCard(onSignOut: () -> Unit) {
             Avatar(actions.graph, actions.graph.settings.active.collectAsStateWithLifecycle().value, Modifier.size(52.dp))
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(server?.username ?: stringResource(R.string.settings_not_signed_in), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                Text(actions.graph.settings.active.collectAsStateWithLifecycle().value?.name ?: server?.username ?: stringResource(R.string.settings_not_signed_in), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(if (online) Color(0xFF7EE08A) else cs.outline))

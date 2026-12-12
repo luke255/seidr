@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Odebrat zámek</string>
     <string name="accounts_lock_title">Zamknout účet %1$s</string>
     <string name="accounts_lock_choose_pin">Zvol čtyřmístný PIN</string>
-    <string name="accounts_lock_choose_arrows">Stiskni %1$d až %2$d šipek a pak Další</string>
-    <string name="accounts_lock_choose_buttons">Stiskni na ovladači %1$d až %2$d tlačítek a pak OK. Platí šipky, čísla, barevná tlačítka, kanály i tlačítka přehrávání.</string>
+    <string name="accounts_lock_choose_arrows">Stiskni libovolný počet šipek a pak Další</string>
+    <string name="accounts_lock_choose_buttons">Stiskni na ovladači libovolný počet tlačítek a pak je nastav tlačítkem Zpět. Platí šipky, čísla, barevná tlačítka, kanály i tlačítka přehrávání.</string>
     <string name="accounts_lock_again">Ještě jednou pro kontrolu</string>
     <string name="accounts_lock_mismatch">Neshodují se. Začni znovu.</string>
     <string name="accounts_next">Další</string>

@@ -23,8 +23,8 @@
     <string name="accounts_lock_title">Lock %1$s</string>
     <string name="accounts_lock_choose_pin">Choose a four-digit PIN</string>
     <!-- %1$d, %2$d: fewest and most presses -->
-    <string tools:ignore="PluralsCandidate" name="accounts_lock_choose_arrows">Press %1$d to %2$d arrows, then Next</string>
-    <string tools:ignore="PluralsCandidate" name="accounts_lock_choose_buttons">Press %1$d to %2$d buttons on your remote, then OK. Arrows, numbers, colours, channel and playback buttons all count.</string>
+    <string name="accounts_lock_choose_arrows">Press as many arrows as you like, then Next</string>
+    <string name="accounts_lock_choose_buttons">Press as many buttons on your remote as you like, then Back to set them. Arrows, numbers, colours, channel and playback buttons all count.</string>
     <string name="accounts_lock_again">Once more, to check</string>
     <string name="accounts_lock_mismatch">Those didn\'t match. Start again.</string>
     <string name="accounts_next">Next</string>

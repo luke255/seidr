@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Fjern lås</string>
     <string name="accounts_lock_title">Lås %1$s</string>
     <string name="accounts_lock_choose_pin">Vælg en firecifret pinkode</string>
-    <string name="accounts_lock_choose_arrows">Tryk på %1$d til %2$d pile og derefter på Næste</string>
-    <string name="accounts_lock_choose_buttons">Tryk på %1$d til %2$d knapper på fjernbetjeningen og derefter på OK. Pile, tal, farver, kanal- og afspilningsknapper gælder alle.</string>
+    <string name="accounts_lock_choose_arrows">Tryk på så mange pile, du vil, og derefter på Næste</string>
+    <string name="accounts_lock_choose_buttons">Tryk på så mange knapper på fjernbetjeningen, du vil, og derefter på Tilbage for at gemme dem. Pile, tal, farver, kanal- og afspilningsknapper gælder alle.</string>
     <string name="accounts_lock_again">En gang til for at tjekke</string>
     <string name="accounts_lock_mismatch">De var ikke ens. Start forfra.</string>
     <string name="accounts_next">Næste</string>

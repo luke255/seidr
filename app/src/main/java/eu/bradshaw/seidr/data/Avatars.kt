@@ -106,9 +106,8 @@ class Avatars(private val graph: Graph) {
         }
     }
 
-    /** [refresh] for everyone signed in here, quietly. */
-    suspend fun refreshAll() {
-        for (p in graph.settings.profiles.value) runCatching { refresh(p) }.onFailure {
+    suspend fun refreshQuietly(p: Profile) {
+        runCatching { refresh(p) }.onFailure {
             if (it is kotlinx.coroutines.CancellationException) throw it
             Log.i("Avatars", "couldn't check a picture: $it")
         }

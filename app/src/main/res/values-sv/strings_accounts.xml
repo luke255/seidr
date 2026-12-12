@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Ta bort låset</string>
     <string name="accounts_lock_title">Lås %1$s</string>
     <string name="accounts_lock_choose_pin">Välj en fyrsiffrig PIN-kod</string>
-    <string name="accounts_lock_choose_arrows">Tryck på %1$d till %2$d pilar och sedan på Nästa</string>
-    <string name="accounts_lock_choose_buttons">Tryck på %1$d till %2$d knappar på fjärrkontrollen och sedan på OK. Pilar, siffror, färger, kanal- och uppspelningsknappar räknas alla.</string>
+    <string name="accounts_lock_choose_arrows">Tryck på så många pilar du vill och sedan på Nästa</string>
+    <string name="accounts_lock_choose_buttons">Tryck på så många knappar på fjärrkontrollen du vill och sedan på Tillbaka för att spara dem. Pilar, siffror, färger, kanal- och uppspelningsknappar räknas alla.</string>
     <string name="accounts_lock_again">En gång till, för att kontrollera</string>
     <string name="accounts_lock_mismatch">De stämde inte överens. Börja om.</string>
     <string name="accounts_next">Nästa</string>

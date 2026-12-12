@@ -8,8 +8,10 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -61,7 +63,11 @@ fun CodeDots(entered: Int, of: Int, wrong: Boolean, modifier: Modifier = Modifie
     val cs = MaterialTheme.colorScheme
     val colour = if (wrong) cs.error else cs.primary
     val label = stringResource(R.string.accounts_code_progress, entered, of)
-    Row(modifier.semantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    // Wraps: a button code can be any length. As tall as a dot before the first.
+    FlowRow(
+        modifier.heightIn(min = 14.dp).semantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         repeat(of) { i ->
             Box(Modifier.size(14.dp).clip(CircleShape).then(if (i < entered) Modifier.background(colour) else Modifier.border(2.dp, if (wrong) colour else cs.outline, CircleShape)))
         }

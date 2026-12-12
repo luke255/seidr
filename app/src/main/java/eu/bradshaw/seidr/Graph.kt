@@ -241,7 +241,7 @@ class Graph(val app: Application) {
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             if (status.online.value && !cm.isActiveNetworkMetered) library.warmPlaylists()
             bad.refresh()
-            settings.active.value?.let { runCatching { avatars.refresh(it) } }
+            settings.active.value?.let { accounts.refresh(it) }
         })
         // Every playlist change, wherever it came from (an edit here, a live event, a
         // listing that moved): the kid view's screens reload too, and a downloaded

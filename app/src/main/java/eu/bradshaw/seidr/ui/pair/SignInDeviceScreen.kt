@@ -66,6 +66,7 @@ fun SignInDeviceScreen() {
     val connect = actions.graph.connect
     val devices by connect.devices.collectAsStateWithLifecycle()
     val server by actions.graph.settings.server.collectAsStateWithLifecycle()
+    val me by actions.graph.settings.active.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf<Peer?>(null) }
@@ -73,7 +74,7 @@ fun SignInDeviceScreen() {
     // Who to sign the device in as: this device's login (null), or one of the kids'.
     val kids by actions.graph.settings.kidLogins.collectAsStateWithLifecycle()
     var asKid by remember { mutableStateOf<KidLogin?>(null) }
-    val who = asKid?.username ?: server?.username.orEmpty()
+    val who = asKid?.name ?: me?.name.orEmpty()
     var lanMissing by remember { mutableStateOf(Account.needsLanPermission(context)) }
     val lan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         lanMissing = !it
@@ -115,10 +116,10 @@ fun SignInDeviceScreen() {
                     // Kids' devices don't keep other logins, so only a grown-up's has a choice.
                     if (kids.isNotEmpty() && server?.isKid != true) {
                         CardGroup {
-                            CardItem(Icons.Filled.Person, server?.username.orEmpty(), stringResource(R.string.pair_you),
+                            CardItem(Icons.Filled.Person, me?.name.orEmpty(), stringResource(R.string.pair_you),
                                 trailing = { RadioButton(asKid == null, null) }) { asKid = null }
                             kids.forEach { kid ->
-                                CardItem(if (kid.guest) Icons.Outlined.PersonOutline else Icons.Outlined.ChildCare, kid.username, stringResource(if (kid.guest) R.string.accounts_guest_summary else R.string.pair_kid_approved_only),
+                                CardItem(if (kid.guest) Icons.Outlined.PersonOutline else Icons.Outlined.ChildCare, kid.name, stringResource(if (kid.guest) R.string.accounts_guest_summary else R.string.pair_kid_approved_only),
                                     trailing = { RadioButton(asKid == kid, null) }) { asKid = kid }
                             }
                         }

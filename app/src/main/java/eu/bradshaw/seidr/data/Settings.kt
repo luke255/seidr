@@ -22,7 +22,8 @@ data class ServerConfig(
 
 /** A kid's (or the guest's) login under the grown-up signed in: theirs to use here, and to sign other devices in with. */
 @kotlinx.serialization.Serializable
-data class KidLogin(val username: String, val password: String, val guest: Boolean = false)
+/** [name] is what to call them on screen ([Profile.name]). */
+data class KidLogin(val username: String, val password: String, val guest: Boolean = false, val name: String = username)
 
 /**
  * App preferences in SharedPreferences (app-private storage). The password
@@ -233,7 +234,7 @@ class Settings(context: Context) {
     }
 
     private fun kidsOfActive(): List<KidLogin> =
-        _active.value?.let { ProfileRules.under(_profiles.value, it) }.orEmpty().map { KidLogin(it.username, it.password, it.guest) }
+        _active.value?.let { ProfileRules.under(_profiles.value, it) }.orEmpty().map { KidLogin(it.username, it.password, it.guest, it.name) }
 
     fun profile(id: String): Profile? = _profiles.value.find { it.id == id }
 
@@ -402,7 +403,7 @@ class Settings(context: Context) {
     fun saveKid(kid: KidLogin) {
         val me = _active.value?.takeIf { it.kidOf == null } ?: return
         val was = profile(Profile.idOf(me.pool, kid.username))
-        saveProfile(Profile(me.pool, me.url, kid.username, kid.password, kidOf = me.username, guest = kid.guest, lastUsed = was?.lastUsed ?: 0))
+        saveProfile(Profile(me.pool, me.url, kid.username, kid.password, kidOf = me.username, guest = kid.guest, lastUsed = was?.lastUsed ?: 0, spelling = was?.spelling))
     }
 
     private fun readRecent(): List<String> =

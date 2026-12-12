@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Remover bloqueio</string>
     <string name="accounts_lock_title">Bloquear %1$s</string>
     <string name="accounts_lock_choose_pin">Escolhe um PIN de quatro dígitos</string>
-    <string name="accounts_lock_choose_arrows">Prime de %1$d a %2$d setas e depois Seguinte</string>
-    <string name="accounts_lock_choose_buttons">Prime de %1$d a %2$d botões do comando e depois OK. Contam as setas, os números, as cores, os canais e os botões de reprodução.</string>
+    <string name="accounts_lock_choose_arrows">Prime as setas que quiseres e depois Seguinte</string>
+    <string name="accounts_lock_choose_buttons">Prime os botões do comando que quiseres e depois Voltar para os definir. Contam as setas, os números, as cores, os canais e os botões de reprodução.</string>
     <string name="accounts_lock_again">Mais uma vez, para confirmar</string>
     <string name="accounts_lock_mismatch">Não coincidem. Começa de novo.</string>
     <string name="accounts_next">Seguinte</string>

@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Poista lukitus</string>
     <string name="accounts_lock_title">Lukitse %1$s</string>
     <string name="accounts_lock_choose_pin">Valitse nelinumeroinen PIN-koodi</string>
-    <string name="accounts_lock_choose_arrows">Paina %1$d–%2$d nuolta ja sitten Seuraava</string>
-    <string name="accounts_lock_choose_buttons">Paina kaukosäätimestä %1$d–%2$d painiketta ja sitten OK. Nuolet, numerot, värit, kanava- ja toistopainikkeet käyvät kaikki.</string>
+    <string name="accounts_lock_choose_arrows">Paina niin monta nuolta kuin haluat ja sitten Seuraava</string>
+    <string name="accounts_lock_choose_buttons">Paina kaukosäätimestä niin monta painiketta kuin haluat ja tallenna sitten painamalla Takaisin. Nuolet, numerot, värit, kanava- ja toistopainikkeet käyvät kaikki.</string>
     <string name="accounts_lock_again">Vielä kerran varmistukseksi</string>
     <string name="accounts_lock_mismatch">Ne eivät täsmänneet. Aloita alusta.</string>
     <string name="accounts_next">Seuraava</string>

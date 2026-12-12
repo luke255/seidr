@@ -124,12 +124,12 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
     }
 
     /**
-     * Every playlist this login can see that has a picture of its own, by id,
-     * with its owner's username; or null when the server can't take pictures.
+     * Every playlist this login can see that has a picture of its own, by id;
+     * or null when the server can't take pictures.
      */
-    suspend fun playlistPictures(): Map<String, String>? {
+    suspend fun playlistPictures(): List<String>? {
         val (list, supported) = playlists()
-        return if (supported) list.filter { it.hasPicture }.associate { it.id to it.owner.orEmpty() } else null
+        return if (supported) list.filter { it.hasPicture }.map { it.id } else null
     }
 
     /**

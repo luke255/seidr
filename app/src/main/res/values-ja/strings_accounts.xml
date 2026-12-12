@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">ロックを解除</string>
     <string name="accounts_lock_title">%1$sをロック</string>
     <string name="accounts_lock_choose_pin">4桁のPINを決めてください</string>
-    <string name="accounts_lock_choose_arrows">矢印を%1$d～%2$d回押してから「次へ」を押してください</string>
-    <string name="accounts_lock_choose_buttons">リモコンのボタンを%1$d～%2$d回押してからOKを押してください。矢印、数字、カラー、チャンネル、再生関連のボタンが使えます。</string>
+    <string name="accounts_lock_choose_arrows">矢印を好きなだけ押してから「次へ」を押してください</string>
+    <string name="accounts_lock_choose_buttons">リモコンのボタンを好きなだけ押してから、「戻る」で設定してください。矢印、数字、カラー、チャンネル、再生関連のボタンが使えます。</string>
     <string name="accounts_lock_again">確認のためもう一度</string>
     <string name="accounts_lock_mismatch">一致しませんでした。最初からやり直してください。</string>
     <string name="accounts_next">次へ</string>

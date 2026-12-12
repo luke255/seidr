@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Treu el bloqueig</string>
     <string name="accounts_lock_title">Bloca %1$s</string>
     <string name="accounts_lock_choose_pin">Tria un PIN de quatre dígits</string>
-    <string name="accounts_lock_choose_arrows">Prem de %1$d a %2$d fletxes i després Següent</string>
-    <string name="accounts_lock_choose_buttons">Prem de %1$d a %2$d botons del comandament i després OK. Valen les fletxes, els números, els colors, els canals i els de reproducció.</string>
+    <string name="accounts_lock_choose_arrows">Prem tantes fletxes com vulguis i després Següent</string>
+    <string name="accounts_lock_choose_buttons">Prem tants botons del comandament com vulguis i després Enrere per desar-los. Valen les fletxes, els números, els colors, els canals i els de reproducció.</string>
     <string name="accounts_lock_again">Un altre cop, per comprovar-ho</string>
     <string name="accounts_lock_mismatch">No coincideixen. Torna a començar.</string>
     <string name="accounts_next">Següent</string>

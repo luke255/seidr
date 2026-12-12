@@ -4,6 +4,13 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.16.1
+
+- Choosing Add account on a TV now always lets your phone find it under Sign in a device. In a house with lots of speakers, it could disappear until Seiðr was restarted.
+- A TV's button lock can be as long or as short as you like. Press Back when you're done to set it.
+- Changing the capitals in your username on the server no longer stops you editing your own playlists or adding songs to them, and the new spelling shows in Seiðr.
+- Kids and the guest account now see the picture of any playlist that has one, whoever owns it.
+
 ## 1.16.0
 
 - Several accounts on one device. Add one from the new Who's listening? screen, and switch from the button at the top of Library, above Settings on the side bar, or in Settings. Each keeps their own queue, downloads, colour and settings.

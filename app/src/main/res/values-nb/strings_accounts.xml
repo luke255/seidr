@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Fjern lås</string>
     <string name="accounts_lock_title">Lås %1$s</string>
     <string name="accounts_lock_choose_pin">Velg en firesifret PIN-kode</string>
-    <string name="accounts_lock_choose_arrows">Trykk på %1$d til %2$d piler, og deretter Neste</string>
-    <string name="accounts_lock_choose_buttons">Trykk på %1$d til %2$d knapper på fjernkontrollen, og deretter OK. Piler, tall, farger, kanal- og avspillingsknapper teller alle.</string>
+    <string name="accounts_lock_choose_arrows">Trykk på så mange piler du vil, og deretter Neste</string>
+    <string name="accounts_lock_choose_buttons">Trykk på så mange knapper på fjernkontrollen du vil, og deretter Tilbake for å lagre dem. Piler, tall, farger, kanal- og avspillingsknapper teller alle.</string>
     <string name="accounts_lock_again">En gang til, for å sjekke</string>
     <string name="accounts_lock_mismatch">De var ikke like. Begynn på nytt.</string>
     <string name="accounts_next">Neste</string>

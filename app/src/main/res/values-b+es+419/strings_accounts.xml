@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Quitar bloqueo</string>
     <string name="accounts_lock_title">Bloquear %1$s</string>
     <string name="accounts_lock_choose_pin">Elige un PIN de cuatro dígitos</string>
-    <string name="accounts_lock_choose_arrows">Presiona de %1$d a %2$d flechas y luego Siguiente</string>
-    <string name="accounts_lock_choose_buttons">Presiona de %1$d a %2$d botones del control remoto y luego OK. Valen las flechas, los números, los colores, los canales y los de reproducción.</string>
+    <string name="accounts_lock_choose_arrows">Presiona todas las flechas que quieras y luego Siguiente</string>
+    <string name="accounts_lock_choose_buttons">Presiona todos los botones del control remoto que quieras y luego Atrás para guardarlos. Valen las flechas, los números, los colores, los canales y los de reproducción.</string>
     <string name="accounts_lock_again">Otra vez, para comprobar</string>
     <string name="accounts_lock_mismatch">No coinciden. Empieza de nuevo.</string>
     <string name="accounts_next">Siguiente</string>

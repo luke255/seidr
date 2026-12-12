@@ -243,7 +243,7 @@ fun DownloadsScreen() {
                         others.forEachIndexed { i, o ->
                             if (i > 0) CardDivider()
                             CardItem(
-                                Icons.Outlined.Person, people.find { it.id == o.owner }?.username ?: o.owner.substringAfter('|'),
+                                Icons.Outlined.Person, people.find { it.id == o.owner }?.name ?: o.owner.substringAfter('|'),
                                 stringResource(R.string.downloads_summary, songsText(o.tracks), formatBytes(o.bytes)),
                             )
                         }

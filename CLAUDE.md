@@ -54,6 +54,9 @@ and "Rules that must hold" before changing sync or playback.
   `queues/<key>.json`.
   - **Pools**: the same server by another address must be the same pool, or every
     file would be kept twice, so `poolFor` checks by URL, then by what's on it.
+  - The server ignores a username's case, so never compare one with `==`
+    (`Playlist.ownedBy`). `Profile.username` is as typed; screens show
+    `Profile.name`, the server's spelling (`Accounts.refresh`).
   - Signing out (or removing a kid) drops that account's claims:
     `Logins.letGo`, also run at the start of each sync pass.
   - `WhoScreen` is the picker, shown instead of the app, never over it. It comes
@@ -152,8 +155,7 @@ and "Rules that must hold" before changing sync or playback.
   so it fails closed. LiveEvents edits to them trigger a sync, which
   refetches them. Approved plays; Safe Titles/Art show disabled
   (`Song.locked`) with just that; anything else is hidden. Playlist art shows
-  only for chosen pictures on the grown-up's or the kid's own playlists
-  (`KidLists.pictures`). `Library` filters
+  only for chosen pictures, anyone's, never the mosaic (`KidLists.pictures`). `Library` filters
   everything it returns; `PlaybackService` hides unapproved queue entries
   and its data source refuses them; `SyncEngine`'s `TrackGate` claims only
   approved tracks, from lists checked strictly that pass (the lists are

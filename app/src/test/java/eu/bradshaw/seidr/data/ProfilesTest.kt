@@ -16,6 +16,22 @@ class ProfilesTest {
         assertEquals(listOf("http://elsewhere"), all.map { it.url })
     }
 
+    @Test fun `the server's spelling is only for show`() {
+        val luke = p("luke"); val spelled = luke.copy(spelling = "Luke")
+        assertEquals("luke", luke.name)
+        assertEquals("Luke", spelled.name)
+        assertEquals(luke.id, spelled.id)
+        assertEquals(luke.config, spelled.config)
+    }
+
+    @Test fun `a playlist is mine however my name is typed`() {
+        fun by(owner: String?) = eu.bradshaw.seidr.data.api.Playlist("1", owner = owner)
+        assertTrue(by("Luke").ownedBy("luke "))
+        assertTrue(by(null).ownedBy("luke"))
+        assertFalse(by("Vikki").ownedBy("luke"))
+        assertFalse(by("Vikki").ownedBy(null))
+    }
+
     @Test fun `the same name on another server is someone else`() {
         assertEquals(2, ProfileRules.put(listOf(p("luke")), p("luke", pool = "s2")).size)
         assertNotEquals(p("luke").key, p("luke", pool = "s2").key)
@@ -59,8 +75,9 @@ class LockRulesTest {
         assertFalse(LockRules.valid(LockKind.PIN, "123"))
         assertFalse(LockRules.valid(LockKind.PIN, "UDLR"))
         assertTrue(LockRules.valid(LockKind.BUTTONS, "UUDD"))
-        assertFalse(LockRules.valid(LockKind.BUTTONS, "UDL"))
-        assertFalse(LockRules.valid(LockKind.BUTTONS, "UDLRUDLRU"))
+        assertTrue(LockRules.valid(LockKind.BUTTONS, "U"))
+        assertFalse(LockRules.valid(LockKind.BUTTONS, ""))
+        assertTrue(LockRules.valid(LockKind.BUTTONS, "UDLR".repeat(10)))
         assertTrue(LockRules.valid(LockKind.BUTTONS, "U1r+"))
         assertFalse(LockRules.valid(LockKind.BUTTONS, "UUD "))
     }

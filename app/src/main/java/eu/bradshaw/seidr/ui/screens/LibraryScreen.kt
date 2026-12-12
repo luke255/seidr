@@ -349,7 +349,7 @@ fun LibraryScreen() {
                                 badge = if (lovedOffline) Badge.DOWNLOADED else null,
                                 art = { m -> LovedArt(m) }, onClick = { actions.open(Route.Loved) },
                             )
-                            val owner = p.owner?.takeIf { it != server?.username }?.let { stringResource(R.string.library_by_owner, it) }
+                            val owner = p.owner?.takeUnless { p.ownedBy(server?.username) }?.let { stringResource(R.string.library_by_owner, it) }
                             LibItem(
                                 p.id, p.name, listOfNotNull(owner, songsText(p.songCount)).joinToString(" · "),
                                 gridSubtitle = owner ?: songsText(p.songCount),

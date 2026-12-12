@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Zárolás megszüntetése</string>
     <string name="accounts_lock_title">%1$s zárolása</string>
     <string name="accounts_lock_choose_pin">Válassz négyjegyű PIN-kódot</string>
-    <string name="accounts_lock_choose_arrows">Nyomj meg %1$d–%2$d nyilat, majd a Tovább gombot</string>
-    <string name="accounts_lock_choose_buttons">Nyomj meg %1$d–%2$d gombot a távirányítón, majd az OK gombot. A nyilak, a számok, a színes, a csatorna- és a lejátszógombok is számítanak.</string>
+    <string name="accounts_lock_choose_arrows">Nyomj meg annyi nyilat, amennyit szeretnél, majd a Tovább gombot</string>
+    <string name="accounts_lock_choose_buttons">Nyomj meg annyi gombot a távirányítón, amennyit szeretnél, majd a Vissza gombbal állítsd be. A nyilak, a számok, a színes, a csatorna- és a lejátszógombok is számítanak.</string>
     <string name="accounts_lock_again">Még egyszer, ellenőrzésképpen</string>
     <string name="accounts_lock_mismatch">Nem egyeznek. Kezdd újra.</string>
     <string name="accounts_next">Tovább</string>

@@ -161,7 +161,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val server by graph.browseLogin.collectAsStateWithLifecycle()
     val canStarPlaylists by graph.browse.canStarPlaylists.collectAsStateWithLifecycle()
     val me = server?.username
-    val mine = playlist.owner == null || playlist.owner == me
+    val mine = playlist.ownedBy(me)
     // A Wrapped! is its maker's: nothing about it changes here, but a copy can be kept.
     val wrappeds by graph.browse.wrapped.collectAsStateWithLifecycle()
     val wrapped = wrappeds.find { it.id == playlist.id }

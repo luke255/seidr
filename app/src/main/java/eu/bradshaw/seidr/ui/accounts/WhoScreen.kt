@@ -87,6 +87,8 @@ fun WhoScreen(graph: Graph, asking: Accounts.Asking) {
     val active by graph.settings.active.collectAsStateWithLifecycle()
     val locks by graph.accounts.locks.all.collectAsStateWithLifecycle()
     val shown = remember(profiles) { ProfileRules.shown(profiles) }
+    // Names and pictures may have changed on the server. On the app's scope, so a quick choice doesn't stop it.
+    LaunchedEffect(Unit) { graph.scope.launch { graph.accounts.refreshAll() } }
     var unlocking by remember(asking) { mutableStateOf(asking.unlock) }
     val cs = MaterialTheme.colorScheme
 
@@ -114,7 +116,7 @@ fun WhoScreen(graph: Graph, asking: Accounts.Asking) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 shown.forEach { who ->
-                    Face(who.username, size, first = who.id == start, locked = who.id in locks, onClick = {
+                    Face(who.name, size, first = who.id == start, locked = who.id in locks, onClick = {
                         if (who.id in locks && !(asking.canCancel && who.id == active?.id)) unlocking = who.id else graph.accounts.pick(who)
                     }) { m -> Avatar(graph, who, m) }
                 }
@@ -181,7 +183,7 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
     val who: @Composable () -> Unit = {
         Column(Modifier.widthIn(max = 360.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Avatar(graph, p, Modifier.size(96.dp))
-            Text(p.username, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             CodeDots(code.length, lock.length, wrong)
             Text(
                 when {
@@ -228,7 +230,7 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
         title = { Text(stringResource(R.string.accounts_forgot)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.accounts_forgot_message, p.username))
+                Text(stringResource(R.string.accounts_forgot_message, p.name))
                 OutlinedTextField(pass, { pass = it; wrong = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), isError = wrong,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().selectToEdit())

@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Retirer le verrouillage</string>
     <string name="accounts_lock_title">Verrouiller %1$s</string>
     <string name="accounts_lock_choose_pin">Choisissez un code PIN à quatre chiffres</string>
-    <string name="accounts_lock_choose_arrows">Appuyez sur %1$d à %2$d flèches, puis sur Suivant</string>
-    <string name="accounts_lock_choose_buttons">Appuyez sur %1$d à %2$d touches de la télécommande, puis sur OK. Flèches, chiffres, couleurs, chaînes et touches de lecture comptent toutes.</string>
+    <string name="accounts_lock_choose_arrows">Appuyez sur autant de flèches que vous voulez, puis sur Suivant</string>
+    <string name="accounts_lock_choose_buttons">Appuyez sur autant de touches de la télécommande que vous voulez, puis sur Retour pour valider. Flèches, chiffres, couleurs, chaînes et touches de lecture comptent toutes.</string>
     <string name="accounts_lock_again">Encore une fois, pour vérifier</string>
     <string name="accounts_lock_mismatch">Les codes ne correspondent pas. Recommencez.</string>
     <string name="accounts_next">Suivant</string>

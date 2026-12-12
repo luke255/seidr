@@ -20,7 +20,12 @@ data class Profile(
     /** The shared guest account: a kid's rules, and read-only. At most one per grown-up. */
     val guest: Boolean = false,
     val lastUsed: Long = 0,
+    /** The username as the server spells it (`Accounts.refresh`); [username] stays as it was typed, which signs in just the same. */
+    val spelling: String? = null,
 ) {
+    /** What to call them on screen. */
+    val name: String get() = spelling ?: username
+
     /** Who this is to everything kept per account: the same person on the same server, whatever address it's reached at. */
     val id: String get() = idOf(pool, username)
 

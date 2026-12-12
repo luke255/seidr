@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Elimină blocarea</string>
     <string name="accounts_lock_title">Blochează %1$s</string>
     <string name="accounts_lock_choose_pin">Alege un PIN din patru cifre</string>
-    <string name="accounts_lock_choose_arrows">Apasă între %1$d și %2$d săgeți, apoi Înainte</string>
-    <string name="accounts_lock_choose_buttons">Apasă între %1$d și %2$d butoane pe telecomandă, apoi OK. Se pun săgețile, cifrele, culorile, canalele și butoanele de redare.</string>
+    <string name="accounts_lock_choose_arrows">Apasă oricâte săgeți vrei, apoi Înainte</string>
+    <string name="accounts_lock_choose_buttons">Apasă oricâte butoane vrei pe telecomandă, apoi Înapoi ca să le setezi. Se pun săgețile, cifrele, culorile, canalele și butoanele de redare.</string>
     <string name="accounts_lock_again">Încă o dată, pentru verificare</string>
     <string name="accounts_lock_mismatch">Nu se potrivesc. Ia-o de la capăt.</string>
     <string name="accounts_next">Înainte</string>

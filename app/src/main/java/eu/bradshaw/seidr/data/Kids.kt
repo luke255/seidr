@@ -168,11 +168,10 @@ class Kids(
         val saved = read(key)
         val lists = fetchLists(apiFor(c), owner, saved)
         val native = if (loginNow() == c) native else NavidromeApi(http) { c }
-        // Pictures are one small call, so they're checked every time. Only the grown-up's
-        // playlists and the kid's own count. Unreachable keeps what we had; a server without them has none.
+        // Pictures are one small call, so they're checked every time. Anyone's count: people are
+        // trusted with what they choose for a playlist. Unreachable keeps what we had; a server without them has none.
         val pictures = try {
-            val trusted = setOf(owner.trim().lowercase(), c.username.trim().lowercase())
-            native.playlistPictures().orEmpty().filterValues { it.trim().lowercase() in trusted }.keys.sorted()
+            native.playlistPictures().orEmpty().sorted()
         } catch (e: NotNavidromeException) {
             emptyList()
         } catch (e: IOException) {

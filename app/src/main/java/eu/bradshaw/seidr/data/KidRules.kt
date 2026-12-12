@@ -20,7 +20,7 @@ data class KidSong(val id: String, val albumId: String? = null, val artistIds: L
  * a song on no list doesn't show at all. Albums and artists show while
  * they have a song that shows; artist pictures never do. Playlists show
  * with their songs filtered and no cover (a mosaic of any song in them),
- * unless the grown-up or the kid gave it a picture.
+ * unless someone gave it a picture.
  * The three lists themselves are hidden from everyone (`Library`).
  */
 @Serializable
@@ -32,7 +32,7 @@ data class KidLists(
     val playlistIds: List<String> = emptyList(),
     /** Each of those playlists' `changed|songCount` when fetched: unchanged, they aren't fetched again. */
     val versions: Map<String, String> = emptyMap(),
-    /** Playlists with a picture of their own that the grown-up or the kid chose, so it shows. */
+    /** Playlists with a picture of their own, whoever chose it, so it shows. */
     val pictures: List<String> = emptyList(),
 )
 

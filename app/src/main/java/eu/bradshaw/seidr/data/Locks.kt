@@ -26,8 +26,6 @@ data class Lock(val kind: LockKind, val salt: String, val hash: String, val leng
 /** The lock's rules, without Android: `LocksTest`. */
 object LockRules {
     const val PIN_LENGTH = 4
-    const val BUTTONS_MIN = 4
-    const val BUTTONS_MAX = 8
     /** Wrong tries before a wait, which doubles each time it's earned again. */
     const val TRIES = 5
     const val WAIT_MS = 30_000L
@@ -37,13 +35,14 @@ object LockRules {
     /**
      * A remote's buttons, as a code writes them: the arrows, numbers, colours
      * (`rgyb`), channel up and down, and playback (play/pause, stop, rewind,
-     * fast forward, previous, next). OK and Back aren't among them: they end a code.
+     * fast forward, previous, next). As many as they like. OK and Back aren't among
+     * them: Back ends choosing a code, and OK is for a forgotten one.
      */
     const val BUTTONS = "UDLR0123456789rgyb+-pswfvn"
 
     fun valid(kind: LockKind, code: String) = when (kind) {
         LockKind.PIN -> code.length == PIN_LENGTH && code.all { it in '0'..'9' }
-        LockKind.BUTTONS -> code.length in BUTTONS_MIN..BUTTONS_MAX && code.all { it in BUTTONS }
+        LockKind.BUTTONS -> code.isNotEmpty() && code.all { it in BUTTONS }
     }
 
     fun hash(code: String, salt: ByteArray): ByteArray =

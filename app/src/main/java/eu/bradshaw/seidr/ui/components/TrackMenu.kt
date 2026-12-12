@@ -147,7 +147,7 @@ fun AddToPlaylistDialog() {
                     PickerRow(stringResource(R.string.menu_new_playlist), Icons.Filled.Add) { creating = true }
                 }
                 // A Wrapped! is as its maker left it.
-                val editable = playlists.orEmpty().filter { p -> wrapped.none { it.id == p.id } }.filter { !it.readonly && (me == null || it.owner == null || it.owner == me) }
+                val editable = playlists.orEmpty().filter { p -> wrapped.none { it.id == p.id } }.filter { !it.readonly && (me == null || it.ownedBy(me)) }
                 items(editable, key = { it.id }) { p ->
                     Row(
                         Modifier.fillMaxWidth().clickable {

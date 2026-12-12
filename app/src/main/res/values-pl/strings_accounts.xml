@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Usuń blokadę</string>
     <string name="accounts_lock_title">Zablokuj konto %1$s</string>
     <string name="accounts_lock_choose_pin">Wybierz czterocyfrowy PIN</string>
-    <string name="accounts_lock_choose_arrows">Naciśnij od %1$d do %2$d strzałek, a potem Dalej</string>
-    <string name="accounts_lock_choose_buttons">Naciśnij na pilocie od %1$d do %2$d przycisków, a potem OK. Liczą się strzałki, cyfry, kolory, kanały i przyciski odtwarzania.</string>
+    <string name="accounts_lock_choose_arrows">Naciśnij dowolną liczbę strzałek, a potem Dalej</string>
+    <string name="accounts_lock_choose_buttons">Naciśnij na pilocie dowolną liczbę przycisków, a potem Wstecz, aby je ustawić. Liczą się strzałki, cyfry, kolory, kanały i przyciski odtwarzania.</string>
     <string name="accounts_lock_again">Jeszcze raz, dla pewności</string>
     <string name="accounts_lock_mismatch">Kody się różnią. Zacznij od nowa.</string>
     <string name="accounts_next">Dalej</string>

@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Rimuovi blocco</string>
     <string name="accounts_lock_title">Blocca %1$s</string>
     <string name="accounts_lock_choose_pin">Scegli un PIN di quattro cifre</string>
-    <string name="accounts_lock_choose_arrows">Premi da %1$d a %2$d frecce, poi Avanti</string>
-    <string name="accounts_lock_choose_buttons">Premi da %1$d a %2$d tasti del telecomando, poi OK. Valgono frecce, numeri, colori, canali e tasti di riproduzione.</string>
+    <string name="accounts_lock_choose_arrows">Premi tutte le frecce che vuoi, poi Avanti</string>
+    <string name="accounts_lock_choose_buttons">Premi tutti i tasti del telecomando che vuoi, poi Indietro per impostarli. Valgono frecce, numeri, colori, canali e tasti di riproduzione.</string>
     <string name="accounts_lock_again">Ancora una volta, per conferma</string>
     <string name="accounts_lock_mismatch">Non corrispondono. Ricomincia.</string>
     <string name="accounts_next">Avanti</string>

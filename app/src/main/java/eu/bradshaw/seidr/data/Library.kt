@@ -121,7 +121,7 @@ class Library(
      */
     fun isOthers(p: Playlist): Boolean {
         val me = user.value ?: return false
-        return p.owner != null && !p.owner.trim().equals(me, ignoreCase = true)
+        return !p.ownedBy(me)
     }
 
     private fun publishPlaylists() {

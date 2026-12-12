@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Vergrendeling verwijderen</string>
     <string name="accounts_lock_title">%1$s vergrendelen</string>
     <string name="accounts_lock_choose_pin">Kies een pincode van vier cijfers</string>
-    <string name="accounts_lock_choose_arrows">Druk op %1$d tot %2$d pijltjes en dan op Volgende</string>
-    <string name="accounts_lock_choose_buttons">Druk op %1$d tot %2$d knoppen van de afstandsbediening en dan op OK. Pijltjes, cijfers, kleuren, zender- en afspeelknoppen tellen allemaal.</string>
+    <string name="accounts_lock_choose_arrows">Druk op zoveel pijltjes als je wilt en dan op Volgende</string>
+    <string name="accounts_lock_choose_buttons">Druk op zoveel knoppen van de afstandsbediening als je wilt en dan op Terug om ze in te stellen. Pijltjes, cijfers, kleuren, zender- en afspeelknoppen tellen allemaal.</string>
     <string name="accounts_lock_again">Nog een keer, ter controle</string>
     <string name="accounts_lock_mismatch">Die kwamen niet overeen. Begin opnieuw.</string>
     <string name="accounts_next">Volgende</string>

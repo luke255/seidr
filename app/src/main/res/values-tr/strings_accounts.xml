@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Kilidi kaldır</string>
     <string name="accounts_lock_title">%1$s hesabını kilitle</string>
     <string name="accounts_lock_choose_pin">Dört haneli bir PIN seç</string>
-    <string name="accounts_lock_choose_arrows">%1$d ile %2$d arası ok tuşuna, sonra İleri’ye bas</string>
-    <string name="accounts_lock_choose_buttons">Kumandada %1$d ile %2$d arası tuşa, sonra OK’a bas. Oklar, sayılar, renkler, kanal ve oynatma tuşlarının hepsi geçerlidir.</string>
+    <string name="accounts_lock_choose_arrows">İstediğin kadar ok tuşuna, sonra İleri’ye bas</string>
+    <string name="accounts_lock_choose_buttons">Kumandada istediğin kadar tuşa, sonra ayarlamak için Geri’ye bas. Oklar, sayılar, renkler, kanal ve oynatma tuşlarının hepsi geçerlidir.</string>
     <string name="accounts_lock_again">Kontrol için bir kez daha</string>
     <string name="accounts_lock_mismatch">Eşleşmedi. Baştan başla.</string>
     <string name="accounts_next">İleri</string>

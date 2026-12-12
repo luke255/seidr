@@ -372,7 +372,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         AddToPlaylistDialog()
         eu.bradshaw.seidr.ui.components.ShareCardDialog()
         eu.bradshaw.seidr.ui.accounts.ArtAsProfilePicture()
-        eu.bradshaw.seidr.ui.screens.CheckCode(graph.connect, graph.settings.server.collectAsStateWithLifecycle().value?.username)
+        eu.bradshaw.seidr.ui.screens.CheckCode(graph.connect, graph.settings.active.collectAsStateWithLifecycle().value?.name)
     }
 }
 

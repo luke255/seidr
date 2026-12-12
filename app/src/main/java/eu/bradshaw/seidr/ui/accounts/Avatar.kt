@@ -50,7 +50,7 @@ fun Avatar(graph: Graph, p: Profile?, modifier: Modifier = Modifier) {
             val scheme = remember(p?.id, context) { colorSchemeFor(p?.let { avatarChoice(graph, it) } ?: ThemeChoice.RED, context) }
             Box(Modifier.matchParentSize().background(scheme.primary), contentAlignment = Alignment.Center) {
                 val size = with(LocalDensity.current) { (side * 0.44f).toSp() }
-                Text(p?.username?.trim()?.firstOrNull()?.uppercase() ?: "?", color = scheme.onPrimary, fontSize = size, lineHeight = size, fontWeight = FontWeight.Bold)
+                Text(p?.name?.trim()?.firstOrNull()?.uppercase() ?: "?", color = scheme.onPrimary, fontSize = size, lineHeight = size, fontWeight = FontWeight.Bold)
             }
         }
     }

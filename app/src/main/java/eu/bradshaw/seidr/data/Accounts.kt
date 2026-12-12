@@ -149,9 +149,28 @@ class Accounts(private val graph: Graph) {
             if (p.pool == Pools.MAIN && p.kidOf == null) runCatching { graph.logins.lock.withLock { graph.db.offline().adopt(p.id) } }
             graph.sync.request()
             runCatching { graph.library.refreshStarred() }
-            runCatching { graph.avatars.refresh(p) }
+            refresh(p)
         }
     }
+
+    /** Brings [p]'s name and picture up to date with the server, quietly. */
+    suspend fun refresh(p: Profile) {
+        try {
+            val name = graph.client.strictFor(p.config).getUser(p.username).ok().user?.username?.trim()
+            if (name != null && name != p.name && name.equals(p.username.trim(), ignoreCase = true)) withContext(Dispatchers.Main) {
+                // As it is now: it may have changed, or signed out, meanwhile.
+                settings.profile(p.id)?.let { settings.saveProfile(it.copy(spelling = name)) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "couldn't check a name: $e")
+        }
+        graph.avatars.refreshQuietly(p)
+    }
+
+    /** [refresh] for everyone signed in here. */
+    suspend fun refreshAll() { for (p in settings.profiles.value) refresh(p) }
 
     // --- Signing in and out -------------------------------------------------------
 
@@ -162,7 +181,7 @@ class Accounts(private val graph: Graph) {
             val was = settings.profile(Profile.idOf(pool, config.username))
             // Logging in again with the password doesn't turn a kid's account here into a grown-up's.
             val p = Profile(pool, config.url, config.username, config.password,
-                kidOf = config.kidOf ?: was?.kidOf, guest = if (config.kidOf != null) config.guest else was?.guest == true)
+                kidOf = config.kidOf ?: was?.kidOf, guest = if (config.kidOf != null) config.guest else was?.guest == true, spelling = was?.spelling)
             settings.saveProfile(p)
             graph.client.adopt(p.config)
             switchTo(p)

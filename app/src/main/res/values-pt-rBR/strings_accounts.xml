@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Remover bloqueio</string>
     <string name="accounts_lock_title">Bloquear %1$s</string>
     <string name="accounts_lock_choose_pin">Escolha um PIN de quatro dígitos</string>
-    <string name="accounts_lock_choose_arrows">Pressione de %1$d a %2$d setas e depois Avançar</string>
-    <string name="accounts_lock_choose_buttons">Pressione de %1$d a %2$d botões do controle remoto e depois OK. Valem setas, números, cores, canais e botões de reprodução.</string>
+    <string name="accounts_lock_choose_arrows">Pressione quantas setas quiser e depois Avançar</string>
+    <string name="accounts_lock_choose_buttons">Pressione quantos botões do controle remoto quiser e depois Voltar para definir. Valem setas, números, cores, canais e botões de reprodução.</string>
     <string name="accounts_lock_again">Mais uma vez, para conferir</string>
     <string name="accounts_lock_mismatch">Não coincidem. Comece de novo.</string>
     <string name="accounts_next">Avançar</string>

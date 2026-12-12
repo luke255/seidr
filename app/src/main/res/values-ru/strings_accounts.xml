@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Снять блокировку</string>
     <string name="accounts_lock_title">Заблокировать %1$s</string>
     <string name="accounts_lock_choose_pin">Выберите PIN-код из четырёх цифр</string>
-    <string name="accounts_lock_choose_arrows">Нажмите от %1$d до %2$d стрелок, затем «Далее»</string>
-    <string name="accounts_lock_choose_buttons">Нажмите на пульте от %1$d до %2$d кнопок, затем OK. Подходят стрелки, цифры, цветные кнопки, каналы и кнопки воспроизведения.</string>
+    <string name="accounts_lock_choose_arrows">Нажмите сколько угодно стрелок, затем «Далее»</string>
+    <string name="accounts_lock_choose_buttons">Нажмите на пульте сколько угодно кнопок, затем «Назад», чтобы сохранить. Подходят стрелки, цифры, цветные кнопки, каналы и кнопки воспроизведения.</string>
     <string name="accounts_lock_again">Ещё раз, для проверки</string>
     <string name="accounts_lock_mismatch">Не совпало. Начните заново.</string>
     <string name="accounts_next">Далее</string>

@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Κατάργηση κλειδώματος</string>
     <string name="accounts_lock_title">Κλείδωμα του %1$s</string>
     <string name="accounts_lock_choose_pin">Διάλεξε ένα τετραψήφιο PIN</string>
-    <string name="accounts_lock_choose_arrows">Πάτησε %1$d έως %2$d βέλη και μετά Επόμενο</string>
-    <string name="accounts_lock_choose_buttons">Πάτησε %1$d έως %2$d κουμπιά στο τηλεχειριστήριο και μετά OK. Μετράνε τα βέλη, οι αριθμοί, τα χρώματα, τα κανάλια και τα κουμπιά αναπαραγωγής.</string>
+    <string name="accounts_lock_choose_arrows">Πάτησε όσα βέλη θέλεις και μετά Επόμενο</string>
+    <string name="accounts_lock_choose_buttons">Πάτησε όσα κουμπιά θέλεις στο τηλεχειριστήριο και μετά Πίσω για να οριστούν. Μετράνε τα βέλη, οι αριθμοί, τα χρώματα, τα κανάλια και τα κουμπιά αναπαραγωγής.</string>
     <string name="accounts_lock_again">Άλλη μία φορά, για έλεγχο</string>
     <string name="accounts_lock_mismatch">Δεν ταιριάζουν. Ξεκίνα από την αρχή.</string>
     <string name="accounts_next">Επόμενο</string>

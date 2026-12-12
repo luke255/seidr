@@ -159,7 +159,13 @@ data class Playlist(
     val coverArt: String? = null,
     val readonly: Boolean = false,
     val entry: List<Song> = emptyList(),
-)
+) {
+    /**
+     * [user]'s own (or the server doesn't say whose). In any case: the server
+     * takes a username however it's typed, and says it as its admin spelled it.
+     */
+    fun ownedBy(user: String?): Boolean = owner == null || owner.trim().equals(user?.trim(), ignoreCase = true)
+}
 
 @Serializable
 data class AlbumList(val album: List<Album> = emptyList())

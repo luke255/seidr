@@ -64,7 +64,7 @@ fun SwitchAccountButton(modifier: Modifier = Modifier, label: Boolean = false) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Avatar(graph, active, Modifier.size(26.dp))
-        Text(active?.username.orEmpty(), color = cs.onSurfaceVariant, fontSize = 11.sp, maxLines = 1,
+        Text(active?.name.orEmpty(), color = cs.onSurfaceVariant, fontSize = 11.sp, maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp, start = 4.dp, end = 4.dp))
     } else IconButton(onClick = { graph.accounts.ask() }, modifier.semantics { contentDescription = description }) {
         Avatar(graph, active, Modifier.size(28.dp))
@@ -158,10 +158,10 @@ fun SignOutDialog(p: Profile, onDone: () -> Unit) {
     val with = remember(p) { ProfileRules.under(graph.settings.profiles.value, p) }
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text(stringResource(R.string.accounts_sign_out_title, p.username)) },
+        title = { Text(stringResource(R.string.accounts_sign_out_title, p.name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (with.isNotEmpty()) Text(stringResource(R.string.accounts_sign_out_with, with.joinToString { it.username }))
+                if (with.isNotEmpty()) Text(stringResource(R.string.accounts_sign_out_with, with.joinToString { it.name }))
                 Text(stringResource(if (LocalIsTv.current) R.string.accounts_sign_out_message_tv else R.string.accounts_sign_out_message))
             }
         },

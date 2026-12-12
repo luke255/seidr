@@ -18,8 +18,8 @@
     <string name="accounts_remove_lock">Sperre entfernen</string>
     <string name="accounts_lock_title">%1$s sperren</string>
     <string name="accounts_lock_choose_pin">Wähle eine vierstellige PIN</string>
-    <string name="accounts_lock_choose_arrows">Drücke %1$d bis %2$d Pfeile und dann Weiter</string>
-    <string name="accounts_lock_choose_buttons">Drücke %1$d bis %2$d Tasten auf der Fernbedienung und dann OK. Pfeile, Zahlen, Farben, Kanal- und Wiedergabetasten zählen alle.</string>
+    <string name="accounts_lock_choose_arrows">Drücke beliebig viele Pfeile und dann Weiter</string>
+    <string name="accounts_lock_choose_buttons">Drücke beliebig viele Tasten auf der Fernbedienung und dann Zurück, um sie festzulegen. Pfeile, Zahlen, Farben, Kanal- und Wiedergabetasten zählen alle.</string>
     <string name="accounts_lock_again">Noch einmal zur Kontrolle</string>
     <string name="accounts_lock_mismatch">Das stimmt nicht überein. Fang noch einmal an.</string>
     <string name="accounts_next">Weiter</string>

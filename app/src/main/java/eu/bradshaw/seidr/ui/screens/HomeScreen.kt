@@ -355,5 +355,5 @@ private fun androidx.compose.foundation.lazy.LazyListScope.seeAll(onClick: () ->
 /** "N songs", plus "by owner" only when someone else owns it (it's noise for your own). */
 @Composable
 private fun playlistLine(p: Playlist, me: String?): String =
-    listOfNotNull(p.owner?.takeIf { it != me }?.let { stringResource(R.string.home_by_owner, it) }, songsText(p.songCount))
+    listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { stringResource(R.string.home_by_owner, it) }, songsText(p.songCount))
         .joinToString(" · ")
