@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">キューへの参加リクエスト</string>
+    <string name="share_ask">参加をリクエスト</string>
+    <string name="share_asking">%1$sさんの返事を待っています…</string>
+    <string name="share_with">%1$sさんと一緒に再生中</string>
+    <string name="share_join_title">誰かのキューに参加</string>
+    <string name="share_yours">あなたのキューの参加者</string>
+    <string name="share_places">%1$sさんの再生先</string>
+    <string name="share_leave">退出</string>
+    <string name="share_stop">共有を停止</string>
+    <string name="share_request">%1$sさんがキューへの参加を希望しています</string>
+    <string name="share_request_all">あなたと同じように、ここでの再生を操作できるようになります。</string>
+    <string name="share_request_kid">曲の追加だけができます（一度に数曲まで）。</string>
+    <string name="share_let_in">参加を許可</string>
+    <string name="share_not_now">今はしない</string>
+    <string name="share_joined">%1$sさんがキューに参加しました</string>
+    <string name="share_left">%1$sさんがキューから退出しました</string>
+    <string name="share_declined">%1$sさんは今は共有できません</string>
+    <string name="share_no_answer">%1$sさんからの返事がありません</string>
+    <string name="share_ended">%1$sさんがキューの共有を終了しました</string>
+    <string name="share_removed">%1$sさんがあなたをキューから外しました</string>
+    <string name="share_you_joined">%1$sさんのキューに参加しました</string>
+    <string name="share_kid_only">このキューでは曲の追加だけができます</string>
+    <string name="share_kid_too_many">今はここまで。自分の曲が1曲再生されるまで待ってね</string>
+    <string name="share_kid_already">その曲はもうキューに入っています</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Anfragen zu deiner Warteschlange</string>
+    <string name="share_ask">Beitritt anfragen</string>
+    <string name="share_asking">%1$s wird gefragt…</string>
+    <string name="share_with">Gemeinsam mit %1$s</string>
+    <string name="share_join_title">Bei jemandem mithören</string>
+    <string name="share_yours">In deiner Warteschlange</string>
+    <string name="share_places">Hier hört %1$s</string>
+    <string name="share_leave">Verlassen</string>
+    <string name="share_stop">Teilen beenden</string>
+    <string name="share_request">%1$s möchte deiner Warteschlange beitreten</string>
+    <string name="share_request_all">Die Wiedergabe hier lässt sich dann auch von dort steuern.</string>
+    <string name="share_request_kid">Von dort lassen sich nur Songs hinzufügen, immer ein paar auf einmal.</string>
+    <string name="share_let_in">Zulassen</string>
+    <string name="share_not_now">Nicht jetzt</string>
+    <string name="share_joined">%1$s ist deiner Warteschlange beigetreten</string>
+    <string name="share_left">%1$s hat deine Warteschlange verlassen</string>
+    <string name="share_declined">%1$s kann gerade nicht teilen</string>
+    <string name="share_no_answer">%1$s hat nicht geantwortet</string>
+    <string name="share_ended">%1$s teilt die Warteschlange nicht mehr</string>
+    <string name="share_removed">%1$s hat dich aus der Warteschlange entfernt</string>
+    <string name="share_you_joined">Du bist jetzt in der Warteschlange von %1$s</string>
+    <string name="share_kid_only">Zu dieser Warteschlange kannst du nur Songs hinzufügen</string>
+    <string name="share_kid_too_many">Das reicht erst mal: Warte, bis einer deiner Songs gespielt wurde</string>
+    <string name="share_kid_already">Dieser Song ist schon in der Warteschlange</string>
+</resources>

@@ -12,7 +12,10 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.api.Song
+import eu.bradshaw.seidr.share.ShareOp
+import eu.bradshaw.seidr.share.ShareRules
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -141,6 +144,14 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
      */
     fun playContext(songs: List<Song>, start: Int, name: String, shuffle: Boolean? = null, playlistId: String? = null, playlistArt: String? = null) {
         if (songs.isEmpty()) return
+        if (graph.share.limited) {
+            // A kid in someone's queue: a song they tap goes in it. A whole playlist can't.
+            val song = songs.getOrNull(start)
+            if (song == null) refuse() else if (addToQueue(listOf(song))) {
+                graph.connect.tell(context.resources.getQuantityString(R.plurals.menu_added_to_queue, 1, 1))
+            }
+            return
+        }
         val online = graph.status.online.value
         var all = songs.mapIndexed { i, s -> s.toEntry(user = false, ctxIndex = i, ctxName = name, ctxPlaylist = playlistId, ctxArt = playlistArt) }
         var startEntry = all.getOrNull(start)
@@ -185,12 +196,29 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
 
     // --- Queue -------------------------------------------------------------------
 
-    /** Adds to the end of "Next in queue". */
-    fun addToQueue(songs: List<Song>) {
+    /** In someone else's queue, as a kid: says why nothing happened. */
+    private fun refuse() = graph.connect.run { tell(str(R.string.share_kid_only)) }
+
+    /** For the player, unless this is a kid in someone else's queue. */
+    private fun control(block: (MediaController) -> Unit) = if (graph.share.limited) refuse() else withController(block)
+
+    /** Adds to the end of "Next in queue". False (and it's said why) if none could be. */
+    fun addToQueue(songs: List<Song>): Boolean {
         val kid = graph.kids.current
         val allowed = if (kid == null) songs else songs.filter { !it.locked && kid.playable(it.id) }
-        if (allowed.isEmpty()) return
-        val entries = allowed.map { it.toEntry(user = true) }
+        if (allowed.isEmpty()) return true
+        val me = graph.settings.server.value?.username
+        // The host goes by what's there when it arrives; this is so the kid hears about it.
+        if (graph.share.limited) for (s in allowed) {
+            val ui = _ui.value
+            when (ShareRules.kidMayAdd(ui.queue, ui.index, me.orEmpty(), s.id)) {
+                ShareRules.KidAnswer.OK -> {}
+                ShareRules.KidAnswer.ALREADY_THERE -> { graph.connect.run { tell(str(R.string.share_kid_already)) }; return false }
+                ShareRules.KidAnswer.TOO_MANY -> { graph.connect.run { tell(str(R.string.share_kid_too_many)) }; return false }
+            }
+        }
+        val by = me?.takeIf { graph.share.joined.value != null }
+        val entries = allowed.map { it.toEntry(user = true).copy(by = by) }
         withController { c ->
             if (c.mediaItemCount == 0) {
                 c.setMediaItems(entries.map { it.toMediaItem(graph) })
@@ -200,9 +228,10 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             val insertAt = _ui.value.userRange.let { if (it.isEmpty()) c.currentMediaItemIndex + 1 else it.last + 1 }
             c.addMediaItems(insertAt, entries.map { it.toMediaItem(graph) })
         }
+        return true
     }
 
-    fun moveQueueItem(from: Int, to: Int) = withController { c ->
+    fun moveQueueItem(from: Int, to: Int) = control { c ->
         if (from != to && from in 0 until c.mediaItemCount && to in 0 until c.mediaItemCount) c.moveMediaItem(from, to)
     }
 
@@ -210,18 +239,18 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         if (index in 0 until c.mediaItemCount && index != c.currentMediaItemIndex) c.removeMediaItem(index)
     }
 
-    fun clearUserQueue() = withController { c ->
+    fun clearUserQueue() = control { c ->
         val r = _ui.value.userRange
         if (!r.isEmpty()) c.removeMediaItems(r.first, r.last + 1)
     }
 
-    fun skipTo(index: Int) = withController { c ->
+    fun skipTo(index: Int) = control { c ->
         if (index in 0 until c.mediaItemCount) { c.seekTo(index, 0); c.play() }
     }
 
     // --- Transport ----------------------------------------------------------------
 
-    fun playPause() = withController { c ->
+    fun playPause() = control { c ->
         if (!Util.shouldShowPlayButton(c)) c.pause() else {
             if (c.playbackState == Player.STATE_IDLE) c.prepare()
             if (c.playbackState == Player.STATE_ENDED) c.seekTo(c.currentMediaItemIndex, 0)
@@ -237,14 +266,14 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         })
     }
 
-    fun next() = withController { it.seekToNext() }
+    fun next() = control { it.seekToNext() }
     /** Restarts the track if more than 3 s in, otherwise goes back one. */
-    fun previous() = withController { it.seekToPrevious() }
+    fun previous() = control { it.seekToPrevious() }
     // With the index: a restored queue isn't prepared, so its item isn't "seekable"
     // yet and a plain seekTo(ms) is silently dropped. Seeking to an item still works.
-    fun seekTo(ms: Long) = withController { it.seekTo(it.currentMediaItemIndex, ms) }
+    fun seekTo(ms: Long) = control { it.seekTo(it.currentMediaItemIndex, ms) }
 
-    fun cycleRepeat() = withController { c ->
+    fun cycleRepeat() = control { c ->
         c.repeatMode = when (c.repeatMode) {
             Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
             Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
@@ -281,11 +310,17 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
     /** Shuffle on, with a newly dealt order, whether or not it was on already. */
     fun reshuffle() = setShuffle(true, fresh = true)
 
-    private fun setShuffle(on: Boolean, fresh: Boolean) = withController { c ->
+    private fun setShuffle(on: Boolean, fresh: Boolean) = control { c ->
+        if (graph.share.joined.value != null) {
+            // The host does it: this device sees only part of their queue.
+            setShuffleFlag(on)
+            graph.share.session?.op(ShareOp.Shuffle(on))
+            return@control
+        }
         val before = _ui.value
         setShuffleFlag(on)
         val ui = _ui.value
-        val cur = ui.current ?: return@withController
+        val cur = ui.current ?: return@control
         val user = ui.userRange.map { ui.queue[it] }
         val idx = c.currentMediaItemIndex
         // A user-queued track is playing: the context carries on from the next context track.

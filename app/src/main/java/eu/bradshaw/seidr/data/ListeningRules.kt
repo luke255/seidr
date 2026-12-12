@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.data
 import eu.bradshaw.seidr.data.api.NowPlayingEntry
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.Song
+import eu.bradshaw.seidr.share.ShareRules
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -27,8 +28,8 @@ data class DeviceStatus(
     @SerialName("at") val at: Long = 0,
     /** When it stops counting: the song's end while playing (a device that vanishes drops out), or a while after a pause. */
     @SerialName("u") val until: Long = 0,
-    /** Others in this device's queue, by username (shared queues). */
-    @SerialName("w") val with: List<String> = emptyList(),
+    /** The [ShareRules.VERSION] its queue can be joined with; 0: it can't be. */
+    @SerialName("j") val join: Int = 0,
 ) {
     companion object {
         const val PLAY = "play"
@@ -67,6 +68,10 @@ data class Listener(
     val at: Long,
     /** Who else is in their queue, controlling it too (shared queues). */
     val with: List<String> = emptyList(),
+    /** Its Connect id; null for another app. */
+    val deviceId: String? = null,
+    /** Whether its queue can be joined (`share`). */
+    val joinable: Boolean = false,
 ) {
     val isApp: Boolean get() = deviceKind == null
 
@@ -132,16 +137,18 @@ object ListeningRules {
         fun mine(user: String) = user.trim().lowercase() == self
         val statuses = lists.filter { isStatusList(it.name) && it.owner != null && !mine(it.owner) }
             .groupBy { it.owner!!.trim().lowercase() }
+        val rooms = ShareRules.rooms(lists, now)
         val out = mutableListOf<Listener>()
         val latest = mutableMapOf<String, Long>()
         for ((user, own) in statuses) {
             val owner = own.first().owner!!.trim()
             for (pl in own) {
-                for ((_, s) in parse(pl.comment)?.devices.orEmpty()) {
+                for ((id, s) in parse(pl.comment)?.devices.orEmpty()) {
                     latest[user] = maxOf(latest[user] ?: 0L, s.at)
                     val song = s.song ?: continue
                     if (s.state == DeviceStatus.STOP || s.until <= now) continue
-                    out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at, s.with)
+                    out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at,
+                        rooms.find { (who, r) -> ShareRules.same(who, owner) && r.playsOn == id }?.second?.people.orEmpty(), id, s.join == ShareRules.VERSION)
                 }
             }
         }

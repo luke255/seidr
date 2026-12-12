@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Žádosti o připojení k frontě</string>
+    <string name="share_ask">Požádat o připojení</string>
+    <string name="share_asking">Čeká se na odpověď: %1$s…</string>
+    <string name="share_with">Společný poslech: %1$s</string>
+    <string name="share_join_title">Připojit se k někomu</string>
+    <string name="share_yours">Ve tvé frontě</string>
+    <string name="share_places">Kde se přehrává: %1$s</string>
+    <string name="share_leave">Odejít</string>
+    <string name="share_stop">Ukončit sdílení</string>
+    <string name="share_request">%1$s se chce připojit k tvé frontě</string>
+    <string name="share_request_all">Bude moct ovládat přehrávání tady stejně jako ty.</string>
+    <string name="share_request_kid">Bude moct jen přidávat skladby, vždy pár najednou.</string>
+    <string name="share_let_in">Pustit dovnitř</string>
+    <string name="share_not_now">Teď ne</string>
+    <string name="share_joined">%1$s je teď ve tvé frontě</string>
+    <string name="share_left">%1$s už není ve tvé frontě</string>
+    <string name="share_declined">%1$s teď nemůže sdílet</string>
+    <string name="share_no_answer">%1$s neodpovídá</string>
+    <string name="share_ended">%1$s už nesdílí svou frontu</string>
+    <string name="share_removed">%1$s tě odebírá ze své fronty</string>
+    <string name="share_you_joined">Teď sdílíš frontu: %1$s</string>
+    <string name="share_kid_only">Do této fronty můžeš jen přidávat skladby</string>
+    <string name="share_kid_too_many">Zatím to stačí: počkej, až se přehraje jedna z tvých skladeb</string>
+    <string name="share_kid_already">Tahle skladba už ve frontě je</string>
+</resources>

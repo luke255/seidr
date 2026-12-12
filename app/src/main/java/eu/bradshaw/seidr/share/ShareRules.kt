@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.share
 
 import eu.bradshaw.seidr.connect.RemoteOp
+import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.QueueEntry
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -65,6 +66,10 @@ sealed interface ShareOp {
 
     @Serializable @SerialName("vol")
     data class Volume(val volume: Int) : ShareOp
+
+    /** Moves the music to one of the host's [Place]s; null: the host's device itself. */
+    @Serializable @SerialName("on")
+    data class PlayOn(val place: String?) : ShareOp
 }
 
 @Serializable
@@ -79,8 +84,8 @@ data class Ask(
     val toUser: String,
     /** The host device's Connect id. */
     val toDevice: String,
-    /** A kid's login, with a kid's limits. The host also knows its own kids by name. */
-    val kid: Boolean = false,
+    /** A kid's login (and the grown-up it answers to), with a kid's limits. The host also knows its own kids by name. */
+    val kidOf: String? = null,
     /** Not done yet, as far as they know, oldest first. */
     val ops: List<NumberedOp> = emptyList(),
     /** Changes now and then, so the host can tell they're still there. */
@@ -117,14 +122,26 @@ data class SharedState(
     val maxVolume: Int = 0,
 )
 
+/** Somewhere the host can play: a speaker, a TV, another of their devices. [kind]: a Connect `Peer.KIND_…`. */
+@Serializable
+data class Place(val id: String, val name: String, val kind: String, val cast: Boolean = false)
+
 @Serializable
 data class Room(
     val device: String,
     val name: String,
+    val kind: String = "phone",
+    /** Where the host can move the music to, and where it is: null for their own device. */
+    val places: List<Place> = emptyList(),
+    val place: String? = null,
     val members: List<Member> = emptyList(),
     val state: SharedState = SharedState(),
     val beat: Long = 0,
-)
+) {
+    val people: List<String> get() = members.filter { it.ok }.map { it.user }.distinctBy { it.trim().lowercase() }
+    /** The device the host's status list says is playing (another Seiðr reports for itself, a speaker doesn't). */
+    val playsOn: String get() = place?.takeUnless { p -> places.any { it.id == p && it.cast } } ?: device
+}
 
 @Serializable
 data class ShareNote(val v: Int = ShareRules.VERSION, val ask: Ask? = null, val room: Room? = null)
@@ -161,6 +178,19 @@ object ShareRules {
         }.getOrNull()
     }
     private const val MAX_BYTES = 2_000_000
+
+    /** One of these lists, read: whose it is, and what it says. */
+    data class Post(val id: String, val owner: String, val note: ShareNote)
+
+    fun posts(lists: List<Playlist>): List<Post> = lists.filter { isShareList(it.name) && it.owner != null }
+        .mapNotNull { p -> decode(p.comment)?.let { Post(p.id, p.owner!!.trim(), it) } }
+
+    /** Queues being shared now, by host. One that's gone quiet (their phone died) isn't. */
+    fun rooms(lists: List<Playlist>, now: Long): List<Pair<String, Room>> =
+        posts(lists).mapNotNull { p -> p.note.room?.takeIf { now - it.beat < QUIET_MS }?.let { p.owner to it } }
+
+    /** Nothing from the other side for this long: they're gone. Longer than a tunnel. */
+    const val QUIET_MS = 8 * 60_000L
 
     /** The part of [queue] guests see, and where [index] is in it. */
     fun window(queue: List<QueueEntry>, index: Int): Pair<List<QueueEntry>, Int> {

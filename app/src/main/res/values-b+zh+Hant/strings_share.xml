@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">加入你的待播清單的要求</string>
+    <string name="share_ask">要求加入</string>
+    <string name="share_asking">正在等待 %1$s 回應…</string>
+    <string name="share_with">正在和 %1$s 一起聽</string>
+    <string name="share_join_title">加入其他人</string>
+    <string name="share_yours">在你的待播清單中</string>
+    <string name="share_places">%1$s 的播放裝置</string>
+    <string name="share_leave">離開</string>
+    <string name="share_stop">停止分享</string>
+    <string name="share_request">%1$s 想加入你的待播清單</string>
+    <string name="share_request_all">對方將能和你一樣控制這裡的播放。</string>
+    <string name="share_request_kid">對方只能新增歌曲，每次幾首。</string>
+    <string name="share_let_in">允許加入</string>
+    <string name="share_not_now">暫時不要</string>
+    <string name="share_joined">%1$s 加入了你的待播清單</string>
+    <string name="share_left">%1$s 離開了你的待播清單</string>
+    <string name="share_declined">%1$s 目前無法分享</string>
+    <string name="share_no_answer">%1$s 沒有回應</string>
+    <string name="share_ended">%1$s 已停止分享待播清單</string>
+    <string name="share_removed">%1$s 已將你移出待播清單</string>
+    <string name="share_you_joined">你已加入 %1$s 的待播清單</string>
+    <string name="share_kid_only">你只能在此清單中新增歌曲</string>
+    <string name="share_kid_too_many">先加這些吧：等你的一首歌播完再新增</string>
+    <string name="share_kid_already">這首歌已在清單中</string>
+</resources>

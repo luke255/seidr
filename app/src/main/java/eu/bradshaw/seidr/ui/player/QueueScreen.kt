@@ -52,7 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.share.ShareRules
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.ui.components.MetaLine
 import eu.bradshaw.seidr.ui.components.formatDuration
 import eu.bradshaw.seidr.ui.components.Cover
@@ -82,9 +84,12 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
     val cleanHere by kids.clean.collectAsStateWithLifecycle()
     val cleanRules by kids.cleanRules.collectAsStateWithLifecycle()
     val remote by connect.active.collectAsStateWithLifecycle()
+    val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
+    val me by actions.graph.settings.server.collectAsStateWithLifecycle()
+    val limited = joined?.limited == true
     val remoteClean by connect.remoteClean.collectAsStateWithLifecycle()
     val here = remote == null || remote?.cast == true
-    val cleanAvailable = !readOnly && !kids.isKid && (here || remoteClean != null)
+    val cleanAvailable = !readOnly && joined == null && !kids.isKid && (here || remoteClean != null)
     val clean = if (here) cleanHere else remoteClean?.on == true
     val cleanApproved = if (here) cleanRules?.lists?.approved?.size else remoteClean?.approved
     val cleanFailed = stringResource(R.string.clean_lists_failed)
@@ -150,7 +155,7 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.common_close)) }
             Text(stringResource(R.string.queue_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (!readOnly) {
+            if (!readOnly && !limited) {
                 if (cleanAvailable) CleanButton(clean, cleanBusy) { setClean(!clean) }
                 ShuffleButton(ui.shuffle, onToggle = player::toggleShuffle, onReshuffle = player::reshuffle)
                 RepeatButton(ui.repeat, onClick = player::cycleRepeat)
@@ -162,8 +167,10 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.queue_empty)) }
             return@Column
         }
-        if (readOnly) {
+        if (readOnly || limited) {
             // Signed out, playing for someone else: their queue to look at, not to change.
+            // A kid in someone's queue is the same, but for the songs they added.
+            val undo = { e: QueueEntry -> if (limited && ShareRules.same(e.by, me?.username)) ({ player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }) else null }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 val earlier = ui.queue.take(ui.index)
                 if (earlier.isNotEmpty()) {
@@ -175,7 +182,7 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
                 val next = ui.queue.drop(ui.index + 1)
                 if (next.isNotEmpty()) {
                     item(key = "h:next") { Header(stringResource(R.string.queue_next)) }
-                    items(next, key = { it.key }) { e -> QueueRow(e, playing = false, onClick = null, onRemove = null, handle = null) }
+                    items(next, key = { it.key }) { e -> QueueRow(e, playing = false, onClick = null, onRemove = undo(e), handle = null) }
                 }
             }
             return@Column
@@ -276,6 +283,9 @@ private fun QueueRow(
             MetaLine(e.artist, e.duration.takeIf { it > 0 }?.let(::formatDuration), null, MaterialTheme.typography.bodySmall)
         }
       }
+        // Shared queues: who added it.
+        if (e.by != null) UserAvatar(LocalActions.current.graph, e.by, Modifier.padding(horizontal = 6.dp).size(24.dp))
+        if (onClick == null && onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Filled.RemoveCircleOutline, stringResource(R.string.queue_remove)) }
         if (handle != null) LiftHandle(lifted, handle)
         if (onClick != null) Box {
             TrackMenu(

@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.SpeakerGroup
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,7 +53,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.connect.Peer
+import eu.bradshaw.seidr.share.Sharing
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.data.Account.needsLanPermission
 
 /**
@@ -60,7 +65,11 @@ import eu.bradshaw.seidr.data.Account.needsLanPermission
  */
 @Composable
 fun DevicesDialog(onDismiss: () -> Unit) {
-    val connect = LocalActions.current.graph.connect
+    val graph = LocalActions.current.graph
+    val joined by graph.share.joined.collectAsStateWithLifecycle()
+    // In someone's queue: where it plays is about their devices, not this one's.
+    joined?.let { JoinedDialog(it, onDismiss); return }
+    val connect = graph.connect
     val devices by connect.devices.collectAsStateWithLifecycle()
     val active by connect.active.collectAsStateWithLifecycle()
     val connecting by connect.connecting.collectAsStateWithLifecycle()
@@ -108,6 +117,8 @@ fun DevicesDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
+                SharedWith()
+                JoinSomeone()
                 Spacer(Modifier.padding(top = 12.dp))
                 if (lanMissing) {
                     Text(stringResource(R.string.devices_permission_rationale),
@@ -121,6 +132,87 @@ fun DevicesDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
+    )
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 4.dp))
+}
+
+@Composable
+private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        UserAvatar(LocalActions.current.graph, user, Modifier.size(32.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(user, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing()
+    }
+}
+
+/** Who's in this device's queue, and a way to take each out. */
+@Composable
+private fun SharedWith() {
+    val share = LocalActions.current.graph.share
+    val members by share.members.collectAsStateWithLifecycle()
+    if (members.isEmpty()) return
+    SectionTitle(stringResource(R.string.share_yours))
+    for (m in members) PersonRow(m.user, null) {
+        IconButton(onClick = { share.remove(m.session) }) { Icon(Icons.Filled.Close, stringResource(R.string.kids_remove_description, m.user)) }
+    }
+    TextButton(onClick = share::leave) { Text(stringResource(R.string.share_stop)) }
+}
+
+/** People on the server playing something this device could join, wherever they are. */
+@Composable
+private fun JoinSomeone() {
+    val graph = LocalActions.current.graph
+    val share = graph.share
+    if (!share.allowed) return
+    LaunchedEffect(Unit) { runCatching { graph.library.refreshPlaylists() } }
+    val lists by graph.library.allPlaylists.collectAsStateWithLifecycle()
+    val asking by share.asking.collectAsStateWithLifecycle()
+    val people = remember(lists) { share.everyone(lists.orEmpty()) }
+    val shown = people + listOfNotNull(asking).filter { a -> people.none { it.deviceId == a.deviceId } }
+    if (shown.isEmpty()) return
+    SectionTitle(stringResource(R.string.share_join_title))
+    for (s in shown) {
+        val waiting = asking?.deviceId == s.deviceId
+        PersonRow(s.user, if (waiting) stringResource(R.string.share_asking, s.user) else s.device, onClick = { if (waiting) share.stopAsking() else if (asking == null) share.ask(s) }) {
+            if (waiting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            else Text(stringResource(R.string.share_ask), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** Play on, while in someone's queue: their devices (a kid only sees who's there), and the way out. */
+@Composable
+private fun JoinedDialog(j: Sharing.Joined, onDismiss: () -> Unit) {
+    val share = LocalActions.current.graph.share
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Filled.Group, null) },
+        title = { Text(stringResource(R.string.share_with, j.user)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                for (u in j.others) PersonRow(u, null)
+                if (!j.limited) {
+                    SectionTitle(stringResource(R.string.share_places, j.user))
+                    DeviceRow(kindIcon(j.device.kind), j.device.name, null, selected = j.place == null, busy = false) { share.playOn(null) }
+                    for (p in j.places) DeviceRow(kindIcon(p.kind), p.name, null, selected = j.place == p.id, busy = false) { share.playOn(p.id) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { share.leave(); onDismiss() }) { Text(stringResource(R.string.share_leave)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
     )
 }

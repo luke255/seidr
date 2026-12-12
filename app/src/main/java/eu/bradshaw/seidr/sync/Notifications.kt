@@ -6,8 +6,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import eu.bradshaw.seidr.MainActivity
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.share.ShareReceiver
+import eu.bradshaw.seidr.share.Sharing
 
 object Notifications {
     const val DOWNLOADS = "downloads"
@@ -20,13 +23,42 @@ object Notifications {
     const val READY = "ready"
     const val READY_ID = 2004
 
+    /** Someone asking to join this device's queue ([joinRequest]); one for each. */
+    private const val JOIN = "join"
+
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(DOWNLOADS, context.getString(R.string.notif_channel_downloads), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(STORAGE, context.getString(R.string.notif_channel_storage), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(UPDATES, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(READY, context.getString(R.string.login_idle_ready), NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel(JOIN, context.getString(R.string.share_channel), NotificationManager.IMPORTANCE_HIGH))
     }
+
+    fun joinRequest(context: Context, r: Sharing.Request) {
+        fun answer(letIn: Boolean) = PendingIntent.getBroadcast(
+            context, if (letIn) 1 else 0,
+            // The address is only there to tell one request's buttons from another's.
+            Intent(context, ShareReceiver::class.java).setData("seidr-join:${r.session}".toUri()).putExtra(ShareReceiver.LET_IN, letIn),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val open = PendingIntent.getActivity(context, 1, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(context, JOIN)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.share_request, r.user))
+            .setContentText(context.getString(if (r.kid) R.string.share_request_kid else R.string.share_request_all))
+            .setCategory(NotificationCompat.CATEGORY_SOCIAL)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(open)
+            .addAction(0, context.getString(R.string.share_let_in), answer(true))
+            .addAction(0, context.getString(R.string.share_not_now), answer(false))
+            .build()
+        runCatching { context.getSystemService(NotificationManager::class.java).notify(r.session, JOIN_ID, n) }
+    }
+
+    fun clearJoinRequest(context: Context, session: String) =
+        context.getSystemService(NotificationManager::class.java).cancel(session, JOIN_ID)
+    private const val JOIN_ID = 2005
 
     private fun openApp(context: Context) = PendingIntent.getActivity(
         context, 0, Intent(context, MainActivity::class.java).putExtra("open", "downloads"),

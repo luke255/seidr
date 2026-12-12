@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Demandes pour rejoindre votre file d\'attente</string>
+    <string name="share_ask">Demander à rejoindre</string>
+    <string name="share_asking">Demande envoyée à %1$s…</string>
+    <string name="share_with">À l\'écoute avec %1$s</string>
+    <string name="share_join_title">Rejoindre quelqu\'un</string>
+    <string name="share_yours">Dans votre file d\'attente</string>
+    <string name="share_places">Où %1$s écoute</string>
+    <string name="share_leave">Quitter</string>
+    <string name="share_stop">Arrêter le partage</string>
+    <string name="share_request">%1$s souhaite rejoindre votre file d\'attente</string>
+    <string name="share_request_all">Cette personne contrôlera la lecture ici, comme vous.</string>
+    <string name="share_request_kid">Seul l\'ajout de titres sera possible, quelques-uns à la fois.</string>
+    <string name="share_let_in">Accepter</string>
+    <string name="share_not_now">Pas maintenant</string>
+    <string name="share_joined">%1$s a rejoint votre file d\'attente</string>
+    <string name="share_left">%1$s a quitté votre file d\'attente</string>
+    <string name="share_declined">%1$s ne peut pas partager pour le moment</string>
+    <string name="share_no_answer">%1$s n\'a pas répondu</string>
+    <string name="share_ended">%1$s ne partage plus sa file d\'attente</string>
+    <string name="share_removed">%1$s vous a retiré de sa file d\'attente</string>
+    <string name="share_you_joined">Vous avez rejoint la file d\'attente de %1$s</string>
+    <string name="share_kid_only">Vous pouvez seulement ajouter des titres à cette file d\'attente</string>
+    <string name="share_kid_too_many">C\'est assez pour l\'instant : attendez que l\'un de vos titres soit passé</string>
+    <string name="share_kid_already">Ce titre est déjà dans la file d\'attente</string>
+</resources>

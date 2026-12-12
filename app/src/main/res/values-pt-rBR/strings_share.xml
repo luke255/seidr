@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Pedidos para entrar na sua fila</string>
+    <string name="share_ask">Pedir para entrar</string>
+    <string name="share_asking">Aguardando %1$s…</string>
+    <string name="share_with">Ouvindo com %1$s</string>
+    <string name="share_join_title">Entrar na fila de alguém</string>
+    <string name="share_yours">Na sua fila</string>
+    <string name="share_places">Onde %1$s está ouvindo</string>
+    <string name="share_leave">Sair</string>
+    <string name="share_stop">Parar de compartilhar</string>
+    <string name="share_request">%1$s quer entrar na sua fila</string>
+    <string name="share_request_all">Essa pessoa vai controlar o que toca aqui, como você.</string>
+    <string name="share_request_kid">Só vai poder adicionar músicas, poucas por vez.</string>
+    <string name="share_let_in">Deixar entrar</string>
+    <string name="share_not_now">Agora não</string>
+    <string name="share_joined">%1$s entrou na sua fila</string>
+    <string name="share_left">%1$s saiu da sua fila</string>
+    <string name="share_declined">%1$s não pode compartilhar agora</string>
+    <string name="share_no_answer">%1$s não respondeu</string>
+    <string name="share_ended">%1$s parou de compartilhar a fila</string>
+    <string name="share_removed">%1$s tirou você da fila</string>
+    <string name="share_you_joined">Agora você está na fila de %1$s</string>
+    <string name="share_kid_only">Nesta fila você só pode adicionar músicas</string>
+    <string name="share_kid_too_many">Já é o bastante por agora: espere tocar uma das suas</string>
+    <string name="share_kid_already">Essa música já está na fila</string>
+</resources>

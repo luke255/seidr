@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Richieste di unirsi alla tua coda</string>
+    <string name="share_ask">Chiedi di unirti</string>
+    <string name="share_asking">In attesa di %1$s…</string>
+    <string name="share_with">In ascolto con %1$s</string>
+    <string name="share_join_title">Unisciti a qualcuno</string>
+    <string name="share_yours">Nella tua coda</string>
+    <string name="share_places">Dove ascolta %1$s</string>
+    <string name="share_leave">Esci</string>
+    <string name="share_stop">Interrompi condivisione</string>
+    <string name="share_request">%1$s vuole unirsi alla tua coda</string>
+    <string name="share_request_all">Potrà controllare la riproduzione qui, come te.</string>
+    <string name="share_request_kid">Potrà solo aggiungere brani, pochi alla volta.</string>
+    <string name="share_let_in">Accetta</string>
+    <string name="share_not_now">Non ora</string>
+    <string name="share_joined">%1$s partecipa alla tua coda</string>
+    <string name="share_left">%1$s ha lasciato la tua coda</string>
+    <string name="share_declined">%1$s non può condividere adesso</string>
+    <string name="share_no_answer">%1$s non ha risposto</string>
+    <string name="share_ended">%1$s non condivide più la coda</string>
+    <string name="share_removed">%1$s ti ha rimosso dalla coda</string>
+    <string name="share_you_joined">Ora sei nella coda di %1$s</string>
+    <string name="share_kid_only">In questa coda puoi solo aggiungere brani</string>
+    <string name="share_kid_too_many">Per ora basta: aspetta che venga riprodotto uno dei tuoi brani</string>
+    <string name="share_kid_already">Il brano è già in coda</string>
+</resources>

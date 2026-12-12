@@ -70,8 +70,7 @@ class AppActions(
     }
 
     fun queue(songs: List<Song>) {
-        player.addToQueue(songs)
-        toast(graph.app.resources.getQuantityString(R.plurals.menu_added_to_queue, songs.size, songs.size))
+        if (player.addToQueue(songs)) toast(graph.app.resources.getQuantityString(R.plurals.menu_added_to_queue, songs.size, songs.size))
     }
 
     fun toggleLike(songId: String) {

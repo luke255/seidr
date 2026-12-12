@@ -149,6 +149,7 @@ class ConnectSession(
     /** Plays on [target], or here when it's null. [onError]: see [openLink]. */
     suspend fun playOn(target: Peer?, onError: ((String) -> Boolean)? = null) {
         if (busy) return
+        graph.share.session?.playsHere()
         busy = true
         try {
             val cur = link
@@ -193,13 +194,20 @@ class ConnectSession(
     }
 
     /** Playback comes back to this device, where the remote one had got to. */
-    private suspend fun bringBack(cur: Link) {
+    private suspend fun bringBack(cur: Link, play: Boolean = true) {
         // Read before the release, which pauses it.
-        val wasPlaying = cur.player.state?.playWhenReady == true
+        val wasPlaying = play && cur.player.state?.playWhenReady == true
         val final = cur.request(RemoteOp.Release(me())) ?: cur.player.state
         val queue = cur.player.queue
         dropLink(cur)
         if (final != null && queue.isNotEmpty()) adopt(final, queue, play = wasPlaying)
+    }
+
+    /** This device is joining someone's queue (`share`): its own music stops, wherever it is, and waits here. */
+    suspend fun putAway() {
+        link?.let { bringBack(it, play = false) }
+        cast?.let { c -> endCast(c)?.let { adopt(it.copy(play = false)) } }
+        local.pause()
     }
 
     private fun localState(play: Boolean) = RemoteOp.SetQueue(
@@ -342,6 +350,7 @@ class ConnectSession(
 
     /** This device is taking playback (from a controller's op): stop controlling anything else. */
     private fun becomePlaying() {
+        graph.share.session?.playsHere()
         cast?.let { endCast(it) }
         val l = link ?: return
         l.send(RemoteOp.Release(me()))
@@ -472,7 +481,7 @@ class ConnectSession(
                 Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> local.seekToPreviousMediaItem()
                 else -> if (op.index in 0 until count) local.seekTo(op.index, op.positionMs)
             }
-            is RemoteOp.Play -> if (op.play) playLocal() else local.pause()
+            is RemoteOp.Play -> if (op.play) { graph.share.session?.playsHere(); playLocal() } else local.pause()
             RemoteOp.Prepare -> if (local.playbackState == Player.STATE_IDLE) local.prepare()
             RemoteOp.Stop -> local.stop()
             is RemoteOp.Repeat -> local.repeatMode = op.mode
@@ -483,11 +492,13 @@ class ConnectSession(
                 AudioManager.STREAM_MUSIC, op.volume.coerceIn(0, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0,
             )
             RemoteOp.TakeOver -> {
+                graph.share.session?.playsHere()
                 val l = link
                 if (l != null) bringBack(l) else if (count > 0) playLocal()
             }
             is RemoteOp.Release -> {
                 local.pause()
+                if (op.to != null) graph.share.session?.movedAway()
                 op.to?.let { to -> clients.filter { it !== from }.forEach { it.post(ConnectMessage.Moved(to)) } }
                 // A guest's music has gone elsewhere: once the final state is on its way, forget them.
                 if (from.guestKey != null) endGuestJob = scope.launch { delay(2_000); endGuest(null) }

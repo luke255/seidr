@@ -1,0 +1,90 @@
+package eu.bradshaw.seidr.share
+
+import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.data.Listener
+import eu.bradshaw.seidr.data.ListeningRules
+import eu.bradshaw.seidr.data.Output
+import eu.bradshaw.seidr.data.api.Playlist
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/**
+ * Shared queues, as the screens see them (how it works: `ShareRules.kt`; who
+ * does it: [ShareSession], in PlaybackService).
+ */
+class Sharing(private val graph: Graph) {
+    /** Someone whose queue could be joined: they're playing, on a device that can share. */
+    data class Someone(val user: String, val deviceId: String, val device: String, val kind: String, val output: Output?, val songId: String)
+
+    /** Asking to join this device's queue. [session] says which visit it is. */
+    data class Request(val session: String, val user: String, val kid: Boolean)
+
+    /** The queue this device has joined. */
+    data class Joined(
+        val user: String,
+        /** Everyone else in it, besides [user] and this one. */
+        val others: List<String> = emptyList(),
+        /** A kid: may only add songs, and take out their own. */
+        val limited: Boolean = false,
+        /** Where the host can play, and does (null: their own [device]). */
+        val places: List<Place> = emptyList(),
+        val place: String? = null,
+        val device: Place,
+    )
+
+    internal val _requests = MutableStateFlow<List<Request>>(emptyList())
+    /** Waiting for an answer here. */
+    val requests: StateFlow<List<Request>> = _requests.asStateFlow()
+
+    internal val _members = MutableStateFlow<List<Member>>(emptyList())
+    /** In this device's queue. */
+    val members: StateFlow<List<Member>> = _members.asStateFlow()
+
+    internal val _joined = MutableStateFlow<Joined?>(null)
+    val joined: StateFlow<Joined?> = _joined.asStateFlow()
+
+    internal val _asking = MutableStateFlow<Someone?>(null)
+    /** Whose answer this device is waiting for. */
+    val asking: StateFlow<Someone?> = _asking.asStateFlow()
+
+    /** Null until PlaybackService is up. */
+    @Volatile internal var session: ShareSession? = null
+
+    /** A kid in someone else's queue. */
+    val limited: Boolean get() = _joined.value?.limited == true
+
+    /** Not for the guest account, nor while looking at a kid's screens. */
+    val allowed: Boolean get() = graph.settings.server.value != null && !graph.readOnly
+
+    fun someone(l: Listener): Someone? =
+        l.deviceId?.takeIf { l.joinable && allowed }?.let { Someone(l.user, it, l.device, l.deviceKind.orEmpty(), l.output, l.songId) }
+
+    /** Everyone whose queue could be joined, whatever they're playing: a kid may join one they can't see the song of. */
+    fun everyone(lists: List<Playlist>): List<Someone> {
+        val me = graph.settings.server.value?.username ?: return emptyList()
+        return ListeningRules.listeners(me, lists, emptyList(), System.currentTimeMillis()).mapNotNull(::someone).distinctBy { it.deviceId }
+    }
+
+    private fun with(block: ShareSession.() -> Unit) {
+        graph.scope.launch(Dispatchers.Main) {
+            session?.block() ?: graph.connect.run { tell(str(R.string.connect_playback_not_ready)) }
+        }
+    }
+
+    fun ask(someone: Someone) = with { ask(someone) }
+    fun stopAsking() = with { stopAsking() }
+    fun answer(session: String, letIn: Boolean) = with { answer(session, letIn) }
+    /** Takes someone out of this device's queue. */
+    fun remove(session: String) = with { remove(session) }
+    /** Everyone out of this device's queue, or this device out of the one it joined. */
+    fun leave() = with { leave() }
+    /** In someone's queue: moves the music to one of their places, or null for the device itself. */
+    fun playOn(place: String?) = with { op(ShareOp.PlayOn(place)) }
+
+    /** Something changed on the server (`LiveEvents`). */
+    fun nudged() { session?.nudged() }
+}

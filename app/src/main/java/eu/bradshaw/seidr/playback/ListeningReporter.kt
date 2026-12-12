@@ -112,6 +112,7 @@ class ListeningReporter(
             position = position,
             at = now,
             until = ListeningRules.until(state, now, position, duration),
+            join = eu.bradshaw.seidr.share.ShareRules.VERSION,
         )
     }
 

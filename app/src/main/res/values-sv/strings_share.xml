@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Förfrågningar om att vara med i din kö</string>
+    <string name="share_ask">Be om att vara med</string>
+    <string name="share_asking">Väntar på %1$s…</string>
+    <string name="share_with">Lyssnar tillsammans med %1$s</string>
+    <string name="share_join_title">Var med hos någon</string>
+    <string name="share_yours">I din kö</string>
+    <string name="share_places">Här spelar %1$s</string>
+    <string name="share_leave">Lämna</string>
+    <string name="share_stop">Sluta dela</string>
+    <string name="share_request">%1$s vill vara med i din kö</string>
+    <string name="share_request_all">Personen kan styra vad som spelas här, precis som du.</string>
+    <string name="share_request_kid">Personen kan bara lägga till låtar, några åt gången.</string>
+    <string name="share_let_in">Släpp in</string>
+    <string name="share_not_now">Inte nu</string>
+    <string name="share_joined">%1$s är nu med i din kö</string>
+    <string name="share_left">%1$s lämnade din kö</string>
+    <string name="share_declined">%1$s kan inte dela just nu</string>
+    <string name="share_no_answer">%1$s svarade inte</string>
+    <string name="share_ended">%1$s delar inte längre sin kö</string>
+    <string name="share_removed">%1$s tog bort dig från sin kö</string>
+    <string name="share_you_joined">Du är nu med i kön hos %1$s</string>
+    <string name="share_kid_only">Du kan bara lägga till låtar i den här kön</string>
+    <string name="share_kid_too_many">Det räcker för nu: vänta tills en av dina har spelats</string>
+    <string name="share_kid_already">Den låten finns redan i kön</string>
+</resources>

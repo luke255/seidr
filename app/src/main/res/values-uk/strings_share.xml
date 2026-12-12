@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Запити на доступ до черги</string>
+    <string name="share_ask">Попроситися в чергу</string>
+    <string name="share_asking">Чекаємо на відповідь: %1$s…</string>
+    <string name="share_with">Слухаємо разом: %1$s</string>
+    <string name="share_join_title">Слухати разом із кимось</string>
+    <string name="share_yours">У вашій черзі</string>
+    <string name="share_places">Де грає музика: %1$s</string>
+    <string name="share_leave">Вийти</string>
+    <string name="share_stop">Закрити спільний доступ</string>
+    <string name="share_request">%1$s хоче приєднатися до вашої черги</string>
+    <string name="share_request_all">Ця людина зможе керувати відтворенням тут, як і ви.</string>
+    <string name="share_request_kid">Можна буде лише додавати пісні, по кілька за раз.</string>
+    <string name="share_let_in">Впустити</string>
+    <string name="share_not_now">Не зараз</string>
+    <string name="share_joined">%1$s тепер у вашій черзі</string>
+    <string name="share_left">%1$s більше не у вашій черзі</string>
+    <string name="share_declined">%1$s зараз не може поділитися чергою</string>
+    <string name="share_no_answer">%1$s не відповідає</string>
+    <string name="share_ended">%1$s більше не ділиться чергою</string>
+    <string name="share_removed">%1$s більше не ділиться з вами чергою</string>
+    <string name="share_you_joined">Ви тепер у спільній черзі: %1$s</string>
+    <string name="share_kid_only">До цієї черги можна лише додавати пісні</string>
+    <string name="share_kid_too_many">Поки що досить: зачекай, доки зіграє одна з твоїх пісень</string>
+    <string name="share_kid_already">Ця пісня вже в черзі</string>
+</resources>

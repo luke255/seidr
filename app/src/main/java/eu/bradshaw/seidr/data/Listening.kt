@@ -155,12 +155,15 @@ class Listening(private val graph: Graph) {
      * open app as `nowPlayingCount` (see [LiveEvents]), which fetches the lists
      * again. So this comes after the list is written.
      */
-    private suspend fun announce(songId: String, status: DeviceStatus) {
+    private suspend fun announce(songId: String, status: DeviceStatus) = nudge(songId, status.state, status.position)
+
+    /** [announce], for other news too (shared queues): what this device plays is as good a reason as any. */
+    suspend fun nudge(songId: String, playing: String = DeviceStatus.STOP, position: Long = 0) {
         val login = graph.settings.server.value ?: return
         if (login.url in silent) return
-        val state = when (status.state) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
+        val state = when (playing) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
         try {
-            graph.client.strict.reportPlayback(songId, status.position.coerceAtLeast(0), state).ok()
+            graph.client.strict.reportPlayback(songId, position.coerceAtLeast(0), state).ok()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: java.io.IOException) {

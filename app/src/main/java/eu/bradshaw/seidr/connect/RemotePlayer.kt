@@ -30,7 +30,14 @@ import eu.bradshaw.seidr.playback.toMediaItem
  * command asked for, so the UI doesn't wait on the network.
  */
 @OptIn(UnstableApi::class)
-class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Long?) : SimpleBasePlayer(Looper.getMainLooper()) {
+class RemotePlayer(
+    private val graph: Graph,
+    private val send: (RemoteOp) -> Long?,
+    /** What it may be asked to do; everything, when null. */
+    commands: Player.Commands? = null,
+    private val ackTimeoutMs: Long = ACK_TIMEOUT_MS,
+) : SimpleBasePlayer(Looper.getMainLooper()) {
+    private val allowed = commands ?: COMMANDS
     private val handler = Handler(Looper.getMainLooper())
     private var last: ConnectMessage.State? = null
     private var receivedAt = 0L
@@ -79,7 +86,7 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
 
     override fun getState(): State {
         val s = last
-        val b = State.Builder().setAvailableCommands(COMMANDS)
+        val b = State.Builder().setAvailableCommands(allowed)
         if (s == null || items.isEmpty()) {
             return b.setPlaybackState(Player.STATE_IDLE)
                 .setDeviceInfo(deviceInfo(s)).setDeviceVolume(s?.volume ?: 0)
@@ -108,7 +115,7 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
         val f = SettableFuture.create<Unit>()
         waiting += seq to f
         // A lost ack mustn't freeze the state for good.
-        handler.postDelayed({ if (waiting.removeAll { it.second === f }) { f.set(Unit) } }, ACK_TIMEOUT_MS)
+        handler.postDelayed({ if (waiting.removeAll { it.second === f }) { f.set(Unit) } }, ackTimeoutMs)
         return f
     }
 
@@ -136,13 +143,14 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
         op(RemoteOp.Seek(mediaItemIndex, if (positionMs == C.TIME_UNSET) 0 else positionMs, seekCommand))
 
     override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int) = op(RemoteOp.Volume(deviceVolume))
-    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) + 1).coerceAtMost(last?.maxVolume ?: 0)))
-    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) - 1).coerceAtLeast(0)))
+    // From the level shown, which counts presses the host hasn't answered yet.
+    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume + 1).coerceAtMost(last?.maxVolume ?: 0)))
+    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume - 1).coerceAtLeast(0)))
 
-    private companion object {
-        const val ACK_TIMEOUT_MS = 5_000L
+    companion object {
+        private const val ACK_TIMEOUT_MS = 5_000L
         // No shuffle: Seiðr's own reorders the queue (see PlayerConnection).
-        val COMMANDS: Player.Commands = Player.Commands.Builder().addAll(
+        private val COMMANDS: Player.Commands = Player.Commands.Builder().addAll(
             Player.COMMAND_PLAY_PAUSE, Player.COMMAND_PREPARE, Player.COMMAND_STOP,
             Player.COMMAND_SEEK_TO_DEFAULT_POSITION, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
             Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS,
@@ -151,6 +159,12 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
             Player.COMMAND_GET_METADATA, Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS,
             Player.COMMAND_GET_DEVICE_VOLUME, Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
             Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS, Player.COMMAND_RELEASE,
+        ).build()
+
+        /** A kid in someone's queue (`share`): they see it, and add songs. */
+        val LOOKING: Player.Commands = Player.Commands.Builder().addAll(
+            Player.COMMAND_GET_CURRENT_MEDIA_ITEM, Player.COMMAND_GET_TIMELINE, Player.COMMAND_GET_METADATA,
+            Player.COMMAND_CHANGE_MEDIA_ITEMS, Player.COMMAND_RELEASE,
         ).build()
     }
 }

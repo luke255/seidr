@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Verzoeken om mee te doen met je wachtrij</string>
+    <string name="share_ask">Vraag om mee te doen</string>
+    <string name="share_asking">%1$s wordt gevraagd…</string>
+    <string name="share_with">Samen met %1$s</string>
+    <string name="share_join_title">Met iemand meeluisteren</string>
+    <string name="share_yours">In je wachtrij</string>
+    <string name="share_places">Waar %1$s luistert</string>
+    <string name="share_leave">Verlaten</string>
+    <string name="share_stop">Stoppen met delen</string>
+    <string name="share_request">%1$s wil meedoen met je wachtrij</string>
+    <string name="share_request_all">Die persoon kan dan net als jij bepalen wat hier speelt.</string>
+    <string name="share_request_kid">Alleen nummers toevoegen is mogelijk, een paar tegelijk.</string>
+    <string name="share_let_in">Toelaten</string>
+    <string name="share_not_now">Niet nu</string>
+    <string name="share_joined">%1$s doet mee met je wachtrij</string>
+    <string name="share_left">%1$s doet niet meer mee met je wachtrij</string>
+    <string name="share_declined">%1$s kan nu niet delen</string>
+    <string name="share_no_answer">%1$s heeft niet geantwoord</string>
+    <string name="share_ended">%1$s deelt de wachtrij niet meer</string>
+    <string name="share_removed">%1$s heeft je uit de wachtrij gehaald</string>
+    <string name="share_you_joined">Je doet nu mee met de wachtrij van %1$s</string>
+    <string name="share_kid_only">Je kunt alleen nummers aan deze wachtrij toevoegen</string>
+    <string name="share_kid_too_many">Dat is genoeg voor nu: wacht tot een van jouw nummers is gespeeld</string>
+    <string name="share_kid_already">Dat nummer staat al in de wachtrij</string>
+</resources>

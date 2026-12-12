@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.share
 
 import androidx.media3.common.Player
 import eu.bradshaw.seidr.connect.RemoteOp
+import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.QueueEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,10 +16,10 @@ class ShareRulesTest {
     private fun ids(q: List<QueueEntry>) = q.joinToString("") { it.songId }
 
     @Test fun readsBackWhatItWrites() {
-        val note = ShareNote(ask = Ask("s", "dev", "Luke", "fold", kid = true, ops = listOf(
+        val note = ShareNote(ask = Ask("s", "dev", "Luke", "fold", kidOf = "Luke", ops = listOf(
             NumberedOp(1, ShareOp.Add("a|1", listOf(e("x", "jake")))), NumberedOp(2, ShareOp.Play(false)), NumberedOp(3, ShareOp.Go(null, 5)))))
         assertEquals(note, ShareRules.decode(ShareRules.encode(note)))
-        val room = ShareNote(room = Room("fold", "Fold", listOf(Member("s", "jake", "dev", ack = 3)), SharedState(queue, 2, play = true)))
+        val room = ShareNote(room = Room("fold", "Fold", members = listOf(Member("s", "jake", "dev", ack = 3)), state = SharedState(queue, 2, play = true)))
         assertEquals(room, ShareRules.decode(ShareRules.encode(room)))
     }
 
@@ -38,6 +39,21 @@ class ShareRulesTest {
         assertEquals(0, ShareRules.window(queue, 0).second)
         assertEquals(queue, ShareRules.window(queue, 3).first)
         assertEquals(emptyList<QueueEntry>(), ShareRules.window(emptyList(), 0).first)
+    }
+
+    @Test fun roomsAreFoundUntilTheyGoQuiet() {
+        val now = 10_000_000L
+        fun list(owner: String, beat: Long, place: String? = null, name: String = ShareRules.NAME) = Playlist("p-$owner", name, owner = owner, comment = ShareRules.encode(ShareNote(room = Room(
+            "fold", "Fold", places = listOf(Place("tv", "TV", "tv"), Place("kitchen", "Kitchen", "speaker", cast = true)), place = place, beat = beat,
+            members = listOf(Member("1", "jake", "a"), Member("2", "Jake", "b"), Member("3", "holly", "c", ok = false))))))
+        val rooms = ShareRules.rooms(listOf(list("luke", now), list("sam", now - ShareRules.QUIET_MS), list("vikki", now, name = "Mine")), now)
+        assertEquals(listOf("luke"), rooms.map { it.first })
+        assertEquals(listOf("jake"), rooms.single().second.people)
+        // Another Seiðr says for itself what it plays; a speaker's music is still the host's device's.
+        fun on(place: String?) = ShareRules.rooms(listOf(list("luke", now, place)), now).single().second.playsOn
+        assertEquals("fold", on(null))
+        assertEquals("tv", on("tv"))
+        assertEquals("fold", on("kitchen"))
     }
 
     @Test fun placesBecomeKeys() {

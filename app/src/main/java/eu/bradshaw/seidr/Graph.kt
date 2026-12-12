@@ -279,6 +279,9 @@ class Graph(val app: Application) {
     /** Listening now: what others play, and telling them what this device plays. */
     val listening by lazy { eu.bradshaw.seidr.data.Listening(this) }
 
+    /** Shared queues: joining someone's, and others joining this device's. */
+    val share by lazy { eu.bradshaw.seidr.share.Sharing(this) }
+
     /** Seiðr Connect: other devices on this account, and which one is playing. */
     val connect by lazy { eu.bradshaw.seidr.connect.Connect(app, settings) { player.connect() } }
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Kérések a soroddal kapcsolatban</string>
+    <string name="share_ask">Csatlakozás kérése</string>
+    <string name="share_asking">Várakozás: %1$s…</string>
+    <string name="share_with">Közös hallgatás: %1$s</string>
+    <string name="share_join_title">Csatlakozás valakihez</string>
+    <string name="share_yours">A te sorodban</string>
+    <string name="share_places">Lejátszás helye: %1$s</string>
+    <string name="share_leave">Kilépés</string>
+    <string name="share_stop">Megosztás leállítása</string>
+    <string name="share_request">%1$s csatlakozna a sorodhoz</string>
+    <string name="share_request_all">Hozzád hasonlóan vezérelheti majd, mi szól itt.</string>
+    <string name="share_request_kid">Csak dalokat adhat hozzá, egyszerre néhányat.</string>
+    <string name="share_let_in">Beengedés</string>
+    <string name="share_not_now">Most nem</string>
+    <string name="share_joined">%1$s csatlakozott a sorodhoz</string>
+    <string name="share_left">%1$s kilépett a sorodból</string>
+    <string name="share_declined">%1$s most nem tud megosztani</string>
+    <string name="share_no_answer">%1$s nem válaszolt</string>
+    <string name="share_ended">%1$s már nem osztja meg a sorát</string>
+    <string name="share_removed">%1$s eltávolított a sorából</string>
+    <string name="share_you_joined">Csatlakoztál a közös sorhoz: %1$s</string>
+    <string name="share_kid_only">Ehhez a sorhoz csak dalokat adhatsz hozzá</string>
+    <string name="share_kid_too_many">Egyelőre ennyi elég: várd meg, amíg lemegy az egyik dalod</string>
+    <string name="share_kid_already">Ez a dal már a sorban van</string>
+</resources>

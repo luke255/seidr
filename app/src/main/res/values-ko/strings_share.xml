@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">대기열 참여 요청</string>
+    <string name="share_ask">참여 요청</string>
+    <string name="share_asking">%1$s님의 응답을 기다리는 중…</string>
+    <string name="share_with">%1$s님과 함께 듣는 중</string>
+    <string name="share_join_title">다른 사람과 함께 듣기</string>
+    <string name="share_yours">내 대기열 참여자</string>
+    <string name="share_places">%1$s님의 재생 기기</string>
+    <string name="share_leave">나가기</string>
+    <string name="share_stop">공유 중지</string>
+    <string name="share_request">%1$s님이 대기열에 참여하려고 합니다</string>
+    <string name="share_request_all">나와 똑같이 여기서 재생되는 음악을 제어할 수 있게 됩니다.</string>
+    <string name="share_request_kid">노래 추가만 할 수 있으며, 한 번에 몇 곡까지만 가능합니다.</string>
+    <string name="share_let_in">수락</string>
+    <string name="share_not_now">나중에</string>
+    <string name="share_joined">%1$s님이 대기열에 참여했습니다</string>
+    <string name="share_left">%1$s님이 대기열에서 나갔습니다</string>
+    <string name="share_declined">%1$s님은 지금 공유할 수 없습니다</string>
+    <string name="share_no_answer">%1$s님이 응답하지 않았습니다</string>
+    <string name="share_ended">%1$s님이 대기열 공유를 중지했습니다</string>
+    <string name="share_removed">%1$s님이 나를 대기열에서 내보냈습니다</string>
+    <string name="share_you_joined">%1$s님의 대기열에 참여했습니다</string>
+    <string name="share_kid_only">이 대기열에는 노래 추가만 할 수 있습니다</string>
+    <string name="share_kid_too_many">지금은 여기까지예요. 내가 추가한 곡이 하나 재생될 때까지 기다려 주세요</string>
+    <string name="share_kid_already">이미 대기열에 있는 곡입니다</string>
+</resources>

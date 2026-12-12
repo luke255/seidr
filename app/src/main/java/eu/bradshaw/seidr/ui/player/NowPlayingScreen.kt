@@ -107,6 +107,8 @@ import androidx.media3.common.Player
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.accounts.UserAvatar
+import eu.bradshaw.seidr.ui.components.peopleNames
 import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.components.Cover
@@ -216,6 +218,10 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     val cur = ui.current
     // Seiðr Connect: the device playing, when it isn't this one.
     val remote by actions.graph.connect.active.collectAsStateWithLifecycle()
+    // Shared queues: whose this device is in, or who's in this one's.
+    val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
+    val members by actions.graph.share.members.collectAsStateWithLifecycle()
+    val company = joined?.let { listOf(it.user) + it.others } ?: members.map { it.user }.distinctBy { it.lowercase() }
     // Signed out, this device only plays what another one sent: no Connect of its own,
     // a way to end that instead, and nowhere else to go.
     val signedIn by actions.graph.settings.server.collectAsStateWithLifecycle()
@@ -232,7 +238,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             }
         } else IconButton(onClick = { devicesOpen = true }) {
             Icon(Icons.Filled.Devices, stringResource(R.string.player_play_on_another_device),
-                tint = if (remote != null) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                tint = if (remote != null || company.isNotEmpty()) MaterialTheme.colorScheme.primary else LocalContentColor.current)
         }
     }
 
@@ -254,7 +260,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 Text(stringResource(R.string.player_playing_from), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(ui.contextName ?: stringResource(R.string.player_queue), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (signedIn?.isKid == false && (if (remote == null || remote?.cast == true) cleanHere else remoteClean?.on == true)) CleanPill(onClick = onQueue)
+                if (signedIn?.isKid == false && joined == null && (if (remote == null || remote?.cast == true) cleanHere else remoteClean?.on == true)) CleanPill(onClick = onQueue)
             }
             var menu by remember { mutableStateOf(false) }
             if (asGuest) Spacer(Modifier.size(48.dp))
@@ -322,7 +328,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             // On a Quest, the immersive visualiser sits beside the flat one.
             val context = LocalContext.current
             val headset = remember { XrVisualiserActivity.available(context) }
-            val pill = remote != null || (asGuest && guest != null)
+            val pill = remote != null || company.isNotEmpty() || (asGuest && guest != null)
             Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = if (pill) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { devicesButton() }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -359,11 +365,11 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                         fetch?.let { immersive ->
                             PresetPackDialog(onDismiss = { fetch = null }, onReady = { fetch = null; visualise(immersive) })
                         }
-                        IconButton(onClick = { visualise(false) }, enabled = remote == null) {
+                        IconButton(onClick = { visualise(false) }, enabled = remote == null && joined == null) {
                             Icon(Icons.Filled.GraphicEq, stringResource(R.string.player_visualiser))
                         }
                         if (headset) {
-                            IconButton(onClick = { visualise(true) }, enabled = remote == null) {
+                            IconButton(onClick = { visualise(true) }, enabled = remote == null && joined == null) {
                                 Icon(Icons.Filled.ViewInAr, stringResource(R.string.player_immersive_visualiser))
                             }
                         }
@@ -380,6 +386,17 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                         Icon(kindIcon(r.kind), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.player_playing_on, r.name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            if (company.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                    Row(Modifier.clip(RoundedCornerShape(50)).clickable { devicesOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { for (u in company.take(3)) UserAvatar(actions.graph, u, Modifier.size(20.dp)) }
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.share_with, peopleNames(company)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }

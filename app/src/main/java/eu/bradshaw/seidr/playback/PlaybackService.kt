@@ -62,6 +62,8 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var fading: FadingPlayer
     /** Seiðr Connect: serves this device to others, and controls another one. */
     private lateinit var connect: eu.bradshaw.seidr.connect.ConnectSession
+    /** Shared queues: others in this device's, or this device in someone else's. */
+    private lateinit var share: eu.bradshaw.seidr.share.ShareSession
     private lateinit var tree: LibraryTree
     /** Where the queue is kept for the account it belongs to; null while it's nobody's (a guest's, which isn't kept). */
     private var queueStore: QueueStore? = null
@@ -127,6 +129,8 @@ class PlaybackService : MediaLibraryService() {
         listening.follow(fading)
         connect = eu.bradshaw.seidr.connect.ConnectSession(this, graph, fading, ::setSessionPlayer)
         connect.start()
+        share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
+        share.start()
 
         if (isTv(this)) publicArt = PublicArt(graph, scope, player)
         player.addListener(listener)
@@ -148,6 +152,7 @@ class PlaybackService : MediaLibraryService() {
         override val playing: Boolean get() = session.player.playWhenReady && session.player.mediaItemCount > 0
 
         override fun park() {
+            share.leaveAccount()
             connect.leaveAccount()
             player.pause()
             saveQueue(now = true)
@@ -169,6 +174,7 @@ class PlaybackService : MediaLibraryService() {
             queueStore = graph.settings.active.value?.let { QueueStore(this@PlaybackService, it.key) }
             restoreQueue()
             updateLikeButton()
+            share.sweep()
         }
     }
 
@@ -274,6 +280,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         saveQueue(now = true)
         if (graph.accounts.playback === handover) graph.accounts.playback = null
+        share.close()
         listening.stop()
         connect.close()
         scope.cancel()
@@ -463,6 +470,7 @@ class PlaybackService : MediaLibraryService() {
         if (p !== fading) p.addListener(remoteListener)
         session.player = p
         if (old !== fading) old.release()
+        share.follow(p)
         updateLikeButton()
         // Controlling another Seiðr device, that one tells others; through a Cast device, this one does.
         val cast = p as? eu.bradshaw.seidr.cast.CastPlayer

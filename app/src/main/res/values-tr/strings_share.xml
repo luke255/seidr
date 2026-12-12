@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Sırana katılma istekleri</string>
+    <string name="share_ask">Katılmak iste</string>
+    <string name="share_asking">%1$s bekleniyor…</string>
+    <string name="share_with">Birlikte dinleniyor: %1$s</string>
+    <string name="share_join_title">Birine katıl</string>
+    <string name="share_yours">Senin sıranda</string>
+    <string name="share_places">Çalınan yer: %1$s</string>
+    <string name="share_leave">Ayrıl</string>
+    <string name="share_stop">Paylaşmayı durdur</string>
+    <string name="share_request">%1$s sırana katılmak istiyor</string>
+    <string name="share_request_all">Burada çalanı senin gibi kontrol edebilecek.</string>
+    <string name="share_request_kid">Yalnızca şarkı ekleyebilecek, her seferinde birkaç tane.</string>
+    <string name="share_let_in">Kabul et</string>
+    <string name="share_not_now">Şimdi değil</string>
+    <string name="share_joined">%1$s sırana katıldı</string>
+    <string name="share_left">%1$s sırandan ayrıldı</string>
+    <string name="share_declined">%1$s şu anda paylaşamıyor</string>
+    <string name="share_no_answer">%1$s yanıt vermedi</string>
+    <string name="share_ended">%1$s artık sırasını paylaşmıyor</string>
+    <string name="share_removed">%1$s seni sırasından çıkardı</string>
+    <string name="share_you_joined">Artık ortak sıradasın: %1$s</string>
+    <string name="share_kid_only">Bu sıraya yalnızca şarkı ekleyebilirsin</string>
+    <string name="share_kid_too_many">Şimdilik bu kadar yeter: seninkilerden biri çalana kadar bekle</string>
+    <string name="share_kid_already">Bu şarkı zaten sırada</string>
+</resources>

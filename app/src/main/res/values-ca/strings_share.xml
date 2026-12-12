@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Sol·licituds per unir-se a la teva cua</string>
+    <string name="share_ask">Demana unir-t\'hi</string>
+    <string name="share_asking">S\'està esperant %1$s…</string>
+    <string name="share_with">Escoltant amb %1$s</string>
+    <string name="share_join_title">Uneix-te a algú</string>
+    <string name="share_yours">A la teva cua</string>
+    <string name="share_places">On escolta %1$s</string>
+    <string name="share_leave">Surt</string>
+    <string name="share_stop">Deixa de compartir</string>
+    <string name="share_request">%1$s vol unir-se a la teva cua</string>
+    <string name="share_request_all">Podrà controlar què sona aquí, igual que tu.</string>
+    <string name="share_request_kid">Només podrà afegir cançons, unes quantes alhora.</string>
+    <string name="share_let_in">Deixa entrar</string>
+    <string name="share_not_now">Ara no</string>
+    <string name="share_joined">%1$s s\'ha unit a la teva cua</string>
+    <string name="share_left">%1$s ha sortit de la teva cua</string>
+    <string name="share_declined">%1$s no pot compartir ara mateix</string>
+    <string name="share_no_answer">%1$s no ha respost</string>
+    <string name="share_ended">%1$s ha deixat de compartir la cua</string>
+    <string name="share_removed">%1$s t\'ha tret de la seva cua</string>
+    <string name="share_you_joined">Ara ets a la cua de %1$s</string>
+    <string name="share_kid_only">En aquesta cua només hi pots afegir cançons</string>
+    <string name="share_kid_too_many">Ja n\'hi ha prou per ara: espera que soni una de les teves</string>
+    <string name="share_kid_already">Aquesta cançó ja és a la cua</string>
+</resources>

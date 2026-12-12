@@ -37,17 +37,39 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
     // Keep-alives arrive every ~15 s, so a minute of silence means the stream is dead.
     private val http = graph.baseHttp.newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
 
-    fun start() {
-        if (job?.isActive == true) return
-        job = scope.launch {
-            launch { poll() }
-            run()
-        }
+    private var pollJob: Job? = null
+    private var kept = false
+
+    /** The stream is open, so news arrives at once. */
+    @Volatile var connected = false
+        private set
+
+    /** On screen. */
+    @Synchronized fun start() {
+        listen()
+        if (pollJob?.isActive != true) pollJob = scope.launch { poll() }
     }
 
-    fun stop() {
+    /** Off screen. */
+    @Synchronized fun stop() {
+        pollJob?.cancel()
+        pollJob = null
+        if (!kept) hangUp()
+    }
+
+    /** Listens off screen too, while a queue is shared or could be asked to be (see `share`). */
+    @Synchronized fun keep(on: Boolean) {
+        if (kept == on) return
+        kept = on
+        if (on) listen() else if (pollJob?.isActive != true) hangUp()
+    }
+
+    private fun listen() { if (job?.isActive != true) job = scope.launch { run() } }
+
+    private fun hangUp() {
         job?.cancel()
         job = null
+        connected = false
     }
 
     /**
@@ -76,7 +98,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
 
     /** Sign-out: forget the session token too. */
     fun reset() {
-        stop()
+        synchronized(this) { stop(); hangUp(); kept = false }
         graph.navidrome.forget()
     }
 
@@ -88,6 +110,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
             graph.status.online.first { it }
             val started = System.currentTimeMillis()
             val result = runCatching { listen(server) }
+            connected = false
             if (System.currentTimeMillis() - started > 60_000) backoff = 5_000L
             val e = result.exceptionOrNull()
             if (e is NotNavidromeException) { Log.i("Live", "no event stream on this server"); return }
@@ -111,6 +134,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
                     if (resp.code == 404) throw NotNavidromeException()
                     if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
                     checkMissedScan()
+                    connected = true
                     read(resp)
                 }
             }
@@ -161,7 +185,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         when (event) {
             "refreshResource" -> refresh(obj)
             // Someone started, paused or stopped (sent to everyone, see `Listening.announce`).
-            "nowPlayingCount" -> graph.listening.refreshSoon()
+            "nowPlayingCount" -> { graph.listening.refreshSoon(); graph.share.nudged() }
             "scanStatus" -> {
                 val now = obj["scanning"]?.jsonPrimitive?.booleanOrNull ?: return
                 // A finished scan can change albums and smart playlists, which send no events of their own.
@@ -183,7 +207,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         // mean fetching who's listening again, not reloading screens or syncing.
         // Someone's settings (or picture) are the same: the listing brings them.
         val (status, others) = ids("playlist").partition(graph.listening::isStatusList)
-        val (synced, playlists) = others.partition { id -> graph.library.allPlaylists.value.orEmpty().any { it.id == id && SyncedList.isOne(it.name) } }
+        val (synced, playlists) = others.partition { id -> graph.library.allPlaylists.value.orEmpty().any { it.id == id && HiddenLists.isOne(it.name) } }
         if (status.isNotEmpty()) graph.listening.refreshSoon()
         if (synced.isNotEmpty() && playlists.isEmpty()) scope.launch { runCatching { graph.library.refreshPlaylists() } }
         if ((status.isNotEmpty() || synced.isNotEmpty()) && playlists.isEmpty() && listOf("song", "album", "artist").all { ids(it).isEmpty() }) return

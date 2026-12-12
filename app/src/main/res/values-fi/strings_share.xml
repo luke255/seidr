@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Pyynnöt liittyä jonoosi</string>
+    <string name="share_ask">Pyydä päästä mukaan</string>
+    <string name="share_asking">Odotetaan: %1$s…</string>
+    <string name="share_with">Kuunnellaan yhdessä: %1$s</string>
+    <string name="share_join_title">Liity jonkun seuraan</string>
+    <string name="share_yours">Jonossasi mukana</string>
+    <string name="share_places">Toistopaikka: %1$s</string>
+    <string name="share_leave">Poistu</string>
+    <string name="share_stop">Lopeta jakaminen</string>
+    <string name="share_request">%1$s haluaa liittyä jonoosi</string>
+    <string name="share_request_all">Hän voi ohjata toistoa täällä samoin kuin sinä.</string>
+    <string name="share_request_kid">Hän voi vain lisätä kappaleita, muutaman kerrallaan.</string>
+    <string name="share_let_in">Päästä mukaan</string>
+    <string name="share_not_now">Ei nyt</string>
+    <string name="share_joined">%1$s liittyi jonoosi</string>
+    <string name="share_left">%1$s poistui jonostasi</string>
+    <string name="share_declined">%1$s ei voi jakaa juuri nyt</string>
+    <string name="share_no_answer">%1$s ei vastannut</string>
+    <string name="share_ended">%1$s ei enää jaa jonoaan</string>
+    <string name="share_removed">%1$s poisti sinut jonostaan</string>
+    <string name="share_you_joined">Olet nyt mukana jonossa: %1$s</string>
+    <string name="share_kid_only">Voit vain lisätä kappaleita tähän jonoon</string>
+    <string name="share_kid_too_many">Riittää toistaiseksi: odota, että jokin omistasi on soinut</string>
+    <string name="share_kid_already">Kappale on jo jonossa</string>
+</resources>

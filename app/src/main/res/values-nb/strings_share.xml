@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_channel">Forespørsler om å bli med i køen din</string>
+    <string name="share_ask">Spør om å bli med</string>
+    <string name="share_asking">Venter på %1$s…</string>
+    <string name="share_with">Lytter sammen med %1$s</string>
+    <string name="share_join_title">Bli med noen</string>
+    <string name="share_yours">I køen din</string>
+    <string name="share_places">Her spiller %1$s</string>
+    <string name="share_leave">Forlat</string>
+    <string name="share_stop">Slutt å dele</string>
+    <string name="share_request">%1$s vil bli med i køen din</string>
+    <string name="share_request_all">Vedkommende kan styre det som spilles her, akkurat som deg.</string>
+    <string name="share_request_kid">Vedkommende kan bare legge til sanger, noen få om gangen.</string>
+    <string name="share_let_in">Slipp inn</string>
+    <string name="share_not_now">Ikke nå</string>
+    <string name="share_joined">%1$s ble med i køen din</string>
+    <string name="share_left">%1$s forlot køen din</string>
+    <string name="share_declined">%1$s kan ikke dele akkurat nå</string>
+    <string name="share_no_answer">%1$s svarte ikke</string>
+    <string name="share_ended">%1$s deler ikke køen sin lenger</string>
+    <string name="share_removed">%1$s fjernet deg fra køen sin</string>
+    <string name="share_you_joined">Du er nå med i køen til %1$s</string>
+    <string name="share_kid_only">Du kan bare legge til sanger i denne køen</string>
+    <string name="share_kid_too_many">Det holder for nå: vent til en av dine er spilt</string>
+    <string name="share_kid_already">Den sangen er allerede i køen</string>
+</resources>

@@ -94,7 +94,7 @@ class Library(
     private fun visible(list: List<Playlist>): List<Playlist> {
         // The kids' and Bad: lists run kid mode and reporting, and status lists carry Listening now; they're not for listening.
         val shown = list.filterNot {
-            ListeningRules.isStatusList(it.name) || SyncedList.isOne(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
+            HiddenLists.isOne(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
                 (!showOthersPrivate.value && isOthersPrivate(it))
         }
         val today = LocalDate.now()
@@ -582,7 +582,7 @@ internal fun changedPlaylists(before: List<Playlist>, after: List<Playlist>): Li
     val now = after.associateBy { it.id }
     return (old.keys + now.keys).filter { id ->
         // A status list changes with every song someone plays (Listening now), which is nothing to reload for.
-        if ((now[id] ?: old[id])?.name?.let { ListeningRules.isStatusList(it) || SyncedList.isOne(it) } == true) return@filter false
+        if ((now[id] ?: old[id])?.name?.let(HiddenLists::isOne) == true) return@filter false
         val a = old[id]
         val b = now[id]
         when {

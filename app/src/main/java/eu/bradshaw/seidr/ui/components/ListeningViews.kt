@@ -31,9 +31,11 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +70,7 @@ import eu.bradshaw.seidr.data.Listener
 import eu.bradshaw.seidr.data.ListeningRules
 import eu.bradshaw.seidr.data.Output
 import eu.bradshaw.seidr.data.api.Playlist
+import eu.bradshaw.seidr.share.Sharing
 import eu.bradshaw.seidr.ui.CardArtShape
 import eu.bradshaw.seidr.ui.CardPadding
 import eu.bradshaw.seidr.ui.LocalActions
@@ -109,8 +112,10 @@ fun ListeningBars(playing: Boolean, modifier: Modifier = Modifier, height: Dp = 
 
 /** "Sam", "Sam and Alex", "Sam +2": each person once, however many devices they're on. */
 @Composable
-fun listenerNames(listeners: List<Listener>): String {
-    val names = listeners.flatMap { listOf(it.user) + it.with }.distinctBy { it.lowercase() }
+fun listenerNames(listeners: List<Listener>): String = peopleNames(listeners.flatMap { listOf(it.user) + it.with }.distinctBy { it.lowercase() })
+
+@Composable
+fun peopleNames(names: List<String>): String {
     return when (names.size) {
         0 -> ""
         1 -> names[0]
@@ -238,11 +243,34 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
                 listeners.forEachIndexed { i, l ->
                     if (i > 0) HorizontalDivider()
                     ListenerDetails(l, now, playlists.orEmpty().find { it.id == l.playlistId }?.name, ::go)
+                    val share = actions.graph.share
+                    val joined by share.joined.collectAsStateWithLifecycle()
+                    if (joined == null) share.someone(l)?.let { s -> AskToJoin(s) }
                 }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
     )
+}
+
+/** Asks to join [s]'s queue, and shows that it's waiting for them. */
+@Composable
+fun AskToJoin(s: Sharing.Someone) {
+    val share = LocalActions.current.graph.share
+    val asking by share.asking.collectAsStateWithLifecycle()
+    when {
+        asking?.deviceId == s.deviceId -> Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.share_asking, s.user), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = share::stopAsking) { Text(stringResource(R.string.common_cancel)) }
+        }
+        else -> TextButton(onClick = { share.ask(s) }, enabled = asking == null) {
+            Icon(Icons.Filled.GroupAdd, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.share_ask))
+        }
+    }
 }
 
 @Composable
