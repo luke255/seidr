@@ -79,7 +79,7 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
 
     override fun getState(): State {
         val s = last
-        val b = State.Builder().setAvailableCommands(COMMANDS)
+        val b = State.Builder().setAvailableCommands(if (s?.volumeSteps == true) STEPS_COMMANDS else COMMANDS)
         if (s == null || items.isEmpty()) {
             return b.setPlaybackState(Player.STATE_IDLE)
                 .setDeviceInfo(deviceInfo(s)).setDeviceVolume(s?.volume ?: 0)
@@ -136,8 +136,8 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
         op(RemoteOp.Seek(mediaItemIndex, if (positionMs == C.TIME_UNSET) 0 else positionMs, seekCommand))
 
     override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int) = op(RemoteOp.Volume(deviceVolume))
-    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) + 1).coerceAtMost(last?.maxVolume ?: 0)))
-    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) - 1).coerceAtLeast(0)))
+    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) + 1).coerceAtMost(last?.maxVolume ?: 0), step = 1))
+    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume(((last?.volume ?: 0) - 1).coerceAtLeast(0), step = -1))
 
     private companion object {
         const val ACK_TIMEOUT_MS = 5_000L
@@ -152,5 +152,7 @@ class RemotePlayer(private val graph: Graph, private val send: (RemoteOp) -> Lon
             Player.COMMAND_GET_DEVICE_VOLUME, Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
             Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS, Player.COMMAND_RELEASE,
         ).build()
+        /** No volume slider: only the keys' steps do anything there. */
+        val STEPS_COMMANDS: Player.Commands = COMMANDS.buildUpon().remove(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS).build()
     }
 }
