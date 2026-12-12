@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,7 +42,7 @@ val RowArtShape = RoundedCornerShape(artCorner(RowPadding))
  * greying it out (the ripple's focus layer sits on top). Touch keeps the ripple.
  */
 @Composable
-fun Modifier.highlightClickable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+fun Modifier.highlightClickable(enabled: Boolean = true, onLongClickLabel: String? = null, onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val keys = LocalInputModeManager.current.keys
@@ -49,5 +50,9 @@ fun Modifier.highlightClickable(enabled: Boolean = true, onClick: () -> Unit): M
     return this
         .clip(RoundedCornerShape(HighlightCorner))
         .background(fill)
-        .clickable(source, indication = if (keys) null else ripple(), enabled = enabled, onClick = onClick)
+        .then(
+            if (onLongClick == null) Modifier.clickable(source, indication = if (keys) null else ripple(), enabled = enabled, onClick = onClick)
+            else Modifier.combinedClickable(source, indication = if (keys) null else ripple(), enabled = enabled,
+                onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick),
+        )
 }

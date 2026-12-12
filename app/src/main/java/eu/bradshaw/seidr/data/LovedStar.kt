@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 /**
  * The star on Loved, per user (by `Graph.user`), so it can sit in Home's
  * Starred row. Loved isn't a server object, so there's nothing to star there:
- * this is kept on the device (and in its backup), not shared between devices.
+ * this is kept here, and `SettingsSync` shares it with their other devices.
  */
 class LovedStar(context: Context, private val user: StateFlow<String?>, scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("loved_star", Context.MODE_PRIVATE)
@@ -25,7 +25,13 @@ class LovedStar(context: Context, private val user: StateFlow<String?>, scope: C
         scope.launch { user.drop(1).collect { _at.value = read(it) } }
     }
 
-    private fun read(user: String?) = user?.let { prefs.getString(it, null) }
+    /** What another device says (see `SettingsSync`). */
+    fun take(user: String, at: String?) {
+        prefs.edit { if (at == null) remove(user) else putString(user, at) }
+        if (user == this.user.value) _at.value = at
+    }
+
+    fun read(user: String?) = user?.let { prefs.getString(it, null) }
 
     fun set(on: Boolean) {
         val u = user.value ?: return

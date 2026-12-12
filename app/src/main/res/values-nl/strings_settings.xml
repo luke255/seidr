@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Een link biedt het certificaat voor %1$s aan. Gebruiken om verbinding te maken met je server? Zeg alleen ja als je de link via de instellingenpagina van je server hebt geopend.</string>
     <string name="cert_link_use">Gebruiken</string>
     <string name="cert_link_unreadable">Deze certificaatlink werkte niet. Open hem opnieuw via de instellingenpagina.</string>
+    <string name="settings_theme_here">Alleen op dit apparaat</string>
+    <string name="settings_theme_here_hint">Als dit uit staat, is je kleur op al je apparaten hetzelfde.</string>
 </resources>

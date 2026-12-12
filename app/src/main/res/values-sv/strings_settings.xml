@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">En länk erbjuder certifikatet för %1$s. Använda det för att ansluta till din server? Säg bara ja om du öppnade länken från serverns konfigurationssida.</string>
     <string name="cert_link_use">Använd det</string>
     <string name="cert_link_unreadable">Certifikatlänken fungerade inte. Öppna den igen från konfigurationssidan.</string>
+    <string name="settings_theme_here">Endast på den här enheten</string>
+    <string name="settings_theme_here_hint">När detta är av är din färg densamma på alla dina enheter.</string>
 </resources>

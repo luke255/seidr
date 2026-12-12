@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Linkki tarjoaa varmenteen %1$s. Käytetäänkö sitä yhteyteen palvelimeesi? Hyväksy vain, jos avasit linkin palvelimesi asetussivulta.</string>
     <string name="cert_link_use">Käytä</string>
     <string name="cert_link_unreadable">Varmennelinkki ei toiminut. Avaa se uudelleen asetussivulta.</string>
+    <string name="settings_theme_here">Vain tällä laitteella</string>
+    <string name="settings_theme_here_hint">Kun tämä on pois päältä, värisi on sama kaikilla laitteillasi.</string>
 </resources>

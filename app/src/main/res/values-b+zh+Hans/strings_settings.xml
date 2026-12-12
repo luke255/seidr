@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">某个链接提供了 %1$s 的证书。要用它连接到你的服务器吗？仅当你是从服务器的设置页面打开此链接时才同意。</string>
     <string name="cert_link_use">使用</string>
     <string name="cert_link_unreadable">此证书链接无效。请从设置页面重新打开。</string>
+    <string name="settings_theme_here">仅限此设备</string>
+    <string name="settings_theme_here_hint">关闭时，你的颜色在所有设备上保持一致。</string>
 </resources>

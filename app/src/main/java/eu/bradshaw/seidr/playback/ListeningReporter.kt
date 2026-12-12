@@ -136,6 +136,6 @@ class ListeningReporter(
     }
 
     private companion object {
-        const val SETTLE_MS = 2_000L
+        const val SETTLE_MS = 700L
     }
 }

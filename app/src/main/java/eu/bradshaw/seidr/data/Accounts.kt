@@ -166,6 +166,7 @@ class Accounts(private val graph: Graph) {
         } catch (e: Exception) {
             Log.i(TAG, "couldn't check a name: $e")
         }
+        graph.settingsSync.sync(p)
         graph.avatars.refreshQuietly(p)
     }
 
@@ -259,6 +260,7 @@ class Accounts(private val graph: Graph) {
         locks.remove(p.id)
         graph.logins.forget(p.id)
         graph.avatars.forget(p)
+        graph.settingsSync.forget(p)
         graph.lyricsOffsets.clear(p.id)
         graph.connect.forget(p.config)
         QueueStore(graph.app, p.key).clear()

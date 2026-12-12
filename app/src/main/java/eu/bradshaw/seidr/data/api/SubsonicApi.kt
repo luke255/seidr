@@ -96,4 +96,11 @@ interface SubsonicApi {
 
     @FormUrlEncoded @POST("scrobble.view")
     suspend fun scrobble(@Field("id") id: String, @Field("time") time: Long, @Field("submission") submission: Boolean): Envelope
+
+    /** OpenSubsonic's `playbackReport`. Never counts as a play here: [scrobble] does that. */
+    @FormUrlEncoded @POST("reportPlayback.view")
+    suspend fun reportPlayback(
+        @Field("mediaId") id: String, @Field("positionMs") positionMs: Long, @Field("state") state: String,
+        @Field("mediaType") type: String = "song", @Field("ignoreScrobble") ignoreScrobble: Boolean = true,
+    ): Envelope
 }

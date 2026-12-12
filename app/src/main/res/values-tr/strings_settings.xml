@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Bir bağlantı %1$s sertifikasını sunuyor. Sunucuna bağlanmak için kullanılsın mı? Yalnızca bağlantıyı sunucunun kurulum sayfasından açtıysan kabul et.</string>
     <string name="cert_link_use">Kullan</string>
     <string name="cert_link_unreadable">Sertifika bağlantısı çalışmadı. Kurulum sayfasından yeniden aç.</string>
+    <string name="settings_theme_here">Yalnızca bu cihazda</string>
+    <string name="settings_theme_here_hint">Kapalıyken rengin tüm cihazlarında aynıdır.</string>
 </resources>

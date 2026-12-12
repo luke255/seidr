@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Un enlace ofrece el certificado de %1$s. ¿Usarlo para conectarte a tu servidor? Acepta solo si abriste el enlace desde la página de configuración de tu servidor.</string>
     <string name="cert_link_use">Usarlo</string>
     <string name="cert_link_unreadable">Ese enlace de certificado no funcionó. Vuelve a abrirlo desde la página de configuración.</string>
+    <string name="settings_theme_here">Solo en este dispositivo</string>
+    <string name="settings_theme_here_hint">Si está desactivado, tu color es el mismo en todos tus dispositivos.</string>
 </resources>

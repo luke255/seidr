@@ -160,6 +160,8 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         val obj = runCatching { json.parseToJsonElement(data).jsonObject }.getOrNull() ?: return
         when (event) {
             "refreshResource" -> refresh(obj)
+            // Someone started, paused or stopped (sent to everyone, see `Listening.announce`).
+            "nowPlayingCount" -> graph.listening.refreshSoon()
             "scanStatus" -> {
                 val now = obj["scanning"]?.jsonPrimitive?.booleanOrNull ?: return
                 // A finished scan can change albums and smart playlists, which send no events of their own.
@@ -179,9 +181,12 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         }
         // Status lists change with every song a device plays (Listening now): they only
         // mean fetching who's listening again, not reloading screens or syncing.
-        val (status, playlists) = ids("playlist").partition(graph.listening::isStatusList)
+        // Someone's settings (or picture) are the same: the listing brings them.
+        val (status, others) = ids("playlist").partition(graph.listening::isStatusList)
+        val (synced, playlists) = others.partition { id -> graph.library.allPlaylists.value.orEmpty().any { it.id == id && SyncedList.isOne(it.name) } }
         if (status.isNotEmpty()) graph.listening.refreshSoon()
-        if (status.isNotEmpty() && playlists.isEmpty() && listOf("song", "album", "artist").all { ids(it).isEmpty() }) return
+        if (synced.isNotEmpty() && playlists.isEmpty()) scope.launch { runCatching { graph.library.refreshPlaylists() } }
+        if ((status.isNotEmpty() || synced.isNotEmpty()) && playlists.isEmpty() && listOf("song", "album", "artist").all { ids(it).isEmpty() }) return
         // A kid's lists changed: a sync pass fetches them again (and downloads to match).
         val kid = graph.kids.current
         if (kid != null && playlists.any { it in kid.playlistIds }) {

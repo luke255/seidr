@@ -6,6 +6,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,7 +67,14 @@ import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.data.Listener
 import eu.bradshaw.seidr.data.ListeningRules
 import eu.bradshaw.seidr.data.Output
+import eu.bradshaw.seidr.data.api.Playlist
+import eu.bradshaw.seidr.ui.CardArtShape
+import eu.bradshaw.seidr.ui.CardPadding
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.accounts.UserAvatar
+import eu.bradshaw.seidr.ui.ignoreHeldSelect
+import eu.bradshaw.seidr.ui.rememberedFocus
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.highlightClickable
@@ -99,7 +110,7 @@ fun ListeningBars(playing: Boolean, modifier: Modifier = Modifier, height: Dp = 
 /** "Sam", "Sam and Alex", "Sam +2": each person once, however many devices they're on. */
 @Composable
 fun listenerNames(listeners: List<Listener>): String {
-    val names = listeners.map { it.user }.distinctBy { it.lowercase() }
+    val names = listeners.flatMap { listOf(it.user) + it.with }.distinctBy { it.lowercase() }
     return when (names.size) {
         0 -> ""
         1 -> names[0]
@@ -113,6 +124,48 @@ fun listenerNames(listeners: List<Listener>): String {
 fun listeningLine(listeners: List<Listener>): String {
     val names = listenerNames(listeners)
     return if (listeners.all { it.paused }) stringResource(R.string.listening_paused_who, names) else names
+}
+
+/**
+ * Home's card for someone listening: the song and its cover, whose ears it's
+ * in, and where from, with that playlist's own cover in the corner ([from]: null
+ * when they aren't playing one, or it isn't one this login can see).
+ */
+@Composable
+fun ListeningCard(card: ListeningRules.Card, from: Playlist?, onHold: () -> Unit, onClick: () -> Unit) {
+    val l = card.first
+    val graph = LocalActions.current.graph
+    val line = listeningLine(listOf(l))
+    Column(
+        Modifier.width(140.dp).rememberedFocus()
+            .highlightClickable(onLongClickLabel = stringResource(R.string.listening_details), onLongClick = onHold, onClick = onClick)
+            .padding(CardPadding),
+    ) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+            Cover(l.song?.coverArt, Modifier.matchParentSize().clip(CardArtShape))
+            if (from != null) {
+                val corner = RoundedCornerShape(6.dp)
+                PlaylistCover(from.id, from.coverArt, Modifier.align(Alignment.BottomEnd).padding(6.dp).size(44.dp)
+                    .shadow(4.dp, corner).clip(corner).border(1.5.dp, Color.White.copy(alpha = 0.9f), corner), size = 120)
+            }
+            Row(Modifier.align(Alignment.TopStart).padding(6.dp), horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                for (u in card.people.take(3)) UserAvatar(graph, u, Modifier.size(28.dp).shadow(3.dp, CircleShape))
+            }
+        }
+        // Always four lines, so the shelf's height doesn't change with what's playing.
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            val small = MaterialTheme.typography.bodySmall
+            val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(l.song?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+            Text(l.song?.artistLine.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = small, color = quiet)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ListeningBars(!l.paused)
+                Spacer(Modifier.width(6.dp))
+                Text(line, maxLines = 1, overflow = TextOverflow.Ellipsis, style = small, color = quiet)
+            }
+            Text(from?.let { stringResource(R.string.listening_from, it.name) }.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = small, color = quiet)
+        }
+    }
 }
 
 /**
@@ -152,20 +205,16 @@ fun ListeningStrip(listeners: List<Listener>) {
     if (open) ListeningDialog(listeners) { open = false }
 }
 
-/** Who's on this song row: their initials, beside the menu. */
+/** Who's on this song row: their pictures, beside the menu. */
 @Composable
 fun ListenerBadges(listeners: List<Listener>) {
-    val users = listeners.map { it.user }.distinctBy { it.lowercase() }
+    val graph = LocalActions.current.graph
+    val users = listeners.flatMap { listOf(it.user) + it.with }.distinctBy { it.lowercase() }
     if (users.isEmpty()) return
     val who = listenerNames(listeners)
     Row(Modifier.padding(start = 6.dp).clearAndSetSemantics { contentDescription = who }, horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
         for (u in users.take(2)) {
-            Box(
-                Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(u.take(1).uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
-            }
+            UserAvatar(graph, u, Modifier.size(22.dp))
         }
     }
 }
@@ -180,6 +229,8 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     fun go(route: Route) { onDismiss(); actions.open(route) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        // Opened by holding select on a card.
+        modifier = Modifier.ignoreHeldSelect(),
         icon = { ListeningBars(listeners.any { !it.paused }, height = 20.dp) },
         title = { Text(stringResource(R.string.home_listening)) },
         text = {
@@ -199,9 +250,11 @@ private fun ListenerDetails(l: Listener, now: Long, playlistName: String?, go: (
     val s = l.song
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Person, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                for (u in (listOf(l.user) + l.with).take(4)) UserAvatar(LocalActions.current.graph, u, Modifier.size(28.dp))
+            }
             Spacer(Modifier.width(8.dp))
-            Text(l.user, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(listenerNames(listOf(l)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text(stateText(l, now), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (s != null) {

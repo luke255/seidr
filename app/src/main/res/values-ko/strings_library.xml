@@ -190,4 +190,5 @@
     <string name="listening_output_bluetooth">블루투스</string>
     <string name="listening_output_car">자동차</string>
     <string name="listening_through">%1$s, %2$s(으)로 재생</string>
+    <string name="listening_details">세부정보</string>
 </resources>

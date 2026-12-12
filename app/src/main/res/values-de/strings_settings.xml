@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Ein Link bietet das Zertifikat für %1$s an. Damit mit deinem Server verbinden? Sag nur Ja, wenn du den Link auf der Einrichtungsseite deines Servers geöffnet hast.</string>
     <string name="cert_link_use">Verwenden</string>
     <string name="cert_link_unreadable">Dieser Zertifikatslink hat nicht funktioniert. Öffne ihn noch einmal auf der Einrichtungsseite.</string>
+    <string name="settings_theme_here">Nur auf diesem Gerät</string>
+    <string name="settings_theme_here_hint">Wenn dies aus ist, ist deine Farbe auf allen deinen Geräten gleich.</string>
 </resources>

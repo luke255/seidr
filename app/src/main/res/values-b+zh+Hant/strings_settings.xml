@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">某個連結提供了 %1$s 的憑證。要用它連線到你的伺服器嗎？只有在你是從伺服器的設定頁面開啟此連結時才同意。</string>
     <string name="cert_link_use">使用</string>
     <string name="cert_link_unreadable">這個憑證連結無效。請從設定頁面重新開啟。</string>
+    <string name="settings_theme_here">僅限此裝置</string>
+    <string name="settings_theme_here_hint">關閉時，你的顏色在所有裝置上都相同。</string>
 </resources>

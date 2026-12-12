@@ -27,6 +27,8 @@ data class DeviceStatus(
     @SerialName("at") val at: Long = 0,
     /** When it stops counting: the song's end while playing (a device that vanishes drops out), or a while after a pause. */
     @SerialName("u") val until: Long = 0,
+    /** Others in this device's queue, by username (shared queues). */
+    @SerialName("w") val with: List<String> = emptyList(),
 ) {
     companion object {
         const val PLAY = "play"
@@ -63,6 +65,8 @@ data class Listener(
     /** Milliseconds into the song at [at]; null when the server's list is all there is. */
     val position: Long?,
     val at: Long,
+    /** Who else is in their queue, controlling it too (shared queues). */
+    val with: List<String> = emptyList(),
 ) {
     val isApp: Boolean get() = deviceKind == null
 
@@ -137,7 +141,7 @@ object ListeningRules {
                     latest[user] = maxOf(latest[user] ?: 0L, s.at)
                     val song = s.song ?: continue
                     if (s.state == DeviceStatus.STOP || s.until <= now) continue
-                    out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at)
+                    out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at, s.with)
                 }
             }
         }
@@ -155,22 +159,19 @@ object ListeningRules {
         return out.sortedWith(compareBy<Listener> { it.paused }.thenByDescending { it.at })
     }
 
-    /** What a Home card stands for: the playlist they're playing from, else the song's album. */
-    sealed interface Context {
-        data class OfPlaylist(val id: String) : Context
-        data class OfAlbum(val id: String) : Context
-        data class OfSong(val id: String) : Context
+    /** A Home card: one person, with everything they're playing ([all], the one to show first), or everyone sharing a queue ([people]). */
+    data class Card(val all: List<Listener>) {
+        val first: Listener get() = all.first()
+        /** Whoever's queue it is, then those who joined. */
+        val people: List<String> get() = (listOf(first.user) + first.with).distinctBy { it.trim().lowercase() }
     }
 
-    /**
-     * Listeners grouped by what they're playing, in [listeners]' order. A
-     * playlist counts only if it's in [playlists] (the ones this login may
-     * see and open); otherwise the card is the album.
-     */
-    fun contexts(listeners: List<Listener>, playlists: Set<String>): List<Pair<Context, List<Listener>>> =
-        listeners.groupBy { l ->
-            l.playlistId?.takeIf { it in playlists }?.let { Context.OfPlaylist(it) }
-                ?: l.song?.albumId?.let { Context.OfAlbum(it) }
-                ?: Context.OfSong(l.songId)
-        }.toList()
+    /** One card for each person, in [listeners]' order. Someone who's joined another's queue is on that one's card. */
+    fun cards(listeners: List<Listener>): List<Card> {
+        fun key(user: String) = user.trim().lowercase()
+        val joined = listeners.flatMap { it.with }.map(::key).toSet()
+        return listeners.groupBy { key(it.user) }.filterKeys { k -> k !in joined || listeners.any { key(it.user) == k && it.with.isNotEmpty() } }
+            // Their shared queue, if they have one, is what the card's about.
+            .map { (_, own) -> Card(own.sortedBy { it.with.isEmpty() }) }
+    }
 }

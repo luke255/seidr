@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Ссылка предлагает сертификат для %1$s. Использовать его для подключения к вашему серверу? Соглашайтесь, только если открыли ссылку со страницы настройки своего сервера.</string>
     <string name="cert_link_use">Использовать</string>
     <string name="cert_link_unreadable">Ссылка на сертификат не сработала. Откройте её снова со страницы настройки.</string>
+    <string name="settings_theme_here">Только на этом устройстве</string>
+    <string name="settings_theme_here_hint">Если выключено, ваш цвет одинаков на всех ваших устройствах.</string>
 </resources>

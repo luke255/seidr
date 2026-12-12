@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Odkaz nabízí certifikát pro %1$s. Použít ho k připojení k vašemu serveru? Souhlaste jen tehdy, pokud jste odkaz otevřeli ze stránky nastavení svého serveru.</string>
     <string name="cert_link_use">Použít</string>
     <string name="cert_link_unreadable">Odkaz na certifikát nefungoval. Otevřete ho znovu ze stránky nastavení.</string>
+    <string name="settings_theme_here">Jen na tomto zařízení</string>
+    <string name="settings_theme_here_hint">Když je vypnuto, máte na všech svých zařízeních stejnou barvu.</string>
 </resources>

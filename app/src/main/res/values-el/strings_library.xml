@@ -201,4 +201,5 @@
     <string name="listening_output_bluetooth">Bluetooth</string>
     <string name="listening_output_car">Αυτοκίνητο</string>
     <string name="listening_through">%1$s, μέσω %2$s</string>
+    <string name="listening_details">Λεπτομέρειες</string>
 </resources>

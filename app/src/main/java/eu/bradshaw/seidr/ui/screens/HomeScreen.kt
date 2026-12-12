@@ -8,9 +8,8 @@ import eu.bradshaw.seidr.data.PlaylistSort
 import eu.bradshaw.seidr.data.Star
 import eu.bradshaw.seidr.data.Listener
 import eu.bradshaw.seidr.data.ListeningRules
-import eu.bradshaw.seidr.ui.components.ListeningBars
+import eu.bradshaw.seidr.ui.components.ListeningCard
 import eu.bradshaw.seidr.ui.components.ListeningDialog
-import eu.bradshaw.seidr.ui.components.listeningLine
 import eu.bradshaw.seidr.ui.components.rememberListeners
 import eu.bradshaw.seidr.data.api.Artist
 import eu.bradshaw.seidr.ui.CardPadding
@@ -207,25 +206,23 @@ fun HomeScreen() {
                         }
                     }
                 }
-                // What everyone else is playing, one card per playlist or album, with who's on it.
+                // What everyone else is playing: a card each, or one for everyone sharing a queue.
                 val byId = playlists.orEmpty().associateBy { it.id }
-                val listening = ListeningRules.contexts(listeners, byId.keys)
+                val listening = ListeningRules.cards(listeners)
                 if (listening.isNotEmpty()) {
                     item(key = "h:listening") { SectionHeader(stringResource(R.string.home_listening)) }
                     item(key = "s:listening") {
-                        LazyRow(state = shelfState(listening.first().first.toString()), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                            items(listening, key = { it.first.toString() }) { (context, who) ->
-                                val line = listeningLine(who)
-                                val bars: @Composable () -> Unit = { ListeningBars(who.any { !it.paused }) }
-                                val song = who.first().song
-                                when (context) {
-                                    is ListeningRules.Context.OfPlaylist -> byId[context.id]?.let { p ->
-                                        CoverCard(p.name, line, p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) }, subtitleLead = bars)
+                        LazyRow(state = shelfState(listening.first().first.user), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            items(listening, key = { it.first.user.lowercase() }) { card ->
+                                val l = card.first
+                                val from = l.playlistId?.let { byId[it] }
+                                ListeningCard(card, from, onHold = { details = card.all }) {
+                                    val album = l.song?.albumId
+                                    when {
+                                        from != null -> actions.open(Route.Playlist(from.id))
+                                        album != null -> actions.open(Route.Album(album))
+                                        else -> details = card.all
                                     }
-                                    is ListeningRules.Context.OfAlbum ->
-                                        CoverCard(song?.album.orEmpty(), line, song?.coverArt, onClick = { actions.open(Route.Album(context.id)) }, subtitleLead = bars)
-                                    is ListeningRules.Context.OfSong ->
-                                        CoverCard(song?.title.orEmpty(), line, song?.coverArt, onClick = { details = who }, subtitleLead = bars)
                                 }
                             }
                         }

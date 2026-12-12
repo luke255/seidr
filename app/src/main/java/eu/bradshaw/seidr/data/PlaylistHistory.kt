@@ -45,7 +45,7 @@ class PlaylistHistory(
 
     /** Smart playlist [playlistId], named [name], has [rules] (Navidrome's JSON) on the server. */
     suspend fun seenRules(playlistId: String, name: String, rules: JsonObject, owner: String = ownerNow()) = lock.withLock {
-        if (BadReports.isBadPlaylist(name) || KidRules.isKidsList(name) || Avatars.isProfileList(name)) return@withLock
+        if (BadReports.isBadPlaylist(name) || KidRules.isKidsList(name) || SyncedList.isOne(name)) return@withLock
         val last = dao.newest(owner, playlistId)
         if (last != null && last.name == name && last.rules?.let(::parseRules) == rules) {
             if (last.deletedAt != null) dao.setDeleted(last.id, null)
@@ -93,7 +93,7 @@ class PlaylistHistory(
         fun parseRules(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s) as? JsonObject }.getOrNull()
 
         fun keeps(p: Playlist) = !p.readonly && !BadReports.isBadPlaylist(p.name) && !KidRules.isKidsList(p.name) &&
-            !ListeningRules.isStatusList(p.name) && !Avatars.isProfileList(p.name) && WrappedRules.read(p, LocalDate.now()) == null
+            !ListeningRules.isStatusList(p.name) && !SyncedList.isOne(p.name) && WrappedRules.read(p, LocalDate.now()) == null
 
         /** How [version] differs from [now]: songs it has that [now] lacks, and songs [now] has that it lacks. */
         fun diff(version: List<String>, now: List<String>): Pair<Int, Int> {

@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Un enllaç ofereix el certificat de %1$s. Vols utilitzar-lo per connectar-te al teu servidor? Accepta només si has obert l\'enllaç des de la pàgina de configuració del teu servidor.</string>
     <string name="cert_link_use">Utilitza\'l</string>
     <string name="cert_link_unreadable">Aquest enllaç de certificat no ha funcionat. Torna\'l a obrir des de la pàgina de configuració.</string>
+    <string name="settings_theme_here">Només en aquest dispositiu</string>
+    <string name="settings_theme_here_hint">Si està desactivat, el teu color és el mateix a tots els teus dispositius.</string>
 </resources>

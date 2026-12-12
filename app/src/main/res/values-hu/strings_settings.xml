@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Egy link felajánlja a(z) %1$s tanúsítványát. Használod a szervered eléréséhez? Csak akkor fogadd el, ha a linket a szervered beállítási oldaláról nyitottad meg.</string>
     <string name="cert_link_use">Használat</string>
     <string name="cert_link_unreadable">A tanúsítványlink nem működött. Nyisd meg újra a beállítási oldalról.</string>
+    <string name="settings_theme_here">Csak ezen az eszközön</string>
+    <string name="settings_theme_here_hint">Ha ki van kapcsolva, a színed minden eszközödön ugyanaz.</string>
 </resources>

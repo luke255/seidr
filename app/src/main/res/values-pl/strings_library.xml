@@ -223,4 +223,5 @@
     <string name="listening_output_bluetooth">Bluetooth</string>
     <string name="listening_output_car">Samochód</string>
     <string name="listening_through">%1$s, przez %2$s</string>
+    <string name="listening_details">Szczegóły</string>
 </resources>

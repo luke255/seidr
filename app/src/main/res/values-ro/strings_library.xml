@@ -212,4 +212,5 @@
     <string name="listening_output_bluetooth">Bluetooth</string>
     <string name="listening_output_car">Mașină</string>
     <string name="listening_through">%1$s, prin %2$s</string>
+    <string name="listening_details">Detalii</string>
 </resources>

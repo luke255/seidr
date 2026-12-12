@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import java.util.UUID
 
 /**
@@ -267,6 +270,15 @@ class Settings(context: Context) {
         _badReports.value = false // never the last login's on this one's server, even for a moment
         _active.value = next
         // Before the login itself, which is what everything reacts to.
+        readOwn()
+        _recentSearches.value = readRecent()
+        _kidLogins.value = kidsOfActive()
+        _server.value = next?.config
+        _badReports.value = readBadReports(_server.value)
+    }
+
+    /** Everything of the active person's own, from [prefs]. */
+    private fun readOwn() {
         _theme.value = readTheme()
         _playlistsSort.value = readPlaylistsSort()
         _albumSort.value = readAlbumSort()
@@ -279,10 +291,67 @@ class Settings(context: Context) {
         _othersPrivatePlaylists.value = prefs.getBoolean(own("others_private_playlists"), false)
         _hideKidsPlaylists.value = prefs.getBoolean(own("hide_kids_playlists"), true)
         _hideBadPlaylists.value = prefs.getBoolean(own("hide_bad_playlists"), true)
-        _recentSearches.value = readRecent()
-        _kidLogins.value = kidsOfActive()
-        _server.value = next?.config
-        _badReports.value = readBadReports(_server.value)
+        _themeHere.value = readThemeHere()
+    }
+
+    // --- Settings that follow a person between devices (see `SettingsSync`) ---------
+
+    /** What [user] (lowercased) has chosen here, by its synced name. Only choices: what's still the default isn't there. */
+    fun chosen(user: String): Map<String, JsonElement> {
+        val all = prefs.all
+        val out = mutableMapOf<String, JsonElement>()
+        for (name in SYNCED) when (val v = all[own(name, user)]) {
+            is Boolean -> out[name] = JsonPrimitive(v)
+            is String -> out[name] = JsonPrimitive(v)
+        }
+        (all[own("playlist_sorts", user)] as? String)?.let { readSorts(it) }?.forEach { (id, sort) -> out[SORT_PREFIX + id] = JsonPrimitive(sort) }
+        return out
+    }
+
+    /** Whether [name] is one [chosen] knows about. */
+    fun syncs(name: String): Boolean = name in SYNCED || name.startsWith(SORT_PREFIX)
+
+    /** Makes [changes] (from another device) [user]'s choices here; null goes back to the default. A value of the wrong kind is ignored. */
+    @Synchronized
+    fun choose(user: String, changes: Map<String, JsonElement?>) {
+        val edit = prefs.edit()
+        val sorts = readSorts(prefs.getString(own("playlist_sorts", user), null)).toMutableMap()
+        val sortsWere = sorts.toMap()
+        for ((name, v) in changes) {
+            val p = v as? JsonPrimitive
+            when {
+                name.startsWith(SORT_PREFIX) -> {
+                    val id = name.removePrefix(SORT_PREFIX)
+                    if (v == null) sorts -= id else if (p?.isString == true) sorts[id] = p.content
+                }
+                name !in SYNCED -> {}
+                v == null -> edit.remove(own(name, user))
+                name in SYNCED_SWITCHES -> p?.takeUnless { it.isString }?.booleanOrNull?.let { edit.putBoolean(own(name, user), it) }
+                p?.isString == true -> edit.putString(own(name, user), p.content)
+            }
+        }
+        if (sorts != sortsWere) edit.putString(own("playlist_sorts", user), Json.encodeToString<Map<String, String>>(sorts))
+        edit.apply()
+        if (user == this.user) readOwn()
+    }
+
+    /** Calls [onChange] whenever anything here is set. */
+    fun watch(onChange: () -> Unit) {
+        // The prefs only hold it weakly.
+        watcher = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }.also(prefs::registerOnSharedPreferenceChangeListener)
+    }
+    private var watcher: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    private fun readThemeHere() = _active.value != null && themeHere(user.orEmpty())
+    private val _themeHere = MutableStateFlow(readThemeHere())
+    /** This device keeps a colour of its own, for the person using it, rather than the one they have everywhere. */
+    val themeHere: StateFlow<Boolean> = _themeHere.asStateFlow()
+
+    fun themeHere(user: String): Boolean = device.getBoolean(own("theme_here", user), false)
+
+    fun setThemeHere(user: String, on: Boolean) {
+        device.edit().putBoolean(own("theme_here", user), on).apply()
+        if (user == this.user) _themeHere.value = on
     }
 
     /** Signed out for good: Login shouldn't offer their name next time. */
@@ -300,7 +369,8 @@ class Settings(context: Context) {
     private fun readPlaylistsSort() = PlaylistSort.of(prefs.getString(own("playlists_sort"), null), PlaylistSort.RECENT)
     private fun readAlbumSort() = AlbumSort.of(prefs.getString(own("album_sort"), null))
     private fun readArtistSort() = ArtistSort.of(prefs.getString(own("artist_sort"), null))
-    private fun readPlaylistSorts(): Map<String, String> = prefs.getString(own("playlist_sorts"), null)
+    private fun readPlaylistSorts(): Map<String, String> = readSorts(prefs.getString(own("playlist_sorts"), null))
+    private fun readSorts(saved: String?): Map<String, String> = saved
         ?.let { runCatching { Json.decodeFromString<Map<String, String>>(it) }.getOrNull() }.orEmpty()
     private fun readSortDefault() = TrackOrder.of(prefs.getString(own("playlist_sort_default"), null), TrackOrder(TrackSort.ARTIST))
 
@@ -432,6 +502,11 @@ class Settings(context: Context) {
             "theme", "playlists_sort", "album_sort", "artist_sort", "library_grid", "library_shared", "playlist_sorts",
             "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists",
         )
+
+        private val SYNCED_SWITCHES = setOf("library_grid", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists")
+        /** Which of [OWN] follow a person to their other devices, with each playlist's order as [SORT_PREFIX] and its id. */
+        private val SYNCED = SYNCED_SWITCHES + setOf(SyncedRules.THEME, "playlists_sort", "album_sort", "artist_sort", "playlist_sort_default")
+        private const val SORT_PREFIX = "sort."
 
         /** `ThemeChoice.RED`: signed out (sign-in, a TV waiting for a guest) is always the brand colour. */
         const val SIGNED_OUT_THEME = "red"

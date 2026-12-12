@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -61,6 +62,7 @@ class Listening(private val graph: Graph) {
                 refresh()
                 tick.value = System.currentTimeMillis()
                 withTimeoutOrNull(POLL_MS) { poke.first() }
+                delay(GATHER_MS) // several devices' news often comes together
             }
         }
         combine(graph.library.allPlaylists, serverNow, tick) { lists, now, _ -> lists to now }
@@ -132,11 +134,40 @@ class Listening(private val graph: Graph) {
         wanted = status
         if (!graph.status.online.value) return
         writeLock.withLock {
-            if (unchanged(sent, status)) return
+            val was = sent
+            if (unchanged(was, status)) return
             val login = graph.settings.server.value ?: return
             // Nothing played yet (a queue restored at start, say) is no reason to make a list.
             val create = status.state != DeviceStatus.STOP || sent != null
-            if (write(login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) }) sent = status
+            if (write(login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) }) {
+                sent = status
+                (status.song ?: was?.song)?.let { announce(it, status) }
+            }
+        }
+    }
+
+    /** Servers that won't take a playback report, by address: asked once. */
+    private val silent = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /**
+     * Makes the server tell everyone something changed. Navidrome says nothing
+     * to others when a playlist does, but each playback report goes out to every
+     * open app as `nowPlayingCount` (see [LiveEvents]), which fetches the lists
+     * again. So this comes after the list is written.
+     */
+    private suspend fun announce(songId: String, status: DeviceStatus) {
+        val login = graph.settings.server.value ?: return
+        if (login.url in silent) return
+        val state = when (status.state) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
+        try {
+            graph.client.strict.reportPlayback(songId, status.position.coerceAtLeast(0), state).ok()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: java.io.IOException) {
+            Log.i("Listening", "couldn't announce: $e")
+        } catch (e: Exception) {
+            // It hasn't got the call, rather than being out of reach.
+            silent += login.url
         }
     }
 
@@ -223,7 +254,9 @@ class Listening(private val graph: Graph) {
     }
 
     private companion object {
+        /** In case no word comes: the server may not be Navidrome. */
         const val POLL_MS = 30_000L
+        const val GATHER_MS = 300L
         /** Subsonic's "the requested data was not found". */
         const val NOT_FOUND = 70
     }

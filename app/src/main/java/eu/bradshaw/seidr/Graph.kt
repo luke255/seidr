@@ -106,8 +106,9 @@ class Graph(val app: Application) {
     /** Settings' Hide kids' / report playlists; a kid's login always hides both. */
     private fun hiding(setting: kotlinx.coroutines.flow.StateFlow<Boolean>) = kotlinx.coroutines.flow.combine(setting, settings.server) { hide, s -> hide || s?.isKid == true }
         .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, setting.value || settings.server.value?.isKid == true)
+    val lovedStar = eu.bradshaw.seidr.data.LovedStar(app, user, scope)
     val library = Library(client, hiding(settings.hideKidsPlaylists), hiding(settings.hideBadPlaylists), user, settings.othersPrivatePlaylists, kids, scope, navidrome,
-        eu.bradshaw.seidr.data.LovedStar(app, user, scope))
+        lovedStar)
     /** Which playlists have a picture of their own, and changing it. */
     val playlistPictures = eu.bradshaw.seidr.data.PlaylistPictures(app, navidrome, { settings.server.value }, library, kids, scope) { list ->
         // Its listing has every smart playlist's rules: their history notes them.
@@ -158,6 +159,8 @@ class Graph(val app: Application) {
 
     val playlistPlays = PlaylistPlays(app, user, scope)
     val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
+    /** Settings that follow each person to their other devices. */
+    val settingsSync = eu.bradshaw.seidr.data.SettingsSync(this)
     val albumPlays = AlbumPlays(app) { user.value }
 
     val lyricsOffsets = LyricsOffsets(app, { settings.active.value?.id }, { id -> settings.profile(id)?.let { client.strictFor(it.config) } }, scope)
@@ -229,6 +232,7 @@ class Graph(val app: Application) {
     val bad = BadReports(badReportsOn, library, { editor }, { db.offline().edits(owner) }, scope, app) { client.strict }
 
     init {
+        settingsSync.start()
         // New kid rules (an approval, say) change what every screen shows. Unchanged
         // lists keep the same rules object, so this fires only on a real change.
         scope.launch { kids.rules.drop(1).distinctUntilChanged { a, b -> a === b }.collect { _changes.tryEmit(Change.KIDS) } }

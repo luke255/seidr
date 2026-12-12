@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Ένας σύνδεσμος προσφέρει το πιστοποιητικό για %1$s. Να χρησιμοποιηθεί για σύνδεση στον διακομιστή σου; Αποδέξου μόνο αν άνοιξες τον σύνδεσμο από τη σελίδα ρύθμισης του διακομιστή σου.</string>
     <string name="cert_link_use">Χρήση</string>
     <string name="cert_link_unreadable">Ο σύνδεσμος πιστοποιητικού δεν λειτούργησε. Άνοιξέ τον ξανά από τη σελίδα ρύθμισης.</string>
+    <string name="settings_theme_here">Μόνο σε αυτή τη συσκευή</string>
+    <string name="settings_theme_here_hint">Όταν είναι ανενεργό, το χρώμα σου είναι ίδιο σε όλες τις συσκευές σου.</string>
 </resources>

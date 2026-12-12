@@ -136,7 +136,15 @@ fun SettingsScreen() {
             AccountsSection()
 
             CardLabel(stringResource(R.string.settings_appearance))
-            CardGroup { ThemePicker(ThemeChoice.fromKey(theme)) { graph.settings.setTheme(it.key) } }
+            CardGroup {
+                ThemePicker(ThemeChoice.fromKey(theme)) { graph.settings.setTheme(it.key) }
+                // The guest account's settings stay put: it's a different person each time.
+                graph.settings.active.collectAsStateWithLifecycle().value?.takeIf { !it.guest }?.let { me ->
+                    CardDivider()
+                    ToggleItem(Icons.Filled.Devices, stringResource(R.string.settings_theme_here), stringResource(R.string.settings_theme_here_hint),
+                        graph.settings.themeHere.collectAsStateWithLifecycle().value) { graph.settingsSync.setThemeHere(me, it) }
+                }
+            }
 
             CardLabel(stringResource(R.string.settings_visualiser))
             CardGroup {

@@ -190,4 +190,5 @@
     <string name="listening_output_bluetooth">藍牙</string>
     <string name="listening_output_car">汽車</string>
     <string name="listening_through">%1$s，透過 %2$s 播放</string>
+    <string name="listening_details">詳細資訊</string>
 </resources>

@@ -190,4 +190,5 @@
     <string name="listening_output_bluetooth">Bluetooth</string>
     <string name="listening_output_car">車</string>
     <string name="listening_through">%1$s、%2$sで再生</string>
+    <string name="listening_details">詳細</string>
 </resources>

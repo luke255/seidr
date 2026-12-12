@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">Un link oferă certificatul pentru %1$s. Îl folosești pentru a te conecta la serverul tău? Acceptă doar dacă ai deschis linkul din pagina de configurare a serverului tău.</string>
     <string name="cert_link_use">Folosește-l</string>
     <string name="cert_link_unreadable">Linkul certificatului nu a funcționat. Deschide-l din nou din pagina de configurare.</string>
+    <string name="settings_theme_here">Doar pe acest dispozitiv</string>
+    <string name="settings_theme_here_hint">Când este dezactivat, culoarea ta este aceeași pe toate dispozitivele tale.</string>
 </resources>

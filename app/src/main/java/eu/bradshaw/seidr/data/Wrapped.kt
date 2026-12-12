@@ -167,7 +167,7 @@ object WrappedRules {
         text()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }?.takeIf { it.year == year }
 }
 
-/** Which years' stories have played on this device, per user (by `Graph.user`): each opens by itself only once. */
+/** Which years' stories have played, per user (by `Graph.user`), here or on another of their devices (`SettingsSync`): each opens by itself only once. */
 class WrappedSeen(context: Context, private val user: StateFlow<String?>, scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("wrapped", Context.MODE_PRIVATE)
 
@@ -178,7 +178,14 @@ class WrappedSeen(context: Context, private val user: StateFlow<String?>, scope:
         scope.launch { user.drop(1).collect { _years.value = read(it) } }
     }
 
-    private fun read(user: String?): Set<Int> =
+    /** Played on another device (see `SettingsSync`). */
+    fun take(user: String, years: Set<Int>) {
+        val now = read(user) + years
+        prefs.edit { putStringSet(user, now.map { it.toString() }.toSet()) }
+        if (user == this.user.value) _years.value = now
+    }
+
+    fun read(user: String?): Set<Int> =
         user?.let { prefs.getStringSet(it, null) }.orEmpty().mapNotNull { it.toIntOrNull() }.toSet()
 
     fun mark(year: Int) {

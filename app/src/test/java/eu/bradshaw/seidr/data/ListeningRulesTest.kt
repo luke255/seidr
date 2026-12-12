@@ -101,15 +101,11 @@ class ListeningRulesTest {
         assertEquals(setOf("me"), ListeningRules.withDevice(null, "me", mine, now).devices.keys)
     }
 
-    @Test fun cardsArePlaylistsTheViewerCanSeeElseAlbums() {
-        fun l(user: String, playlist: String?, album: String?) =
-            Listener(user, "s-$user", Song("s-$user", albumId = album), "Fold", "phone", null, playlist, false, 0, now)
-        val got = ListeningRules.contexts(listOf(l("a", "p1", "al1"), l("b", "p1", "al2"), l("c", "private", "al3"), l("d", null, null)), setOf("p1"))
-        assertEquals(
-            listOf(ListeningRules.Context.OfPlaylist("p1"), ListeningRules.Context.OfAlbum("al3"), ListeningRules.Context.OfSong("s-d")),
-            got.map { it.first },
-        )
-        assertEquals(listOf("a", "b"), got[0].second.map { it.user })
+    @Test fun aCardEachUnlessTheyShareAQueue() {
+        fun l(user: String, vararg with: String) = Listener(user, "s-$user", null, "Fold", "phone", null, null, false, 0, now, with.toList())
+        val got = ListeningRules.cards(listOf(l("Ann"), l("Bob"), l("ann"), l("Cat", "bob", "Dan")))
+        assertEquals(listOf(listOf("Ann"), listOf("Cat", "bob", "Dan")), got.map { it.people })
+        assertEquals(2, got[0].all.size)
     }
 
     @Test fun positionMovesOnlyWhilePlaying() {

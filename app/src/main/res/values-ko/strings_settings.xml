@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">링크가 %1$s 인증서를 제공합니다. 서버에 연결하는 데 사용할까요? 서버 설정 페이지에서 링크를 연 경우에만 허용하세요.</string>
     <string name="cert_link_use">사용</string>
     <string name="cert_link_unreadable">인증서 링크가 작동하지 않았습니다. 설정 페이지에서 다시 여세요.</string>
+    <string name="settings_theme_here">이 기기에서만</string>
+    <string name="settings_theme_here_hint">끄면 모든 기기에서 같은 색상이 사용됩니다.</string>
 </resources>

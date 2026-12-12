@@ -255,4 +255,6 @@
     <string name="cert_link_text_signed_out">A link offers the certificate for %1$s. Use it to connect to your server? Only say yes if you opened the link from your server\'s set-up page.</string>
     <string name="cert_link_use">Use it</string>
     <string name="cert_link_unreadable">That certificate link didn\'t work. Try opening it again from the set-up page.</string>
+    <string name="settings_theme_here">Only on this device</string>
+    <string name="settings_theme_here_hint">When this is off, your colour is the same on all your devices.</string>
 </resources>

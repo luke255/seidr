@@ -1,0 +1,225 @@
+package eu.bradshaw.seidr.data
+
+import android.content.Context
+import android.util.Log
+import androidx.core.content.edit
+import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.data.api.Playlist
+import eu.bradshaw.seidr.data.api.SubsonicApi
+import eu.bradshaw.seidr.data.api.ok
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import java.io.IOException
+
+/**
+ * Settings that follow a person to their other devices, kept on the server in
+ * their two lists ([SyncedList]; how, and who wins, is [SyncedRules]).
+ *
+ * The app's own settings stay where they are. This notices what changed by
+ * comparing them with the copy of the lists it last saw (kept per account, with
+ * changes not sent yet), so nothing that sets one has to know about it, and what's
+ * set offline goes up later. The server's side arrives with the playlist listing.
+ *
+ * To sync something more: add it to [local] and [take] (and [list], if others may
+ * see it). What's about the device (Wi-Fi only, locks) doesn't belong here, and
+ * nothing secret does: an admin can read everyone's playlists.
+ *
+ * The guest account has none: it's whoever's visiting, and read-only.
+ */
+class SettingsSync(private val graph: Graph) {
+    private val settings get() = graph.settings
+    private val prefs = graph.app.getSharedPreferences("synced", Context.MODE_PRIVATE)
+    private val lock = Mutex()
+    private val touched = MutableStateFlow(0)
+    private val json = Json { ignoreUnknownKeys = true }
+    private val format = MapSerializer(String.serializer(), SyncedValue.serializer())
+
+    fun start() {
+        settings.watch { touched.value++ }
+        graph.scope.launch {
+            combine(touched, graph.lovedStar.at, graph.wrappedSeen.years, settings.themeHere) { _, _, _, _ -> }.collectLatest {
+                delay(SETTLE_MS) // someone trying out colours
+                current()?.let { p -> if (unsent(p)) sync(p) }
+            }
+        }
+        // Another device's change comes in with the listing, whatever asked for that.
+        graph.scope.launch {
+            graph.library.allPlaylists.collect { all ->
+                val p = current() ?: return@collect
+                val mine = all.orEmpty().filter { SyncedList.isOne(it.name) && it.owner != null && it.ownedBy(p.username) }
+                if (mine.isNotEmpty()) lock.withLock { for (pl in mine) hear(p, SyncedList.of(pl.name)!!, pl.comment) }
+            }
+        }
+        graph.scope.launch {
+            graph.status.online.drop(1).collect { online -> if (online) current()?.let { p -> if (unsent(p)) sync(p) } }
+        }
+    }
+
+    private fun current(): Profile? = settings.active.value?.takeIf { !it.guest }
+    private val Profile.user: String get() = username.trim().lowercase()
+
+    // --- What's synced -----------------------------------------------------------
+
+    private fun list(name: String) = if (name == SyncedRules.THEME || name == SyncedRules.PICTURE) SyncedList.PROFILE else SyncedList.SETTINGS
+
+    /** This device has a say in [name]. Not in a colour that's only its own, or the picture (`Avatars` says), or what a newer version added. */
+    private fun ours(p: Profile, l: SyncedList): (String) -> Boolean = { name ->
+        list(name) == l && when {
+            name == SyncedRules.THEME -> !settings.themeHere(p.user)
+            name == LOVED_STAR || name.startsWith(WRAPPED) -> true
+            else -> settings.syncs(name)
+        }
+    }
+
+    /** What [p] has chosen, as it is on this device. */
+    private fun local(p: Profile): Map<String, JsonElement> = buildMap {
+        putAll(settings.chosen(p.user))
+        graph.lovedStar.read(p.user)?.let { put(LOVED_STAR, JsonPrimitive(it)) }
+        for (y in graph.wrappedSeen.read(p.user)) put("$WRAPPED$y", JsonPrimitive(true))
+    }
+
+    private fun take(p: Profile, changes: Map<String, JsonElement?>) {
+        settings.choose(p.user, changes.filterKeys(settings::syncs))
+        if (LOVED_STAR in changes) graph.lovedStar.take(p.user, (changes[LOVED_STAR] as? JsonPrimitive)?.contentOrNull)
+        val years = changes.filterValues { it != null }.keys.filter { it.startsWith(WRAPPED) }.mapNotNull { it.removePrefix(WRAPPED).toIntOrNull() }
+        if (years.isNotEmpty()) graph.wrappedSeen.take(p.user, years.toSet())
+    }
+
+    // --- This device's copy of the lists --------------------------------------------
+
+    private fun key(p: Profile, l: SyncedList) = "${p.id}/${l.name}"
+
+    private fun known(p: Profile, l: SyncedList): Map<String, SyncedValue>? =
+        prefs.getString(key(p, l), null)?.let { runCatching { json.decodeFromString(format, it) }.getOrNull() }
+
+    private fun keep(p: Profile, l: SyncedList, set: Map<String, SyncedValue>) {
+        // Signed out meanwhile: it's nobody's now.
+        if (settings.profile(p.id) != null) prefs.edit { putString(key(p, l), json.encodeToString(format, set)) }
+    }
+
+    /** The copy, with what's been changed here since: the changes get their time now, so a later one elsewhere still wins. */
+    private fun noted(p: Profile, l: SyncedList): Map<String, SyncedValue> {
+        val known = known(p, l)
+        val now = SyncedRules.note(known.orEmpty(), local(p), ours(p, l), System.currentTimeMillis(), firstTime = known == null)
+        if (now != known) keep(p, l, now)
+        return now
+    }
+
+    private fun sentKey(p: Profile, l: SyncedList) = "${key(p, l)}/sent"
+    private fun sent(p: Profile, l: SyncedList, set: Map<String, SyncedValue>) = prefs.edit { putInt(sentKey(p, l), set.hashCode()) }
+
+    /** Something here isn't on the server yet. */
+    private suspend fun unsent(p: Profile): Boolean = lock.withLock {
+        SyncedList.entries.any { l -> noted(p, l).let { it.isNotEmpty() && it.hashCode() != prefs.getInt(sentKey(p, l), 0) } }
+    }
+
+    /** The server's [comment] for [l]: takes what's newer there. Returns the two together. Call under [lock]. */
+    private fun hear(p: Profile, l: SyncedList, comment: String?): Map<String, SyncedValue> {
+        val both = SyncedRules.merge(SyncedRules.read(l, comment), noted(p, l))
+        keep(p, l, both)
+        val changes = SyncedRules.changes(local(p), both, ours(p, l))
+        if (changes.isNotEmpty()) {
+            Log.i(TAG, "from another device: ${changes.keys}")
+            take(p, changes)
+        }
+        return both
+    }
+
+    // --- The server's ----------------------------------------------------------------
+
+    /** Brings [p]'s settings, here and on the server, together. Never throws; what couldn't be sent waits for the next time. */
+    suspend fun sync(p: Profile) {
+        if (p.guest) return
+        try {
+            withContext(Dispatchers.IO) { lock.withLock { exchange(p) } }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "couldn't sync settings: $e")
+        }
+    }
+
+    private suspend fun exchange(p: Profile) {
+        val api = graph.client.strictFor(p.config)
+        val all = api.getPlaylists().ok().playlists?.playlist.orEmpty()
+        for (l in SyncedList.entries) {
+            val found = find(all, p, l)
+            // Two devices may each have made one: they're put together in the oldest.
+            for (extra in found.drop(1)) {
+                if (SyncedRules.tooNew(SyncedRules.parse(extra.comment))) return
+                // A profile list can be the one with the picture, so those stay.
+                hear(p, l, extra.comment)
+            }
+            write(api, p, l, found.firstOrNull())
+            if (l == SyncedList.SETTINGS) for (extra in found.drop(1)) api.deletePlaylist(extra.id).ok()
+        }
+    }
+
+    private suspend fun write(api: SubsonicApi, p: Profile, l: SyncedList, pl: Playlist?) {
+        val was = SyncedRules.parse(pl?.comment)
+        if (SyncedRules.tooNew(was)) { Log.i(TAG, "${l.title} is from a newer version"); return }
+        val both = if (pl != null) hear(p, l, pl.comment) else noted(p, l)
+        if (both.isEmpty()) return
+        // Nothing to say, and (for a profile list from before there were settings) it can be seen.
+        if (pl != null && both == was?.now?.set && pl.public == l.public) { sent(p, l, both); return }
+        val id = pl?.id ?: api.createPlaylist(l.title, emptyList()).ok().playlist?.id ?: throw IOException("no id")
+        val comment = SyncedRules.encode(SyncedRules.next(was, both, System.currentTimeMillis()))
+        api.updatePlaylist(id, comment = comment, public = l.public).ok()
+        sent(p, l, both)
+        Log.i(TAG, "${l.title} updated")
+    }
+
+    private fun find(all: List<Playlist>, p: Profile, l: SyncedList) =
+        all.filter { SyncedList.of(it.name) == l && it.owner != null && it.ownedBy(p.username) }.sortedBy { it.created.orEmpty() }
+
+    /** [p]'s picture changed (or went): says so in their profile. Throws [IOException] if the server can't be told. */
+    suspend fun setPicture(p: Profile, has: Boolean): Unit = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val api = graph.client.strictFor(p.config)
+            val pl = find(api.getPlaylists().ok().playlists?.playlist.orEmpty(), p, SyncedList.PROFILE).firstOrNull()
+            val have = if (pl != null) hear(p, SyncedList.PROFILE, pl.comment) else noted(p, SyncedList.PROFILE)
+            val at = maxOf(System.currentTimeMillis(), (have[SyncedRules.PICTURE]?.at ?: 0) + 1)
+            keep(p, SyncedList.PROFILE, have + (SyncedRules.PICTURE to SyncedValue(JsonPrimitive(has), at)))
+            write(api, p, SyncedList.PROFILE, pl)
+        }
+    }
+
+    /** A colour only for this device, or ([here] off) back to the one [p] has everywhere, if there is one. */
+    fun setThemeHere(p: Profile, here: Boolean) {
+        graph.scope.launch {
+            lock.withLock {
+                noted(p, SyncedList.PROFILE) // while it still counts
+                if (!here) known(p, SyncedList.PROFILE)?.get(SyncedRules.THEME)?.let { v ->
+                    settings.choose(p.user, mapOf(SyncedRules.THEME to (v.value as? JsonPrimitive)?.takeIf { it.isString }))
+                }
+                settings.setThemeHere(p.user, here)
+            }
+        }
+    }
+
+    /** [p] signed out of this device. */
+    fun forget(p: Profile) = prefs.edit { for (l in SyncedList.entries) { remove(key(p, l)); remove(sentKey(p, l)) } }
+
+    private companion object {
+        const val TAG = "SettingsSync"
+        const val SETTLE_MS = 1_500L
+        const val LOVED_STAR = "star.loved"
+        /** Followed by the year of a Wrapped! that's been watched. */
+        const val WRAPPED = "wrapped."
+    }
+}

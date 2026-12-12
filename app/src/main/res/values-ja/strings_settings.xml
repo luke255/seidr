@@ -190,4 +190,6 @@
     <string name="cert_link_text_signed_out">リンクが %1$s の証明書を提供しています。サーバーへの接続に使いますか？サーバーのセットアップページからリンクを開いた場合のみ許可してください。</string>
     <string name="cert_link_use">使用する</string>
     <string name="cert_link_unreadable">証明書のリンクが機能しませんでした。セットアップページからもう一度開いてください。</string>
+    <string name="settings_theme_here">このデバイスのみ</string>
+    <string name="settings_theme_here_hint">オフにすると、すべてのデバイスで同じカラーになります。</string>
 </resources>
