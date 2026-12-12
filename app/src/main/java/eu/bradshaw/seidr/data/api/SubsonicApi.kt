@@ -97,6 +97,10 @@ interface SubsonicApi {
     @FormUrlEncoded @POST("scrobble.view")
     suspend fun scrobble(@Field("id") id: String, @Field("time") time: Long, @Field("submission") submission: Boolean): Envelope
 
+    /** 0 takes a rating off. Only ever sent for our own lists, see `HiddenLists.ring`. */
+    @FormUrlEncoded @POST("setRating.view")
+    suspend fun setRating(@Field("id") id: String, @Field("rating") rating: Int): Envelope
+
     /** OpenSubsonic's `playbackReport`. Never counts as a play here: [scrobble] does that. */
     @FormUrlEncoded @POST("reportPlayback.view")
     suspend fun reportPlayback(

@@ -24,7 +24,7 @@ import java.util.zip.GZIPOutputStream
  *   guest  Ask(to, session, ops)     asks to join, and once in, what they want done
  *   host   Room(members, state)      who's in, up to which op is done, what's playing
  *
- * Each write is followed by a nudge (`Sharing.nudge`) that reaches every open app at once.
+ * Each write is followed by `HiddenLists.ring`, which reaches every open app at once.
  * Entries are named by their key, never their place: two people changing a queue at
  * the same moment would otherwise move or remove each other's songs.
  */

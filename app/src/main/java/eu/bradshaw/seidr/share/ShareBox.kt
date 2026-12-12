@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.share
 
 import android.util.Log
+import eu.bradshaw.seidr.data.HiddenLists
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
@@ -14,7 +15,8 @@ internal class ShareBox(private val api: SubsonicApi) {
     private var id: String? = null
     private var closed = false
 
-    suspend fun put(note: ShareNote) = lock.withLock {
+    /** [news]: worth telling everyone, not just a sign of life. */
+    suspend fun put(note: ShareNote, news: Boolean) = lock.withLock {
         if (closed) return@withLock
         val comment = ShareRules.encode(note)
         for (attempt in 0..1) {
@@ -22,6 +24,7 @@ internal class ShareBox(private val api: SubsonicApi) {
             id = list
             try {
                 api.updatePlaylist(list, public = true, comment = comment).ok()
+                if (news) HiddenLists.ring(api, list)
                 return@withLock
             } catch (e: SubsonicException) {
                 // Someone deleted it.
@@ -33,6 +36,8 @@ internal class ShareBox(private val api: SubsonicApi) {
 
     suspend fun close() = lock.withLock {
         closed = true
+        // A deleted list can't be rung, so it's blanked first: that reads the same as gone.
+        id?.let { runCatching { api.updatePlaylist(it, comment = "").ok(); HiddenLists.ring(api, it) } }
         id?.let { runCatching { api.deletePlaylist(it).ok() }.onFailure { e -> Log.i(ShareSession.TAG, "couldn't clear up: $e") } }
         id = null
     }

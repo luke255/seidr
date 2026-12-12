@@ -7,7 +7,7 @@ import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -47,10 +47,14 @@ class Listening(private val graph: Graph) {
 
     private val serverNow = MutableStateFlow<List<NowPlayingEntry>>(emptyList())
     private val tick = MutableStateFlow(0L)
-    private val poke = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    // Kept until it's read: news during a fetch means another.
+    private val poke = Channel<Unit>(Channel.CONFLATED)
 
-    /** Fetch again soon (a status list changed, say). */
-    fun refreshSoon() { poke.tryEmit(Unit) }
+    /** Something on screen shows [others], so it's being kept fresh. */
+    @Volatile private var watched = false
+
+    /** Fetch again soon (a status list changed, say). False if nothing needs it. */
+    fun refreshSoon(): Boolean = watched.also { if (it) poke.trySend(Unit) }
 
     /**
      * Everyone else listening, playing first, with each song's details. Polled
@@ -58,16 +62,17 @@ class Listening(private val graph: Graph) {
      */
     val others: StateFlow<List<Listener>> = channelFlow {
         launch {
+            watched = true
             while (isActive) {
                 refresh()
                 tick.value = System.currentTimeMillis()
-                withTimeoutOrNull(POLL_MS) { poke.first() }
+                withTimeoutOrNull(POLL_MS) { poke.receive() }
                 delay(GATHER_MS) // several devices' news often comes together
             }
         }
         combine(graph.library.allPlaylists, serverNow, tick) { lists, now, _ -> lists to now }
             .collectLatest { (lists, now) -> send(build(lists.orEmpty(), now)) }
-    }.stateIn(graph.scope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.onCompletion { watched = false }.stateIn(graph.scope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private suspend fun refresh() {
         if (graph.settings.server.value == null || !graph.status.online.value) { serverNow.value = emptyList(); return }
@@ -100,10 +105,6 @@ class Listening(private val graph: Graph) {
         synchronized(songs) { songs[id] }?.let { return it }
         return graph.library.song(id)?.also { s -> synchronized(songs) { songs[id] = s } }
     }
-
-    /** A status list's id (anyone's), as the listing has it: their edits aren't playlist changes to act on. */
-    fun isStatusList(id: String): Boolean =
-        id == statusId || graph.library.allPlaylists.value.orEmpty().any { it.id == id && ListeningRules.isStatusList(it.name) }
 
     // --- This device's status ---------------------------------------------------
 
@@ -150,20 +151,16 @@ class Listening(private val graph: Graph) {
     private val silent = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     /**
-     * Makes the server tell everyone something changed. Navidrome says nothing
-     * to others when a playlist does, but each playback report goes out to every
-     * open app as `nowPlayingCount` (see [LiveEvents]), which fetches the lists
-     * again. So this comes after the list is written.
+     * The server's own now playing, which other apps show. Each report also goes out to
+     * every open app as `nowPlayingCount` (see [LiveEvents]), so this comes after the list
+     * is written. Not so for a stop: the server takes one user's devices for one player,
+     * and ignores that this one stopped while another plays.
      */
-    private suspend fun announce(songId: String, status: DeviceStatus) = nudge(songId, status.state, status.position)
-
-    /** [announce], for other news too (shared queues): what this device plays is as good a reason as any. */
-    suspend fun nudge(songId: String, playing: String = DeviceStatus.STOP, position: Long = 0) {
+    private suspend fun announce(songId: String, status: DeviceStatus) {
         val login = graph.settings.server.value ?: return
-        if (login.url in silent) return
-        val state = when (playing) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
-        try {
-            graph.client.strict.reportPlayback(songId, position.coerceAtLeast(0), state).ok()
+        val state = when (status.state) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
+        if (login.url !in silent) try {
+            graph.client.strict.reportPlayback(songId, status.position.coerceAtLeast(0), state).ok()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: java.io.IOException) {
@@ -172,6 +169,7 @@ class Listening(private val graph: Graph) {
             // It hasn't got the call, rather than being out of reach.
             silent += login.url
         }
+        if (status.state == DeviceStatus.STOP || login.url in silent) statusId?.let { HiddenLists.ring(graph.client.strict, it) }
     }
 
     private fun unchanged(a: DeviceStatus?, b: DeviceStatus): Boolean {

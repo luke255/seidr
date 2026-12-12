@@ -32,7 +32,8 @@ class StockSourceTest {
     private var navidrome = true
     /** Rows left off the end of each reply, its total still counting them. */
     private var dropped = 0
-    private val asked = mutableListOf<String>()
+    // Songs are asked about several at once.
+    private val asked: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
 
     private val server = Interceptor { chain ->
         val url = chain.request().url

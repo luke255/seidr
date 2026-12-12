@@ -128,7 +128,11 @@ class ShareSession(
         (playing || SystemClock.elapsedRealtime() - playedAt < ListeningRules.PAUSED_MS)
     private var playedAt = -ListeningRules.PAUSED_MS
 
-    fun nudged() { scope.launch { if (hosting || asking != null || guest != null || findable) news.trySend(Unit) } }
+    /** News matters here, as of the last [tick] (the player can only be asked on the main thread). */
+    @Volatile private var wanted = false
+
+    /** From any thread. False if a shared queue isn't what it could be about. */
+    fun nudged(): Boolean = wanted.also { if (it) news.trySend(Unit) }
 
     private suspend fun refresh() {
         if (!graph.status.online.value) return
@@ -157,13 +161,12 @@ class ShareSession(
         sweeping?.join()
         val b = box ?: ShareBox(graph.client.strictFor(login)).also { box = it }
         try {
-            withContext(Dispatchers.IO) { b.put(note) }
-            if (box !== b) return
             // Only a sign of life is no news.
             val news = was == null || !same(was.still(), note.still())
+            withContext(Dispatchers.IO) { b.put(note, news) }
+            if (box !== b) return
             sent = note
             sentAt = SystemClock.elapsedRealtime()
-            if (news) nudge()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -198,30 +201,19 @@ class ShareSession(
         return abs(y.positionMs - expected) < 3_000
     }
 
-    /** Tells every open app to look (`Listening.nudge`). */
-    private fun nudge() {
-        val p = home
-        val here = p.currentMediaItem?.mediaId?.let(::songIdOf)
-        // What this device plays, if it says so anyway; else any song will do, stopped.
-        val says = here != null && p.isPlaying && graph.listening.sharing.value
-        val song = here ?: player().currentMediaItem?.mediaId?.let(::songIdOf) ?: asking?.someone?.songId ?: return
-        val position = p.currentPosition
-        graph.scope.launch { graph.listening.nudge(song, if (says) DeviceStatus.PLAY else DeviceStatus.STOP, if (says) position else 0) }
-    }
-
     private fun closeBox() {
         val b = box ?: return
         box = null
         sent = null
         // Not this scope: it may be going.
         graph.scope.launch { b.close() }
-        nudge()
     }
 
     private fun tick() {
         val now = SystemClock.elapsedRealtime()
         val busy = hosting || asking != null || guest != null
         if (playing) playedAt = now
+        wanted = busy || findable
         graph.live.keep(busy || (findable && cheap()))
         val every = when {
             busy -> if (graph.live.connected) CALM_MS else BUSY_MS

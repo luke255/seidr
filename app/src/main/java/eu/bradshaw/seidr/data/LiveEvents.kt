@@ -184,14 +184,35 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         val obj = runCatching { json.parseToJsonElement(data).jsonObject }.getOrNull() ?: return
         when (event) {
             "refreshResource" -> refresh(obj)
-            // Someone started, paused or stopped (sent to everyone, see `Listening.announce`).
-            "nowPlayingCount" -> { graph.listening.refreshSoon(); graph.share.nudged() }
+            // Someone started, paused or stopped, in any app.
+            "nowPlayingCount" -> graph.listening.refreshSoon()
             "scanStatus" -> {
                 val now = obj["scanning"]?.jsonPrimitive?.booleanOrNull ?: return
                 // A finished scan can change albums and smart playlists, which send no events of their own.
                 if (scanning && !now) { Log.i("Live", "scan finished"); graph.sync.request(); graph.changed(Graph.Change.MUSIC) }
                 scanning = now
             }
+        }
+    }
+
+    private fun name(id: String) = graph.library.allPlaylists.value?.find { it.id == id }?.name
+
+    /** One of Seiðr's own lists has something new. */
+    private fun news() {
+        val listening = graph.listening.refreshSoon()
+        val sharing = graph.share.nudged()
+        if (!listening && !sharing) look()
+    }
+
+    private var looking: Job? = null
+
+    /** The listing again, on screen only: whoever wants what's new in it collects it. */
+    @Synchronized private fun look() {
+        if (pollJob?.isActive != true || looking?.isActive == true) return
+        looking = scope.launch {
+            delay(500) // several devices' news often comes together
+            looking = null // anything from here on needs another look
+            runCatching { graph.library.refreshPlaylists() }
         }
     }
 
@@ -203,14 +224,14 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
             scope.launch { runCatching { graph.library.refreshPlaylists() } }
             return
         }
-        // Status lists change with every song a device plays (Listening now): they only
-        // mean fetching who's listening again, not reloading screens or syncing.
-        // Someone's settings (or picture) are the same: the listing brings them.
-        val (status, others) = ids("playlist").partition(graph.listening::isStatusList)
-        val (synced, playlists) = others.partition { id -> graph.library.allPlaylists.value.orEmpty().any { it.id == id && HiddenLists.isOne(it.name) } }
-        if (status.isNotEmpty()) graph.listening.refreshSoon()
-        if (synced.isNotEmpty() && playlists.isEmpty()) scope.launch { runCatching { graph.library.refreshPlaylists() } }
-        if ((status.isNotEmpty() || synced.isNotEmpty()) && playlists.isEmpty() && listOf("song", "album", "artist").all { ids(it).isEmpty() }) return
+        // Seiðr's own lists (see HiddenLists) only mean looking at what they say, not
+        // reloading screens or syncing.
+        val (ours, others) = ids("playlist").partition { name(it)?.let(HiddenLists::isOne) == true }
+        if (ours.isNotEmpty()) news()
+        // One that's new may be ours too: find out first. The listing announces a real one itself.
+        val (playlists, unknown) = others.partition { name(it) != null }
+        if (unknown.isNotEmpty() && ours.isEmpty() && playlists.isEmpty()) news()
+        if (ids("playlist").isNotEmpty() && playlists.isEmpty() && listOf("song", "album", "artist").all { ids(it).isEmpty() }) return
         // A kid's lists changed: a sync pass fetches them again (and downloads to match).
         val kid = graph.kids.current
         if (kid != null && playlists.any { it in kid.playlistIds }) {

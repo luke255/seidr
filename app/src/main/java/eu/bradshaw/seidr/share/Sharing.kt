@@ -94,5 +94,5 @@ class Sharing(private val graph: Graph) {
     fun playOn(place: String?) = with { op(ShareOp.PlayOn(place)) }
 
     /** Something changed on the server (`LiveEvents`). */
-    fun nudged() { session?.nudged() }
+    fun nudged(): Boolean = session?.nudged() == true
 }

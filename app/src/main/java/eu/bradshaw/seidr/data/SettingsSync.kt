@@ -183,6 +183,7 @@ class SettingsSync(private val graph: Graph) {
         api.updatePlaylist(id, comment = comment, public = l.public).ok()
         sent(p, l, both)
         Log.i(TAG, "${l.title} updated")
+        HiddenLists.ring(api, id)
     }
 
     private fun find(all: List<Playlist>, p: Profile, l: SyncedList) =
