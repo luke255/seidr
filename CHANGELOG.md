@@ -16,6 +16,7 @@ them, not how.
 - Signing out now removes that account's downloads, except songs someone else on the device still wants.
 - Typing on a physical keyboard straight after tapping a box no longer stops after the first letter.
 - Opening Now Playing while typing in a search box now puts the keyboard away, and no longer leaves the text selection showing on top.
+- The clock and icons in the status bar are now always light, so they can be read when the phone is in light mode.
 
 ## 1.15.3
 
