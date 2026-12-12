@@ -283,8 +283,8 @@ and "Rules that must hold" before changing sync or playback.
   means don't retry. Picker: `ui/player/DevicesDialog`.
   `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI
   ARC Android ignores `setStreamVolume`, so requests become `adjustStreamVolume` steps
-  (CEC), and `State.volumeSteps` tells controllers; the level is a stand-in unless
-  Android reports it.
+  (CEC), and `State.volumeSteps` tells controllers; the level is a stand-in until
+  the receiver is first seen reporting its own.
   An emulator advertises the laptop's address as `h` (from `debug.emu.lan_host`)
   and listens on `EMULATOR_PORT`, which the laptop forwards.
   - **Guests**: signed out, a device advertises `g=1`, and anyone signed in

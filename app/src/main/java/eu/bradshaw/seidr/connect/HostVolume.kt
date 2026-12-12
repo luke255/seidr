@@ -1,9 +1,11 @@
 package eu.bradshaw.seidr.connect
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.SystemClock
+import androidx.core.content.edit
 import kotlin.math.sign
 
 /**
@@ -19,8 +21,10 @@ import kotlin.math.sign
  *
  * [VolumeRules] holds the decisions.
  */
-class HostVolume(private val audio: AudioManager) {
-    private val rules = VolumeRules()
+class HostVolume(context: Context) {
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
+    private val rules = VolumeRules(followed = prefs.getBoolean(FOLLOWS, false)) { prefs.edit { putBoolean(FOLLOWS, true) } }
     private val media = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
 
@@ -56,10 +60,18 @@ class HostVolume(private val audio: AudioManager) {
 
     private fun step(up: Boolean) =
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, if (up) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+
+    private companion object {
+        const val FOLLOWS = "arc_volume_follows"
+    }
 }
 
-/** [HostVolume]'s decisions: pure but for what it remembers about the output in use. */
-class VolumeRules {
+/**
+ * [HostVolume]'s decisions: pure but for what it remembers about the output in use.
+ * [followed]: this TV's receiver has reported its level before, so it's believed from the
+ * start; [onFollows] is told the first time one does.
+ */
+class VolumeRules(private var followed: Boolean = false, private val onFollows: () -> Unit = {}) {
     enum class Link { ARC, HDMI, OTHER }
     data class Output(val type: Int, val link: Link)
 
@@ -75,7 +87,7 @@ class VolumeRules {
     private var output: Output? = null
     private var since = 0L
     private var lastLevel = -1
-    /** The media volume has moved on this ARC output, so it's the receiver's own level. */
+    /** The media volume has moved on this output, so it's the receiver's own level. */
     private var follows = false
     /** This HDMI output ignored a level, so it only takes steps. */
     private var deaf = false
@@ -84,7 +96,7 @@ class VolumeRules {
 
     private fun use(o: Output, now: Long) {
         if (o == output) return
-        output = o; since = now; lastLevel = -1; follows = false; deaf = false
+        output = o; since = now; lastLevel = -1; follows = followed && o.link == Link.ARC; deaf = false
     }
 
     fun shown(o: Output, level: Int, max: Int, now: Long): Shown {
@@ -92,7 +104,13 @@ class VolumeRules {
         if (!stepsOnly(o)) return Shown(level, max, stepsOnly = false)
         // Each output has a level of its own, and the two are read apart: a change just after a switch means nothing.
         if (now - since < SETTLE_MS) lastLevel = level
-        else if (level != lastLevel) { if (lastLevel >= 0) follows = true; lastLevel = level }
+        else if (level != lastLevel) {
+            if (lastLevel >= 0 && !follows) {
+                follows = true
+                if (o.link == Link.ARC) { followed = true; onFollows() }
+            }
+            lastLevel = level
+        }
         return if (follows) Shown(level, max, stepsOnly = true) else Shown(STAND_IN, STAND_IN_MAX, stepsOnly = true)
     }
 

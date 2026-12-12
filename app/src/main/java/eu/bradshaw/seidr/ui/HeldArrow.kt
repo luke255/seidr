@@ -21,9 +21,14 @@ object HeldArrow {
         hiddenUntil = if (hidden) SystemClock.uptimeMillis() + WAIT_MS else 0L
     }
 
+    /** The arrow being handled now is a repeat. */
+    var repeating = false
+        private set
+
     /** True if [event] should be dropped. */
     fun drops(event: KeyEvent): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN || event.keyCode !in ARROWS) return false
+        repeating = event.repeatCount > 0
         if (event.repeatCount > 0 && (drawing || SystemClock.uptimeMillis() < hiddenUntil)) return true
         if (!drawing) {
             drawing = true

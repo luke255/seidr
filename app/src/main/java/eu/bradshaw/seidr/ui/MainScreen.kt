@@ -201,7 +201,7 @@ private fun EntryHost(entry: Entry, saveable: SaveableStateHolder, focus: EntryF
             LocalViewModelStoreOwner provides entry, LocalPrimaryFocus provides targets.primary, LocalFocusMemory provides targets.memory,
             LocalWash provides LocalWashes.current?.get(entry),
         ) {
-            Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focus.inside = entry }.focusArea(targets.area)) { RouteContent(entry.route) }
+            Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focus.inside = entry }.stopsHeldArrow().focusArea(targets.area)) { RouteContent(entry.route) }
         }
     }
 }

@@ -1,7 +1,6 @@
 package eu.bradshaw.seidr.connect
 
 import android.content.Context
-import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
@@ -63,7 +62,7 @@ class ConnectSession(
     private val connect = graph.connect
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     /** This device's own. Queue sharing asks the same one, as it learns what the output can do. */
-    internal val volume = HostVolume(context.getSystemService(AudioManager::class.java))
+    internal val volume = HostVolume(context)
     private var server: ServerSocket? = null
     private var port = 0
     private val clients = mutableListOf<Client>()

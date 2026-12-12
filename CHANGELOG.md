@@ -13,8 +13,8 @@ them, not how.
 - Your colour, your settings, the stars on built-in playlists and which Wrapped! you've watched now follow you to your other devices. To keep a colour on one device, turn on Only on this device.
 - Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
 - Share as picture: albums and playlists can list your five most played songs.
-- Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work.
-- Holding an arrow to scroll a long list is much smoother on slower TVs.
+- Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work, and show its level if it reports one.
+- Holding an arrow to scroll a long list is much smoother on slower TVs, and stops at the end instead of jumping to Settings.
 - From the next update on, Seiðr runs at full speed as soon as it's updated. Until now Android could take a night to get it there, and on some TVs longer.
 - Undo now shows for 5 seconds instead of 10.
 - Visualiser: try holding on the logo page.

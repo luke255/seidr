@@ -58,9 +58,17 @@ class VolumeRulesTest {
         assertEquals(standIn, rules.shown(arc, 15, 15, 11_000))
         assertEquals(standIn, rules.shown(arc, 15, 15, 20_000))
         rules.shown(arc, 14, 15, 21_000)
-        // And what was learned goes with the output.
+        // And a receiver that has reported its level once is believed from then on, only there.
         assertEquals(Shown(7, 15, stepsOnly = false), rules.shown(speaker, 7, 15, 22_000))
-        assertEquals(standIn, rules.shown(arc, 14, 15, 23_000))
+        assertEquals(Shown(14, 15, stepsOnly = true), rules.shown(arc, 14, 15, 23_000))
+    }
+
+    @Test
+    fun aReceiverKnownToReportIsBelievedAfterARestart() {
+        var told = 0
+        VolumeRules { told++ }.run { shown(arc, 20, 100, 0); shown(arc, 21, 100, 10_000); shown(arc, 22, 100, 11_000) }
+        assertEquals(1, told)
+        assertEquals(Shown(32, 100, stepsOnly = true), VolumeRules(followed = true).shown(arc, 32, 100, 0))
     }
 
     @Test

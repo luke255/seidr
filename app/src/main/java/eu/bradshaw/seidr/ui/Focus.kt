@@ -57,6 +57,14 @@ val InputModeManager.keys: Boolean get() = inputMode == InputMode.Keyboard
 /** The select button on a remote, or Enter on a keyboard. */
 val KeyEvent.isSelect: Boolean get() = key == Key.DirectionCenter || key == Key.Enter || key == Key.NumPadEnter
 
+/** A list's pane: holding up or down stops at the end of it, rather than carrying on into the side bar. */
+fun Modifier.stopsHeldArrow(): Modifier = focusProperties {
+    onExit = {
+        val along = requestedFocusDirection == FocusDirection.Down || requestedFocusDirection == FocusDirection.Up
+        if (along && HeldArrow.repeating) cancelFocusChange()
+    }
+}.focusGroup()
+
 /** A group that remembers its last focused child, focused from outside through [requester]. */
 fun Modifier.focusArea(requester: FocusRequester): Modifier = focusRequester(requester).focusRestorer().focusGroup()
 
