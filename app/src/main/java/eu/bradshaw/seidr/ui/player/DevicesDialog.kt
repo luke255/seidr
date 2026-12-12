@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -97,6 +98,9 @@ fun DevicesDialog(onDismiss: () -> Unit) {
             // The dialog caps the text slot's height, so a long list (or a
             // Fold's cover screen) scrolls rather than clipping devices.
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                // People first: below a houseful of speakers, nobody would find them.
+                SharedWith()
+                JoinSomeone()
                 DeviceRow(kindIcon(connect.kind), connect.name, stringResource(R.string.devices_this_device), selected = active == null, busy = false) {
                     connect.playOn(null)
                     onDismiss()
@@ -117,8 +121,6 @@ fun DevicesDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                SharedWith()
-                JoinSomeone()
                 Spacer(Modifier.padding(top = 12.dp))
                 if (lanMissing) {
                     Text(stringResource(R.string.devices_permission_rationale),
@@ -170,6 +172,7 @@ private fun SharedWith() {
         IconButton(onClick = { share.remove(m.session) }) { Icon(Icons.Filled.Close, stringResource(R.string.kids_remove_description, m.user)) }
     }
     TextButton(onClick = share::leave) { Text(stringResource(R.string.share_stop)) }
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
 }
 
 /** People on the server playing something this device could join, wherever they are. */
@@ -192,6 +195,7 @@ private fun JoinSomeone() {
             else Text(stringResource(R.string.share_ask), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
 }
 
 /** Play on, while in someone's queue: their devices (a kid only sees who's there), and the way out. */
