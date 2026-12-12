@@ -187,6 +187,13 @@
     <string name="album_disc">Диск %1$s</string>
 
     <string name="loved_title">Любимое</string>
+    <string name="stock_anthems">Главные хиты</string>
+    <string name="stock_hot">Сейчас в топе</string>
+    <string name="stock_rediscover">Открыть заново</string>
+    <string name="stock_anthems_about">Ваши самые прослушиваемые песни за всё время</string>
+    <string name="stock_hot_about">Ваши самые прослушиваемые песни за последние 3 месяца</string>
+    <string name="stock_rediscover_about">Старые любимые песни, которые вы не включали 6 месяцев</string>
+    <string name="stock_empty">Здесь пока ничего нет. Список заполнится, пока вы слушаете.</string>
     <string name="playlist_put_back">Возвращено в плейлист %1$s</string>
     <string name="playlist_restored">Плейлист %1$s восстановлен</string>
     <string name="playlist_restore_failed">Не удалось восстановить. Проверьте подключение и попробуйте ещё раз.</string>

@@ -187,6 +187,13 @@
     <string name="album_disc">Disk %1$s</string>
 
     <string name="loved_title">Oblíbené</string>
+    <string name="stock_anthems">Srdcovky</string>
+    <string name="stock_hot">Teď frčí</string>
+    <string name="stock_rediscover">Znovu objevit</string>
+    <string name="stock_anthems_about">Vaše nejhranější skladby všech dob</string>
+    <string name="stock_hot_about">Vaše nejhranější skladby za poslední 3 měsíce</string>
+    <string name="stock_rediscover_about">Staré oblíbené, které jste 6 měsíců nepustili</string>
+    <string name="stock_empty">Zatím tu nic není. Zaplní se to, jak budete poslouchat.</string>
     <string name="playlist_put_back">Vráceno do playlistu %1$s</string>
     <string name="playlist_restored">Obnoveno: %1$s</string>
     <string name="playlist_restore_failed">Obnovení se nepodařilo. Zkontrolujte připojení a zkuste to znovu.</string>

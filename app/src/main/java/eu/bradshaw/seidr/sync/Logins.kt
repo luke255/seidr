@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.sync
 import eu.bradshaw.seidr.data.Kids
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.Settings
+import eu.bradshaw.seidr.data.StockSource
 import eu.bradshaw.seidr.data.api.SubsonicClient
 import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.data.db.OfflineDao
@@ -24,6 +25,7 @@ class Logins(
     private val dao: OfflineDao,
     private val files: MusicFiles,
     private val protectedIds: () -> Set<String>,
+    private val stock: StockSource,
     /** Replays an account's waiting edits ([PlaylistEditor.replayPending]). */
     private val replayEdits: suspend (Profile) -> Unit,
 ) {
@@ -35,7 +37,9 @@ class Logins(
 
     fun engine(p: Profile): SyncEngine = engines.getOrPut(p.id) {
         SyncEngine(
-            server = SubsonicSyncServer { client.strictFor(login(p.id)) },
+            server = SubsonicSyncServer({ s, allowed -> stock.open(login(p.id)).songs(s, allowed?.let { a -> { id -> id in a } }) }) {
+                client.strictFor(login(p.id))
+            },
             store = RoomSyncStore(dao, p.id, p.pool),
             files = files.deleter(p.pool),
             protectedIds = protectedIds,

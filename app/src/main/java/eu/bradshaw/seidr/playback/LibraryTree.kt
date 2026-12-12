@@ -16,7 +16,8 @@ import eu.bradshaw.seidr.data.TrackOrder
 import eu.bradshaw.seidr.data.TrackSort
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.Song
-import eu.bradshaw.seidr.ui.screens.Loved
+import eu.bradshaw.seidr.data.Stock
+import eu.bradshaw.seidr.ui.screens.title
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * - **Recent**: playlists and albums, most recently played on this phone first,
  *   then the never-played playlists A–Z (as the phone's Recent sort). An album
  *   only counts when it was played from its own page ([AlbumPlays]).
- * - **Playlists**: Loved (the starred songs), then all the others A–Z.
+ * - **Playlists**: the built-in ones ([Stock]: Loved first), then all the others A–Z.
  *
  * Playlists and albums are playable, not folders: a playlist shuffles, an album
  * plays in order. Browse ids name the context: `play/<context>/<index>` or
@@ -64,7 +65,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         val before = children(parentId).map(::signature)
         runCatching {
             when (parentId) {
-                RECENT, PLAYLISTS -> graph.library.refreshPlaylists()
+                RECENT, PLAYLISTS -> { graph.library.refreshPlaylists(); graph.library.refreshStock() }
                 else -> return null
             }
         }.onFailure { return null }
@@ -92,7 +93,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         }
         val c = contextSongs(ctx) ?: return null
         if (ctx.startsWith(PL)) graph.playlistPlays.record(ctx.removePrefix(PL))
-        if (ctx == LOVED) graph.playlistPlays.record(Loved.PLAYS_KEY)
+        Stock.of(ctx)?.let { graph.playlistPlays.record(it.key) }
         c.album?.let(graph.albumPlays::record)
         return queue(c.songs, start, c.name, shuffle, c.playlist)
     }
@@ -106,28 +107,35 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()
 
     private suspend fun playlistItems(): List<MediaItem> =
-        listOfNotNull(if (graph.guestAccount) null else lovedItem(withCount = true)) +
+        stock().map { stockItem(it, withCount = true) } +
             playlists().sortedWith(byName).map { playable("shuffle/$PL${it.id}", it.name, songCount(it.songCount), it.coverArt, MediaMetadata.MEDIA_TYPE_PLAYLIST) }
 
-    /** Loved, with the newest loved song's cover (it has none of its own). */
-    private fun lovedItem(withCount: Boolean): MediaItem {
-        val songs = graph.library.cachedStarredSongs()
+    /** The built-in playlists to show. The guest account has none. */
+    private fun stock(): List<Stock> =
+        if (graph.guestAccount) emptyList() else Stock.entries.filter { it == Stock.LOVED || !graph.library.cachedStock(it).isNullOrEmpty() }
+
+    private fun cached(stock: Stock): List<Song>? =
+        if (stock == Stock.LOVED) graph.library.cachedStarredSongs() else graph.library.cachedStock(stock)
+
+    /** [stock], with its first song's cover (it has none of its own). */
+    private fun stockItem(stock: Stock, withCount: Boolean): MediaItem {
+        val songs = cached(stock)
         val cover = songs?.firstNotNullOfOrNull { it.coverArt }
         val sub = if (withCount && songs != null) songCount(songs.size) else context.getString(R.string.car_playlist)
-        return playable("shuffle/$LOVED", Loved.title, sub, cover, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+        return playable("shuffle/${stock.key}", stock.title, sub, cover, MediaMetadata.MEDIA_TYPE_PLAYLIST)
     }
 
     private suspend fun recent(): List<MediaItem> {
         val last = graph.playlistPlays.lastPlayed.value
         val (played, unplayed) = playlists().partition { it.id in last }
-        val loved = last[Loved.PLAYS_KEY]
+        val (builtPlayed, builtUnplayed) = stock().partition { it.key in last }
         val pls = played.map { p -> last.getValue(p.id) to playlistItem(p) } +
-            listOfNotNull(loved?.takeUnless { graph.guestAccount }?.let { it to lovedItem(withCount = false) })
+            builtPlayed.map { last.getValue(it.key) to stockItem(it, withCount = false) }
         val albums = KidGate.recentAlbums(graph.albumPlays.recent(), graph.kids.current).map { a ->
             a.at to playable("play/$AL${a.id}/0", a.name, a.artist, a.coverArt, MediaMetadata.MEDIA_TYPE_ALBUM)
         }
         return (pls + albums).sortedByDescending { it.first }.take(RECENT_COUNT).map { it.second } +
-            listOfNotNull(if (loved == null && !graph.guestAccount) lovedItem(withCount = false) else null) +
+            builtUnplayed.map { stockItem(it, withCount = false) } +
             unplayed.sortedWith(byName).map(::playlistItem)
     }
 
@@ -154,6 +162,12 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
                 return queue(songs, -1, name, shuffle = true, p.id)
             }
         }
+        stock().firstOrNull { it.title.equals(query.trim(), ignoreCase = true) }?.let { s ->
+            contextSongs(s.key)?.let { (name, songs) ->
+                graph.playlistPlays.record(s.key)
+                return queue(songs, -1, name, shuffle = true)
+            }
+        }
         val r = runCatching { graph.library.search(query) }.getOrNull() ?: return null
         r.album.firstOrNull()?.takeIf { r.song.isEmpty() || it.name.equals(query, ignoreCase = true) }?.let { a ->
             contextSongs("$AL${a.id}")?.let { (name, songs) -> return queue(songs, 0, name, shuffle = false) }
@@ -169,8 +183,10 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
     private data class Ctx(val name: String, val songs: List<Song>, val album: Album? = null, val playlist: String? = null)
 
     private suspend fun contextSongs(ctx: String): Ctx? = when {
-        ctx == LOVED -> freshOr({ graph.library.cachedStarredSongs() }) { graph.library.starredSongsList() }
-            ?.let { Ctx(Loved.title, it) }
+        Stock.of(ctx) != null -> Stock.of(ctx)!!.let { s ->
+            freshOr({ cached(s) }) { if (s == Stock.LOVED) graph.library.starredSongsList() else graph.library.stockSongs(s) }
+                ?.let { Ctx(s.title, it) }
+        }
         ctx.startsWith(PL) -> ctx.removePrefix(PL).let { id ->
             // In the playlist's chosen order, so turning shuffle off lands where the phone's page would.
             freshOr({ graph.library.cachedPlaylist(id) }) { graph.library.playlist(id) }
@@ -248,7 +264,6 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         const val PLAYLISTS = "playlists"
         const val PL = "pl:"
         const val AL = "al:"
-        const val LOVED = "loved"
         private const val RECENT_COUNT = 40
         private const val PLAY_FETCH_MS = 4_000L
         private const val FIRST_FETCH_MS = 10_000L

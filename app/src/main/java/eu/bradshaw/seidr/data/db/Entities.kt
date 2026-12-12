@@ -21,6 +21,9 @@ object SourceType {
     /** Loved songs (the server's starred songs). There's only one, so its id is fixed. */
     const val STARRED = "starred"
 
+    /** A built-in playlist worked out from plays (`Stock`); its server id is `Stock.key`. */
+    const val STOCK = "stock"
+
     fun sourceId(type: String, serverId: String) = "$type:$serverId"
     const val STARRED_ID = "starred:starred"
 }
@@ -36,7 +39,7 @@ data class OfflineSource(
     val type: String,
     val serverId: String,
     val name: String,
-    /** The playlist's `changed` timestamp at the last complete fetch; null for albums and Loved. */
+    /** The playlist's `changed` timestamp at the last complete fetch; null for albums and the built-in playlists. */
     val changed: String? = null,
     val enabled: Boolean = true,
     /** Wall-clock millis of the last complete fetch; forces a periodic full re-check. */

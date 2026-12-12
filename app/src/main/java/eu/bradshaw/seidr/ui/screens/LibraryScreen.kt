@@ -90,7 +90,7 @@ import eu.bradshaw.seidr.ui.components.SortButton
 import eu.bradshaw.seidr.ui.components.label
 import eu.bradshaw.seidr.data.AlbumSort
 import eu.bradshaw.seidr.data.ArtistSort
-import eu.bradshaw.seidr.data.LovedAt
+import eu.bradshaw.seidr.data.Listed
 import eu.bradshaw.seidr.data.PlaylistSort
 import eu.bradshaw.seidr.ui.components.ArtistImage
 import eu.bradshaw.seidr.ui.components.Cover
@@ -250,7 +250,7 @@ fun LibraryScreen() {
     val downloads by graph.downloads.all.collectAsStateWithLifecycle()
     val playlistSongs by graph.browse.playlistSongs.collectAsStateWithLifecycle()
     val server by graph.browseLogin.collectAsStateWithLifecycle()
-    val starred by graph.browse.starredSongs.collectAsStateWithLifecycle()
+    val stock = rememberStock()
     val lastLoved by graph.browse.lastLoved.collectAsStateWithLifecycle()
     // A playlist counts as downloaded if it's a download source, or every track is on the phone anyway.
     val offlinePlaylists = remember(sources, downloads, playlistSongs) {
@@ -259,9 +259,8 @@ fun LibraryScreen() {
         val prefix = SourceType.sourceId(SourceType.PLAYLIST, "")
         covered + sources.keys.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
     }
-    val lovedOffline = remember(sources, downloads, starred) {
-        SourceType.STARRED_ID in sources ||
-            (starred.isNotEmpty() && starred.all { downloads[it]?.state == DownloadState.DONE })
+    val offlineStock = remember(sources, downloads, stock) {
+        stock.filter { (s, songs) -> s.sourceId in sources || songs?.all { downloads[it]?.state == DownloadState.DONE } == true }.keys
     }
 
     val q = query.trim()
@@ -339,16 +338,18 @@ fun LibraryScreen() {
                         val shown = list.filter {
                             graph.browse.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
                         }
-                        // Loved is yours, so it goes with your playlists.
-                        val withLoved = !othersOnly && !guest && (!downloadedOnly || lovedOffline) && matches(Loved.title)
-                        // Loved (null) where the order places it, as on Home.
-                        val sorted = playlistSort.sort(shown, lastPlayed, if (withLoved) LovedAt(lastPlayed[Loved.PLAYS_KEY], lastLoved) else null)
-                        val items = sorted.map { p ->
-                            if (p == null) return@map LibItem(
-                                "loved", Loved.title, Loved.subtitle(starred) ?: stringResource(R.string.library_playlist),
-                                badge = if (lovedOffline) Badge.DOWNLOADED else null,
-                                art = { m -> LovedArt(m) }, onClick = { actions.open(Route.Loved) },
-                            )
+                        // The built-in ones are yours, so they go with your playlists.
+                        val built = if (othersOnly) emptyList() else stock.keys.filter { (!downloadedOnly || it in offlineStock) && matches(it.title) }
+                        // Where the order places them, as on Home.
+                        val items = playlistSort.sort(shown, lastPlayed, built, lastLoved).map { l ->
+                            val p = when (l) {
+                                is Listed.Server -> l.playlist
+                                is Listed.BuiltIn -> return@map LibItem(
+                                    l.key, l.stock.title, stock[l.stock]?.let { songsText(it.size) } ?: stringResource(R.string.library_playlist),
+                                    badge = if (l.stock in offlineStock) Badge.DOWNLOADED else null,
+                                    art = { m -> StockArt(l.stock, m) }, onClick = { actions.open(Route.Stock(l.stock)) },
+                                )
+                            }
                             val owner = p.owner?.takeUnless { p.ownedBy(server?.username) }?.let { stringResource(R.string.library_by_owner, it) }
                             LibItem(
                                 p.id, p.name, listOfNotNull(owner, songsText(p.songCount)).joinToString(" · "),

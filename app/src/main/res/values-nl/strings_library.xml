@@ -169,6 +169,13 @@
     <string name="album_disc">Schijf %1$s</string>
 
     <string name="loved_title">Favorieten</string>
+    <string name="stock_anthems">Lijfliederen</string>
+    <string name="stock_hot">Hot</string>
+    <string name="stock_rediscover">Herontdekken</string>
+    <string name="stock_anthems_about">Je meest gespeelde nummers aller tijden</string>
+    <string name="stock_hot_about">Je meest gespeelde nummers van de afgelopen 3 maanden</string>
+    <string name="stock_rediscover_about">Oude favorieten die je al 6 maanden niet hebt gespeeld</string>
+    <string name="stock_empty">Hier staat nog niets. Dit vult zich terwijl je luistert.</string>
     <string name="playlist_put_back">Teruggezet in %1$s</string>
     <string name="playlist_restored">%1$s hersteld</string>
     <string name="playlist_restore_failed">Kan niet herstellen. Controleer je verbinding en probeer het opnieuw.</string>

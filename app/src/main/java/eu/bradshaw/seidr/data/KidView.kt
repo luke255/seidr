@@ -38,6 +38,8 @@ class KidView(val config: ServerConfig, graph: Graph) {
         kids = kids,
         scope = scope,
         navidrome = NavidromeApi(graph.baseHttp) { config },
+        stockSource = StockSource(graph.baseHttp, client::strictFor),
+        login = { config },
     )
 
     fun close() {

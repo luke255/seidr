@@ -169,6 +169,13 @@
     <string name="album_disc">Disk %1$s</string>
 
     <string name="loved_title">Beğenilenler</string>
+    <string name="stock_anthems">Efsaneler</string>
+    <string name="stock_hot">Gözdeler</string>
+    <string name="stock_rediscover">Yeniden keşfet</string>
+    <string name="stock_anthems_about">Tüm zamanların en çok çaldığın şarkıları</string>
+    <string name="stock_hot_about">Son 3 ayda en çok çaldığın şarkılar</string>
+    <string name="stock_rediscover_about">6 aydır çalmadığın eski favoriler</string>
+    <string name="stock_empty">Burada henüz bir şey yok. Dinledikçe dolacak.</string>
     <string name="playlist_put_back">%1$s listesine geri kondu</string>
     <string name="playlist_restored">%1$s geri yüklendi</string>
     <string name="playlist_restore_failed">Geri yüklenemedi. Bağlantını kontrol edip tekrar dene.</string>

@@ -149,6 +149,7 @@ class Accounts(private val graph: Graph) {
             if (p.pool == Pools.MAIN && p.kidOf == null) runCatching { graph.logins.lock.withLock { graph.db.offline().adopt(p.id) } }
             graph.sync.request()
             runCatching { graph.library.refreshStarred() }
+            runCatching { graph.library.refreshStock() }
             refresh(p)
         }
     }

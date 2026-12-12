@@ -17,28 +17,42 @@ enum class PlaylistSort(val key: String) {
     /** The server's own order. */
     CUSTOM("custom");
 
-    /**
-     * [playlists] in this order, with [loved] (as null) put in: first by name or the
-     * server's order, else where its newest play or love places it.
-     */
-    fun sort(playlists: List<Playlist>, lastPlayed: Map<String, Long>, loved: LovedAt?): List<Playlist?> {
+    /** [playlists] in this order. */
+    fun sort(playlists: List<Playlist>, lastPlayed: Map<String, Long>): List<Playlist> {
         val byName = nameOrder<Playlist> { it.name }
-        val sorted = when (this) {
+        return when (this) {
             RECENT -> playlists.sortedWith(compareByDescending<Playlist> { recency(it, lastPlayed) }.then(byName))
             NAME -> playlists.sortedWith(byName)
             UPDATED -> playlists.sortedWith(compareByDescending<Playlist> { epochMs(it.changed) }.then(byName))
             CUSTOM -> playlists
         }
-        if (loved == null) return sorted
-        val at = when (this) {
-            RECENT -> {
-                val l = maxOf(loved.played ?: 0L, epochMs(loved.lastLoved))
-                sorted.indexOfFirst { recency(it, lastPlayed) <= l }
+    }
+
+    /**
+     * [playlists] in this order, with the built-in [stock] put in: first by name or the server's
+     * order, else by when each was last played or changed. [lastLoved] (ISO) is when Loved last did;
+     * the others change with every play, so by that they come first.
+     */
+    fun sort(playlists: List<Playlist>, lastPlayed: Map<String, Long>, stock: Collection<Stock>, lastLoved: String?): List<Listed> {
+        val sorted = sort(playlists, lastPlayed).map { Listed.Server(it) }
+        val built = stock.sorted().map { Listed.BuiltIn(it) }
+        val loved = epochMs(lastLoved)
+        return when (this) {
+            NAME, CUSTOM -> built + sorted
+            // Stable, so the built-in ones come before any level with them, and the rest keep their order.
+            RECENT -> (built + sorted).sortedByDescending {
+                when (it) {
+                    is Listed.Server -> recency(it.playlist, lastPlayed)
+                    is Listed.BuiltIn -> maxOf(lastPlayed[it.stock.key] ?: 0L, if (it.stock == Stock.LOVED) loved else 0L)
+                }
             }
-            UPDATED -> epochMs(loved.lastLoved).let { l -> sorted.indexOfFirst { epochMs(it.changed) <= l } }
-            NAME, CUSTOM -> 0
-        }.let { if (it < 0) sorted.size else it }
-        return sorted.toMutableList<Playlist?>().apply { add(at, null) }
+            UPDATED -> (built + sorted).sortedByDescending {
+                when (it) {
+                    is Listed.Server -> epochMs(it.playlist.changed)
+                    is Listed.BuiltIn -> if (it.stock == Stock.LOVED) loved else Long.MAX_VALUE
+                }
+            }
+        }
     }
 
     companion object {
@@ -46,8 +60,13 @@ enum class PlaylistSort(val key: String) {
     }
 }
 
-/** The built-in Loved playlist's times: last played on this device (epoch ms), and its newest love (ISO). */
-data class LovedAt(val played: Long?, val lastLoved: String?)
+/** A playlist in a list of them: the server's, or a built-in one. */
+sealed interface Listed {
+    /** Unique among both kinds. */
+    val key: String
+    data class Server(val playlist: Playlist) : Listed { override val key: String get() = playlist.id }
+    data class BuiltIn(val stock: Stock) : Listed { override val key: String get() = stock.key }
+}
 
 enum class AlbumSort(val key: String) {
     NAME("name"), ARTIST("artist"), ADDED("added"), YEAR("year"), PLAYS("plays");

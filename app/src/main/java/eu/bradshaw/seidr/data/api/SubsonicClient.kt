@@ -157,6 +157,13 @@ class SubsonicClient(
     fun cached(endpoint: String, vararg params: Pair<String, String>): Envelope? =
         now.store.get(storeKey(endpoint, *params))?.let { runCatching { json.decodeFromString<Envelope>(it) }.getOrNull() }
 
+    /** Keeps [response] as the last [config] saw of something worked out here, for [cached] to find. */
+    fun keep(config: ServerConfig, response: SubsonicResponse, endpoint: String, vararg params: Pair<String, String>) =
+        bound(config).store.put(storeKey(endpoint, *params), json.encodeToString(Envelope(response)))
+
+    /** The server can be reached, as far as anyone knows. */
+    val online: Boolean get() = status.online.value
+
     /** Whether there's a last-seen response for a cacheable GET (no reading or parsing). */
     fun hasCached(endpoint: String, vararg params: Pair<String, String>): Boolean =
         now.store.has(storeKey(endpoint, *params))

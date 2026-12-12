@@ -178,6 +178,13 @@
     <string name="album_disc">Disco %1$s</string>
 
     <string name="loved_title">Favoritas</string>
+    <string name="stock_anthems">Himnos</string>
+    <string name="stock_hot">Lo más sonado</string>
+    <string name="stock_rediscover">Redescubre</string>
+    <string name="stock_anthems_about">Tus canciones más escuchadas de siempre</string>
+    <string name="stock_hot_about">Tus canciones más escuchadas de los últimos 3 meses</string>
+    <string name="stock_rediscover_about">Viejas favoritas que no escuchas desde hace 6 meses</string>
+    <string name="stock_empty">Aquí no hay nada todavía. Se irá llenando a medida que escuches.</string>
     <string name="playlist_put_back">Se ha vuelto a añadir a %1$s</string>
     <string name="playlist_restored">Se ha restaurado %1$s</string>
     <string name="playlist_restore_failed">No se ha podido restaurar. Comprueba la conexión y vuelve a intentarlo.</string>

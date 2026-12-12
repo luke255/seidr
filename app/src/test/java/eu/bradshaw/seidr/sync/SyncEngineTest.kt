@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.sync
 
+import eu.bradshaw.seidr.data.Stock
 import eu.bradshaw.seidr.data.db.DownloadState
 import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
@@ -468,5 +469,65 @@ class SyncEngineTest {
         val r = syncAndDownload()
         assertTrue(r.deleted.isEmpty())
         assertEquals(setOf("a", "b"), onDisk())
+    }
+
+    // --- The built-in playlists made from plays ------------------------------------
+
+    private val hot = Stock.HOT.sourceId
+    private fun enableHot() { store.sources[hot] = OfflineSource(hot, SourceType.STOCK, "hot", "Hot") }
+
+    @Test fun `a built-in playlist's songs come and go with it`() = runTest {
+        enableHot()
+        fake.stock["hot"] = listOf(track("a"), track("b"))
+        assertEquals(2, syncAndDownload().queued)
+        fake.stock["hot"] = listOf(track("b"), track("c"))
+        assertEquals(listOf("a"), syncAndDownload().deleted)
+        assertEquals(setOf("b", "c"), onDisk())
+    }
+
+    @Test fun `an empty built-in playlist deletes nothing, however often it's empty`() = runTest {
+        enableHot()
+        fake.stock["hot"] = listOf(track("a"), track("b"))
+        syncAndDownload()
+        fake.stock["hot"] = emptyList()
+        repeat(3) {
+            val r = syncAndDownload()
+            assertEquals(listOf(hot), r.unchanged)
+            assertTrue(r.deleted.isEmpty())
+        }
+        assertEquals(setOf("a", "b"), onDisk())
+        // Plays again: it follows them again.
+        fake.stock["hot"] = listOf(track("b"))
+        assertEquals(listOf("a"), syncAndDownload().deleted)
+    }
+
+    @Test fun `a built-in playlist that can't be worked out keeps its downloads`() = runTest {
+        enableHot()
+        fake.stock["hot"] = listOf(track("a"))
+        syncAndDownload()
+        fake.stock.clear() // the server lost its play log
+        assertTrue(hot in syncAndDownload().failed)
+        fake.offline = true
+        assertTrue(hot in syncAndDownload().failed)
+        assertEquals(setOf("a"), onDisk())
+        assertTrue(hot in store.sources)
+    }
+
+    @Test fun `a song that leaves a built-in playlist stays while something else claims it`() = runTest {
+        fake.playlist("p", "a")
+        enablePlaylist("p"); enableHot()
+        fake.stock["hot"] = listOf(track("a"), track("b"))
+        syncAndDownload()
+        fake.stock["hot"] = listOf(track("c"))
+        assertEquals(listOf("b"), syncAndDownload().deleted)
+        assertEquals(setOf("a", "c"), onDisk())
+    }
+
+    @Test fun `a kid's built-in playlist holds only approved songs`() = runTest {
+        enableHot()
+        fake.stock["hot"] = listOf(track("a"), track("b"), track("c"))
+        val kid = SyncEngine(fake.server, store, files, now = { clock }, gate = { TrackGate(setOf("b")) })
+        kid.sync()
+        assertEquals(setOf("b"), store.claimsFor(hot))
     }
 }

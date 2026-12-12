@@ -17,6 +17,8 @@ class FakeServer {
     val playlists = linkedMapOf<String, Pl>()
     val albums = linkedMapOf<String, MutableList<ServerTrack>>()
     var starred = mutableListOf<ServerTrack>()
+    /** The built-in playlists made from plays, by key; one that isn't here can't be worked out. */
+    val stock = mutableMapOf<String, List<ServerTrack>>()
 
     var offline = false
     /** Return only the first N tracks of a playlist while still reporting the full count. */
@@ -76,6 +78,11 @@ class FakeServer {
             net("starred")
             if (emptyStarredCalls > 0) { emptyStarredCalls--; return emptyList() }
             return starred.toList()
+        }
+
+        override suspend fun stock(key: String, allowed: Set<String>?): List<ServerTrack> {
+            net("stock:$key")
+            return stock[key]?.filter { allowed == null || it.id in allowed } ?: throw IOException("no play log")
         }
     }
 }

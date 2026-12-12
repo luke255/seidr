@@ -178,6 +178,13 @@
     <string name="album_disc">Disco %1$s</string>
 
     <string name="loved_title">Curtidas</string>
+    <string name="stock_anthems">Hinos</string>
+    <string name="stock_hot">Em alta</string>
+    <string name="stock_rediscover">Redescubra</string>
+    <string name="stock_anthems_about">Suas músicas mais tocadas de todos os tempos</string>
+    <string name="stock_hot_about">Suas músicas mais tocadas dos últimos 3 meses</string>
+    <string name="stock_rediscover_about">Antigas favoritas que você não toca há 6 meses</string>
+    <string name="stock_empty">Ainda não há nada aqui. A lista vai se enchendo conforme você ouve.</string>
     <string name="playlist_put_back">Devolvida a %1$s</string>
     <string name="playlist_restored">%1$s restaurada</string>
     <string name="playlist_restore_failed">Não foi possível restaurar. Verifique sua conexão e tente de novo.</string>

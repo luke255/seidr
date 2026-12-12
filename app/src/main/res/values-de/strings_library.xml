@@ -169,6 +169,13 @@
     <string name="album_disc">Disc %1$s</string>
 
     <string name="loved_title">Lieblingssongs</string>
+    <string name="stock_anthems">Hymnen</string>
+    <string name="stock_hot">Angesagt</string>
+    <string name="stock_rediscover">Wiederentdecken</string>
+    <string name="stock_anthems_about">Deine meistgespielten Songs aller Zeiten</string>
+    <string name="stock_hot_about">Deine meistgespielten Songs der letzten 3 Monate</string>
+    <string name="stock_rediscover_about">Alte Lieblinge, die du seit 6 Monaten nicht gehört hast</string>
+    <string name="stock_empty">Hier ist noch nichts. Das füllt sich, während du hörst.</string>
     <string name="playlist_put_back">Wieder in %1$s</string>
     <string name="playlist_restored">%1$s wiederhergestellt</string>
     <string name="playlist_restore_failed">Wiederherstellen fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>

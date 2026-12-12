@@ -169,6 +169,13 @@
     <string name="album_disc">%1$s. lemez</string>
 
     <string name="loved_title">Kedvencek</string>
+    <string name="stock_anthems">Örök slágerek</string>
+    <string name="stock_hot">Most pörög</string>
+    <string name="stock_rediscover">Újra felfedezve</string>
+    <string name="stock_anthems_about">Minden idők legtöbbet játszott dalai nálad</string>
+    <string name="stock_hot_about">Az elmúlt 3 hónapban legtöbbet játszott dalaid</string>
+    <string name="stock_rediscover_about">Régi kedvencek, amelyeket 6 hónapja nem játszottál le</string>
+    <string name="stock_empty">Itt még nincs semmi. Ahogy zenét hallgatsz, megtelik.</string>
     <string name="playlist_put_back">Visszakerült ide: %1$s</string>
     <string name="playlist_restored">Visszaállítva: %1$s</string>
     <string name="playlist_restore_failed">Nem sikerült visszaállítani. Ellenőrizd a kapcsolatot, és próbáld újra.</string>

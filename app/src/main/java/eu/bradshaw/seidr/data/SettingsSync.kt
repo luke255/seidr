@@ -52,7 +52,7 @@ class SettingsSync(private val graph: Graph) {
     fun start() {
         settings.watch { touched.value++ }
         graph.scope.launch {
-            combine(touched, graph.lovedStar.at, graph.wrappedSeen.years, settings.themeHere) { _, _, _, _ -> }.collectLatest {
+            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere) { _, _, _, _ -> }.collectLatest {
                 delay(SETTLE_MS) // someone trying out colours
                 current()?.let { p -> if (unsent(p)) sync(p) }
             }
@@ -81,7 +81,7 @@ class SettingsSync(private val graph: Graph) {
     private fun ours(p: Profile, l: SyncedList): (String) -> Boolean = { name ->
         list(name) == l && when {
             name == SyncedRules.THEME -> !settings.themeHere(p.user)
-            name == LOVED_STAR || name.startsWith(WRAPPED) -> true
+            name.startsWith(STAR) || name.startsWith(WRAPPED) -> true
             else -> settings.syncs(name)
         }
     }
@@ -89,13 +89,14 @@ class SettingsSync(private val graph: Graph) {
     /** What [p] has chosen, as it is on this device. */
     private fun local(p: Profile): Map<String, JsonElement> = buildMap {
         putAll(settings.chosen(p.user))
-        graph.lovedStar.read(p.user)?.let { put(LOVED_STAR, JsonPrimitive(it)) }
+        for ((stock, at) in graph.stockStars.read(p.user)) put("$STAR$stock", JsonPrimitive(at))
         for (y in graph.wrappedSeen.read(p.user)) put("$WRAPPED$y", JsonPrimitive(true))
     }
 
     private fun take(p: Profile, changes: Map<String, JsonElement?>) {
         settings.choose(p.user, changes.filterKeys(settings::syncs))
-        if (LOVED_STAR in changes) graph.lovedStar.take(p.user, (changes[LOVED_STAR] as? JsonPrimitive)?.contentOrNull)
+        val stars = changes.filterKeys { it.startsWith(STAR) }
+        if (stars.isNotEmpty()) graph.stockStars.take(p.user, stars.entries.associate { (k, v) -> k.removePrefix(STAR) to (v as? JsonPrimitive)?.contentOrNull })
         val years = changes.filterValues { it != null }.keys.filter { it.startsWith(WRAPPED) }.mapNotNull { it.removePrefix(WRAPPED).toIntOrNull() }
         if (years.isNotEmpty()) graph.wrappedSeen.take(p.user, years.toSet())
     }
@@ -218,7 +219,8 @@ class SettingsSync(private val graph: Graph) {
     private companion object {
         const val TAG = "SettingsSync"
         const val SETTLE_MS = 1_500L
-        const val LOVED_STAR = "star.loved"
+        /** Then a built-in playlist's `Stock.key`. */
+        const val STAR = "star."
         /** Followed by the year of a Wrapped! that's been watched. */
         const val WRAPPED = "wrapped."
     }
