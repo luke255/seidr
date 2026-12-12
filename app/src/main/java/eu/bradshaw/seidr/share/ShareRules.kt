@@ -1,0 +1,249 @@
+package eu.bradshaw.seidr.share
+
+import eu.bradshaw.seidr.connect.RemoteOp
+import eu.bradshaw.seidr.playback.QueueEntry
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
+import java.util.Base64
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
+
+/*
+ * Shared queues: other people on the server join someone's queue and control it
+ * with them, from anywhere. Only the host's device plays; everyone else's is a remote.
+ *
+ * It goes through the server, not the Wi-Fi (Connect does that, for one person's
+ * own devices), so it works in a car or a street away, and nobody compares codes:
+ * each side writes only in a playlist of its own, [ShareRules.NAME], and the server
+ * says whose that is. The message is the playlist's comment, always whole: a reader
+ * may miss any number of them and still be right.
+ *
+ *   guest  Ask(to, session, ops)     asks to join, and once in, what they want done
+ *   host   Room(members, state)      who's in, up to which op is done, what's playing
+ *
+ * Each write is followed by a nudge (`Sharing.nudge`) that reaches every open app at once.
+ * Entries are named by their key, never their place: two people changing a queue at
+ * the same moment would otherwise move or remove each other's songs.
+ */
+
+/** What a guest wants done to the queue. Full control, except a kid's: [Add], and [Remove] of their own. */
+@Serializable
+sealed interface ShareOp {
+    /** Plays something else. At most [ShareRules.MAX_SET] songs, from the one to start with. */
+    @Serializable @SerialName("set")
+    data class Set(val entries: List<QueueEntry>, val positionMs: Long = 0, val shuffle: Boolean? = null) : ShareOp
+
+    /** After the entry [after]; null: at the very start. */
+    @Serializable @SerialName("add")
+    data class Add(val after: String?, val entries: List<QueueEntry>) : ShareOp
+
+    @Serializable @SerialName("move")
+    data class Move(val keys: List<String>, val after: String?) : ShareOp
+
+    @Serializable @SerialName("rm")
+    data class Remove(val keys: List<String>) : ShareOp
+
+    /** To a song in the queue; null: within the current one. */
+    @Serializable @SerialName("go")
+    data class Go(val key: String?, val positionMs: Long) : ShareOp
+
+    /** Next (or previous), by the player's own rules. [from]: what was playing, so two people skipping one song skip it once. */
+    @Serializable @SerialName("skip")
+    data class Skip(val next: Boolean, val from: String?) : ShareOp
+
+    @Serializable @SerialName("play")
+    data class Play(val play: Boolean) : ShareOp
+
+    @Serializable @SerialName("repeat")
+    data class Repeat(val mode: Int) : ShareOp
+
+    /** The host does the reordering: a guest sees only part of a long queue. */
+    @Serializable @SerialName("shuffle")
+    data class Shuffle(val on: Boolean) : ShareOp
+
+    @Serializable @SerialName("vol")
+    data class Volume(val volume: Int) : ShareOp
+}
+
+@Serializable
+data class NumberedOp(@SerialName("n") val n: Long, @SerialName("o") val op: ShareOp)
+
+/** A guest's side. Who they are is whoever owns the playlist it's in. */
+@Serializable
+data class Ask(
+    /** One visit: asking again is a new one. */
+    val session: String,
+    val device: String,
+    val toUser: String,
+    /** The host device's Connect id. */
+    val toDevice: String,
+    /** A kid's login, with a kid's limits. The host also knows its own kids by name. */
+    val kid: Boolean = false,
+    /** Not done yet, as far as they know, oldest first. */
+    val ops: List<NumberedOp> = emptyList(),
+    /** Changes now and then, so the host can tell they're still there. */
+    val beat: Long = 0,
+)
+
+@Serializable
+data class Member(
+    val session: String,
+    val user: String,
+    val device: String,
+    val kid: Boolean = false,
+    /** False: turned away (or removed). */
+    val ok: Boolean = true,
+    /** The last of their ops that's been done. */
+    val ack: Long = 0,
+)
+
+/** What's playing at the host's. [entries] is the part of the queue around the current song. */
+@Serializable
+data class SharedState(
+    val entries: List<QueueEntry> = emptyList(),
+    val index: Int = 0,
+    val positionMs: Long = 0,
+    /** The host's clock when [positionMs] was right. */
+    val at: Long = 0,
+    val durationMs: Long = 0,
+    val play: Boolean = false,
+    /** A Player.STATE_…. */
+    val playback: Int = 1,
+    val repeat: Int = 0,
+    val shuffle: Boolean = false,
+    val volume: Int = 0,
+    val maxVolume: Int = 0,
+)
+
+@Serializable
+data class Room(
+    val device: String,
+    val name: String,
+    val members: List<Member> = emptyList(),
+    val state: SharedState = SharedState(),
+    val beat: Long = 0,
+)
+
+@Serializable
+data class ShareNote(val v: Int = ShareRules.VERSION, val ask: Ask? = null, val room: Room? = null)
+
+object ShareRules {
+    /** Public, empty, hidden, and only there while a queue is shared. One for each device taking part. */
+    const val NAME = "Seidr: Queue"
+    const val VERSION = 1
+    private const val PREFIX = "seidr1:"
+
+    const val MAX_SET = 200
+    /** What a guest sees of the queue: enough to scroll, small enough for a comment. */
+    const val BEFORE = 10
+    const val AFTER = 80
+    /** Songs a kid can have waiting at once. */
+    const val KID_WAITING = 3
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
+
+    fun isShareList(name: String) = name.trim() == NAME
+
+    fun encode(note: ShareNote): String {
+        val out = ByteArrayOutputStream()
+        GZIPOutputStream(out).use { it.write(json.encodeToString(ShareNote.serializer(), note).toByteArray()) }
+        return PREFIX + Base64.getEncoder().encodeToString(out.toByteArray())
+    }
+
+    /** Null for anything else, or from a version that can't be followed. Others write these: never more than [MAX_BYTES] comes out. */
+    fun decode(comment: String?): ShareNote? {
+        val body = comment?.trim()?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
+        return runCatching {
+            val bytes = GZIPInputStream(Base64.getDecoder().decode(body).inputStream()).use { it.readNBytes(MAX_BYTES + 1) }
+            if (bytes.size > MAX_BYTES) null else json.decodeFromString(ShareNote.serializer(), bytes.decodeToString()).takeIf { it.v == VERSION }
+        }.getOrNull()
+    }
+    private const val MAX_BYTES = 2_000_000
+
+    /** The part of [queue] guests see, and where [index] is in it. */
+    fun window(queue: List<QueueEntry>, index: Int): Pair<List<QueueEntry>, Int> {
+        if (queue.isEmpty()) return queue to 0
+        val i = index.coerceIn(queue.indices)
+        val from = (i - BEFORE).coerceAtLeast(0)
+        return queue.subList(from, (i + AFTER + 1).coerceAtMost(queue.size)) to i - from
+    }
+
+    /**
+     * What a remote player asked for ([RemoteOp], by place in [queue], the one it
+     * shows), by key. Null: nothing to send. [current] is the index playing.
+     */
+    fun byKey(op: RemoteOp, queue: List<QueueEntry>, current: Int): ShareOp? {
+        fun key(i: Int) = queue.getOrNull(i)?.key
+        return when (op) {
+            is RemoteOp.SetQueue -> op.entries.drop(op.index).take(MAX_SET).takeIf { it.isNotEmpty() }?.let { ShareOp.Set(it, op.positionMs, op.shuffle) }
+            is RemoteOp.Add -> ShareOp.Add(key(op.index.coerceAtMost(queue.size) - 1), op.entries.take(MAX_SET))
+            is RemoteOp.Move -> {
+                val keys = (op.from until op.to).mapNotNull(::key)
+                val rest = queue.filter { it.key !in keys }
+                if (keys.isEmpty()) null else ShareOp.Move(keys, rest.getOrNull(op.newIndex - 1)?.key)
+            }
+            is RemoteOp.Remove -> (op.from until op.to).mapNotNull(::key).takeIf { it.isNotEmpty() }?.let { ShareOp.Remove(it) }
+            is RemoteOp.Seek -> when (op.command) {
+                SEEK_NEXT, SEEK_NEXT_ITEM -> ShareOp.Skip(true, key(current))
+                SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM -> ShareOp.Skip(false, key(current))
+                else -> ShareOp.Go(key(op.index).takeIf { op.index != current }, op.positionMs)
+            }
+            is RemoteOp.Play -> ShareOp.Play(op.play)
+            is RemoteOp.Repeat -> ShareOp.Repeat(op.mode)
+            is RemoteOp.Shuffle -> ShareOp.Shuffle(op.on)
+            is RemoteOp.Volume -> ShareOp.Volume(op.volume)
+            // The host's player looks after itself, and where it plays is the host's to say.
+            RemoteOp.Prepare, RemoteOp.Stop, RemoteOp.TakeOver, is RemoteOp.Release, is RemoteOp.Clean -> null
+        }
+    }
+    // Player.COMMAND_SEEK_TO_…: plain numbers, to keep this free of Android.
+    private const val SEEK_PREVIOUS_ITEM = 6
+    private const val SEEK_PREVIOUS = 7
+    private const val SEEK_NEXT_ITEM = 8
+    private const val SEEK_NEXT = 9
+
+    /** Where in [queue] something goes to be after [after]: never into what's been played. Null: that song's gone, so next. */
+    fun placeAfter(queue: List<QueueEntry>, current: Int, after: String?): Int {
+        val i = if (after == null) -1 else queue.indexOfFirst { it.key == after }
+        return (if (after != null && i < 0) current + 1 else i + 1).coerceIn(minOf(current + 1, queue.size), queue.size)
+    }
+
+    // --- Kids ---------------------------------------------------------------------
+
+    enum class KidAnswer { OK, TOO_MANY, ALREADY_THERE }
+
+    /** The songs queued by hand, after the current one ("Next in queue"). */
+    private fun waiting(queue: List<QueueEntry>, current: Int) = queue.drop(current + 1).takeWhile { it.user }
+
+    /** Whether [user], a kid, may add [songId] now. */
+    fun kidMayAdd(queue: List<QueueEntry>, current: Int, user: String, songId: String): KidAnswer {
+        val waiting = waiting(queue, current)
+        return when {
+            waiting.any { it.songId == songId } -> KidAnswer.ALREADY_THERE
+            waiting.count { same(it.by, user) } >= KID_WAITING -> KidAnswer.TOO_MANY
+            else -> KidAnswer.OK
+        }
+    }
+
+    /**
+     * Where [user]'s next song goes in "Next in queue": after everyone has had as many
+     * turns as they have, so a kid who adds three doesn't hold up one who adds one later.
+     * Songs a grown-up queued keep their place.
+     */
+    fun kidPlace(queue: List<QueueEntry>, current: Int, user: String, kids: Set<String>): Int {
+        val waiting = waiting(queue, current)
+        val mine = waiting.count { same(it.by, user) }
+        val turns = mutableMapOf<String, Int>()
+        waiting.forEachIndexed { i, e ->
+            val who = e.by?.trim()?.lowercase()?.takeIf { it in kids } ?: return@forEachIndexed
+            val turn = turns.getOrDefault(who, 0)
+            if (turn > mine) return current + 1 + i
+            turns[who] = turn + 1
+        }
+        return (current + 1 + waiting.size).coerceAtMost(queue.size)
+    }
+
+    fun same(a: String?, b: String?) = a != null && b != null && a.trim().equals(b.trim(), ignoreCase = true)
+}

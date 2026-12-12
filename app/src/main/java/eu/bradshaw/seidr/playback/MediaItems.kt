@@ -40,6 +40,8 @@ data class QueueEntry(
     /** ReplayGain, in dB, when the file is tagged ([Loudness]). */
     val trackGain: Float? = null,
     val albumGain: Float? = null,
+    /** Who added it, by username, when someone else in a shared queue did. */
+    val by: String? = null,
 )
 
 private val counter = AtomicLong(System.currentTimeMillis())
@@ -71,6 +73,7 @@ fun QueueEntry.toMediaItem(graph: Graph): MediaItem {
         putString("ctxName", ctxName)
         putString("ctxPlaylist", ctxPlaylist)
         putString("ctxArt", ctxArt)
+        by?.let { putString("by", it) }
         trackGain?.let { putFloat("trackGain", it) }
         albumGain?.let { putFloat("albumGain", it) }
     }
@@ -113,5 +116,6 @@ fun MediaItem.toEntry(): QueueEntry {
         ctxArt = x.getString("ctxArt"),
         trackGain = if (x.containsKey("trackGain")) x.getFloat("trackGain") else null,
         albumGain = if (x.containsKey("albumGain")) x.getFloat("albumGain") else null,
+        by = x.getString("by"),
     )
 }
