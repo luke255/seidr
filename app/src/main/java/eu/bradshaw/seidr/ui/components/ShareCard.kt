@@ -18,14 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +53,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,7 +91,7 @@ private const val ART_SIZE = 900
  * What a shared card shows: [title], then [line] in the accent colour (artist,
  * or who made the playlist), then [facts]. [covers] is one cover or four for a
  * mosaic (see [cardCovers]); [loved] draws Loved's heart instead. The picture is
- * shared as [name].png.
+ * shared as [name].png. [top] is what the card can list too, if asked to ([topSongs]).
  */
 data class ShareCard(
     val title: String,
@@ -95,7 +100,35 @@ data class ShareCard(
     val covers: List<String>,
     val name: String,
     val loved: Boolean = false,
+    val top: List<TopSong> = emptyList(),
 )
+
+/** A line of a card's My top songs: [artist] only where it adds something (see [topSongs]). */
+data class TopSong(val title: String, val artist: String?)
+
+/** Fewer played songs than this aren't worth a list. */
+private const val TOP_MIN = 3
+private const val TOP_MAX = 5
+
+/**
+ * The most played of [songs], by the login's own play counts, best first (a tie keeps
+ * their order); empty when too few have been played. Artists are left out where they're
+ * [by] (an album's own). Only songs whose title [shows] (a kid's rules) count.
+ */
+fun topSongs(songs: List<Song>, by: String? = null, shows: (id: String) -> Boolean = { true }): List<TopSong> =
+    songs.filter { (it.playCount ?: 0L) > 0L && it.title.isNotBlank() && shows(it.id) }
+        .distinctBy { it.id }
+        .sortedByDescending { it.playCount }
+        .take(TOP_MAX)
+        .takeIf { it.size >= TOP_MIN }.orEmpty()
+        .map { s -> TopSong(s.title, s.artistLine.takeIf { it.isNotBlank() && !it.equals(by, ignoreCase = true) }) }
+
+/** [topSongs] for a collection's card, by the rules of whoever's library is on screen. */
+@Composable
+fun rememberTopSongs(songs: List<Song>, by: String? = null): List<TopSong> {
+    val kid = LocalActions.current.graph.browseKids.current
+    return remember(songs, by, kid) { topSongs(songs, by) { kid?.showTitle(it) != false } }
+}
 
 /** A song's card: its cover, title, artist, album and year. */
 fun songCard(song: Song) = ShareCard(
@@ -177,6 +210,7 @@ fun ShareCardDialog() {
     val scheme = lookOrDefault(ready?.art?.look, colourful, MaterialTheme.colorScheme)
     val layer = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
+    var listTop by remember(card) { mutableStateOf(false) }
     val failed = stringResource(R.string.common_share_failed)
 
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -188,8 +222,21 @@ fun ShareCardDialog() {
                 val ratio = CARD_W / CARD_H.toFloat()
                 val byHeight = maxWidth / maxHeight > ratio
                 // Nothing to show until the art's in: the card is the picture, and it mustn't change once shared.
-                if (ready != null) CardFace(card, ready.art.picture, scheme, layer,
+                if (ready != null) CardFace(card, listTop, ready.art.picture, scheme, layer,
                     (if (byHeight) Modifier.fillMaxHeight() else Modifier.fillMaxWidth()).aspectRatio(ratio, matchHeightConstraintsFirst = byHeight))
+            }
+            if (card.top.isNotEmpty()) {
+                // The whole line is the switch, so it's one stop for a remote.
+                Row(
+                    Modifier.padding(top = 12.dp).focusRing(CircleShape).clip(CircleShape)
+                        .toggleable(listTop, enabled = ready != null && !sharing, role = Role.Switch) { listTop = it }
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.share_top_songs), color = Color.White)
+                    Switch(listTop, null, colors = SwitchDefaults.colors(
+                        checkedTrackColor = scheme.scheme.primary, checkedThumbColor = scheme.scheme.onPrimary))
+                }
             }
             Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(
@@ -225,37 +272,71 @@ fun ShareCardDialog() {
 }
 
 @Composable
-private fun CardFace(card: ShareCard, picture: ImageBitmap?, art: ArtScheme, layer: GraphicsLayer, modifier: Modifier) {
+private fun CardFace(card: ShareCard, listTop: Boolean, picture: ImageBitmap?, art: ArtScheme, layer: GraphicsLayer, modifier: Modifier) {
     val s = art.scheme
     // Darkens towards the foot, where the name sits.
     val wash = Brush.verticalGradient(listOf(art.wash, lerp(art.wash, Color.Black, 0.45f)))
     PictureCard(CARD_W, CARD_H, layer, RoundedCornerShape(20.dp), modifier) {
         Column(Modifier.fillMaxSize().background(wash).padding(24.dp)) {
-            val coverShape = RoundedCornerShape(12.dp)
-            val square = Modifier.fillMaxWidth().aspectRatio(1f)
-            when {
-                // In the app's theme, as everywhere else.
-                card.loved -> LovedArt(square.clip(coverShape))
-                picture != null -> Image(picture, null, square.clip(coverShape), contentScale = ContentScale.Crop)
-                else -> Cover(null, square, shape = coverShape)
+            if (listTop) {
+                // The same card, its art and title moved up to make room.
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CardPicture(card, picture, Modifier.size(132.dp))
+                    Column(Modifier.weight(1f)) { Titles(card, s, small = true) }
+                }
+                Text(stringResource(R.string.share_top_songs), Modifier.padding(top = 20.dp), color = s.onSurfaceVariant, fontSize = 14.sp,
+                    lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    card.top.forEachIndexed { i, t -> TopLine(i + 1, t, s) }
+                }
+            } else {
+                CardPicture(card, picture, Modifier.fillMaxWidth().aspectRatio(1f))
+                Spacer(Modifier.height(20.dp))
+                Titles(card, s, small = false)
+                Spacer(Modifier.weight(1f))
             }
-            Spacer(Modifier.height(20.dp))
-            Text(card.title, color = s.onSurface, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
-            card.line?.let {
-                Text(it, Modifier.padding(top = 4.dp), color = s.primary, fontSize = 18.sp,
-                    lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            card.facts?.let {
-                Text(it, Modifier.padding(top = 2.dp), color = s.onSurfaceVariant, fontSize = 14.sp,
-                    lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Image(painterResource(R.drawable.wordmark), stringResource(R.string.app_name), Modifier.height(18.dp),
                     colorFilter = ColorFilter.tint(s.onSurface))
                 Text(SITE, color = s.onSurfaceVariant, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
+        }
+    }
+}
+
+@Composable
+private fun CardPicture(card: ShareCard, picture: ImageBitmap?, modifier: Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    when {
+        // In the app's theme, as everywhere else.
+        card.loved -> LovedArt(modifier.clip(shape))
+        picture != null -> Image(picture, null, modifier.clip(shape), contentScale = ContentScale.Crop)
+        else -> Cover(null, modifier, shape = shape)
+    }
+}
+
+/** The card's title, line and facts; [small] beside the art rather than under it. */
+@Composable
+private fun Titles(card: ShareCard, s: ColorScheme, small: Boolean) {
+    Text(card.title, color = s.onSurface, fontSize = if (small) 20.sp else 26.sp, lineHeight = if (small) 24.sp else 30.sp, fontWeight = FontWeight.Black,
+        maxLines = if (small) 3 else 2, overflow = TextOverflow.Ellipsis)
+    card.line?.let {
+        Text(it, Modifier.padding(top = 4.dp), color = s.primary, fontSize = if (small) 15.sp else 18.sp,
+            lineHeight = if (small) 19.sp else 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    card.facts?.let {
+        Text(it, Modifier.padding(top = 2.dp), color = s.onSurfaceVariant, fontSize = if (small) 12.sp else 14.sp,
+            lineHeight = if (small) 16.sp else 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun TopLine(place: Int, song: TopSong, s: ColorScheme) {
+    Row {
+        Text("%d".format(place), Modifier.width(26.dp), color = s.primary, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Black, maxLines = 1)
+        Column(Modifier.weight(1f)) {
+            Text(song.title, color = s.onSurface, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            song.artist?.let { Text(it, color = s.onSurfaceVariant, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

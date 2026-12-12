@@ -5,6 +5,7 @@ import eu.bradshaw.seidr.ui.components.StarButton
 import eu.bradshaw.seidr.ui.components.ListenerBadges
 import eu.bradshaw.seidr.ui.components.ListeningStrip
 import eu.bradshaw.seidr.ui.components.rememberListeners
+import eu.bradshaw.seidr.ui.components.rememberTopSongs
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -330,6 +331,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             listOfNotNull(songsText(playlist.songCount), formatLongDuration(playlist.duration)).joinToString(" · "),
             if (picture != null) listOf(picture) else cardCovers(songs.distinctBy { it.albumId }.mapNotNull { it.coverArt }, playlist.coverArt),
             playlist.name,
+            top = rememberTopSongs(songs),
         ),
         showMenu = !editing,
         // After Download (the layout's): the switches, then the edits, then Delete.

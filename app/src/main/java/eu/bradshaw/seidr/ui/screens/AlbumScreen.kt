@@ -5,6 +5,7 @@ import eu.bradshaw.seidr.ui.components.StarButton
 import eu.bradshaw.seidr.ui.components.ListenerBadges
 import eu.bradshaw.seidr.ui.components.ListeningStrip
 import eu.bradshaw.seidr.ui.components.rememberListeners
+import eu.bradshaw.seidr.ui.components.rememberTopSongs
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
@@ -110,7 +111,8 @@ fun AlbumScreen(id: String) {
             trackCount = songs.size,
             topActions = { StarButton(Star.OfAlbum(album, null)) },
             share = ShareCard(album.name, album.artistLine.ifBlank { null }, listOfNotNull(album.year?.toString(), songsText(album.songCount)).joinToString(" · "),
-                listOfNotNull(album.coverArt), listOfNotNull(album.name, album.artistLine.ifBlank { null }).joinToString(" - ")),
+                listOfNotNull(album.coverArt), listOfNotNull(album.name, album.artistLine.ifBlank { null }).joinToString(" - "),
+                top = rememberTopSongs(songs, by = album.artistLine)),
             headerExtra = { ListeningStrip(listening) },
         ) {
             var lastDisc: Int? = null

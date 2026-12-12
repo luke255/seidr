@@ -156,6 +156,8 @@
     <string name="menu_go_to_album">Go to album</string>
     <string name="menu_go_to_artist">Go to artist</string>
     <string name="menu_share_picture">Share as picture</string>
+    <!-- On a shared playlist's or album's picture: the five songs on it that the person sharing has played most. Also the switch that adds them. -->
+    <string name="share_top_songs">My top songs</string>
     <!-- Toast after adding songs to the queue. -->
     <plurals name="menu_added_to_queue">
         <item quantity="one">Added to queue</item>

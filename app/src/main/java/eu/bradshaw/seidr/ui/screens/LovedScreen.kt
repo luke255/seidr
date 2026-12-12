@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.ui.components.rememberAllDownloaded
 import kotlinx.coroutines.launch
+import eu.bradshaw.seidr.ui.components.rememberTopSongs
 import eu.bradshaw.seidr.ui.components.reloadOnChanges
 import eu.bradshaw.seidr.ui.components.reloaded
 import kotlinx.coroutines.Job
@@ -119,7 +120,7 @@ fun LovedScreen() {
             offline = Loved.source,
             trackCount = songs.size,
             topActions = { StarButton(Star.OfLoved(null)) },
-            share = ShareCard(Loved.title, null, songsText(songs.size), emptyList(), Loved.title, loved = true),
+            share = ShareCard(Loved.title, null, songsText(songs.size), emptyList(), Loved.title, loved = true, top = rememberTopSongs(songs)),
         ) {
             itemsIndexed(songs, key = { _, s -> s.id }) { i, song ->
                 TrackRow(song, onClick = { play(i) }, playing = ui.current?.songId == song.id)
