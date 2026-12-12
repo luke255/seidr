@@ -210,6 +210,7 @@ fun VisOverlay(
     message: String?,
     onTurn: (by: Int) -> Unit,
     onPage: (VisPage?) -> Unit,
+    onHold: () -> Unit,
     onHidePreset: () -> Unit,
     onPresetStep: (forward: Boolean) -> Unit,
     onMessageShown: () -> Unit,
@@ -245,12 +246,12 @@ fun VisOverlay(
             val edgeR = maxOf(WindowInsets.systemGestures.getRight(density, dir).toFloat(), minEdge)
             Box(
                 Modifier.fillMaxSize()
-                    // A tap plays/pauses; a hold (with no page up) shows the preset's page.
+                    // A tap plays/pauses; a hold is the activity's to decide.
                     .pointerInput(preview, page) {
                         if (preview != null) return@pointerInput
                         detectTapGestures(
                             onTap = { onPlayPause() },
-                            onLongPress = { if (page == null) onPage(VisPage.PRESET) },
+                            onLongPress = { onHold() },
                         )
                     }
                     // Up and down turn the pages. Sideways skips, page or not (left for the

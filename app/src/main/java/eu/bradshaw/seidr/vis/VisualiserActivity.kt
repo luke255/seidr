@@ -51,7 +51,8 @@ import javax.microedition.khronos.opengles.GL10
  * come up about one time in ten) and back/forward through presets, the
  * track (its cover sliding on a skip, like Now Playing's), lyrics, the queue
  * and the logo. Back puts a
- * page away; pages stay until then. A hold opens the preset's page. With [EXTRA_PREVIEW] it shows just that one preset, for
+ * page away; pages stay until then. A hold opens the preset's page, or on the logo's
+ * swaps the logo for luke255's until this closes. With [EXTRA_PREVIEW] it shows just that one preset, for
  * Settings → Visualiser. (Now Playing shows [VisWarning] before the first.)
  *
  * Its own activity (opened from Now Playing): GL lifecycles and immersive
@@ -139,6 +140,7 @@ class VisualiserActivity : ComponentActivity() {
                     message = message,
                     onTurn = { by -> turnPage(by) },
                     onPage = ::showPage,
+                    onHold = ::hold,
                     onHidePreset = ::hideCurrentPreset,
                     onPresetStep = ::stepPreset,
                     onMessageShown = { message = null },
@@ -187,6 +189,15 @@ class VisualiserActivity : ComponentActivity() {
         closePage.isEnabled = to != null
     }
 
+    /** A hold (touch or select): the preset's page with none up; on the logo's, luke255's logo from then on. */
+    private fun hold() {
+        when (page) {
+            null -> showPage(VisPage.PRESET)
+            VisPage.LOGO -> renderer.engine.luke255 = true
+            else -> {}
+        }
+    }
+
     /** Hides the playing preset for good (Settings → Visualiser undoes it) and moves on. */
     private fun hideCurrentPreset() {
         if (preview != null) return
@@ -200,7 +211,7 @@ class VisualiserActivity : ComponentActivity() {
         view.queueEvent { if (forward) renderer.engine.next(hardCut = true) else renderer.engine.previous() }
     }
 
-    /** Select is ours (play/pause, held: the preset's page) unless a page with buttons is up. */
+    /** Select is ours (play/pause, held: [hold]) unless a page with buttons is up. */
     private val selectIsOurs get() = page?.controls != true && preview == null
 
     /**
@@ -224,13 +235,13 @@ class VisualiserActivity : ComponentActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        // Decided on release: a hold shows the preset's page instead (onKeyLongPress).
+        // Decided on release: a hold does something else (onKeyLongPress).
         if (keyCode in SELECT && selectIsOurs) { event.startTracking(); return true }
         return super.onKeyDown(keyCode, event)
     }
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode in SELECT && selectIsOurs) { if (page == null) showPage(VisPage.PRESET); return true }
+        if (keyCode in SELECT && selectIsOurs) { hold(); return true }
         return super.onKeyLongPress(keyCode, event)
     }
 
