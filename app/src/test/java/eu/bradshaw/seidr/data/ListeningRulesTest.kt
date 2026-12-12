@@ -114,4 +114,10 @@ class ListeningRulesTest {
         assertEquals(5_000L, playing.copy(paused = true).positionAt(now + 10_000))
         assertNull(playing.copy(position = null).positionAt(now))
     }
+
+    @Test
+    fun `what someone else last played on this device isn't someone listening`() {
+        val lists = listOf(list("sam", "a" to status("s1"), "b" to status("s2")))
+        assertEquals(listOf("s2"), ListeningRules.listeners("luke", lists, emptyList(), now, here = "a").map { it.songId })
+    }
 }

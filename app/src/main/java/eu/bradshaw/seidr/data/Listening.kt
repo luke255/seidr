@@ -86,7 +86,7 @@ class Listening(private val graph: Graph) {
         if (!graph.status.online.value) return emptyList()
         // A kid (or an admin browsing as one) sees only what they may play.
         val kid = graph.browseKids.current
-        return ListeningRules.listeners(login.username, lists, server, System.currentTimeMillis()).mapNotNull { l ->
+        return ListeningRules.listeners(login.username, lists, server, System.currentTimeMillis(), graph.connect.deviceId).mapNotNull { l ->
             if (kid != null && !kid.playable(l.songId)) return@mapNotNull null
             l.copy(song = l.song ?: song(l.songId) ?: return@mapNotNull null)
         }

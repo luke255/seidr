@@ -130,9 +130,10 @@ object ListeningRules {
      * listing (status lists are found in it by name, owned by whoever they
      * describe); [server] is the server's now-playing list, which adds other
      * apps. A Seiðr device's report there is left out when its user's status
-     * list is newer: that covers it, pause and stop included.
+     * list is newer: that covers it, pause and stop included. [here] is this device's
+     * id: what someone else last played on it is nobody else listening.
      */
-    fun listeners(me: String?, lists: List<Playlist>, server: List<NowPlayingEntry>, now: Long): List<Listener> {
+    fun listeners(me: String?, lists: List<Playlist>, server: List<NowPlayingEntry>, now: Long, here: String? = null): List<Listener> {
         val self = me?.trim()?.lowercase()
         fun mine(user: String) = user.trim().lowercase() == self
         val statuses = lists.filter { isStatusList(it.name) && it.owner != null && !mine(it.owner) }
@@ -146,7 +147,7 @@ object ListeningRules {
                 for ((id, s) in parse(pl.comment)?.devices.orEmpty()) {
                     latest[user] = maxOf(latest[user] ?: 0L, s.at)
                     val song = s.song ?: continue
-                    if (s.state == DeviceStatus.STOP || s.until <= now) continue
+                    if (s.state == DeviceStatus.STOP || s.until <= now || id == here) continue
                     out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at,
                         rooms.find { (who, r) -> ShareRules.same(who, owner) && r.playsOn == id }?.second?.people.orEmpty(), id, s.join == ShareRules.VERSION)
                 }

@@ -66,7 +66,7 @@ class Sharing(private val graph: Graph) {
     /** Everyone whose queue could be joined, whatever they're playing: a kid may join one they can't see the song of. */
     fun everyone(lists: List<Playlist>): List<Someone> {
         val me = graph.settings.server.value?.username ?: return emptyList()
-        return ListeningRules.listeners(me, lists, emptyList(), System.currentTimeMillis()).mapNotNull(::someone).distinctBy { it.deviceId }
+        return ListeningRules.listeners(me, lists, emptyList(), System.currentTimeMillis(), graph.connect.deviceId).mapNotNull(::someone).distinctBy { it.deviceId }
     }
 
     private fun with(block: ShareSession.() -> Unit) {
