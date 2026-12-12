@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.ui
 
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -108,7 +109,12 @@ class AppActions(
         if (result != EditResult.Applied) return report(result, applied)
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val r = snackbar.showSnackbar(applied, graph.app.getString(R.string.common_undo), duration = SnackbarDuration.Long)
+            // Compose's own durations are 4 or 10 s. Longer if accessibility settings ask for it.
+            val shown = graph.app.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
+                UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS)
+            val r = withTimeoutOrNull(shown.toLong()) {
+                snackbar.showSnackbar(applied, graph.app.getString(R.string.common_undo), duration = SnackbarDuration.Indefinite)
+            }
             if (r == SnackbarResult.ActionPerformed) undo()
         }
     }
@@ -136,6 +142,11 @@ class AppActions(
     }
 
     fun launch(block: suspend CoroutineScope.() -> Unit) = scope.launch(block = block)
+
+    private companion object {
+        /** How long Undo is offered. */
+        const val UNDO_MS = 5_000
+    }
 }
 
 /** An add to a playlist, held while "Already added" asks. */

@@ -102,11 +102,25 @@ class ConnectProtocolTest {
     @Test
     fun opsSurviveTheTrip() {
         val key = ConnectKeys.account("luke", "pw")
-        val ops = listOf(RemoteOp.Seek(2, 0, 9), RemoteOp.Release(Peer("a", "A", listOf("10.0.0.2"), 4000)), RemoteOp.TakeOver, RemoteOp.Volume(5), RemoteOp.Clean(true))
+        val ops = listOf(RemoteOp.Seek(2, 0, 9), RemoteOp.Release(Peer("a", "A", listOf("10.0.0.2"), 4000)), RemoteOp.TakeOver, RemoteOp.Volume(5), RemoteOp.Volume(5, step = -1), RemoteOp.Clean(true))
         val got = mutableListOf<RemoteOp>()
         pair(key, key, host = { ch -> repeat(ops.size) { got += (ch.receive() as ConnectMessage.Op).op } },
             controller = { ch -> ops.forEachIndexed { i, op -> ch.send(ConnectMessage.Op(i + 1L, op)) } })
         assertEquals(ops, got)
+    }
+
+    @Test
+    fun volumeReadsTheSameToOlderAndNewerVersions() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; encodeDefaults = false }
+        // Up to 1.16 a volume is just a level, both ways.
+        val op = json.encodeToString(RemoteOp.serializer(), RemoteOp.Volume(5))
+        assertEquals("""{"type":"volume","volume":5}""", op)
+        assertEquals(RemoteOp.Volume(5, step = 0), json.decodeFromString(RemoteOp.serializer(), op))
+        val state = json.decodeFromString(
+            ConnectMessage.serializer(),
+            """{"type":"state","ack":0,"version":1,"index":0,"positionMs":0,"playWhenReady":false,"playbackState":1,"repeat":0,"shuffle":false,"volume":7,"maxVolume":15}""",
+        ) as ConnectMessage.State
+        assertFalse(state.volumeSteps)
     }
 
     @Test

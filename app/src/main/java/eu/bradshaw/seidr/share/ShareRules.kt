@@ -64,8 +64,9 @@ sealed interface ShareOp {
     @Serializable @SerialName("shuffle")
     data class Shuffle(val on: Boolean) : ShareOp
 
+    /** [step]: which way, for a press of a volume key (as in [RemoteOp.Volume]). */
     @Serializable @SerialName("vol")
-    data class Volume(val volume: Int) : ShareOp
+    data class Volume(val volume: Int, val step: Int = 0) : ShareOp
 
     /** Moves the music to one of the host's [Place]s; null: the host's device itself. */
     @Serializable @SerialName("on")
@@ -120,6 +121,8 @@ data class SharedState(
     val shuffle: Boolean = false,
     val volume: Int = 0,
     val maxVolume: Int = 0,
+    /** As in Connect's state: the volume only goes a step at a time. */
+    val volumeSteps: Boolean = false,
 )
 
 /** Somewhere the host can play: a speaker, a TV, another of their devices. [kind]: a Connect `Peer.KIND_…`. */
@@ -223,7 +226,7 @@ object ShareRules {
             is RemoteOp.Play -> ShareOp.Play(op.play)
             is RemoteOp.Repeat -> ShareOp.Repeat(op.mode)
             is RemoteOp.Shuffle -> ShareOp.Shuffle(op.on)
-            is RemoteOp.Volume -> ShareOp.Volume(op.volume)
+            is RemoteOp.Volume -> ShareOp.Volume(op.volume, op.step)
             // The host's player looks after itself, and where it plays is the host's to say.
             RemoteOp.Prepare, RemoteOp.Stop, RemoteOp.TakeOver, is RemoteOp.Release, is RemoteOp.Clean -> null
         }

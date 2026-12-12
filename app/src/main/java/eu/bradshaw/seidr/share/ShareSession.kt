@@ -1,7 +1,6 @@
 package eu.bradshaw.seidr.share
 
 import android.content.Context
-import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.os.BatteryManager
 import android.os.SystemClock
@@ -17,6 +16,7 @@ import eu.bradshaw.seidr.connect.ConnectMessage
 import eu.bradshaw.seidr.connect.ConnectSession
 import eu.bradshaw.seidr.connect.RemoteOp
 import eu.bradshaw.seidr.connect.RemotePlayer
+import eu.bradshaw.seidr.connect.VolumeRules
 import eu.bradshaw.seidr.data.DeviceStatus
 import eu.bradshaw.seidr.data.KidRules
 import eu.bradshaw.seidr.data.ListeningRules
@@ -70,7 +70,6 @@ class ShareSession(
     private val connect = graph.connect
     private val settings = graph.settings
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val audio = context.getSystemService(AudioManager::class.java)
     private val announcer by lazy { Announcer(context) }
 
     fun start() {
@@ -233,7 +232,7 @@ class ShareSession(
         if (busy && System.currentTimeMillis() - beat > BEAT_MS) { beat = System.currentTimeMillis(); changed() }
         if (hosting) {
             for ((session, since) in missing.toMap()) if (now - since > GONE_MS) { missing -= session; gone(session) }
-            if (box != null && volume() != sent?.room?.state?.volume) changed()
+            if (box != null && volume().level != sent?.room?.state?.volume) changed()
         }
         asking?.let { if (now - it.since > ASK_MS) { stopAsking(); say(R.string.share_no_answer, it.someone.user) } }
         guest?.let { if (now - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
@@ -362,7 +361,11 @@ class ShareSession(
         changed()
     }
 
-    private fun volume() = player().let { p -> if (p === home) audio.getStreamVolume(AudioManager.STREAM_MUSIC) else p.deviceVolume }
+    /** The volume where the music is. */
+    private fun volume(): VolumeRules.Shown = player().let { p ->
+        if (p === home) connectSession.volume.shown()
+        else VolumeRules.Shown(p.deviceVolume, p.deviceInfo.maxVolume, stepsOnly = !p.isCommandAvailable(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS))
+    }
 
     private fun queueOf(p: Player): List<QueueEntry> = (0 until p.mediaItemCount).map { p.getMediaItemAt(it).toEntry() }
 
@@ -374,6 +377,7 @@ class ShareSession(
             override fun get(index: Int) = p.getMediaItemAt(index).toEntry()
         }
         val (entries, index) = ShareRules.window(queue, p.currentMediaItemIndex)
+        val volume = volume()
         val state = SharedState(
             entries = entries.toList(), index = index,
             positionMs = p.currentPosition.coerceAtLeast(0), at = System.currentTimeMillis(), durationMs = p.duration.coerceAtLeast(0),
@@ -381,7 +385,7 @@ class ShareSession(
             // Buffering comes and goes with every song: not worth telling anyone.
             playback = if (p.playbackState == Player.STATE_BUFFERING) Player.STATE_READY else p.playbackState,
             repeat = p.repeatMode, shuffle = PlayerPrefs.shuffle(context),
-            volume = volume(), maxVolume = if (p === home) audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) else p.deviceInfo.maxVolume,
+            volume = volume.level, maxVolume = volume.max, volumeSteps = volume.stepsOnly,
         )
         // Not signed-out devices: they'd want a code checked here.
         val places = (connect.devices.value.filter { !it.guest || it.open } + listOfNotNull(connect.active.value)).distinctBy { it.id }
@@ -445,8 +449,13 @@ class ShareSession(
             is ShareOp.Repeat -> p.repeatMode = op.mode
             is ShareOp.Shuffle -> if (op.on != PlayerPrefs.shuffle(context)) graph.player.toggleShuffle()
             is ShareOp.Volume -> {
-                if (p === home) audio.setStreamVolume(AudioManager.STREAM_MUSIC, op.volume.coerceIn(0, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
-                else p.setDeviceVolume(op.volume.coerceIn(0, p.deviceInfo.maxVolume), 0)
+                val v = volume()
+                when {
+                    p === home -> connectSession.volume.set(op.volume, op.step, told = sent?.room?.state?.volume ?: v.level)
+                    !v.stepsOnly -> p.setDeviceVolume(op.volume.coerceIn(0, v.max), 0)
+                    op.step > 0 -> p.increaseDeviceVolume(0)
+                    op.step < 0 -> p.decreaseDeviceVolume(0)
+                }
             }
             is ShareOp.PlayOn -> {
                 val to = op.place?.let { id -> connect.devices.value.find { it.id == id && (!it.guest || it.open) } ?: return }
@@ -563,7 +572,7 @@ class ShareSession(
         g.player.update(ConnectMessage.State(
             ack = m.ack, version = 0, queue = if (rules == null) s.entries else s.entries.map { forKid(it, rules) },
             index = s.index, positionMs = s.positionMs + age, durationMs = s.durationMs, playWhenReady = s.play, playbackState = s.playback,
-            repeat = s.repeat, shuffle = s.shuffle, volume = s.volume, maxVolume = s.maxVolume,
+            repeat = s.repeat, shuffle = s.shuffle, volume = s.volume, maxVolume = s.maxVolume, volumeSteps = s.volumeSteps,
         ))
         // While this device's own change is on its way, what it shows is newer.
         if (g.ops.isEmpty() && PlayerPrefs.shuffle(context) != s.shuffle) { PlayerPrefs.setShuffle(context, s.shuffle); graph.player.syncShuffle(s.shuffle) }
@@ -590,8 +599,8 @@ class ShareSession(
     fun op(op: ShareOp): Long? {
         val g = guest ?: return null
         if (g.limited && op !is ShareOp.Add && op !is ShareOp.Remove) return null
-        // Only the last of several drags of the volume matters.
-        if (op is ShareOp.Volume) g.ops.removeAll { it.op is ShareOp.Volume }
+        // Only the last of several levels matters; where there are just steps, every press does.
+        if (op is ShareOp.Volume && g.last?.state?.volumeSteps != true) g.ops.removeAll { it.op is ShareOp.Volume }
         g.ops += NumberedOp(++g.seq, op)
         dirty.trySend(Unit)
         return g.seq

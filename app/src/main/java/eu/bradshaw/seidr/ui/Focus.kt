@@ -43,6 +43,7 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalInputModeManager
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 /*
  * D-pad (TV remote) and keyboard focus. Compose already moves focus between
@@ -193,7 +194,7 @@ fun Modifier.rememberedFocus(): Modifier {
     val memory = LocalFocusMemory.current ?: return this
     val requester = remember { FocusRequester() }
     // Saved, so the item has the same id when its screen is composed again.
-    val id = rememberSaveable { java.util.UUID.randomUUID().toString() }
+    val id = rememberSaveable { Random.nextLong().toString(36) }
     DisposableEffect(memory, id) {
         memory.register(id, requester)
         onDispose { memory.unregister(id, requester) }

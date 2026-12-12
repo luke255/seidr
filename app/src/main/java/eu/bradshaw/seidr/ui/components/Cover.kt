@@ -27,13 +27,19 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import androidx.compose.ui.platform.LocalContext
+import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.sync.stableCoverId
 import kotlinx.coroutines.delay
 import eu.bradshaw.seidr.CoverArt
 
 /** Coil's default crossfade, which the image loader turns on. */
 private const val CROSSFADE_MS = 200L
+
+/** Up to this size, art is for rows of a list. */
+private const val ROW_SIZE = 120
 
 /** Album/playlist/artist art by Subsonic cover id, or a placeholder. */
 @Composable
@@ -44,7 +50,8 @@ fun Cover(
     shape: Shape = RectangleShape,
     artist: Boolean = false,
 ) {
-    Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+    // The image keeps to its bounds by itself: a square needs no clip (a layer each, in a long list).
+    Box((if (shape === RectangleShape) modifier else modifier.clip(shape)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         if (id == null) {
             Placeholder(artist)
         } else {
@@ -61,14 +68,22 @@ fun Cover(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            SubcomposeAsyncImage(
-                model = CoverArt(id, size),
+            // Until it's in, or if it's out of reach: the old picture if there is one (it's still the
+            // right one). Not Coil's SubcomposeAsyncImage, which has slots for this: composing each
+            // cover apart from its row costs a list on a slow TV too much.
+            if (loaded != id && behind == null) Placeholder(artist)
+            // A list scrolled by remote makes rows faster than they'd fade in, each fade redrawing
+            // every frame: on a TV they just appear.
+            val context = LocalContext.current
+            val fade = size > ROW_SIZE || !LocalIsTv.current
+            val model = remember(id, size, fade) {
+                CoverArt(id, size).let { if (fade) it else ImageRequest.Builder(context).data(it).crossfade(false).build() }
+            }
+            AsyncImage(
+                model = model,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
-                loading = { if (behind == null) Placeholder(artist) },
-                // Out of reach: the old picture is still the right one.
-                error = { if (behind == null) Placeholder(artist) },
                 onSuccess = { loaded = id },
             )
             // Let go of the old picture once the crossfade over it has finished.

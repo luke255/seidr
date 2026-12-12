@@ -1,10 +1,6 @@
 package eu.bradshaw.seidr.ui.components
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -53,6 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -74,15 +72,19 @@ import eu.bradshaw.seidr.share.Sharing
 import eu.bradshaw.seidr.ui.CardArtShape
 import eu.bradshaw.seidr.ui.CardPadding
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.ui.ignoreHeldSelect
 import eu.bradshaw.seidr.ui.rememberedFocus
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
+import eu.bradshaw.seidr.ui.wrapped.rememberWrappedClock
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.highlightClickable
 import eu.bradshaw.seidr.ui.player.kindIcon
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
 
 /** Everyone else listening now (see `Listening`), polled while this is on screen. */
 @Composable
@@ -95,20 +97,20 @@ fun rememberListeners(): List<Listener> {
 @Composable
 fun ListeningBars(playing: Boolean, modifier: Modifier = Modifier, height: Dp = 12.dp) {
     val color = MaterialTheme.colorScheme.primary
-    val bounce = rememberInfiniteTransition(label = "bars")
-    Row(modifier.height(height), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
-        listOf(0, 180, 90).forEachIndexed { i, offset ->
-            val level = if (playing) {
-                bounce.animateFloat(
-                    0.3f, 1f,
-                    infiniteRepeatable(tween(420 + i * 70, delayMillis = offset), RepeatMode.Reverse),
-                    label = "bar$i",
-                ).value
-            } else listOf(0.5f, 0.8f, 0.35f)[i]
-            Box(Modifier.width(3.dp).fillMaxHeight(level).background(color, RoundedCornerShape(1.dp)))
+    // Still on a TV: they'd have its slow GPU redrawing the screen for as long as anyone's listening.
+    val clock = if (playing && !LocalIsTv.current) rememberWrappedClock() else null
+    Canvas(modifier.size(13.dp, height)) {
+        val wide = 3.dp.toPx()
+        STILL_BARS.forEachIndexed { i, still ->
+            // Up and down, each at its own pace. Read here, so a frame only redraws the bars.
+            val level = if (clock == null) still else 0.65f - 0.35f * cos((clock() / (0.42f + i * 0.07f) + i * 0.4f) * PI.toFloat())
+            val tall = size.height * level
+            drawRoundRect(color, Offset(i * 5.dp.toPx(), size.height - tall), Size(wide, tall), CornerRadius(1.dp.toPx()))
         }
     }
 }
+
+private val STILL_BARS = listOf(0.5f, 0.8f, 0.35f)
 
 /** "Sam", "Sam and Alex", "Sam +2": each person once, however many devices they're on. */
 @Composable

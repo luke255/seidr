@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.ui.components.rememberAllDownloaded
 import kotlinx.coroutines.launch
+import eu.bradshaw.seidr.ui.components.rememberTopSongs
 import eu.bradshaw.seidr.ui.components.reloadOnChanges
 import eu.bradshaw.seidr.ui.components.reloaded
 import kotlinx.coroutines.Job
@@ -161,8 +162,8 @@ fun StockScreen(stock: Stock) {
             offline = stock.source,
             trackCount = songs.size,
             topActions = { StarButton(Star.OfStock(stock, null)) },
-            share = if (stock == Stock.LOVED) ShareCard(stock.title, null, songsText(songs.size), emptyList(), stock.title, loved = true)
-                else ShareCard(stock.title, null, songsText(songs.size), cardCovers(songs.mapNotNull { it.coverArt }, null), stock.title),
+            share = if (stock == Stock.LOVED) ShareCard(stock.title, null, songsText(songs.size), emptyList(), stock.title, loved = true, top = rememberTopSongs(songs))
+                else ShareCard(stock.title, null, songsText(songs.size), cardCovers(songs.mapNotNull { it.coverArt }, null), stock.title, top = rememberTopSongs(songs)),
         ) {
             if (songs.isEmpty() && stock != Stock.LOVED) item(key = "empty") {
                 Text(stringResource(R.string.stock_empty), Modifier.fillMaxWidth().padding(24.dp), textAlign = TextAlign.Center,

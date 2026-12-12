@@ -54,6 +54,8 @@ class VisEngine(
     private var paced = tune.targetFps // what the host is pacing to
     /** The app's ð over the preset ([LogoSprite]), for the visualiser's logo page. Any thread. */
     @Volatile var logo = false
+    /** That page shows luke255's logo instead. Any thread. */
+    @Volatile var luke255 = false
 
     /** A fresh GL context: everything projectM held in the last one is gone. */
     fun create(textures: File) {
@@ -76,7 +78,7 @@ class VisEngine(
         val n = VisAudio.readAudible(pcm)
         ProjectM.nativeAddPcm(handle, pcm, n)
         val events = ProjectM.nativeRender(handle)
-        sprite.draw(logo, now, width, height, pcm, n)
+        sprite.draw(logo, luke255, now, width, height, pcm, n)
         if (events and ProjectM.LOAD_FAILED != 0) judged = true
         if (events and (ProjectM.LOAD_FAILED or ProjectM.SWITCH_REQUESTED) != 0) next(hardCut = events and ProjectM.HARD_CUT != 0)
 

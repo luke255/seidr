@@ -62,7 +62,8 @@ class ConnectSession(
 ) {
     private val connect = graph.connect
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val audio = context.getSystemService(AudioManager::class.java)
+    /** This device's own. Queue sharing asks the same one, as it learns what the output can do. */
+    internal val volume = HostVolume(context.getSystemService(AudioManager::class.java))
     private var server: ServerSocket? = null
     private var port = 0
     private val clients = mutableListOf<Client>()
@@ -90,12 +91,12 @@ class ConnectSession(
         }
         // Controllers extrapolate the position; this keeps them honest, and catches volume changes.
         scope.launch {
-            var lastVolume = -1
+            var lastVolume: VolumeRules.Shown? = null
             var lastSent = 0L
             while (isActive) {
                 delay(1_000)
                 if (clients.isEmpty()) continue
-                val v = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+                val v = volume.shown()
                 if (v != lastVolume || SystemClock.elapsedRealtime() - lastSent > HEARTBEAT_MS) {
                     lastVolume = v; lastSent = SystemClock.elapsedRealtime()
                     broadcast()
@@ -488,9 +489,7 @@ class ConnectSession(
             is RemoteOp.Shuffle -> setShuffleFlag(op.on)
             // Applied before the ack, so the state that acks it says whether it took.
             is RemoteOp.Clean -> if (cleanHere()) { if (op.on) graph.kids.setClean(true) else graph.kids.cleanOff() }
-            is RemoteOp.Volume -> audio.setStreamVolume(
-                AudioManager.STREAM_MUSIC, op.volume.coerceIn(0, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0,
-            )
+            is RemoteOp.Volume -> volume.set(op.volume, op.step, told = from.sentVolume)
             RemoteOp.TakeOver -> {
                 graph.share.session?.playsHere()
                 val l = link
@@ -584,6 +583,7 @@ class ConnectSession(
         val withQueue = c.sentVersion != version
         val queue = if (!withQueue) null else queueCache
             ?: (0 until local.mediaItemCount).map { local.getMediaItemAt(it).toEntry() }.also { queueCache = it }
+        val v = volume.shown()
         c.post(ConnectMessage.State(
             ack = c.ack,
             version = version,
@@ -596,13 +596,15 @@ class ConnectSession(
             playbackState = local.playbackState,
             repeat = local.repeatMode,
             shuffle = PlayerPrefs.shuffle(context),
-            volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC),
-            maxVolume = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
+            volume = v.level,
+            maxVolume = v.max,
+            volumeSteps = v.stepsOnly,
             remoteOf = link?.peer?.id,
             clean = if (cleanHere()) graph.kids.clean.value else null,
             cleanApproved = if (cleanHere() && graph.kids.clean.value) graph.kids.cleanRules.value?.lists?.approved?.size else null,
         ))
         c.sentVersion = version
+        c.sentVolume = v.level
     }
 
     /**
@@ -618,6 +620,7 @@ class ConnectSession(
     private inner class Client(val ch: ConnectChannel, val hello: ConnectMessage.Hello, val guestKey: ByteArray? = null) {
         var ack = 0L
         var sentVersion = -1
+        var sentVolume = 0
         private val outbox = Channel<ConnectMessage>(Channel.UNLIMITED)
 
         fun start() = scope.launch(Dispatchers.IO) {

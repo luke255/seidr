@@ -136,9 +136,13 @@ sealed interface RemoteOp {
     @Serializable @SerialName("shuffle")
     data class Shuffle(val on: Boolean) : RemoteOp
 
-    /** The host's media volume, in its own steps (0..[ConnectMessage.State.maxVolume]). */
+    /**
+     * The host's media volume, in its own steps (0..[ConnectMessage.State.maxVolume]).
+     * For a press of a volume key, [step] is which way (1 or -1; 0 for a level, or
+     * from 1.16 and earlier): all that counts with [ConnectMessage.State.volumeSteps].
+     */
     @Serializable @SerialName("volume")
-    data class Volume(val volume: Int) : RemoteOp
+    data class Volume(val volume: Int, val step: Int = 0) : RemoteOp
 
     /**
      * The host's own clean mode (see `Kids.clean`), with its own login's lists.
@@ -221,6 +225,11 @@ sealed interface ConnectMessage {
         val shuffle: Boolean,
         val volume: Int = 0,
         val maxVolume: Int = 0,
+        /**
+         * The volume can only be nudged a step at a time (a TV playing through a
+         * receiver), and [volume] may be a stand-in for a level it can't read ([HostVolume]).
+         */
+        val volumeSteps: Boolean = false,
         /** Set when the host is itself only a remote for another device (by id). */
         val remoteOf: String? = null,
         /**

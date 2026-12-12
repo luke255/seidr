@@ -86,7 +86,7 @@ class RemotePlayer(
 
     override fun getState(): State {
         val s = last
-        val b = State.Builder().setAvailableCommands(allowed)
+        val b = State.Builder().setAvailableCommands(if (s?.volumeSteps == true) allowed.buildUpon().remove(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS).build() else allowed)
         if (s == null || items.isEmpty()) {
             return b.setPlaybackState(Player.STATE_IDLE)
                 .setDeviceInfo(deviceInfo(s)).setDeviceVolume(s?.volume ?: 0)
@@ -144,8 +144,8 @@ class RemotePlayer(
 
     override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int) = op(RemoteOp.Volume(deviceVolume))
     // From the level shown, which counts presses the host hasn't answered yet.
-    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume + 1).coerceAtMost(last?.maxVolume ?: 0)))
-    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume - 1).coerceAtLeast(0)))
+    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume + 1).coerceAtMost(last?.maxVolume ?: 0), step = 1))
+    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume - 1).coerceAtLeast(0), step = -1))
 
     companion object {
         private const val ACK_TIMEOUT_MS = 5_000L
