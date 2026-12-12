@@ -40,6 +40,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Smart playlists** (Navidrome): make them and edit their rules, in groups
   that match all or any, with a sort and a limit. Rules Seiðr doesn't know
   are kept exactly as they are, and every change can be undone.
+- **Playlists from your own plays** (Navidrome): Anthems, Hot and Rediscover
+  keep themselves up to date, and download like any other.
 - **Changes show up straight away**, even ones made on another device.
 
 ### Now Playing
@@ -69,6 +71,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Foldables and tablets**, with two panes side by side.
 - **Play on another device.** Pick a phone or TV on the same Wi-Fi and control
   it from this one.
+- **Share a queue** (Navidrome). Ask to join what someone's playing and pick
+  the songs together, wherever you both are. Kids can add a few of their own.
 - **Sign in from another device.** Already signed in on one device? Sign the
   next one in from Settings, checking a code on both screens. No typing
   passwords on a TV.

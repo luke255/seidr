@@ -40,8 +40,9 @@ and "Rules that must hold" before changing sync or playback.
   Cover-art URLs use a fixed per-install salt, so image caches can key on them.
 - **`data/db`**: Room. `offline_source` → `claim` → `download` (the claims
   model), plus `pending_edit`, `pending_scrobble` and `playlist_version`. Sources are playlists,
-  albums and Loved (the starred songs, `SourceType.STARRED_ID`), which also
-  shows as a built-in playlist (`ui/screens/LovedScreen`), first A–Z.
+  albums and the built-in playlists (`data/Stock`, shown by
+  `ui/screens/StockScreen`): Loved (the starred songs, `SourceType.STARRED_ID`,
+  first A–Z) and those made from plays (`SourceType.STOCK`).
   Sources, claims, edits, scrobbles and history have an `owner`
   (`Profile.id`); downloads belong to a `pool` (a server) and are shared by its
   accounts.
@@ -177,13 +178,42 @@ and "Rules that must hold" before changing sync or playback.
   on a playlist or album someone's playing. Navidrome's `getNowPlaying` has
   no device, playlist or pause, so each sharing user keeps a public playlist
   `Seidr: Listening` whose comment holds each device's `DeviceStatus` (song,
-  playlist id only, state, output, `until`); everyone's comes in with the
+  playlist id only, state, output, `until`, whether its queue can be joined); everyone's comes in with the
   listing. `playback/ListeningReporter` writes it from the session's player
   (own or Cast; while controlling another device, that one reports).
   Status lists are hidden everywhere, kept out of history, and their live
   events don't reload screens. Opt-out (Settings → Library) also stops the
   now-playing scrobble. A kid's login always shares (no switch); a guest's
   never does. Kids see only listeners on songs they're approved for.
+- **`data/Stock`**: Anthems, Hot and Rediscover, worked out from the user's own
+  plays (rules in `StockRules`, pure, tested). `StockSource` reads Navidrome's native
+  `/api/song` and `/api/scrobble`, strictly: no play log means no Hot, and a list it
+  can't work out is an error, never an empty one. Their stars (and Loved's) are in
+  `StockStars`.
+- **`data/HiddenLists`**: Seiðr's own messages between devices (`Seidr: Listening`,
+  `Profile`, `Settings`, `Queue`) are comments on playlists that are never shown, synced
+  or kept in history. After writing one, `ring` it: Navidrome announces nothing when a
+  playlist is edited or renamed, but a rating (even 0) goes to every open app by name.
+- **`data/SettingsSync`** (rules in `SyncedRules`, pure, tested): a user's settings
+  across devices, in two lists: `Seidr: Profile` (public: picture, colour) and
+  `Seidr: Settings` (private). Each setting has the time it was chosen and the newest
+  wins; unknown names are kept; the last two versions stay in the comment in case one is
+  damaged. It compares rather than being told, so to sync something more, add it to
+  `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
+- **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining someone's
+  queue, silently, from anywhere. It all goes through the server, which vouches for who
+  owns a list, so there are no codes. Each device taking part has a `Seidr: Queue` list
+  while it does (`ShareBox`): a guest's holds an `Ask` (then numbered `ShareOp`s), the
+  host's a `Room` (members, how far it's got with each one's ops, the queue around the
+  current song). Ops name queue entries by key, never by index.
+  - `ShareSession` (in `PlaybackService`) is both sides. The host applies ops to whatever
+    player the session has, so casting and Connect need nothing special. A guest's
+    session gets a `RemotePlayer`, and their own queue waits.
+  - Being let in lasts for that session. Kids (`kidOf`) only add approved songs, at most
+    three waiting, in turns, and remove their own; the host enforces it. With Android Auto
+    connected, the host's own kids get in unasked and `Announcer` says so. The guest
+    account can't join.
+  - `LiveEvents` stays open off screen while a queue is shared or could be joined.
 - **`data/Wrapped`** (a year in music; rules in `WrappedRules`, pure, tested):
   playlists an outside tool makes, named `Seidr: Wrapped! <year> (<user>)` with
   stats as JSON in the comment (format in `README.md`, "Wrapped! playlists").
@@ -221,7 +251,7 @@ and "Rules that must hold" before changing sync or playback.
   `/auth/login`), for what Subsonic lacks: starred playlists (Subsonic takes
   the star but never shows it; `Library.stars` is Home's Starred row of
   albums, artists and playlists, never songs: those are Loved; Loved itself
-  can be starred, kept on the device per user by `LovedStar`). `PlaylistPictures` uses it for
+  can be starred, as `StockStars` has it, per user). `PlaylistPictures` uses it for
   playlist pictures (a playlist with one shows it, not the mosaic), framed
   in `PictureCropDialog` (`PictureFrame` is the pure maths). JSON bodies must
   be typed exactly `application/json` (no charset): otherwise Navidrome takes
@@ -238,7 +268,7 @@ and "Rules that must hold" before changing sync or playback.
   `SmartPlaylists.ids`. Navidrome accepts any field name (an unknown one
   matches nothing) and refuses an empty group (422), so the editor offers
   only `SmartField` and blocks empty groups. Not for kid logins.
-- **`data/LiveEvents`**: while the app is on screen, listens to Navidrome's
+- **`data/LiveEvents`**: while the app is on screen (or a queue is shared), listens to Navidrome's
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger
   sync or screen reloads; on any failure it backs off and polling carries on.
 - **`connect/`**: Connect (LAN only). Each install advertises `_seidr._tcp`
@@ -251,6 +281,10 @@ and "Rules that must hold" before changing sync or playback.
   plays: moving playback releases the old one, and its other controllers get
   `Moved`. A dropped link retries, then falls back here, paused; `Ended`
   means don't retry. Picker: `ui/player/DevicesDialog`.
+  `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI
+  ARC Android ignores `setStreamVolume`, so requests become `adjustStreamVolume` steps
+  (CEC), and `State.volumeSteps` tells controllers; the level is a stand-in unless
+  Android reports it.
   An emulator advertises the laptop's address as `h` (from `debug.emu.lan_host`)
   and listens on `EMULATOR_PORT`, which the laptop forwards.
   - **Guests**: signed out, a device advertises `g=1`, and anyone signed in
@@ -316,7 +350,7 @@ and "Rules that must hold" before changing sync or playback.
     sit centred with no panels, just shadowed white text, and reuse Now
     Playing's pieces via a stand-in
     `AppActions`; the logo page is `LogoSprite`, drawn by `VisEngine` after
-    projectM. The close cross shows only on a headset. `VisWarning` (flashing
+    projectM (a hold swaps in luke255's logo until the visualiser closes). The close cross shows only on a headset. `VisWarning` (flashing
     lights) shows once per device for each mode, from Now Playing's buttons.
     The first preset is a hard cut, so projectM's idle logo never shows.
     `VisPrefs` (in
@@ -380,7 +414,7 @@ and "Rules that must hold" before changing sync or playback.
     and open the add-to-playlist dialog.
   - All user-visible text is in `res/values/strings*.xml` (by area: `strings`
     for non-UI, `strings_settings`, `strings_library`, `strings_player`,
-    `strings_smart`, `strings_wrapped`, `strings_accounts`), one
+    `strings_smart`, `strings_wrapped`, `strings_accounts`, `strings_share`), one
     whole sentence per string with positional args, `<plurals>` for counts;
     translations in `values-<lang>/`. Lint fails on a missing translation, so
     new text needs every language. Non-composable formatters read through
@@ -392,7 +426,9 @@ and "Rules that must hold" before changing sync or playback.
     fields use `selectToEdit` (its modifiers mustn't change while focus is in the
     field, or typing loses it), filled buttons get a `focusRing`. A focusable
     must not sit inside another clickable (arrow keys can't reach it), and
-    any custom gesture needs a key equivalent. `LocalIsTv` drops downloads,
+    any custom gesture needs a key equivalent. List rows are made quickly under a
+    held arrow, on slow hardware: read focus only while drawing, keep swipe, menus and
+    fades out of them, and let nothing on screen animate for ever. `LocalIsTv` drops downloads,
     pull-to-refresh and battery settings on TV.
 
 ## Rules that must hold
@@ -431,6 +467,7 @@ and "Rules that must hold" before changing sync or playback.
 | --- | --- |
 | Track removed from a playlist but in an offline album | Stays: the album still claims it |
 | Playlist deleted on the server | Source removed, claims dropped, unclaimed files deleted |
+| Built-in playlist comes back empty or can't be worked out | Nothing is deleted; claims stay |
 | Track deleted from the server library | Claims dropped, file deleted |
 | Removed track is currently playing | Finishes playing, then gets deleted |
 | Storage full | Downloads pause with a notification; claimed files are never evicted |

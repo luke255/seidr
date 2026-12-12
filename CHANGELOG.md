@@ -4,6 +4,20 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.17.0
+
+- Share a queue: hold someone's card in Listening now, or open Play on, and choose Ask to join. Once they let you in, you both control what's playing, wherever each of you is, and your own queue waits until you leave. It needs a Navidrome server, and everyone on this version.
+- Kids who join can add approved songs, up to three at a time and taking turns, and take out their own. Nothing else.
+- In the car, kids you've added get straight into your queue, and Seiðr says out loud who joined.
+- New built-in playlists beside Loved, made from your own plays: Anthems (your most played ever), Hot (your most played of the last 3 months) and Rediscover (old favourites you haven't played for 6 months). Download or star them like any other. They need a Navidrome server, and Hot needs a version that keeps a play log.
+- Your colour, your settings, the stars on built-in playlists and which Wrapped! you've watched now follow you to your other devices. To keep a colour on one device, turn on Only on this device.
+- Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
+- Share as picture: albums and playlists can list your five most played songs.
+- Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work.
+- Scrolling long lists on a TV does less work, to help slower TVs.
+- Undo now shows for 5 seconds instead of 10.
+- Visualiser: try holding on the logo page.
+
 ## 1.16.1
 
 - Choosing Add account on a TV now always lets your phone find it under Sign in a device. In a house with lots of speakers, it could disappear until Seiðr was restarted.
