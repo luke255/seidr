@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.share.Sharing
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.components.rememberRefusal
 import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.data.Account.needsLanPermission
 
@@ -145,7 +146,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null, isError: Boolean = false, trailing: @Composable () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 8.dp, horizontal = 4.dp),
@@ -155,7 +156,7 @@ private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null,
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(user, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing()
     }
@@ -190,7 +191,9 @@ private fun JoinSomeone() {
     SectionTitle(stringResource(R.string.share_join_title))
     for (s in shown) {
         val waiting = asking?.deviceId == s.deviceId
-        PersonRow(s.user, if (waiting) stringResource(R.string.share_asking, s.user) else s.device, onClick = { if (waiting) share.stopAsking() else if (asking == null) share.ask(s) }) {
+        val refusal = rememberRefusal(s.deviceId)
+        PersonRow(s.user, if (waiting) stringResource(R.string.share_asking, s.user) else refusal ?: s.device, isError = !waiting && refusal != null,
+            onClick = { if (waiting) share.stopAsking() else if (asking == null) share.ask(s) }) {
             if (waiting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
             else Text(stringResource(R.string.share_ask), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }

@@ -51,6 +51,14 @@ class Sharing(private val graph: Graph) {
     /** Whose answer this device is waiting for. */
     val asking: StateFlow<Someone?> = _asking.asStateFlow()
 
+    internal val _refused = MutableStateFlow<Pair<String, String>?>(null)
+    /** Why asking didn't work: whose device, and what to say. Only while [shown]; otherwise it's a toast. */
+    val refused: StateFlow<Pair<String, String>?> = _refused.asStateFlow()
+
+    /** How many dialogs that show [refused] are up: a toast would be behind them. */
+    internal var shown = 0
+        set(value) { field = value; if (value == 0) _refused.value = null }
+
     /** Null until PlaybackService is up. */
     @Volatile internal var session: ShareSession? = null
 

@@ -234,7 +234,7 @@ class ShareSession(
             for ((session, since) in missing.toMap()) if (now - since > GONE_MS) { missing -= session; gone(session) }
             if (box != null && volume().level != sent?.room?.state?.volume) changed()
         }
-        asking?.let { if (now - it.since > ASK_MS) { stopAsking(); say(R.string.share_no_answer, it.someone.user) } }
+        asking?.let { if (now - it.since > ASK_MS) { stopAsking(); refused(it.someone, R.string.share_no_answer, it.someone.user) } }
         guest?.let { if (now - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
     }
 
@@ -501,13 +501,19 @@ class ShareSession(
     fun ask(to: Sharing.Someone) {
         val login = settings.server.value?.takeIf { !it.guest } ?: return
         if (asking != null || guest != null) return
-        if (!graph.status.online.value) return say(R.string.common_cant_reach_server)
+        if (!graph.status.online.value) return refused(to, R.string.common_cant_reach_server)
+        share._refused.value = null
         stopHosting()
         closeBox()
         asking = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf))
         beat = System.currentTimeMillis()
         tick()
         dirty.trySend(Unit)
+    }
+
+    /** Asking [who] came to nothing. */
+    private fun refused(who: Sharing.Someone, id: Int, vararg args: Any) {
+        if (share.shown > 0) share._refused.value = who.deviceId to connect.str(id, *args) else say(id, *args)
     }
 
     fun stopAsking() {
@@ -520,7 +526,7 @@ class ShareSession(
         for (p in posts) {
             val room = p.note.room?.takeIf { ShareRules.same(p.owner, a.someone.user) } ?: continue
             val m = room.members.find { it.session == a.ask.session } ?: continue
-            if (m.ok) enter(a, p, room) else { stopAsking(); say(R.string.share_declined, p.owner) }
+            if (m.ok) enter(a, p, room) else { stopAsking(); refused(a.someone, R.string.share_declined, p.owner) }
             return
         }
     }

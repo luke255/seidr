@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -255,11 +256,21 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     )
 }
 
+/** What to say by [deviceId] about the last try at joining it, while this is on screen. */
+@Composable
+fun rememberRefusal(deviceId: String): String? {
+    val share = LocalActions.current.graph.share
+    DisposableEffect(share) { share.shown++; onDispose { share.shown-- } }
+    val refused by share.refused.collectAsStateWithLifecycle()
+    return refused?.takeIf { it.first == deviceId }?.second
+}
+
 /** Asks to join [s]'s queue, and shows that it's waiting for them. */
 @Composable
 fun AskToJoin(s: Sharing.Someone) {
     val share = LocalActions.current.graph.share
     val asking by share.asking.collectAsStateWithLifecycle()
+    val refusal = rememberRefusal(s.deviceId)
     when {
         asking?.deviceId == s.deviceId -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -267,10 +278,14 @@ fun AskToJoin(s: Sharing.Someone) {
             Text(stringResource(R.string.share_asking, s.user), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             TextButton(onClick = share::stopAsking) { Text(stringResource(R.string.common_cancel)) }
         }
-        else -> TextButton(onClick = { share.ask(s) }, enabled = asking == null) {
-            Icon(Icons.Filled.GroupAdd, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.share_ask))
+        else -> Column {
+            TextButton(onClick = { share.ask(s) }, enabled = asking == null) {
+                Icon(Icons.Filled.GroupAdd, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.share_ask))
+            }
+            if (refusal != null) Text(refusal, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 12.dp))
         }
     }
 }
