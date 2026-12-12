@@ -1,0 +1,8 @@
+# What Android compiles when the app is installed, beside what Compose and the other
+# libraries list for themselves: the screens, and what feeds them.
+HSPLeu/bradshaw/seidr/ui/**->**(**)**
+HSPLeu/bradshaw/seidr/data/**->**(**)**
+HSPLeu/bradshaw/seidr/MainActivity;->**(**)**
+HSPLeu/bradshaw/seidr/Graph;->**(**)**
+Leu/bradshaw/seidr/ui/**;
+Leu/bradshaw/seidr/data/**;

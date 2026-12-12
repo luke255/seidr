@@ -57,7 +57,7 @@ object Updater {
     private val main = Handler(Looper.getMainLooper())
 
     /** A downloaded, verified update waiting for the user's answer. On disk, not in memory: the APK is large. */
-    private class Ready(val code: Long, val versionName: String, val apk: File, val notes: String?)
+    private class Ready(val code: Long, val versionName: String, val apk: File, val profile: File?, val notes: String?)
 
     // Main thread only.
     private var ready: Ready? = null
@@ -125,7 +125,7 @@ object Updater {
                 null
             }
             val installing = update != null && try {
-                install(app, update.apk, update.versionName)
+                install(app, update)
                 true
             } catch (e: Exception) {
                 Log.w(TAG, "refresh: install failed: $e")
@@ -151,10 +151,27 @@ object Updater {
         if (code == skip) return null
         Log.i(TAG, "update available: $versionName ($code)")
 
+        // Required: a version.json without a checksum is refused, not trusted.
         val apk = File(context.cacheDir, "update.apk")
+        download(versionUrl.resolve(info.getString("apk")), apk, info.optString("sha256"))
+        // Nice to have: it only makes the new version quick from the start.
+        val profile = info.optString("profile").takeIf { it.isNotEmpty() }?.let { url ->
+            val file = File(context.cacheDir, "update.dm")
+            try {
+                file.also { download(versionUrl.resolve(url), it, info.optString("profileSha256")) }
+            } catch (e: IOException) {
+                Log.w(TAG, "no profile: $e")
+                null
+            }
+        }
+        return Ready(code, versionName, apk, profile, info.optString("notes").takeIf { it.isNotBlank() })
+    }
+
+    /** Saves [from] as [to], or throws and leaves nothing if it isn't exactly what [sha256] says. */
+    private fun download(from: URI, to: File, sha256: String) {
         val md = MessageDigest.getInstance("SHA-256")
-        get(versionUrl.resolve(info.getString("apk"))) { input ->
-            apk.outputStream().use { out ->
+        get(from) { input ->
+            to.outputStream().use { out ->
                 val buf = ByteArray(1 shl 16)
                 while (true) {
                     val n = input.read(buf)
@@ -164,14 +181,10 @@ object Updater {
                 }
             }
         }
-        val actual = md.digest().joinToString("") { "%02x".format(it) }
-        // Required: a version.json without one is refused, not trusted.
-        val expected = info.optString("sha256").lowercase()
-        if (expected.isEmpty() || actual != expected) {
-            apk.delete()
-            throw IOException(if (expected.isEmpty()) "version.json has no sha256" else "APK sha256 doesn't match version.json")
+        if (sha256.isEmpty() || !md.digest().joinToString("") { "%02x".format(it) }.equals(sha256, ignoreCase = true)) {
+            to.delete()
+            throw IOException(if (sha256.isEmpty()) "version.json has no checksum for $from" else "$from doesn't match its checksum")
         }
-        return Ready(code, versionName, apk, info.optString("notes").takeIf { it.isNotBlank() })
     }
 
     private fun offer(activity: Activity, update: Ready) {
@@ -185,7 +198,7 @@ object Updater {
                 val app = activity.applicationContext
                 executor.execute {
                     try {
-                        install(app, update.apk, update.versionName)
+                        install(app, update)
                     } catch (e: Exception) {
                         Log.w(TAG, "install failed: $e")
                     }
@@ -212,7 +225,7 @@ object Updater {
             .show()
     }
 
-    private fun install(context: Context, apk: File, versionName: String) {
+    private fun install(context: Context, update: Ready) {
         val installer = context.packageManager.packageInstaller
         // A session left over from an update that was declined or interrupted.
         installer.mySessions.forEach { runCatching { installer.abandonSession(it.sessionId) } }
@@ -226,13 +239,17 @@ object Updater {
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
-            session.openWrite("base.apk", 0, apk.length()).use { out ->
-                apk.inputStream().use { it.copyTo(out, 1 shl 16) }
-                session.fsync(out)
+            // The profile must have the APK's name.
+            for ((name, file) in listOf("base.apk" to update.apk, "base.dm" to update.profile)) {
+                if (file == null) continue
+                session.openWrite(name, 0, file.length()).use { out ->
+                    file.inputStream().use { it.copyTo(out, 1 shl 16) }
+                    session.fsync(out)
+                }
             }
             val status = Intent(context, UpdateReceiver::class.java)
                 .setAction(ACTION_INSTALL_STATUS)
-                .putExtra(EXTRA_VERSION_NAME, versionName)
+                .putExtra(EXTRA_VERSION_NAME, update.versionName)
             // Mutable: the installer adds the status and confirmation intent as extras.
             val pending = PendingIntent.getBroadcast(context, id, status, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
             session.commit(pending.intentSender)

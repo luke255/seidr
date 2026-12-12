@@ -127,7 +127,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// --- dist: build/dist/{seidr-<version>.apk, version.json} -------------------------
+// --- dist: build/dist/{seidr-<version>.apk, seidr-<version>.dm, version.json} -----
 //
 // What scripts/release.sh uploads to a GitHub release. version.json names the
 // APK by its tagged URL, not "latest", so a release published mid-download
@@ -155,6 +155,13 @@ abstract class DistTask : DefaultTask() {
         val dest = File(out, name)
         File(output.outputFile).copyTo(dest, overwrite = true)
         val sha = MessageDigest.getInstance("SHA-256").digest(dest.readBytes()).joinToString("") { "%02x".format(it) }
+        // What to compile at install (src/main/baseline-prof.txt and the libraries' own).
+        // Without it Android leaves a sideloaded app uncompiled until it's next idle and
+        // charging, and a slow TV crawls. Beside the APK under the same name, as
+        // `adb install-multiple` wants it.
+        val profile = File(out, "seidr-$version.dm")
+        File(apkDir.get().asFile, "baselineProfiles/0/${File(output.outputFile).nameWithoutExtension}.dm").copyTo(profile)
+        val profileSha = MessageDigest.getInstance("SHA-256").digest(profile.readBytes()).joinToString("") { "%02x".format(it) }
         // This version's section of CHANGELOG.md, for the update prompt's What's new
         // (the installed app only has its own). Same rules as update/Changelog.kt.
         val section = changelog.get().asFile.readLines()
@@ -175,6 +182,8 @@ abstract class DistTask : DefaultTask() {
               "apk": "https://github.com/${repo.get()}/releases/download/v$version/$name",
               "sha256": "$sha",
               "size": ${dest.length()},
+              "profile": "https://github.com/${repo.get()}/releases/download/v$version/${profile.name}",
+              "profileSha256": "$profileSha",
               "minSdk": ${minSdk.get()},
               "notes": $notes
             }

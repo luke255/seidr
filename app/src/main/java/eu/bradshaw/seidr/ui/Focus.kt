@@ -211,6 +211,7 @@ fun Modifier.rememberedFocus(): Modifier {
 @OptIn(ExperimentalFoundationApi::class)
 class EdgeBringIntoView(private val marginPx: Float) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        HeldArrow.scrolling(hidden = offset >= containerSize || offset + size <= 0f)
         val margin = marginPx.coerceAtMost(((containerSize - size) / 2).coerceAtLeast(0f))
         val before = offset - margin                         // < 0: too near the start
         val after = offset + size - (containerSize - margin) // > 0: too near the end

@@ -328,7 +328,10 @@ and "Rules that must hold" before changing sync or playback.
   when `SEIDR_TEST_CAST` names one.
 - **`update/`**: self-update from GitHub Releases. `Updater` reads the latest
   release's `version.json` on resume (30 min throttle; off via Settings →
-  About), downloads the APK it names, verifies sha256 and offers a dialog.
+  About), downloads the APK it names, verifies sha256 and offers a dialog. With it
+  comes the profile (`.dm`, from `src/main/baseline-prof.txt` and the libraries' own):
+  without one Android leaves a sideloaded app uncompiled until it's idle and charging,
+  which a slow TV feels badly. A missing or bad one never stops an update.
   Check for updates installs straight away. Builds without the release
   keystore (debug, forks) have an empty `UPDATE_URL` and never self-update.
 - **`vis/`**: the MilkDrop visualiser (Now Playing's middle icon).
@@ -428,7 +431,9 @@ and "Rules that must hold" before changing sync or playback.
     must not sit inside another clickable (arrow keys can't reach it), and
     any custom gesture needs a key equivalent. List rows are made quickly under a
     held arrow, on slow hardware: read focus only while drawing, keep swipe, menus and
-    fades out of them, and let nothing on screen animate for ever. `LocalIsTv` drops downloads,
+    fades out of them, and let nothing on screen animate for ever. `HeldArrow` drops
+    repeats until the screen catches up: once focus is out of sight, Compose makes every
+    row up to it again for each step. `LocalIsTv` drops downloads,
     pull-to-refresh and battery settings on TV.
 
 ## Rules that must hold
@@ -502,14 +507,15 @@ and "Rules that must hold" before changing sync or playback.
   bumped by Dependabot; release signing stays off CI.
 - Release: bump `seidr.version`, commit on main, run `scripts/release.sh`. It
   refuses unless `CHANGELOG.md`'s top section is that version, runs tests and
-  lint, builds `:app:dist` (signed APK + `version.json` in `build/dist/`),
-  pushes, and publishes a GitHub release with both files and that section as
+  lint, builds `:app:dist` (signed APK, its `.dm` and `version.json` in `build/dist/`),
+  pushes, and publishes a GitHub release with those files and that section as
   its notes; the tag is `v<version>`.
   It needs a token with Contents read/write (`GITHUB_TOKEN` or
   `~/.config/seidr/github-token`).
 - Debug builds only: `scripts/debug-account.sh` signs in or adds a kid
   without typing (adb text input drops characters in password fields).
-- Installing over adb: `adb install -r -i eu.bradshaw.seidr <apk>`. The `-i`
+- Installing over adb: `adb install-multiple -r -i eu.bradshaw.seidr <apk> <dm>` (the
+  `.dm` must share the APK's name; time nothing on a TV without it). The `-i`
   makes the app its own installer of record, so later self-updates skip the
   confirmation prompt.
 - Android 17 devices: `adb install -r` kills the app; `uiautomator dump`

@@ -3,8 +3,9 @@
 #   1. checks the tree is clean, on main, the version isn't released yet, and
 #      CHANGELOG.md's top section is this version, with entries;
 #   2. runs the unit tests and lint (what CI runs), then builds the signed APK
-#      and version.json (./gradlew :app:dist);
-#   3. pushes main, then creates the release as a draft, uploads both files,
+#      its profile (.dm: what Android compiles at install) and version.json
+#      (./gradlew :app:dist);
+#   3. pushes main, then creates the release as a draft, uploads the files,
 #      and publishes it (which creates the tag). Installed copies see it on
 #      their next update check.
 #
@@ -52,7 +53,8 @@ esac
 
 ./gradlew --console=plain --quiet :app:testDebugUnitTest :app:lintDebug :app:dist
 apk="build/dist/seidr-$version.apk"
-[[ -f $apk && -f build/dist/version.json ]] || die "dist didn't produce $apk"
+profile="build/dist/seidr-$version.dm"
+[[ -f $apk && -f $profile && -f build/dist/version.json ]] || die "dist didn't produce $apk and its profile"
 
 git push --quiet origin main
 sha=$(git rev-parse HEAD)
@@ -63,7 +65,7 @@ print(json.dumps({"tag_name": os.environ["TAG"], "target_commitish": os.environ[
                   "name": os.environ["NAME"], "body": os.environ["NOTES"], "draft": True}))')
 id=$(api -X POST "https://api.github.com/repos/$repo/releases" -d "$payload" | json '["id"]')
 
-for f in "$apk" build/dist/version.json; do
+for f in "$apk" "$profile" build/dist/version.json; do
     api -X POST -H "Content-Type: application/octet-stream" --data-binary "@$f" \
         "https://uploads.github.com/repos/$repo/releases/$id/assets?name=$(basename "$f")" > /dev/null
 done

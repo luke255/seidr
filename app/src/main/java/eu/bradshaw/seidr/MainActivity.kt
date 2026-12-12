@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.ui.MainScreen
 import eu.bradshaw.seidr.ui.Navigator
 import eu.bradshaw.seidr.ui.Route
+import eu.bradshaw.seidr.ui.HeldArrow
 import eu.bradshaw.seidr.ui.Tab
 import eu.bradshaw.seidr.ui.screens.SignedOutScreen
 import eu.bradshaw.seidr.ui.screens.isBatteryExempt
@@ -137,6 +138,10 @@ class MainActivity : ComponentActivity() {
             )
         }
     }
+
+    // Lint reads the override as a call into androidx-internal API; it is the platform method.
+    @android.annotation.SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = HeldArrow.drops(event) || super.dispatchKeyEvent(event)
 
     override fun onStart() {
         super.onStart()

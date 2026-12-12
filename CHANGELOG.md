@@ -14,7 +14,8 @@ them, not how.
 - Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
 - Share as picture: albums and playlists can list your five most played songs.
 - Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work.
-- Scrolling long lists on a TV does less work, to help slower TVs.
+- Holding an arrow to scroll a long list is much smoother on slower TVs.
+- From the next update on, Seiðr runs at full speed as soon as it's updated. Until now Android could take a night to get it there, and on some TVs longer.
 - Undo now shows for 5 seconds instead of 10.
 - Visualiser: try holding on the logo page.
 
