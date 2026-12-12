@@ -63,6 +63,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.runtime.remember
@@ -152,6 +153,8 @@ private fun RouteContent(route: Route) {
 private class EntryFocus {
     class Targets(val area: FocusRequester, val primary: FocusRequester, val memory: FocusMemory)
     private val map = mutableMapOf<String, Targets>()
+    /** The screen focus is in, or was before an overlay took it; null: the tabs. */
+    var inside: Entry? = null
     operator fun get(entry: Entry): Targets = map.getOrPut(entry.id) { Targets(FocusRequester(), FocusRequester(), FocusMemory()) }
 }
 
@@ -196,7 +199,7 @@ private fun EntryHost(entry: Entry, saveable: SaveableStateHolder, focus: EntryF
             LocalViewModelStoreOwner provides entry, LocalPrimaryFocus provides targets.primary, LocalFocusMemory provides targets.memory,
             LocalWash provides LocalWashes.current?.get(entry),
         ) {
-            Box(Modifier.fillMaxSize().focusArea(targets.area)) { RouteContent(entry.route) }
+            Box(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focus.inside = entry }.focusArea(targets.area)) { RouteContent(entry.route) }
         }
     }
 }
@@ -261,7 +264,9 @@ fun MainScreen(graph: Graph, nav: Navigator) {
             when (storyFirst) {
                 true -> focus[nav.top].focusOpened()
                 false -> focus[nav.top].let { if (!it.restoreFocus(retry = false)) it.area.focusWhenReady() }
-                null -> mainFocus.focusWhenReady()
+                // The focus groups' own restoring works for the tabs, but loses its place inside a
+                // screen's list (it went to the first tab), so there it's the screen's memory.
+                null -> if (focus.inside?.let { focus[it].restoreFocus(retry = false) } != true) mainFocus.focusWhenReady()
             }
         }
         storyFirst = actions.wrapped?.first
@@ -561,7 +566,7 @@ private fun NarrowLayout(
             val base = MaterialTheme.colorScheme
             val navScheme = lerpScheme(rememberPageScheme(topWash, base), rememberPageScheme(underWash, base), swipeP)
             MaterialTheme(colorScheme = navScheme) {
-                Row(Modifier.fillMaxWidth().height(60.dp).padding(top = 4.dp)) {
+                Row(Modifier.fillMaxWidth().height(60.dp).padding(top = 4.dp).onFocusChanged { if (it.hasFocus) focus.inside = null }) {
                     tabs.forEach { t -> NavItem(t, nav.tab == t.tab, { nav.select(t.tab) }, Modifier.weight(1f).fillMaxHeight()) }
                     NowPlayingItem(actions, Modifier.weight(1f).fillMaxHeight())
                 }
@@ -589,7 +594,7 @@ private fun WideLayout(
     Box(Modifier.fillMaxSize().background(lerp(cs.background, Color.Black, 0.45f))) {
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(top = 4.dp, end = 8.dp, bottom = 8.dp)) {
             Column(
-                Modifier.width(80.dp).fillMaxHeight(),
+                Modifier.width(80.dp).fillMaxHeight().onFocusChanged { if (it.hasFocus) focus.inside = null },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 tabs.forEach { t ->

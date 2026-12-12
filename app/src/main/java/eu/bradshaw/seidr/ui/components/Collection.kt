@@ -62,6 +62,7 @@ import androidx.compose.foundation.shape.CircleShape
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.primaryFocus
+import eu.bradshaw.seidr.ui.rememberedFocus
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -123,7 +124,7 @@ fun PlayButtons(onShuffle: () -> Unit, enabled: Boolean = true, onPlay: (() -> U
 
 @Composable
 private fun RoundPlayButton(onClick: () -> Unit, enabled: Boolean, primary: Boolean, icon: @Composable () -> Unit) {
-    val m = Modifier.size(56.dp).focusRing(CircleShape)
+    val m = Modifier.size(56.dp).focusRing(CircleShape).rememberedFocus()
     if (primary) FilledIconButton(onClick = onClick, enabled = enabled, modifier = m.primaryFocus()) { icon() }
     else FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = m) { icon() }
 }

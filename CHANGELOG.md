@@ -10,6 +10,8 @@ them, not how.
 - A TV's button lock can be as long or as short as you like. Press Back when you're done to set it.
 - Changing the capitals in your username on the server no longer stops you editing your own playlists or adding songs to them, and the new spelling shows in Seiðr.
 - Kids and the guest account now see the picture of any playlist that has one, whoever owns it.
+- On a TV, Back from Now Playing returns to the Play or Shuffle button you pressed, instead of jumping to Home.
+- On a TV that isn't signed in, any arrow on the remote now moves to Log in.
 
 ## 1.16.0
 

@@ -56,6 +56,12 @@ import eu.bradshaw.seidr.ui.keys
 import eu.bradshaw.seidr.ui.focusWhenReady
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
@@ -151,6 +157,8 @@ private fun GuestPlayer(actions: AppActions) {
     }
 }
 
+private val arrows = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight)
+
 /**
  * Nothing playing and no one signed in: Now Playing's layout with the
  * wordmark on brand red for art, the device's name for a title, how to play here, and Log in.
@@ -160,10 +168,13 @@ private fun Idle(onLogin: () -> Unit) {
     val context = LocalContext.current
     val name = remember { deviceName(context) }
     val cs = MaterialTheme.colorScheme
-    // With a remote, focus rests on the screen itself, not Log in: OK does
-    // nothing until an arrow moves focus onto the button. (Left alone, Compose
-    // would focus Log in, and a kid's first press would open it.)
+    // With a remote, focus rests on the screen itself, not Log in: the first
+    // press, OK or any arrow, only moves onto the button. (Left alone, Compose
+    // would focus Log in, and a kid's first press would open it; and an arrow
+    // would do nothing, as the button is inside what has focus, not beside it.)
     val rest = remember { FocusRequester() }
+    val logIn = remember { FocusRequester() }
+    var resting by remember { mutableStateOf(false) }
     val input = LocalInputModeManager.current
     LaunchedEffect(Unit) { if (input.keys) rest.focusWhenReady() }
     val logo: @Composable (Modifier) -> Unit = { m ->
@@ -183,13 +194,15 @@ private fun Idle(onLogin: () -> Unit) {
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             Text(stringResource(R.string.login_idle_hint), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
                 textAlign = TextAlign.Center)
-            OutlinedButton(onClick = onLogin, modifier = Modifier.padding(top = 40.dp).focusRing(CircleShape)) {
+            OutlinedButton(onClick = onLogin, modifier = Modifier.padding(top = 40.dp).focusRing(CircleShape).focusRequester(logIn)) {
                 Text(stringResource(R.string.login_log_in))
             }
         }
     }
     BoxWithConstraints(
         Modifier.fillMaxSize()
+            .onFocusChanged { resting = it.isFocused }
+            .onKeyEvent { e -> (resting && e.type == KeyEventType.KeyDown && e.key in arrows).also { if (it) logIn.requestFocus() } }
             .focusRequester(rest).focusable()
             .background(Brush.verticalGradient(listOf(cs.primaryContainer.copy(alpha = 0.55f), cs.background)))
             .safeDrawingPadding(),
