@@ -106,8 +106,11 @@ class Graph(val app: Application) {
     /** Settings' Hide kids' / report playlists; a kid's login always hides both. */
     private fun hiding(setting: kotlinx.coroutines.flow.StateFlow<Boolean>) = kotlinx.coroutines.flow.combine(setting, settings.server) { hide, s -> hide || s?.isKid == true }
         .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, setting.value || settings.server.value?.isKid == true)
+    /** Works out the built-in playlists made from plays (Anthems, Hot, Rediscover). */
+    val stock = eu.bradshaw.seidr.data.StockSource(baseHttp, client::strictFor)
+    val stockStars = eu.bradshaw.seidr.data.StockStars(app, user, scope)
     val library = Library(client, hiding(settings.hideKidsPlaylists), hiding(settings.hideBadPlaylists), user, settings.othersPrivatePlaylists, kids, scope, navidrome,
-        eu.bradshaw.seidr.data.LovedStar(app, user, scope))
+        stockStars, stock) { settings.server.value }
     /** Which playlists have a picture of their own, and changing it. */
     val playlistPictures = eu.bradshaw.seidr.data.PlaylistPictures(app, navidrome, { settings.server.value }, library, kids, scope) { list ->
         // Its listing has every smart playlist's rules: their history notes them.
@@ -153,6 +156,7 @@ class Graph(val app: Application) {
     val logins = eu.bradshaw.seidr.sync.Logins(
         settings, client, { kids }, db.offline(), files,
         protectedIds = { setOfNotNull(NowPlaying.currentSongId) },
+        stock = stock,
         replayEdits = { editorFor(it).replayPending() },
     )
 

@@ -3,7 +3,7 @@ package eu.bradshaw.seidr.ui.screens
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.data.AlbumSort
 import eu.bradshaw.seidr.data.ArtistSort
-import eu.bradshaw.seidr.data.LovedAt
+import eu.bradshaw.seidr.data.Listed
 import eu.bradshaw.seidr.data.PlaylistSort
 import eu.bradshaw.seidr.data.Star
 import eu.bradshaw.seidr.data.Listener
@@ -115,6 +115,7 @@ class HomeVm(private val graph: Graph) : ViewModel() {
             val artists = async { runCatching { graph.browse.artists() }.getOrNull() }
             launch { runCatching { graph.browse.refreshPlaylists() } }
             launch { graph.browse.refreshStarred() }
+            launch { graph.browse.refreshStock() }
             val played = frequent.await()
             val topArtists = played?.let { p ->
                 val plays = ArtistSort.plays(p)
@@ -140,7 +141,7 @@ fun HomeScreen() {
     val lastPlayed by graph.playlistPlays.lastPlayed.collectAsStateWithLifecycle()
     val server by graph.browseLogin.collectAsStateWithLifecycle()
     val kid by graph.browseKids.rules.collectAsStateWithLifecycle()
-    val starred by graph.browse.starredSongs.collectAsStateWithLifecycle()
+    val stock = rememberStock()
     val lastLoved by graph.browse.lastLoved.collectAsStateWithLifecycle()
     val stars by graph.browse.stars.collectAsStateWithLifecycle()
     val newest = stringResource(R.string.home_new)
@@ -184,7 +185,7 @@ fun HomeScreen() {
                 }
                 val d = vm.data
                 // The user's own, then (on a shelf of their own) everyone else's.
-                // The guest has none of their own (nor Loved): theirs is everyone else's.
+                // The guest has none of their own (nor the built-in ones): theirs is everyone else's.
                 val guest = graph.guestAccount
                 val (others, own) = playlists.orEmpty().partition(graph.browse::isOthers)
                 val shared = if (guest) emptyList() else others
@@ -193,15 +194,18 @@ fun HomeScreen() {
                     // Home has no tab header, so the first shelf sits where the other tabs' titles do.
                     item { SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) }
                     item {
-                        // Always most recent first. null is Loved.
-                        val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, if (guest) null else LovedAt(lastPlayed[Loved.PLAYS_KEY], lastLoved)).take(SHELF)
-                        LazyRow(state = shelfState(shelf.firstOrNull()?.id ?: "loved"), contentPadding = PaddingValues(horizontal = 10.dp)) {
-                            itemsIndexed(shelf, key = { _, p -> p?.id ?: "loved" }) { i, p ->
+                        // Always most recent first, the built-in ones among them.
+                        val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, stock.keys, lastLoved).take(SHELF)
+                        LazyRow(state = shelfState(shelf.firstOrNull()?.key), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            itemsIndexed(shelf, key = { _, l -> l.key }) { i, l ->
                                 val focus = if (i == 0) Modifier.primaryFocus() else Modifier
-                                if (p == null) CoverCard(Loved.title, Loved.subtitle(starred), null, onClick = { actions.open(Route.Loved) },
-                                    art = { m -> LovedArt(m) }, modifier = focus)
-                                else CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
-                                    modifier = focus, art = { m -> PlaylistCover(p.id, p.coverArt, m) })
+                                when (l) {
+                                    is Listed.BuiltIn -> StockCard(l.stock, stock[l.stock], focus)
+                                    is Listed.Server -> l.playlist.let { p ->
+                                        CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
+                                            modifier = focus, art = { m -> PlaylistCover(p.id, p.coverArt, m) })
+                                    }
+                                }
                             }
                             seeAll { settings.setPlaylistsSort(PlaylistSort.RECENT); settings.setLibraryShared(false); actions.openLibrary(LibTab.PLAYLISTS) }
                         }
@@ -231,8 +235,8 @@ fun HomeScreen() {
                         }
                     }
                 }
-                // Starred albums, artists and playlists (and Loved) together, newest first. Every one: it has no See all.
-                val starredShelf = if (guest) emptyList() else stars.filter { it !is Star.OfPlaylist || it.id in byId }
+                // Starred albums, artists and playlists (the built-in ones too) together, newest first. Every one: it has no See all.
+                val starredShelf = if (guest) emptyList() else stars.filter { (it !is Star.OfPlaylist || it.id in byId) && (it !is Star.OfStock || it.stock in stock) }
                 if (starredShelf.isNotEmpty()) {
                     item(key = "h:starred") { SectionHeader(stringResource(R.string.home_starred)) }
                     item(key = "s:starred") {
@@ -246,8 +250,7 @@ fun HomeScreen() {
                                     is Star.OfPlaylist -> byId[s.id]?.let { p ->
                                         CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
                                     }
-                                    is Star.OfLoved -> CoverCard(Loved.title, Loved.subtitle(starred), null, onClick = { actions.open(Route.Loved) },
-                                        art = { m -> LovedArt(m) })
+                                    is Star.OfStock -> StockCard(s.stock, stock[s.stock])
                                 }
                             }
                         }
@@ -256,7 +259,7 @@ fun HomeScreen() {
                 if (shared.isNotEmpty()) {
                     item(key = "h:shared") { SectionHeader(stringResource(R.string.library_shared)) }
                     item(key = "s:shared") {
-                        val shelf = PlaylistSort.RECENT.sort(shared, lastPlayed, loved = null).filterNotNull().take(SHELF)
+                        val shelf = PlaylistSort.RECENT.sort(shared, lastPlayed).take(SHELF)
                         LazyRow(state = shelfState(shelf.firstOrNull()?.id), contentPadding = PaddingValues(horizontal = 10.dp)) {
                             items(shelf, key = { it.id }) { p ->
                                 CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })

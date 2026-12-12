@@ -169,6 +169,13 @@
     <string name="album_disc">Disk %1$s</string>
 
     <string name="loved_title">Favoritter</string>
+    <string name="stock_anthems">Klassikere</string>
+    <string name="stock_hot">Hot</string>
+    <string name="stock_rediscover">Genopdag</string>
+    <string name="stock_anthems_about">Dine mest spillede sange nogensinde</string>
+    <string name="stock_hot_about">Dine mest spillede sange de seneste 3 måneder</string>
+    <string name="stock_rediscover_about">Gamle favoritter, du ikke har spillet i 6 måneder</string>
+    <string name="stock_empty">Der er ikke noget her endnu. Det kommer, efterhånden som du lytter.</string>
     <string name="playlist_put_back">Lagt tilbage i %1$s</string>
     <string name="playlist_restored">%1$s er gendannet</string>
     <string name="playlist_restore_failed">Kunne ikke gendanne den. Tjek din forbindelse, og prøv igen.</string>

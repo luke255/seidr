@@ -178,6 +178,13 @@
     <string name="album_disc">Disc %1$s</string>
 
     <string name="loved_title">Preferides</string>
+    <string name="stock_anthems">Himnes</string>
+    <string name="stock_hot">El més escoltat ara</string>
+    <string name="stock_rediscover">Redescobreix</string>
+    <string name="stock_anthems_about">Les cançons que més has escoltat de sempre</string>
+    <string name="stock_hot_about">Les cançons que més has escoltat els darrers 3 mesos</string>
+    <string name="stock_rediscover_about">Velles preferides que fa 6 mesos que no escoltes</string>
+    <string name="stock_empty">Encara no hi ha res. S\'anirà omplint a mesura que escoltis.</string>
     <string name="playlist_put_back">S\'ha tornat a afegir a %1$s</string>
     <string name="playlist_restored">S\'ha restaurat %1$s</string>
     <string name="playlist_restore_failed">No s\'ha pogut restaurar. Comprova la connexió i torna-ho a provar.</string>

@@ -25,6 +25,15 @@ class NotNavidromeException : IOException("not a Navidrome server")
 /** Navidrome answered, but turned the request down (HTTP [code]): retrying won't help. */
 class NavidromeRefusedException(val code: Int) : IOException("HTTP $code")
 
+/** Part of a list from Navidrome's own API, and how long the whole list is. */
+data class NdPage<T>(val rows: List<T>, val total: Int)
+
+/** How often this login has played a song, and when last (epoch ms). [missing]: its file has gone. */
+data class NdSongPlays(val id: String, val plays: Long, val last: Long?, val missing: Boolean)
+
+/** One of this login's plays ([at]: epoch ms). */
+data class NdPlay(val id: String, val songId: String, val at: Long)
+
 /** A playlist as Navidrome's own API has it, with what Subsonic leaves out: a smart playlist's [rules]. */
 data class NdPlaylist(
     val id: String,
@@ -145,6 +154,51 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
                 id to (it["starredAt"] as? JsonPrimitive)?.contentOrNull
             }
         }
+    }
+
+    /**
+     * Rows [start] until [start] + [size] of the list at [path]. Throws unless every row that should
+     * be there is, and reads: callers take what this returns as the whole truth.
+     */
+    private suspend fun <T : Any> page(path: String, start: Int, size: Int, row: (JsonObject) -> T?): NdPage<T> =
+        call("$path&_start=$start&_end=${start + size}", {}) { resp ->
+            val total = resp.header("X-Total-Count")?.toIntOrNull() ?: throw IOException("no total")
+            val list = json.parseToJsonElement(resp.body.string()) as? JsonArray ?: throw IOException("not a list")
+            val rows = list.mapNotNull { (it as? JsonObject)?.let(row) }
+            val due = (total - start).coerceIn(0, size)
+            if (rows.size != due) throw IOException("incomplete list (${rows.size} of $due)")
+            NdPage(rows, total)
+        }
+
+    private fun songPlays(o: JsonObject): NdSongPlays? = NdSongPlays(
+        id = (o["id"] as? JsonPrimitive)?.contentOrNull ?: return null,
+        plays = (o["playCount"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: 0L,
+        last = (o["playDate"] as? JsonPrimitive)?.contentOrNull
+            ?.let { at -> runCatching { java.time.OffsetDateTime.parse(at).toInstant().toEpochMilli() }.getOrNull() },
+        missing = (o["missing"] as? JsonPrimitive)?.booleanOrNull ?: false,
+    )
+
+    /** Every song by how often this login has played it, most first. */
+    suspend fun songsByPlays(start: Int, size: Int): NdPage<NdSongPlays> = page("song?_sort=play_count&_order=DESC", start, size, ::songPlays)
+
+    /** Which of [ids] the server knows to have lost their files. */
+    suspend fun missingSongs(ids: List<String>): Set<String> =
+        if (ids.isEmpty()) emptySet()
+        else call("song?" + ids.joinToString("&") { "id=" + java.net.URLEncoder.encode(it, "UTF-8") }, {}) { resp ->
+            val list = json.parseToJsonElement(resp.body.string()) as? JsonArray ?: throw IOException("not a list")
+            list.mapNotNull { (it as? JsonObject)?.let(::songPlays) }.filter { it.missing }.mapTo(HashSet()) { it.id }
+        }
+
+    /**
+     * This login's own plays, newest first (Navidrome 0.59's log: each login sees only its own, an
+     * admin included). [NavidromeRefusedException] 404 from a server without one.
+     */
+    suspend fun plays(start: Int, size: Int): NdPage<NdPlay> = page("scrobble?_sort=submissionTime&_order=DESC", start, size) { o ->
+        NdPlay(
+            id = (o["id"] as? JsonPrimitive)?.contentOrNull ?: return@page null,
+            songId = (o["mediaFileId"] as? JsonPrimitive)?.contentOrNull ?: return@page null,
+            at = ((o["submissionTime"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: return@page null) * 1000,
+        )
     }
 
     /** One playlist, fresh. */

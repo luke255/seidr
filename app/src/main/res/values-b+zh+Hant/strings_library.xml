@@ -160,6 +160,13 @@
     <string name="album_disc">光碟 %1$s</string>
 
     <string name="loved_title">我的最愛</string>
+    <string name="stock_anthems">最愛金曲</string>
+    <string name="stock_hot">近期熱聽</string>
+    <string name="stock_rediscover">重溫舊愛</string>
+    <string name="stock_anthems_about">你一直以來播放最多的歌曲</string>
+    <string name="stock_hot_about">你最近 3 個月播放最多的歌曲</string>
+    <string name="stock_rediscover_about">你已有 6 個月沒聽過的舊愛</string>
+    <string name="stock_empty">這裡還沒有內容。多聽歌，這裡就會慢慢充實起來。</string>
     <string name="playlist_put_back">已放回 %1$s</string>
     <string name="playlist_restored">已還原 %1$s</string>
     <string name="playlist_restore_failed">無法還原。請檢查網路連線後再試一次。</string>

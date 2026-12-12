@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.sync
 
+import eu.bradshaw.seidr.data.Stock
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.SubsonicException
@@ -7,6 +8,7 @@ import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.data.db.Download
 import eu.bradshaw.seidr.data.db.OfflineDao
 import eu.bradshaw.seidr.data.db.OfflineSource
+import java.io.IOException
 
 fun Song.toServerTrack() = ServerTrack(
     id = id,
@@ -22,7 +24,11 @@ fun Song.toServerTrack() = ServerTrack(
 )
 
 /** [SyncServer] over the strict API: no cached fallbacks, every failure throws. */
-class SubsonicSyncServer(private val api: () -> SubsonicApi) : SyncServer {
+class SubsonicSyncServer(
+    /** Works out a built-in playlist (`StockSource`), given what a kid may have. */
+    private val stockSongs: suspend (Stock, Set<String>?) -> List<Song> = { _, _ -> throw IOException("no built-in playlists") },
+    private val api: () -> SubsonicApi,
+) : SyncServer {
     private inline fun <T> notFoundAsGone(what: String, block: () -> T): T = try {
         block()
     } catch (e: SubsonicException) {
@@ -49,6 +55,9 @@ class SubsonicSyncServer(private val api: () -> SubsonicApi) : SyncServer {
         val s = api().getStarred2().ok().starred2 ?: throw SubsonicException(0, "no starred list in response")
         return s.song.map { it.toServerTrack() }
     }
+
+    override suspend fun stock(key: String, allowed: Set<String>?): List<ServerTrack> =
+        stockSongs(Stock.of(key) ?: throw IOException("unknown built-in playlist $key"), allowed).map { it.toServerTrack() }
 }
 
 /** [owner]'s sources and claims (a `Profile`'s id), over the files of their server's [pool]. */

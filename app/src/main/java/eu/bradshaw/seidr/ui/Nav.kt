@@ -17,7 +17,8 @@ sealed interface Route {
     data object Search : Route
     data object Library : Route
     data class Playlist(val id: String) : Route
-    data object Loved : Route
+    /** A built-in playlist. */
+    data class Stock(val stock: eu.bradshaw.seidr.data.Stock) : Route
     data class Album(val id: String) : Route
     data class Artist(val id: String) : Route
     data object Downloads : Route

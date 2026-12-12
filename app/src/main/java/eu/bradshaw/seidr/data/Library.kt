@@ -7,6 +7,7 @@ import eu.bradshaw.seidr.data.api.SearchResult
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.api.SubsonicClient
 import eu.bradshaw.seidr.data.api.SubsonicException
+import eu.bradshaw.seidr.data.api.SubsonicResponse
 import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,8 +44,11 @@ class Library(
     private val scope: CoroutineScope,
     /** Navidrome's own API for the same login, which alone knows starred playlists; null for none. */
     private val navidrome: NavidromeApi? = null,
-    /** This device's star on Loved; null for a kid view's, which can't star. */
-    private val lovedStar: LovedStar? = null,
+    /** This device's stars on the built-in playlists; null for a kid view's, which can't star. */
+    private val stockStars: StockStars? = null,
+    private val stockSource: StockSource? = null,
+    /** The signed-in login, whose plays make the built-in playlists. */
+    private val login: () -> ServerConfig? = { null },
 ) {
     /** The main library's safety net, told of every full fetch and listing; null for a kid view's. */
     var history: PlaylistHistory? = null
@@ -82,7 +86,7 @@ class Library(
     init {
         scope.launch { hideKids.collect { publishPlaylists() } }
         scope.launch { hideBad.collect { publishPlaylists() } }
-        scope.launch { kids.rules.collect { publishPlaylists() } }
+        scope.launch { kids.rules.collect { lastStock = 0; publishPlaylists() } }
         scope.launch { user.collect { publishPlaylists() } }
         scope.launch { showOthersPrivate.collect { publishPlaylists() } }
     }
@@ -140,10 +144,10 @@ class Library(
     val lastLoved: StateFlow<String?> = _lastLoved.asStateFlow()
 
     private val _stars = MutableStateFlow<List<Star>>(emptyList())
-    /** Starred albums, artists and playlists (and Loved), newest first: Home's Starred row. */
-    val stars: StateFlow<List<Star>> = lovedStar?.let { loved ->
-        kotlinx.coroutines.flow.combine(_stars, loved.at) { s, at -> if (at == null) s else Star.sorted(s + Star.OfLoved(at)) }
-            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, listOfNotNull(loved.at.value?.let { Star.OfLoved(it) }))
+    /** Starred albums, artists and playlists (the built-in ones too), newest first: Home's Starred row. */
+    val stars: StateFlow<List<Star>> = stockStars?.let { built ->
+        kotlinx.coroutines.flow.combine(_stars, built.stars) { s, b -> Star.sorted(s + Star.ofStock(b)) }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, Star.sorted(Star.ofStock(built.stars.value)))
     } ?: _stars.asStateFlow()
 
     private val _canStarPlaylists = MutableStateFlow(false)
@@ -168,6 +172,8 @@ class Library(
     fun forgetMusic() {
         artistsCache = null
         albumsCache = null
+        stockDetails.clear()
+        lastStock = 0
     }
 
     /** Refetches the list and returns the visible playlists (see [playlists]). */
@@ -252,6 +258,7 @@ class Library(
         val e = epoch()
         val list = runCatching { client.cached("getPlaylists.view")?.ok()?.playlists?.playlist }.getOrNull() ?: return
         ifStill(e) { if (_allPlaylists.value == null) setAll(list) }
+        for (s in Stock.PLAYED) readStock(s)?.let { songs -> ifStill(e) { _stock.update { if (s in it) it else it + (s to songs) } } }
         for (p in list) {
             if (epoch() != e) return
             runCatching { client.cached("getPlaylist.view", "id" to p.id)?.ok()?.playlist }.getOrNull()?.let { ifStill(e) { rememberSongs(it) } }
@@ -327,6 +334,88 @@ class Library(
         return kid?.songs(songs) ?: songs
     }
 
+    // --- The built-in playlists made from plays ---------------------------------------
+
+    private val _stock = MutableStateFlow<Map<Stock, List<Song>>>(emptyMap())
+    /**
+     * The built-in playlists made from this login's plays that there's anything to show in, with
+     * their songs as last seen. None for the guest account, nor on a server that can't say (see [StockSource]).
+     */
+    val stock: StateFlow<Map<Stock, List<Song>>> =
+        kotlinx.coroutines.flow.combine(_stock, kids.rules) { all, _ -> all.mapValues { approved(it.value) }.filterValues { it.isNotEmpty() } }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyMap())
+    /** Details fetched already, so a song isn't asked about each time its list is. */
+    private val stockDetails = java.util.concurrent.ConcurrentHashMap<String, Song>()
+    @Volatile private var lastStock = 0L
+
+    /** A kid gets only what they can play: these lists are for playing, not for seeing what's waiting. */
+    private fun approved(songs: List<Song>): List<Song> = kid.let { k -> if (k == null) songs else songs.filter { k.playable(it.id) } }
+
+    private fun readStock(stock: Stock): List<Song>? = client.cached(STOCK_VIEW, "id" to stock.key)?.response?.playlist?.entry
+
+    /** [stock]'s songs as last seen, without the network. */
+    fun cachedStock(stock: Stock): List<Song>? = (_stock.value[stock] ?: readStock(stock))?.let(::approved)
+
+    /** [stock]'s songs, fresh; as last seen when the server's out of reach. */
+    suspend fun stockSongs(stock: Stock): List<Song> {
+        val source = stockSource ?: throw StockUnavailableException("no built-in playlists")
+        val config = login()?.takeUnless { it.guest } ?: throw StockUnavailableException("no built-in playlists")
+        if (!client.online) cachedStock(stock)?.let { return it }
+        return try {
+            fetchStock(source.open(config), config, stock)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: StockUnavailableException) {
+            throw e
+        } catch (e: Exception) {
+            cachedStock(stock) ?: throw e
+        }
+    }
+
+    /** Brings [Library.stock] up to date, at most every [STOCK_MS]: plays move it slowly, and opening one fetches it. */
+    suspend fun refreshStock() {
+        val source = stockSource ?: return
+        val config = login()?.takeUnless { it.guest } ?: return
+        val now = System.currentTimeMillis()
+        if (!client.online || now - lastStock < STOCK_MS) return
+        lastStock = now
+        val fetch = source.open(config)
+        for (s in Stock.PLAYED) {
+            try {
+                fetchStock(fetch, config, s)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                lastStock = 0
+                throw e
+            } catch (e: StockUnavailableException) {
+                continue
+            } catch (e: Exception) {
+                lastStock = 0 // Keep what's showing, and ask again next time.
+                return
+            }
+        }
+    }
+
+    private suspend fun fetchStock(fetch: StockSource.Fetch, config: ServerConfig, stock: Stock): List<Song> {
+        val e = epoch()
+        val k = kid
+        // Someone else's by the time it's here: not for this screen.
+        fun ours() = config == login()
+        val songs = try {
+            fetch.songs(stock, k?.let { it::playable }, stockDetails::get)
+        } catch (gone: StockUnavailableException) {
+            if (ours()) ifStill(e) { _stock.update { it - stock } }
+            throw gone
+        }
+        if (ours()) ifStill(e) {
+            songs.associateByTo(stockDetails) { it.id }
+            _stock.update { it + (stock to songs) }
+        }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            if (ours()) runCatching { client.keep(config, SubsonicResponse("ok", playlist = Playlist(stock.key, songCount = songs.size, entry = songs)), STOCK_VIEW, "id" to stock.key) }
+        }
+        return approved(songs)
+    }
+
     /** Loved songs and every star, fresh. */
     suspend fun refreshStarred() {
         runCatching { starredSongsList() }
@@ -352,14 +441,14 @@ class Library(
 
     /** Optimistic: stars or unstars [star] at once, then writes to the server; reverts on failure. */
     suspend fun setStarred(star: Star, on: Boolean): Boolean {
-        if (star is Star.OfLoved) return lovedStar?.let { it.set(on); true } ?: false
+        if (star is Star.OfStock) return stockStars?.let { it.star(star.stock, on); true } ?: false
         val began = epoch()
         val old = _stars.value.find { it.id == star.id }
         val now = when (star) {
             is Star.OfAlbum -> star.copy(at = java.time.Instant.now().toString())
             is Star.OfArtist -> star.copy(at = java.time.Instant.now().toString())
             is Star.OfPlaylist -> star.copy(at = java.time.Instant.now().toString())
-            is Star.OfLoved -> return false
+            is Star.OfStock -> return false
         }
         _stars.update { list -> list.filterNot { it.id == star.id }.let { if (on) listOf(now) + it else it } }
         return try {
@@ -369,7 +458,7 @@ class Library(
                 is Star.OfArtist -> if (on) api.starArtist(star.id) else api.unstarArtist(star.id)
                 // Navidrome finds what an id is, playlists included.
                 is Star.OfPlaylist -> if (on) api.star(star.id) else api.unstar(star.id)
-                is Star.OfLoved -> return false
+                is Star.OfStock -> return false
             }.ok()
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -444,8 +533,17 @@ class Library(
         albumsCache = null
         _starredSongs.value = emptySet()
         _lastLoved.value = null
+        _stock.value = emptyMap()
+        stockDetails.clear()
+        lastStock = 0
         _stars.value = emptyList()
         _canStarPlaylists.value = false
+    }
+
+    private companion object {
+        /** Not an endpoint: the key the built-in playlists' last-seen songs are kept under. */
+        const val STOCK_VIEW = "stock.view"
+        const val STOCK_MS = 30 * 60_000L
     }
 }
 
@@ -459,12 +557,15 @@ sealed interface Star {
     data class OfArtist(val artist: Artist, override val at: String?) : Star { override val id: String get() = artist.id }
     /** Just the id: the playlist listing has its name and art. */
     data class OfPlaylist(override val id: String, override val at: String?) : Star
-    /** The built-in Loved playlist, starred on this device (see [LovedStar]). */
-    data class OfLoved(override val at: String?) : Star { override val id: String get() = eu.bradshaw.seidr.data.db.SourceType.STARRED_ID }
+    /** A built-in playlist, starred on this device (see [StockStars]). */
+    data class OfStock(val stock: Stock, override val at: String?) : Star { override val id: String get() = stock.sourceId }
 
     companion object {
         private fun instant(at: String?): java.time.Instant =
             at?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: java.time.Instant.EPOCH
+
+        /** [StockStars]' stars; any this version doesn't know are left out. */
+        fun ofStock(stars: Map<String, String>): List<Star> = stars.mapNotNull { (key, at) -> Stock.of(key)?.let { OfStock(it, at) } }
 
         /** Newest first. Subsonic and Navidrome's own API write times differently, so compare instants. */
         fun sorted(stars: List<Star>): List<Star> = stars.sortedByDescending { instant(it.at) }

@@ -30,6 +30,8 @@ interface SyncServer {
     suspend fun album(id: String): List<ServerTrack>
     /** Every starred (loved) song. */
     suspend fun starredSongs(): List<ServerTrack>
+    /** The songs of the built-in playlist [key] (`Stock`), of [allowed] alone in kid mode. */
+    suspend fun stock(key: String, allowed: Set<String>?): List<ServerTrack>
 }
 
 /**
@@ -163,6 +165,7 @@ class SyncEngine(
                         else fetchPlaylist(source, listing, forceAll || source.id in force)
                     SourceType.ALBUM -> fetchAlbum(source)
                     SourceType.STARRED -> fetchStarred(source)
+                    SourceType.STOCK -> fetchStock(source, gate)
                     else -> Outcome.Failed("unknown source type ${source.type}")
                 }
             } catch (e: CancellationException) {
@@ -311,6 +314,17 @@ class SyncEngine(
         if (!SyncPlanner.isTrustworthy(tracks.size, null, claims, confirmed)) {
             return Outcome.Failed("loved list came back empty")
         }
+        return Outcome.Complete(tracks, source.copy(lastFullFetch = now()))
+    }
+
+    /**
+     * A built-in playlist worked out from plays. An empty one never takes anything away: a server that
+     * has lost its play counts looks just like someone who hasn't listened for a while, and nobody
+     * asked for their downloads to go. It changes by songs replacing others.
+     */
+    private suspend fun fetchStock(source: OfflineSource, gate: TrackGate?): Outcome {
+        val tracks = server.stock(source.serverId, gate?.allowed)
+        if (tracks.isEmpty() && store.claimsFor(source.id).isNotEmpty()) return Outcome.Unchanged
         return Outcome.Complete(tracks, source.copy(lastFullFetch = now()))
     }
 

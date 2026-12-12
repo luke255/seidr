@@ -169,6 +169,13 @@
     <string name="album_disc">Δίσκος %1$s</string>
 
     <string name="loved_title">Αγαπημένα</string>
+    <string name="stock_anthems">Ύμνοι</string>
+    <string name="stock_hot">Hot</string>
+    <string name="stock_rediscover">Ξανά στο προσκήνιο</string>
+    <string name="stock_anthems_about">Τα τραγούδια που έχετε παίξει περισσότερο από ποτέ</string>
+    <string name="stock_hot_about">Τα τραγούδια που παίξατε περισσότερο τους τελευταίους 3 μήνες</string>
+    <string name="stock_rediscover_about">Παλιά αγαπημένα που δεν έχετε παίξει εδώ και 6 μήνες</string>
+    <string name="stock_empty">Δεν υπάρχει τίποτα εδώ ακόμη. Θα γεμίζει όσο ακούτε.</string>
     <string name="playlist_put_back">Επέστρεψε στο %1$s</string>
     <string name="playlist_restored">Επαναφέρθηκε: %1$s</string>
     <string name="playlist_restore_failed">Δεν ήταν δυνατή η επαναφορά. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>

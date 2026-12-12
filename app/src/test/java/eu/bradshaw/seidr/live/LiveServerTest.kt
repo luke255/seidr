@@ -108,6 +108,19 @@ class LiveServerTest {
         println("live sync: ${small.name} (${small.songCount}) + ${album.name}: queued ${r1.queued}, second pass ${r2}")
     }
 
+    @Test fun `built-in playlists are worked out from this login's plays`() = runTest {
+        val source = eu.bradshaw.seidr.data.StockSource(OkHttpClient(), client::strictFor)
+        val fetch = source.open(config)
+        for (s in eu.bradshaw.seidr.data.Stock.PLAYED) {
+            val began = System.currentTimeMillis()
+            val songs = fetch.songs(s)
+            assertEquals(songs.size, songs.map { it.id }.toSet().size)
+            assertTrue(songs.size <= eu.bradshaw.seidr.data.StockRules.SIZE)
+            songs.forEach { assertTrue(it.title, it.size > 0 && it.suffix != null) }
+            println("live ${s.key}: ${songs.size} songs in ${System.currentTimeMillis() - began} ms, plays ${songs.take(5).map { it.playCount }}")
+        }
+    }
+
     @Test fun `downloads support resume and art loads`() = runTest {
         val sync = SubsonicSyncServer { client.strict }
         val song = sync.playlistListing().first { it.songCount > 0 }.let { sync.playlist(it.id).tracks.first() }

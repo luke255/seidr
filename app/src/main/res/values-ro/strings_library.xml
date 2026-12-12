@@ -178,6 +178,13 @@
     <string name="album_disc">Discul %1$s</string>
 
     <string name="loved_title">Favorite</string>
+    <string name="stock_anthems">Hituri de suflet</string>
+    <string name="stock_hot">La modă</string>
+    <string name="stock_rediscover">Redescoperă</string>
+    <string name="stock_anthems_about">Piesele tale cele mai ascultate din toate timpurile</string>
+    <string name="stock_hot_about">Piesele tale cele mai ascultate din ultimele 3 luni</string>
+    <string name="stock_rediscover_about">Vechi favorite pe care nu le-ai ascultat de 6 luni</string>
+    <string name="stock_empty">Încă nu e nimic aici. Se umple pe măsură ce asculți.</string>
     <string name="playlist_put_back">Pusă înapoi în %1$s</string>
     <string name="playlist_restored">%1$s a fost restaurat</string>
     <string name="playlist_restore_failed">Nu s-a putut restaura. Verifică-ți conexiunea și încearcă din nou.</string>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.outlined.Person
 import android.text.format.DateUtils
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
+import eu.bradshaw.seidr.data.Stock
 import eu.bradshaw.seidr.data.WrappedRules
 import eu.bradshaw.seidr.data.nameOrder
 import androidx.compose.foundation.background
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.data.db.DownloadState
+import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.Route
@@ -198,7 +200,10 @@ fun DownloadsScreen() {
                     if (sources.isEmpty()) {
                         CardItem(null, stringResource(R.string.downloads_nothing), stringResource(R.string.downloads_nothing_hint))
                     }
-                    sources.values.sortedWith(nameOrder { it.name }).forEachIndexed { i, s ->
+                    // A built-in one's saved name is from whatever language it was switched on in.
+                    fun stock(s: OfflineSource) = Stock.entries.find { it.sourceId == s.id }
+                    sources.values.sortedWith(nameOrder { stock(it)?.title ?: it.name }).forEachIndexed { i, s ->
+                        val built = stock(s)
                         if (i > 0) CardDivider()
                         val u = usage[s.id]
                         val sub = if (u == null) stringResource(R.string.downloads_waiting_short)
@@ -206,9 +211,9 @@ fun DownloadsScreen() {
                         Row(
                             Modifier.fillMaxWidth()
                                 .clickable {
-                                    when (s.type) {
-                                        SourceType.PLAYLIST -> actions.open(Route.Playlist(s.serverId))
-                                        SourceType.STARRED -> actions.open(Route.Loved)
+                                    when {
+                                        built != null -> actions.open(Route.Stock(built))
+                                        s.type == SourceType.PLAYLIST -> actions.open(Route.Playlist(s.serverId))
                                         else -> actions.open(Route.Album(s.serverId))
                                     }
                                 }
@@ -216,12 +221,12 @@ fun DownloadsScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val art = Modifier.size(48.dp).clip(RowArtShape)
-                            if (s.type == SourceType.STARRED) LovedArt(art) else PlaylistCover(s.serverId, s.coverArt.takeIf { kid == null }, art, size = 160)
+                            if (built != null) StockArt(built, art) else PlaylistCover(s.serverId, s.coverArt.takeIf { kid == null }, art, size = 160)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(WrappedRules.displayName(s.name), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(built?.title ?: WrappedRules.displayName(s.name), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val kind = when (s.type) {
-                                    SourceType.STARRED, SourceType.PLAYLIST -> stringResource(R.string.downloads_kind_playlist)
+                                    SourceType.STARRED, SourceType.STOCK, SourceType.PLAYLIST -> stringResource(R.string.downloads_kind_playlist)
                                     SourceType.ALBUM -> stringResource(R.string.downloads_kind_album)
                                     else -> s.type.replaceFirstChar { it.uppercase() }
                                 }

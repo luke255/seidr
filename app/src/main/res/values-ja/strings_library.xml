@@ -160,6 +160,13 @@
     <string name="album_disc">ディスク%1$s</string>
 
     <string name="loved_title">お気に入りの曲</string>
+    <string name="stock_anthems">アンセム</string>
+    <string name="stock_hot">最近のヘビロテ</string>
+    <string name="stock_rediscover">再発見</string>
+    <string name="stock_anthems_about">これまでに最も多く再生した曲</string>
+    <string name="stock_hot_about">この 3 か月で最も多く再生した曲</string>
+    <string name="stock_rediscover_about">6 か月間再生していない、かつてのお気に入り</string>
+    <string name="stock_empty">まだ何もありません。聴いていくうちに増えていきます。</string>
     <string name="playlist_put_back">%1$sに戻しました</string>
     <string name="playlist_restored">%1$sを復元しました</string>
     <string name="playlist_restore_failed">復元できませんでした。接続を確認して、もう一度お試しください。</string>

@@ -178,6 +178,13 @@
     <string name="album_disc">Disco %1$s</string>
 
     <string name="loved_title">Preferiti</string>
+    <string name="stock_anthems">Classici</string>
+    <string name="stock_hot">Del momento</string>
+    <string name="stock_rediscover">Da riscoprire</string>
+    <string name="stock_anthems_about">I brani che hai ascoltato di più in assoluto</string>
+    <string name="stock_hot_about">I brani che hai ascoltato di più negli ultimi 3 mesi</string>
+    <string name="stock_rediscover_about">Vecchi preferiti che non ascolti da 6 mesi</string>
+    <string name="stock_empty">Qui non c\'è ancora niente. Si riempirà man mano che ascolti.</string>
     <string name="playlist_put_back">Rimesso in %1$s</string>
     <string name="playlist_restored">%1$s ripristinata</string>
     <string name="playlist_restore_failed">Impossibile ripristinare. Controlla la connessione e riprova.</string>

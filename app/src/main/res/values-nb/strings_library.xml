@@ -169,6 +169,13 @@
     <string name="album_disc">Plate %1$s</string>
 
     <string name="loved_title">Favoritter</string>
+    <string name="stock_anthems">Klassikere</string>
+    <string name="stock_hot">Hett</string>
+    <string name="stock_rediscover">Gjenoppdag</string>
+    <string name="stock_anthems_about">Sangene du har spilt mest noensinne</string>
+    <string name="stock_hot_about">Sangene du har spilt mest de siste 3 månedene</string>
+    <string name="stock_rediscover_about">Gamle favoritter du ikke har spilt på 6 måneder</string>
+    <string name="stock_empty">Ingenting her ennå. Det fylles opp etter hvert som du lytter.</string>
     <string name="playlist_put_back">Lagt tilbake i %1$s</string>
     <string name="playlist_restored">%1$s er gjenopprettet</string>
     <string name="playlist_restore_failed">Kunne ikke gjenopprette. Sjekk tilkoblingen og prøv igjen.</string>

@@ -58,6 +58,7 @@ class SeidrApp : Application(), SingletonImageLoader.Factory {
                     probeServer()
                     graph.loudness.refresh()
                     graph.library.refreshStarred()
+                    graph.library.refreshStock()
                     graph.bad.refresh()
                 }
                 graph.sync.request()

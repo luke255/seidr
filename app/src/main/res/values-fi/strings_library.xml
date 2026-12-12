@@ -169,6 +169,13 @@
     <string name="album_disc">Levy %1$s</string>
 
     <string name="loved_title">Tykätyt</string>
+    <string name="stock_anthems">Ikisuosikit</string>
+    <string name="stock_hot">Kuumat</string>
+    <string name="stock_rediscover">Löydä uudelleen</string>
+    <string name="stock_anthems_about">Kaikkien aikojen soitetuimmat kappaleesi</string>
+    <string name="stock_hot_about">Viimeisten 3 kuukauden soitetuimmat kappaleesi</string>
+    <string name="stock_rediscover_about">Vanhat suosikit, joita et ole soittanut 6 kuukauteen</string>
+    <string name="stock_empty">Täällä ei ole vielä mitään. Lista täyttyy, kun kuuntelet.</string>
     <string name="playlist_put_back">Palautettu soittolistalle %1$s</string>
     <string name="playlist_restored">%1$s palautettu</string>
     <string name="playlist_restore_failed">Palauttaminen epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>

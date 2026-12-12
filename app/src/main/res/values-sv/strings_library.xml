@@ -169,6 +169,13 @@
     <string name="album_disc">Skiva %1$s</string>
 
     <string name="loved_title">Gillade</string>
+    <string name="stock_anthems">Klassiker</string>
+    <string name="stock_hot">Hett just nu</string>
+    <string name="stock_rediscover">Återupptäck</string>
+    <string name="stock_anthems_about">Dina mest spelade låtar någonsin</string>
+    <string name="stock_hot_about">Dina mest spelade låtar de senaste 3 månaderna</string>
+    <string name="stock_rediscover_about">Gamla favoriter du inte har spelat på 6 månader</string>
+    <string name="stock_empty">Inget här än. Det fylls på medan du lyssnar.</string>
     <string name="playlist_put_back">Tillbaka i %1$s</string>
     <string name="playlist_restored">%1$s har återställts</string>
     <string name="playlist_restore_failed">Det gick inte att återställa. Kontrollera anslutningen och försök igen.</string>
