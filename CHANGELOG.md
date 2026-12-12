@@ -15,6 +15,7 @@ them, not how.
 - Accounts on the same server share downloads, so a song two people want is kept once.
 - Signing out now removes that account's downloads, except songs someone else on the device still wants.
 - Typing on a physical keyboard straight after tapping a box no longer stops after the first letter.
+- Opening Now Playing while typing in a search box now puts the keyboard away, and no longer leaves the text selection showing on top.
 
 ## 1.15.3
 

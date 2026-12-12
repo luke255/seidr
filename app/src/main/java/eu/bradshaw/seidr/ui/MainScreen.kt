@@ -63,6 +63,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -223,6 +224,12 @@ fun MainScreen(graph: Graph, nav: Navigator) {
     val input = LocalInputModeManager.current
     val storyPrimary = remember { FocusRequester() } // the pages
     val overlay = actions.nowPlayingOpen || actions.queueOpen || actions.wrapped != null
+
+    // Touch: a text field underneath would keep the keyboard up, and its selection handles and
+    // toolbar (windows of their own) would show on top. With keys, overlayFocus moves focus instead.
+    val focusManager = LocalFocusManager.current
+    val screensCovered = overlay || actions.fullArt != null
+    LaunchedEffect(screensCovered) { if (screensCovered && !input.keys) focusManager.clearFocus(force = true) }
 
     androidx.compose.runtime.LaunchedEffect(nav.requestNowPlaying) {
         if (nav.requestNowPlaying) { actions.nowPlayingOpen = true; nav.requestNowPlaying = false }
