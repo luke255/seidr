@@ -171,7 +171,7 @@ object ListeningRules {
         fun key(user: String) = user.trim().lowercase()
         val joined = listeners.flatMap { it.with }.map(::key).toSet()
         return listeners.groupBy { key(it.user) }.filterKeys { k -> k !in joined || listeners.any { key(it.user) == k && it.with.isNotEmpty() } }
-            // Their shared queue, if they have one, is what the card's about.
-            .map { (_, own) -> Card(own.sortedBy { it.with.isEmpty() }) }
+            // Their shared queue, if they have one, is what the card's about; then what's playing, and Seiðr, which says more than other apps.
+            .map { (_, own) -> Card(own.sortedWith(compareBy({ it.with.isEmpty() }, { it.paused }, { it.isApp }))) }
     }
 }
