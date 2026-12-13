@@ -430,7 +430,7 @@ class ShareSession(
         keys[a.session] = key
         val mine = ownKid(user)
         val r = Sharing.Request(a.session, user, mine || a.kidOf != null)
-        // In the car with whoever it is, so nobody need take their eyes off the road.
+        // In the car, as [heard] does.
         if (inCar()) { admit(r, a.device, a.kidOf); return }
         if (share._requests.value.any { it.session == r.session }) return
         requests(share._requests.value + r)
@@ -601,10 +601,9 @@ class ShareSession(
             val mine = ownKid(user)
             val kid = mine || a.kidOf != null
             val r = Sharing.Request(a.session, user, kid)
-            // In the car with only the kids, there's nobody to say yes.
-            if (inCar() && kid && (mine || ShareRules.same(a.kidOf, me))) { admit(r, a.device, a.kidOf); continue }
+            // In the car the driver can't say yes, and whoever's asking is probably in it too.
+            if (inCar()) { admit(r, a.device, a.kidOf); continue }
             waiting += r
-            if (inCar()) announcer.say(connect.str(R.string.share_request, user))
             if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
         }
         askers = open.associate { it.second.session to it.second }

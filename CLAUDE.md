@@ -219,8 +219,8 @@ and "Rules that must hold" before changing sync or playback.
   - Being let in lasts for that session. Kids (`kidOf`) only add approved songs, at most
     three waiting, in turns, and remove their own; the host enforces it, its own kids'
     songs against its own list (`Kids.own`, kept fresh by each sync pass, so it's there
-    with no signal). With Android Auto connected, the host's own kids, and anyone by
-    Bluetooth, get in unasked and `Announcer` says so. The guest account can't join.
+    with no signal). With Android Auto connected, everyone gets in unasked (the
+    driver can't answer) and `Announcer` says so. The guest account can't join.
   - A kid joining turns clean mode on (unless nothing's approved). It goes off once no kid
     is in the queue and the car's disconnected: one who leaves the queue is still in the car.
   - **Bluetooth** (`Nearby`: LE, an L2CAP socket, no pairing; phones, not TVs). The host

@@ -10,7 +10,7 @@ them, not how.
 - No signal? Phones near each other share a queue over Bluetooth instead, so it works in a car in the middle of nowhere, joining included. There's nothing to pair. Songs need to be downloaded on the phone that's playing, and Seiðr tells you if one isn't.
 - Kids who join can add approved songs, up to three at a time and taking turns, and take out their own. Nothing else.
 - When a kid joins, clean mode comes on by itself, so only approved songs play. It goes off again once they've left (in the car, when you park).
-- In the car, kids you've added get straight into your queue, and so does anyone who joins over Bluetooth. Seiðr says out loud who joined.
+- In the car, anyone who joins your queue gets straight in, since you can't answer while you drive. Seiðr says out loud who joined.
 - New built-in playlists beside Loved, made from your own plays: Anthems (your most played ever), Hot (your most played of the last 3 months) and Rediscover (old favourites you haven't played for 6 months). Download or star them like any other. They need a Navidrome server, and Hot needs a version that keeps a play log.
 - Your colour, your settings, the stars on built-in playlists which Wrapped! you've watched and the playlists you've played lately now follow you to your other devices, so Home looks the same on each. To keep a colour on one device, turn on Only on this device.
 - Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
