@@ -21,7 +21,7 @@ import kotlin.math.sqrt
 
 /**
  * The app's ð over the preset, in the spirit of MilkDrop's sprites: it
- * drifts, sways and swells on the bass. It's made of the preset's own light:
+ * drifts and swells on the bass, always upright. It's made of the preset's own light:
  * where it sits, the picture beneath is brightened and warmed towards the
  * icon's gold, so it takes the preset's colours and textures (and all but
  * vanishes where the preset is dark), and a gold glow flares in on the beats.
@@ -42,7 +42,6 @@ class LogoSprite(private val context: Context) {
     private var texture = 0
     private var circlesTexture = 0
     private var uRect = 0
-    private var uRot = 0
     private var uColour = 0
     private var uOpacity = 0
     private var uOwn = 0
@@ -63,7 +62,6 @@ class LogoSprite(private val context: Context) {
     fun create() {
         program = link(VERTEX, FRAGMENT)
         uRect = GLES30.glGetUniformLocation(program, "rect")
-        uRot = GLES30.glGetUniformLocation(program, "rot")
         uColour = GLES30.glGetUniformLocation(program, "colour")
         uOpacity = GLES30.glGetUniformLocation(program, "opacity")
         uOwn = GLES30.glGetUniformLocation(program, "own")
@@ -119,12 +117,11 @@ class LogoSprite(private val context: Context) {
         if (shown <= 0f || program == 0 || width <= 0 || height <= 0) return
         t += dt
 
-        // Drifting about the middle, swaying, and swelling on the bass.
+        // Drifting about the middle, and swelling on the bass.
         val size = SIZE * (1f + 0.18f * beat) * (0.85f + 0.15f * shown)
         val aspect = height.toFloat() / width
         val x = 0.05f * sin(t * 0.31).toFloat()
         val y = 0.04f * sin(t * 0.47 + 1.0).toFloat()
-        val rot = 0.07f * sin(t * 0.23).toFloat()
         val glow = GLOW + BEAT_GLOW * beat
 
         GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, 0)
@@ -135,7 +132,6 @@ class LogoSprite(private val context: Context) {
         GLES30.glEnable(GLES30.GL_BLEND)
         GLES30.glUseProgram(program)
         GLES30.glUniform4f(uRect, x, y, size * aspect, size)
-        GLES30.glUniform1f(uRot, rot)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindVertexArray(vao)
         if (swapped < 1f) drawGlyph(shown * (1f - swapped), glow)
@@ -282,17 +278,10 @@ class LogoSprite(private val context: Context) {
         const val VERTEX = """#version 300 es
 layout(location = 0) in vec2 pos;
 uniform vec4 rect; // centre x, y; half width, height (clip space)
-uniform float rot;
 out vec2 uv;
 void main() {
     uv = vec2(pos.x, -pos.y) * 0.5 + 0.5;
-    vec2 p = pos * rect.zw;
-    // Rotate in a square space, so it doesn't shear on a wide frame.
-    float a = rect.w / rect.z;
-    p.x *= a;
-    p = mat2(cos(rot), sin(rot), -sin(rot), cos(rot)) * p;
-    p.x /= a;
-    gl_Position = vec4(p + rect.xy, 0.0, 1.0);
+    gl_Position = vec4(pos * rect.zw + rect.xy, 0.0, 1.0);
 }"""
 
         const val FRAGMENT = """#version 300 es

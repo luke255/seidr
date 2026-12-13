@@ -25,7 +25,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class AppActions(
     val graph: Graph,
     val nav: Navigator,
-    private val snackbar: SnackbarHostState,
+    internal val snackbar: SnackbarHostState,
     private val scope: CoroutineScope,
 ) {
     val player get() = graph.player

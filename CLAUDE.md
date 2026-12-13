@@ -203,7 +203,7 @@ and "Rules that must hold" before changing sync or playback.
   about a second sooner. It compares rather than being told, so to sync something more, add it to
   `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining someone's
-  queue, silently, from anywhere (`ui/player/TogetherDialog`; Play on is only for places). It goes through the server, which vouches for who
+  queue, silently, from anywhere (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
   owns a list, so there are no codes. On the same Wi-Fi the same notes also go straight
   over Connect's socket (`dialShare`, keyed by ECDH between the keys in `Ask.key` and
   `Room.key`), and the server's copy follows every 10 s in case the line drops. Nothing
@@ -413,7 +413,7 @@ and "Rules that must hold" before changing sync or playback.
     TV): rail with Settings at its foot, rounded list + detail panes (nothing
     overlaps, so remote focus never hides). No mini player: both bar and rail
     end their tabs with a Now Playing item. Now Playing/Queue are full-screen
-    on both, as is album or playlist art when tapped (`FullArtView` via
+    on both (Now Playing shows its own toasts, on the artwork, clear of its buttons), as is album or playlist art when tapped (`FullArtView` via
     `AppActions.fullArt`; fades with predictive back; not on TV), and the screens under them aren't drawn once covered (the
     TV's GPU can't afford both). Search and Library
     use `TabHeader` (title, Offline pill, actions; on narrow, Library's

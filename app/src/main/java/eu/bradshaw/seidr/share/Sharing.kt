@@ -10,6 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -31,6 +33,11 @@ class Sharing(private val graph: Graph) {
         /** A kid: may only add songs, and take out their own. */
         val limited: Boolean = false,
     )
+
+    /** Whether anyone else on the server uses Seiðr and shares what they play: without them there's nobody to listen with. */
+    val othersHere = combine(graph.library.allPlaylists, graph.settings.server) { lists, me ->
+        me != null && lists.orEmpty().any { ListeningRules.isStatusList(it.name) && it.owner != null && !ShareRules.same(it.owner, me.username) }
+    }.distinctUntilChanged()
 
     internal val _requests = MutableStateFlow<List<Request>>(emptyList())
     /** Waiting for an answer here. */

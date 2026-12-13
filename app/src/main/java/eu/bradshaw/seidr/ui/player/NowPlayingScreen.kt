@@ -61,6 +61,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -242,13 +243,23 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             IconButton(onClick = { actions.graph.connect.disconnectGuest() }) {
                 Icon(Icons.Filled.LinkOff, stringResource(R.string.player_disconnect), tint = MaterialTheme.colorScheme.primary)
             }
-        } else if (joined != null) {
-            // Where it plays is up to whoever's queue it is: from here there's only leaving.
-            IconButton(onClick = { togetherOpen = true }) { Icon(Icons.Filled.Group, together, tint = MaterialTheme.colorScheme.primary) }
-        } else IconButton(onClick = { devicesOpen = true }) {
+        } else IconButton(onClick = { devicesOpen = true }, enabled = joined == null) { // in someone's queue, where it plays is up to them
             Icon(Icons.Filled.Devices, stringResource(R.string.player_play_on_another_device),
                 tint = if (remote != null) MaterialTheme.colorScheme.primary else LocalContentColor.current)
         }
+    }
+
+    // Only where there's someone to listen with.
+    val others by actions.graph.share.othersHere.collectAsStateWithLifecycle(false)
+    val withOthers = !asGuest && (company.isNotEmpty() || (others && actions.graph.share.allowed))
+    val togetherButton: @Composable () -> Unit = {
+        IconButton(onClick = { togetherOpen = true }) {
+            Icon(Icons.Filled.Group, together, tint = if (company.isNotEmpty()) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+        }
+    }
+    // On the artwork rather than along the bottom, where the buttons are.
+    val toasts: @Composable (Modifier) -> Unit = { m ->
+        if (!actions.queueOpen && (onClose == null || actions.nowPlayingOpen)) SnackbarHost(actions.snackbar, m)
     }
 
     val pc = MaterialTheme.colorScheme.primaryContainer
@@ -277,7 +288,6 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 var sleepMenu by remember { mutableStateOf(false) }
                 IconButton(onClick = { menu = true }, enabled = cur != null) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
                 if (cur != null) TrackMenu(cur.asSong(), menu, { menu = false }, extra = listOfNotNull(
-                    eu.bradshaw.seidr.ui.components.MenuAction(together, Icons.Filled.Group) { togetherOpen = true }.takeIf { actions.graph.share.allowed },
                     sleepAction { sleepMenu = true },
                 ))
                 SleepMenu(sleepMenu) { sleepMenu = false }
@@ -301,7 +311,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.player_nothing_playing))
                         devicesButton()
-                        if (actions.graph.share.allowed && joined == null) TextButton(onClick = { togetherOpen = true }) {
+                        if (withOthers) TextButton(onClick = { togetherOpen = true }) {
                             Icon(Icons.Filled.Group, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(together)
@@ -309,6 +319,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     }
                 }
             }
+            toasts(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
             return@BoxWithConstraints
         }
 
@@ -316,17 +327,20 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
         val lyrics = rememberLyrics(cur)
         var showLyrics by rememberSaveable { mutableStateOf(false) }
         val artwork: @Composable (Modifier) -> Unit = { m ->
-            if (showLyrics) {
-                LyricsPane(lyrics, cur, m)
-            } else {
-                // Artwork pager: swipe left/right to skip. Inside the if so that coming
-                // back from lyrics starts a fresh pager on the current track.
-                ArtworkPager(justBack, m) { cover ->
-                    // aspectRatio without a fixed width shrinks to fit the height on short screens.
-                    Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
-                        Cover(cover, Modifier.aspectRatio(1f), size = 900)
+            Box(m) {
+                if (showLyrics) {
+                    LyricsPane(lyrics, cur, Modifier.fillMaxSize())
+                } else {
+                    // Artwork pager: swipe left/right to skip. Inside the if so that coming
+                    // back from lyrics starts a fresh pager on the current track.
+                    ArtworkPager(justBack, Modifier.fillMaxSize()) { cover ->
+                        // aspectRatio without a fixed width shrinks to fit the height on short screens.
+                        Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
+                            Cover(cover, Modifier.aspectRatio(1f), size = 900)
+                        }
                     }
                 }
+                toasts(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
             }
         }
         val controls: @Composable () -> Unit = {
@@ -341,20 +355,21 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             Scrubber(cur)
 
             Transport()
-            // Devices, lyrics, visualiser, queue: each centred in its quarter of the width.
+            // Devices, people, lyrics, visualiser, queue: each centred in its share of the width.
             // On a Quest, the immersive visualiser sits beside the flat one.
             val context = LocalContext.current
             val headset = remember { XrVisualiserActivity.available(context) }
             val pill = remote != null || company.isNotEmpty() || (asGuest && guest != null)
             Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = if (pill) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { devicesButton() }
+                if (withOthers) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { togetherButton() }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     IconButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || lyrics != LyricsState.None) {
                         Icon(Icons.Filled.Lyrics, stringResource(if (showLyrics) R.string.player_hide_lyrics else R.string.player_lyrics),
                             tint = if (showLyrics) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                     }
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(if (headset) 2f else 1f), contentAlignment = Alignment.Center) {
                     Row {
                         // It visualises what this device plays: nothing, while another one is playing.
                         // The first time for each, a flashing-lights warning.

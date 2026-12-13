@@ -126,7 +126,8 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
                     if (loggingIn) LoginScreen(graph, onBack = ::back) else Idle(onLogin = { login = true })
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 16.dp))
+            // Now Playing shows its own, clear of its buttons.
+            if (guest == null || actions.queueOpen) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 16.dp))
         }
         GuestDialogs(graph.connect)
     }

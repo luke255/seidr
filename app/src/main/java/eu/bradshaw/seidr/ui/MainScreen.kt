@@ -372,8 +372,8 @@ fun MainScreen(graph: Graph, nav: Navigator) {
                 QueueScreen(onClose = { actions.queueOpen = false }, modifier = Modifier.overlayFocus(actions.queueOpen, queuePrimary))
             }
         }
-        // Over Now Playing and the queue too: the screens' own one isn't drawn under them.
-        if (actions.sheetOpen || actions.wrapped != null) Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 16.dp), contentAlignment = Alignment.BottomCenter) {
+        // Over the queue too: the screens' own one isn't drawn under it. Now Playing has its own, clear of its buttons.
+        if ((actions.sheetOpen || actions.wrapped != null) && !(actions.nowPlayingOpen && !actions.queueOpen)) Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 16.dp), contentAlignment = Alignment.BottomCenter) {
             SnackbarHost(snackbar)
         }
         AddToPlaylistDialog()
