@@ -4,9 +4,12 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.opengl.GLES30
 import android.opengl.GLUtils
 import androidx.core.content.ContextCompat
@@ -206,7 +209,7 @@ class LogoSprite(private val context: Context) {
         return bitmap
     }
 
-    /** luke255's logo: circles of light, which add up where they overlap, then their outlines. */
+    /** luke255's logo: circles of light, which add up where they overlap, shaded towards the edges, then their outlines. */
     private fun circles(): Bitmap {
         val px = 512
         val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
@@ -219,6 +222,17 @@ class LogoSprite(private val context: Context) {
         )
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
         for ((x, y, colour) in centres) canvas.drawCircle(x, y, 231.4f, fill.apply { color = colour })
+        // One gradient over all three: from clear, through a little white, to dark. The original's blend
+        // doesn't premultiply and Android's does, so it's given the colours along the way.
+        val steps = 16
+        val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = RadialGradient(0f, 0f, 1f, IntArray(steps + 1) { i ->
+                val t = i / steps.toFloat()
+                Color.argb(0.404f * t, 1f - t, 1f - t, 1f - t)
+            }, null, Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(381.7f, 361.6f) }) }
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
+        }
+        canvas.drawRect(-415f, -415f, 415f, 415f, shade)
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 10f; color = Color.BLACK }
         for ((x, y, _) in centres) canvas.drawCircle(x, y, 231.4f, line)
         return bitmap

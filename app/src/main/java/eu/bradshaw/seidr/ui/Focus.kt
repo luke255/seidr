@@ -214,14 +214,16 @@ fun Modifier.rememberedFocus(): Modifier {
  * Scrolls only as far as needed to show the focused item, keeping [marginPx]
  * so the next one peeks in. Compose's TV default instead pins focus 30% down
  * every list, which scrolled a collection's artwork away as soon as Play was
- * focused.
+ * focused. [startPx]: more room before it, for what belongs with it there (a
+ * shelf's title) but can't be focused, and so would stay out of sight.
  */
 @OptIn(ExperimentalFoundationApi::class)
-class EdgeBringIntoView(private val marginPx: Float) : BringIntoViewSpec {
+class EdgeBringIntoView(private val marginPx: Float, private val startPx: Float = marginPx) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         HeldArrow.scrolling(hidden = offset >= containerSize || offset + size <= 0f)
         val margin = marginPx.coerceAtMost(((containerSize - size) / 2).coerceAtLeast(0f))
-        val before = offset - margin                         // < 0: too near the start
+        val start = startPx.coerceAtMost((containerSize - size - margin).coerceAtLeast(margin))
+        val before = offset - start                          // < 0: too near the start
         val after = offset + size - (containerSize - margin) // > 0: too near the end
         return when {
             before < 0 && after > 0 -> 0f // fills the window already

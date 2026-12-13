@@ -73,6 +73,7 @@ class ConnectSession(
 
     fun start() {
         local.addListener(hostListener)
+        volume.listen(::scheduleBroadcast)
         connect.session = this
         scope.launch(Dispatchers.IO) {
             // A fixed port on an emulator, so the laptop can forward it (see [emulatorLanHost]).

@@ -74,6 +74,7 @@ class ShareSession(
 
     fun start() {
         share.session = this
+        connectSession.volume.listen(::changed)
         follow(player())
         scope.launch { graph.library.allPlaylists.collect { if (it != null) heard(it) } }
         scope.launch { for (n in news) { delay(GATHER_MS); refresh() } }

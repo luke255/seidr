@@ -144,8 +144,15 @@ class RemotePlayer(
 
     override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int) = op(RemoteOp.Volume(deviceVolume))
     // From the level shown, which counts presses the host hasn't answered yet.
-    override fun handleIncreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume + 1).coerceAtMost(last?.maxVolume ?: 0), step = 1))
-    override fun handleDecreaseDeviceVolume(flags: Int) = op(RemoteOp.Volume((deviceVolume - 1).coerceAtLeast(0), step = -1))
+    override fun handleIncreaseDeviceVolume(flags: Int) = press(RemoteOp.Volume((deviceVolume + 1).coerceAtMost(last?.maxVolume ?: 0), step = 1))
+    override fun handleDecreaseDeviceVolume(flags: Int) = press(RemoteOp.Volume((deviceVolume - 1).coerceAtLeast(0), step = -1))
+
+    /** A receiver takes fewer presses than a held key sends ([StepPacer]), so then only its own level shows, not where they'd add up to. */
+    private fun press(o: RemoteOp.Volume): ListenableFuture<*> {
+        if (last?.volumeSteps != true) return op(o)
+        send(o)
+        return Futures.immediateVoidFuture()
+    }
 
     companion object {
         private const val ACK_TIMEOUT_MS = 5_000L

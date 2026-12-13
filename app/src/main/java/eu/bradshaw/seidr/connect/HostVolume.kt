@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.edit
 import kotlin.math.sign
@@ -19,7 +21,11 @@ import kotlin.math.sign
  * receiver's level when the receiver can report it in a way the TV trusts
  * (then the media volume follows it); otherwise no app can read it.
  *
- * [VolumeRules] holds the decisions.
+ * A receiver takes presses slower than a held volume key sends them, and works
+ * through every one, long after the key's let go. So they're paced ([StepPacer]),
+ * and the level shown is the one it reports.
+ *
+ * [VolumeRules] holds the decisions. Main thread only.
  */
 class HostVolume(context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -41,8 +47,18 @@ class HostVolume(context: Context) {
         return VolumeRules.Output(d?.type ?: -1, link)
     }
 
+    private val pacer = StepPacer()
+    private val handler = Handler(Looper.getMainLooper())
+    private val send = Runnable { step() }
+    private val settled = Runnable { tell() }
+    private val listeners = mutableListOf<() -> Unit>()
+
+    /** [changed] is called when presses have moved the level, sooner than anyone would look. */
+    fun listen(changed: () -> Unit) { listeners += changed }
+    private fun tell() = listeners.toList().forEach { it() }
+
     /** What controllers are told now. */
-    fun shown(): VolumeRules.Shown = rules.shown(output(), level, max, SystemClock.elapsedRealtime())
+    fun shown(): VolumeRules.Shown = SystemClock.elapsedRealtime().let { now -> rules.shown(output(), pacer.level(level, now), max, now) }
 
     /** A controller last told [told] asks for [asked], or for a press one way or the other ([pressed], as in [RemoteOp.Volume]). */
     fun set(asked: Int, pressed: Int, told: Int) {
@@ -51,15 +67,22 @@ class HostVolume(context: Context) {
         when (val a = rules.ask(out, asked, pressed, told, before, max)) {
             is VolumeRules.Action.Level -> {
                 audio.setStreamVolume(AudioManager.STREAM_MUSIC, a.level, 0)
-                rules.didSet(out, a.level, before, level)?.let(::step)
+                rules.didSet(out, a.level, before, level)?.let(::press)
             }
-            is VolumeRules.Action.Step -> step(a.up)
+            is VolumeRules.Action.Step -> press(a.up)
             VolumeRules.Action.None -> {}
         }
     }
 
-    private fun step(up: Boolean) =
+    private fun press(up: Boolean) { pacer.press(up, SystemClock.elapsedRealtime())?.let { handler.postDelayed(send, it) } }
+
+    private fun step() {
+        val up = pacer.take(level, SystemClock.elapsedRealtime()) ?: return
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, if (up) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+        tell()
+        handler.removeCallbacks(settled)
+        handler.postDelayed(settled, StepPacer.SETTLE_MS)
+    }
 
     private companion object {
         const val FOLLOWS = "arc_volume_follows"
@@ -144,5 +167,43 @@ class VolumeRules(private var followed: Boolean = false, private val onFollows: 
         const val STAND_IN = 50
         const val STAND_IN_MAX = 100
         private const val SETTLE_MS = 3_000L
+    }
+}
+
+/**
+ * Presses for a receiver, as fast as it keeps up with and no faster (pure). While a
+ * key's held only its latest press waits, so the volume stops when the key's let go.
+ * Android moves its own number on with each press and puts it right when the receiver
+ * answers, so until then the level is the last one that had settled.
+ */
+class StepPacer {
+    private var waiting: Boolean? = null
+    private var last = -SETTLE_MS
+    private var settled = 0
+
+    /** A press [up] or down at [now]. How long until [take]; null if that's already coming. */
+    fun press(up: Boolean, now: Long): Long? {
+        val coming = waiting != null
+        waiting = up
+        return if (coming) null else (last + GAP_MS - now).coerceIn(0, GAP_MS)
+    }
+
+    /** Time to send one: which way. [level] is Android's, just before. */
+    fun take(level: Int, now: Long): Boolean? {
+        val up = waiting ?: return null
+        waiting = null
+        settled = level
+        last = now
+        return up
+    }
+
+    /** The receiver's level, as far as it's known, when Android says [level]. */
+    fun level(level: Int, now: Long): Int = if (now - last < SETTLE_MS) settled else level
+
+    companion object {
+        /** Measured with a Denon: at this gap it stops with the presses; at 120 ms it ran on for a second. */
+        const val GAP_MS = 200L
+        /** Its answer is in by now. */
+        const val SETTLE_MS = 350L
     }
 }

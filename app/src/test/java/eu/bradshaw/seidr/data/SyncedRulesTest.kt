@@ -99,4 +99,31 @@ class SyncedRulesTest {
         assertEquals(SyncedList.SETTINGS, SyncedList.of("Seidr: Settings"))
         assertNull(SyncedList.of("Seidr: Listening"))
     }
+
+    private fun played(at: Long, vararg plays: Pair<String, Long>) = mapOf(SyncedRules.PLAYED to SyncedValue(SyncedRules.plays(plays.toMap()), at))
+    private fun plays(m: Map<String, SyncedValue>) = SyncedRules.plays(m[SyncedRules.PLAYED]!!.value)
+
+    @Test fun `what two devices played is put together, play by play`() {
+        val phone = played(50, "rock" to 10L, "jazz" to 40L)
+        val tv = played(30, "rock" to 25L, "folk" to 30L)
+        val want = mapOf("jazz" to 40L, "folk" to 30L, "rock" to 25L)
+        assertEquals(want, plays(SyncedRules.merge(phone, tv)))
+        // Either way round it's the same, so they settle.
+        assertEquals(SyncedRules.merge(phone, tv), SyncedRules.merge(tv, phone))
+        assertEquals(SyncedRules.merge(phone, tv), SyncedRules.merge(tv, SyncedRules.merge(phone, tv)))
+    }
+
+    @Test fun `only the latest plays are kept`() {
+        val many = SyncedRules.plays(SyncedRules.plays((1..60).associate { "p$it" to it.toLong() }))
+        assertEquals((21L..60L).toSet(), many.values.toSet())
+    }
+
+    @Test fun `playing something doesn't use up the earlier versions`() {
+        val was = SyncedComment(SyncedDoc(set = mapOf("theme" to s("red", 1)) + played(1, "rock" to 1L)))
+        val hour = SyncedRules.APART_MS
+        val same = SyncedRules.next(was, mapOf("theme" to s("red", 1)) + played(2, "rock" to 2L), 2 * hour)
+        assertTrue(same.before.isEmpty())
+        val changed = SyncedRules.next(was, mapOf("theme" to s("sky", 2)) + played(2, "rock" to 2L), 2 * hour)
+        assertEquals(mapOf("theme" to s("red", 1)), changed.before.single().set)
+    }
 }

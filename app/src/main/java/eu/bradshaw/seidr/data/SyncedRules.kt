@@ -5,8 +5,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.longOrNull
 
 /** One setting: its value ([JsonNull]: taken back, so it's the default again) and when it was chosen. */
 @Serializable
@@ -55,6 +57,10 @@ object SyncedRules {
     /** In [SyncedList.PROFILE]: whether the playlist has a picture. Not there: made before there were settings, only ever for one. */
     const val PICTURE = "picture"
     const val THEME = "theme"
+    /** When each playlist was last played: an object, put together play by play rather than the newer one winning. */
+    const val PLAYED = "played"
+    /** As many as Home's shelf, and "Recently updated" beyond it, can make use of. */
+    private const val PLAYS = 40
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -74,14 +80,26 @@ object SyncedRules {
     fun next(was: SyncedComment?, next: Map<String, SyncedValue>, now: Long): SyncedComment {
         if (was == null) return SyncedComment(SyncedDoc(at = now, set = next))
         val recent = was.before.firstOrNull()?.let { now - it.at in 0 until APART_MS } == true
+        // What's been played isn't a choice anyone would want back.
+        val chosen = was.now.set - PLAYED
         // The time a kept version carries is when it was put aside.
-        val before = if (recent || was.now.set.isEmpty()) was.before else listOf(was.now.copy(at = now)) + was.before
+        val before = if (recent || chosen.isEmpty() || chosen == next - PLAYED) was.before else listOf(was.now.copy(at = now, set = chosen)) + was.before
         return SyncedComment(SyncedDoc(at = now, set = next), before.take(KEEP))
     }
 
     /** Both together, the newer of each; [first]'s when they're from the same moment. */
     fun merge(first: Map<String, SyncedValue>, second: Map<String, SyncedValue>): Map<String, SyncedValue> =
-        first + second.filter { (k, v) -> first[k]?.let { v.at > it.at } ?: true }
+        first + second.filter { (k, v) -> first[k]?.let { v.at > it.at } ?: true } + listOfNotNull(first[PLAYED], second[PLAYED]).let { both ->
+            if (both.size < 2) emptyMap()
+            else mapOf(PLAYED to SyncedValue(plays(both.flatMap { plays(it.value).entries }.groupBy({ it.key }, { it.value }).mapValues { (_, at) -> at.max() }), both.maxOf { it.at }))
+        }
+
+    /** [PLAYED]'s value: the latest of [plays], playlist to when. */
+    fun plays(plays: Map<String, Long>): JsonElement =
+        JsonObject(plays.entries.sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { it.key }).take(PLAYS).associate { (id, at) -> id to JsonPrimitive(at) })
+
+    fun plays(value: JsonElement): Map<String, Long> =
+        (value as? JsonObject).orEmpty().mapNotNull { (id, at) -> (at as? JsonPrimitive)?.longOrNull?.let { id to it } }.toMap()
 
     /**
      * [known] brought up to date with what this device has now ([local]: only what's been

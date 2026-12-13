@@ -88,4 +88,44 @@ class VolumeRulesTest {
         // Up at the top would otherwise never reach a receiver that only takes steps.
         assertEquals(Action.Step(up = true), rules.ask(hdmi, 15, 0, told = 15, level = 15, max = 15))
     }
+
+    @Test
+    fun aHeldKeyGoesAtTheReceiversPace() {
+        val pacer = StepPacer()
+        // 13 presses a second for 2 s, as a phone sends them.
+        var due: Long? = null
+        var sent = 0
+        for (now in 0L..2_000L) {
+            if (now % 75 == 0L && now < 2_000) pacer.press(true, now)?.let { due = now + it }
+            if (due == now) { due = null; assertEquals(true, pacer.take(0, now)); sent++ }
+        }
+        assertEquals(10, sent, 1)
+        // Let go: at most the one that was waiting.
+        val late = due
+        if (late != null) pacer.take(0, late)
+        assertNull(pacer.take(0, 9_000))
+    }
+
+    private fun assertEquals(want: Int, got: Int, give: Int) = org.junit.Assert.assertTrue("$got", got in want - give..want + give)
+
+    @Test
+    fun theLatestPressIsTheOneThatCounts() {
+        val pacer = StepPacer()
+        assertEquals(0L, pacer.press(true, 1_000))
+        assertEquals(true, pacer.take(20, 1_000))
+        assertEquals(150L, pacer.press(true, 1_050))
+        assertNull(pacer.press(false, 1_100))
+        assertEquals(false, pacer.take(20, 1_200))
+    }
+
+    @Test
+    fun theLevelIsTheLastThatSettled() {
+        val pacer = StepPacer()
+        assertEquals(20, pacer.level(20, 1_000))
+        pacer.press(true, 1_000); pacer.take(20, 1_000)
+        assertEquals(20, pacer.level(21, 1_050)) // Android's guess
+        assertEquals(20, pacer.level(20, 1_300))
+        pacer.press(true, 1_400); pacer.take(20, 1_400)
+        assertEquals(21, pacer.level(21, 1_400 + StepPacer.SETTLE_MS))
+    }
 }

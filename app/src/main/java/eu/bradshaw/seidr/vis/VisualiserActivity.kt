@@ -141,6 +141,7 @@ class VisualiserActivity : ComponentActivity() {
                     onTurn = { by -> turnPage(by) },
                     onPage = ::showPage,
                     onHold = ::hold,
+                    onRelease = ::release,
                     onHidePreset = ::hideCurrentPreset,
                     onPresetStep = ::stepPreset,
                     onMessageShown = { message = null },
@@ -183,20 +184,31 @@ class VisualiserActivity : ComponentActivity() {
     }
 
     private fun showPage(to: VisPage?) {
+        release()
         page = to
         renderer.engine.logo = to == VisPage.LOGO
         hud?.animate()?.alpha(if (to != null) 0f else 1f)?.setDuration(200)
         closePage.isEnabled = to != null
     }
 
-    /** A hold (touch or select): the preset's page with none up; on the logo's, luke255's logo from then on. */
+    /** A hold (touch or select): the preset's page with none up; on the logo's, kept up for long enough, luke255's logo from then on. */
     private fun hold() {
         when (page) {
             null -> showPage(VisPage.PRESET)
-            VisPage.LOGO -> renderer.engine.luke255 = true
+            VisPage.LOGO -> {
+                holding?.cancel()
+                holding = lifecycleScope.launch {
+                    delay(LONG_HOLD_MS)
+                    if (page == VisPage.LOGO) renderer.engine.luke255 = true
+                }
+            }
             else -> {}
         }
     }
+
+    /** Let go: a hold still being counted comes to nothing. */
+    private fun release() { holding?.cancel(); holding = null }
+    private var holding: kotlinx.coroutines.Job? = null
 
     /** Hides the playing preset for good (Settings → Visualiser undoes it) and moves on. */
     private fun hideCurrentPreset() {
@@ -246,6 +258,7 @@ class VisualiserActivity : ComponentActivity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode in SELECT) release()
         // A release after a hold comes marked cancelled.
         if (keyCode in SELECT && event.isTracking && !event.isCanceled && selectIsOurs) {
             playPause()
@@ -363,6 +376,8 @@ class VisualiserActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = VisEngine.TAG
+        /** On top of an ordinary hold (half a second): nobody finds luke255's logo by accident. */
+        private const val LONG_HOLD_MS = 3_500L
         private val SELECT = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
 
         /** Shows just this preset (its path in the pack), for Settings → Visualiser. */

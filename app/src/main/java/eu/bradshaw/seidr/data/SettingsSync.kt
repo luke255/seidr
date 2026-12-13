@@ -52,7 +52,7 @@ class SettingsSync(private val graph: Graph) {
     fun start() {
         settings.watch { touched.value++ }
         graph.scope.launch {
-            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere) { _, _, _, _ -> }.collectLatest {
+            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere, graph.playlistPlays.lastPlayed) { _, _, _, _, _ -> }.collectLatest {
                 delay(SETTLE_MS) // someone trying out colours
                 current()?.let { p -> if (unsent(p)) sync(p) }
             }
@@ -81,7 +81,7 @@ class SettingsSync(private val graph: Graph) {
     private fun ours(p: Profile, l: SyncedList): (String) -> Boolean = { name ->
         list(name) == l && when {
             name == SyncedRules.THEME -> !settings.themeHere(p.user)
-            name.startsWith(STAR) || name.startsWith(WRAPPED) -> true
+            name == SyncedRules.PLAYED || name.startsWith(STAR) || name.startsWith(WRAPPED) -> true
             else -> settings.syncs(name)
         }
     }
@@ -91,6 +91,7 @@ class SettingsSync(private val graph: Graph) {
         putAll(settings.chosen(p.user))
         for ((stock, at) in graph.stockStars.read(p.user)) put("$STAR$stock", JsonPrimitive(at))
         for (y in graph.wrappedSeen.read(p.user)) put("$WRAPPED$y", JsonPrimitive(true))
+        graph.playlistPlays.read(p.user).takeIf { it.isNotEmpty() }?.let { put(SyncedRules.PLAYED, SyncedRules.plays(it)) }
     }
 
     private fun take(p: Profile, changes: Map<String, JsonElement?>) {
@@ -99,6 +100,7 @@ class SettingsSync(private val graph: Graph) {
         if (stars.isNotEmpty()) graph.stockStars.take(p.user, stars.entries.associate { (k, v) -> k.removePrefix(STAR) to (v as? JsonPrimitive)?.contentOrNull })
         val years = changes.filterValues { it != null }.keys.filter { it.startsWith(WRAPPED) }.mapNotNull { it.removePrefix(WRAPPED).toIntOrNull() }
         if (years.isNotEmpty()) graph.wrappedSeen.take(p.user, years.toSet())
+        changes[SyncedRules.PLAYED]?.let { graph.playlistPlays.take(p.user, SyncedRules.plays(it)) }
     }
 
     // --- This device's copy of the lists --------------------------------------------

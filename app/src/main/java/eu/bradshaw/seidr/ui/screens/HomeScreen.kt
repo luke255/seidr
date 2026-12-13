@@ -45,7 +45,9 @@ import androidx.compose.material3.Text
 import eu.bradshaw.seidr.ui.components.RefreshBox
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.primaryFocus
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.SideEffect
@@ -53,7 +55,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import eu.bradshaw.seidr.ui.EdgeBringIntoView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -130,6 +134,7 @@ class HomeVm(private val graph: Graph) : ViewModel() {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen() {
     val actions = LocalActions.current
@@ -155,7 +160,10 @@ fun HomeScreen() {
     details?.let { ListeningDialog(it) { details = null } }
     Column(Modifier.fillMaxSize()) {
         RefreshBox(vm.refreshing && vm.data != null, onRefresh = vm::load, modifier = Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = bottomContentPadding()) {
+            // With a remote, a shelf comes into view along with its title; for the first one, that's the top of the page.
+            val density = LocalDensity.current
+            val withTitles = remember(density) { with(density) { EdgeBringIntoView(24.dp.toPx(), startPx = TITLE_ROOM.toPx()) } }
+            CompositionLocalProvider(LocalBringIntoViewSpec provides withTitles) { LazyColumn(Modifier.fillMaxSize(), contentPadding = bottomContentPadding()) {
                 // The list keeps its first visible item in place when items arrive
                 // above it. Playlists usually load after the album shelves, so
                 // without a fixed first item they'd land above the top, out of view.
@@ -195,7 +203,7 @@ fun HomeScreen() {
                     item {
                         // Always most recent first, the built-in ones among them.
                         val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, stock.keys, lastLoved).take(SHELF)
-                        LazyRow(state = shelfState(shelf.firstOrNull()?.key), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(shelf.firstOrNull()?.key)) {
                             itemsIndexed(shelf, key = { _, l -> l.key }) { i, l ->
                                 val focus = if (i == 0) Modifier.primaryFocus() else Modifier
                                 when (l) {
@@ -216,7 +224,7 @@ fun HomeScreen() {
                 if (listening.isNotEmpty()) {
                     item(key = "h:listening") { SectionHeader(stringResource(R.string.home_listening)) }
                     item(key = "s:listening") {
-                        LazyRow(state = shelfState(listening.first().first.user), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(listening.first().first.user)) {
                             items(listening, key = { it.first.user.lowercase() }) { card ->
                                 val l = card.first
                                 val from = l.playlistId?.let { byId[it] }
@@ -238,7 +246,7 @@ fun HomeScreen() {
                     item(key = "h:starred") { SectionHeader(stringResource(R.string.home_starred)) }
                     item(key = "s:starred") {
                         val artistLabel = stringResource(R.string.artist_label)
-                        LazyRow(state = shelfState(starredShelf.first().id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(starredShelf.first().id)) {
                             items(starredShelf, key = { "${it::class.simpleName}:${it.id}" }) { s ->
                                 when (s) {
                                     is Star.OfAlbum -> CoverCard(s.album.name, s.album.artistLine, s.album.coverArt, onClick = { actions.open(Route.Album(s.id)) })
@@ -257,7 +265,7 @@ fun HomeScreen() {
                     item(key = "h:shared") { SectionHeader(stringResource(R.string.library_shared)) }
                     item(key = "s:shared") {
                         val shelf = PlaylistSort.RECENT.sort(shared, lastPlayed).take(SHELF)
-                        LazyRow(state = shelfState(shelf.firstOrNull()?.id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(shelf.firstOrNull()?.id)) {
                             items(shelf, key = { it.id }) { p ->
                                 CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
                             }
@@ -273,7 +281,7 @@ fun HomeScreen() {
                 if (artists.isNotEmpty()) {
                     item(key = "h:artists") { SectionHeader(mostPlayedArtists) }
                     item(key = "s:artists") {
-                        LazyRow(state = shelfState(artists.firstOrNull()?.id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(artists.firstOrNull()?.id)) {
                             items(artists, key = { it.id }) { a ->
                                 CoverCard(a.name, albumsText(a.albumCount), a.coverArt, onClick = { actions.open(Route.Artist(a.id)) },
                                     round = true, art = { m -> ArtistImage(a.coverArt, m) })
@@ -287,7 +295,7 @@ fun HomeScreen() {
                 if (past.isNotEmpty()) {
                     item(key = "h:wrapped") { SectionHeader(stringResource(R.string.wrapped_past)) }
                     item(key = "s:wrapped") {
-                        LazyRow(state = shelfState(past.first().id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Shelf(shelfState(past.first().id)) {
                             items(past, key = { it.id }) { w ->
                                 CoverCard(w.name, songsText(w.playlist.songCount), w.playlist.coverArt, onClick = { actions.open(Route.Playlist(w.id)) },
                                     art = { m -> PlaylistCover(w.id, w.playlist.coverArt, m) })
@@ -295,8 +303,22 @@ fun HomeScreen() {
                         }
                     }
                 }
-            }
+            } }
         }
+    }
+}
+
+/** A shelf's title and the space above it. */
+private val TITLE_ROOM = 72.dp
+
+/** A shelf's cards. Sideways, the next one just peeks in, as in any list. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun Shelf(state: LazyListState, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+    val density = LocalDensity.current
+    val peek = remember(density) { with(density) { EdgeBringIntoView(24.dp.toPx()) } }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides peek) {
+        LazyRow(state = state, contentPadding = PaddingValues(horizontal = 10.dp), content = content)
     }
 }
 
@@ -306,7 +328,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.albumShelf(
     if (albums.isEmpty()) return
     item(key = "h:$title") { SectionHeader(title) }
     item(key = "s:$title") {
-        LazyRow(state = shelfState(albums.firstOrNull()?.id), contentPadding = PaddingValues(horizontal = 10.dp)) {
+        Shelf(shelfState(albums.firstOrNull()?.id)) {
             items(albums, key = { it.id }) { a -> CoverCard(a.name, a.artistLine, a.coverArt, onClick = { open(a.id) }) }
             seeAll(more)
         }

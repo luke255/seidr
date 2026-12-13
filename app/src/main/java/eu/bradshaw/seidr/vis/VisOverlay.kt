@@ -211,6 +211,7 @@ fun VisOverlay(
     onTurn: (by: Int) -> Unit,
     onPage: (VisPage?) -> Unit,
     onHold: () -> Unit,
+    onRelease: () -> Unit,
     onHidePreset: () -> Unit,
     onPresetStep: (forward: Boolean) -> Unit,
     onMessageShown: () -> Unit,
@@ -252,6 +253,7 @@ fun VisOverlay(
                         detectTapGestures(
                             onTap = { onPlayPause() },
                             onLongPress = { onHold() },
+                            onPress = { tryAwaitRelease(); onRelease() },
                         )
                     }
                     // Up and down turn the pages. Sideways skips, page or not (left for the
