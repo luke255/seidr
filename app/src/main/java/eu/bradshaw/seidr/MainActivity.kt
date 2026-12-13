@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
                         val view by graph.kidView.collectAsStateWithLifecycle()
                         androidx.compose.runtime.key(view, active?.id) { MainScreen(graph, nav) }
                         FirstRunPrompts()
+                        AskNearby()
                     }
                     // A server asks for a certificate the system picker can't give (ClientCert.offer).
                     eu.bradshaw.seidr.ui.components.CertOffer(graph)
@@ -113,6 +114,17 @@ class MainActivity : ComponentActivity() {
                 if (android.os.Build.VERSION.SDK_INT >= 37) add(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
             if (wanted.isNotEmpty()) permissions.launch(wanted.toTypedArray())
+        }
+    }
+
+    /** For queues shared over Bluetooth, once there's someone on the server to share with. Where Nearby devices is allowed already, Android doesn't ask again. */
+    @androidx.compose.runtime.Composable
+    private fun AskNearby() {
+        val others by graph.share.othersHere.collectAsStateWithLifecycle(false)
+        androidx.compose.runtime.LaunchedEffect(others) {
+            if (!others || !graph.share.allowed) return@LaunchedEffect
+            val missing = eu.bradshaw.seidr.share.Nearby.missing(this@MainActivity)
+            if (missing.isNotEmpty()) permissions.launch(missing.toTypedArray())
         }
     }
 

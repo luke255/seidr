@@ -24,4 +24,7 @@
     <string name="share_kid_already">Den låten finns redan i kön</string>
     <string name="share_title">Lyssna tillsammans</string>
     <string name="share_nobody">Det finns ingen att lyssna med just nu. När någon annan på den här servern spelar musik visas de här.</string>
+    <string name="share_no_signal">Telefonen som tillhör %1$s har ingen täckning, så bara låtar som är nedladdade på den kan spelas</string>
+    <string name="share_near_permission">Seiðr behöver behörigheten Enheter i närheten för att hitta personer nära dig när det inte finns täckning.</string>
+    <string name="share_near_off">Slå på Bluetooth för att hitta personer nära dig när det inte finns täckning.</string>
 </resources>

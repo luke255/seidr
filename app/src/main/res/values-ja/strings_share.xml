@@ -24,4 +24,7 @@
     <string name="share_kid_already">その曲はもうキューに入っています</string>
     <string name="share_title">一緒に聴く</string>
     <string name="share_nobody">今は参加できる相手がいません。このサーバーでほかの人が音楽を再生すると、ここに表示されます。</string>
+    <string name="share_no_signal">%1$sさんのスマートフォンは圏外のため、ダウンロード済みの曲だけ再生できます</string>
+    <string name="share_near_permission">圏外のときに近くの人を見つけるには、Seiðrに「付近のデバイス」の権限が必要です。</string>
+    <string name="share_near_off">圏外のときに近くの人を見つけるには、Bluetoothをオンにしてください。</string>
 </resources>

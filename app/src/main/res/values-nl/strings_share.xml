@@ -24,4 +24,7 @@
     <string name="share_kid_already">Dat nummer staat al in de wachtrij</string>
     <string name="share_title">Samen luisteren</string>
     <string name="share_nobody">Er is nu niemand om mee te luisteren. Als iemand anders op deze server muziek afspeelt, zie je diegene hier.</string>
+    <string name="share_no_signal">De telefoon van %1$s heeft geen bereik, dus alleen nummers die daarop gedownload zijn kunnen spelen</string>
+    <string name="share_near_permission">Seiðr heeft de toestemming Apparaten in de buurt nodig om zonder bereik mensen in de buurt te vinden.</string>
+    <string name="share_near_off">Zet bluetooth aan om zonder bereik mensen in de buurt te vinden.</string>
 </resources>

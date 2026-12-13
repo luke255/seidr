@@ -24,4 +24,7 @@
     <string name="share_kid_already">Эта песня уже в очереди</string>
     <string name="share_title">Слушать вместе</string>
     <string name="share_nobody">Сейчас не к кому присоединиться. Когда кто-то ещё на этом сервере включит музыку, он появится здесь.</string>
+    <string name="share_no_signal">У телефона пользователя %1$s нет сети, поэтому на нём играют только скачанные песни</string>
+    <string name="share_near_permission">Чтобы находить людей рядом, когда нет сети, Seiðr нужно разрешение «Устройства поблизости».</string>
+    <string name="share_near_off">Включите Bluetooth, чтобы находить людей рядом, когда нет сети.</string>
 </resources>

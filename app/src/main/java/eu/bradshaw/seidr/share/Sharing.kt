@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -57,6 +58,18 @@ class Sharing(private val graph: Graph) {
     internal val _refused = MutableStateFlow<Pair<String, String>?>(null)
     /** Why asking didn't work: whose device, and what to say. Only while [shown]; otherwise it's a toast. */
     val refused: StateFlow<Pair<String, String>?> = _refused.asStateFlow()
+
+    internal val _near = MutableStateFlow<List<Someone>>(emptyList())
+    /** People near enough to join over Bluetooth, signal or not, while something [look]s. */
+    val near: StateFlow<List<Someone>> = _near.asStateFlow()
+
+    /** How many screens are looking, and how many of them [look] hard. */
+    internal val looking = MutableStateFlow(0 to 0)
+    /** On while a screen shows who could be joined; [hard] if that's all it's for: found sooner, for more battery. */
+    fun look(on: Boolean, hard: Boolean) {
+        val n = if (on) 1 else -1
+        looking.update { (all, h) -> all + n to h + if (hard) n else 0 }
+    }
 
     /** How many dialogs that show [refused] are up: a toast would be behind them. */
     internal var shown = 0

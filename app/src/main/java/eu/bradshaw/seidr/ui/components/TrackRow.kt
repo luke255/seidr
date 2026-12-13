@@ -109,7 +109,9 @@ fun TrackRow(
     val online by actions.graph.status.online.collectAsStateWithLifecycle()
     val offline = rememberTrackOffline(song.id)
     val locked = song.locked
-    val available = !locked && (online || offline == TrackOffline.DONE)
+    // In someone's queue it's their device that plays it, and says if it can't.
+    val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
+    val available = !locked && (online || offline == TrackOffline.DONE || joined != null)
     var menu by remember { mutableStateOf(false) }
 
     // The menu button sits beside the clickable part rather than inside it: a

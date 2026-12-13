@@ -73,6 +73,7 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
   it from this one.
 - **Share a queue** (Navidrome). Ask to join what someone's playing and pick
   the songs together, wherever you both are. Kids can add a few of their own.
+  With no signal, phones near each other do it over Bluetooth.
 - **Sign in from another device.** Already signed in on one device? Sign the
   next one in from Settings, checking a code on both screens. No typing
   passwords on a TV.

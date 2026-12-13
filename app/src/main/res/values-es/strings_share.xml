@@ -24,4 +24,7 @@
     <string name="share_kid_already">Esa canción ya está en la cola</string>
     <string name="share_title">Escuchar juntos</string>
     <string name="share_nobody">Ahora mismo no hay nadie a quien unirse. Cuando otra persona de este servidor ponga música, aparecerá aquí.</string>
+    <string name="share_no_signal">El teléfono de %1$s no tiene cobertura, así que solo pueden sonar las canciones descargadas en él</string>
+    <string name="share_near_permission">Seiðr necesita el permiso de dispositivos cercanos para encontrar a quien esté cerca cuando no hay cobertura.</string>
+    <string name="share_near_off">Activa el Bluetooth para encontrar a quien esté cerca cuando no hay cobertura.</string>
 </resources>

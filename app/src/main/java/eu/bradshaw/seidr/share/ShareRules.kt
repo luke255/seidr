@@ -19,7 +19,8 @@ import java.util.zip.GZIPOutputStream
  * compares codes: each side writes only in a playlist of its own, [ShareRules.NAME],
  * and the server says whose that is. On the same Wi-Fi the two devices also find each
  * other as Connect's do, and then the same notes go straight over ([Ask.key], [Room.key]):
- * at once, with the server's copy following at its leisure. The message is the playlist's comment, always whole: a reader
+ * at once, with the server's copy following at its leisure. Near each other, with or without
+ * a signal, they go by Bluetooth (`Nearby`), where someone can also ask to join. The message is the playlist's comment, always whole: a reader
  * may miss any number of them and still be right.
  *
  *   guest  Ask(to, session, ops)     asks to join, and once in, what they want done
@@ -102,7 +103,13 @@ data class Member(
     val ok: Boolean = true,
     /** The last of their ops that's been done. */
     val ack: Long = 0,
+    /** The last one that couldn't be, or not all of it. */
+    val no: Refusal? = null,
 )
+
+/** Op [n] added less than was asked: [why] is one of [ShareRules]' `NO_…`. */
+@Serializable
+data class Refusal(val n: Long, val why: String)
 
 /** What's playing at the host's. [entries] is the part of the queue around the current song. */
 @Serializable
@@ -136,6 +143,8 @@ data class Room(
     val key: String? = null,
     /** Goes up with every note: one that went straight over may be ahead of the server's. */
     val rev: Long = 0,
+    /** What it's advertised as over Bluetooth, if it is. */
+    val tag: String? = null,
 ) {
     val people: List<String> get() = members.filter { it.ok }.map { it.user }.distinctBy { it.trim().lowercase() }
 }
@@ -236,6 +245,45 @@ object ShareRules {
         val i = if (after == null) -1 else queue.indexOfFirst { it.key == after }
         return (if (after != null && i < 0) current + 1 else i + 1).coerceIn(minOf(current + 1, queue.size), queue.size)
     }
+
+    // --- Near: over Bluetooth ------------------------------------------------------------
+
+    /** It has no signal, and the song isn't downloaded there. */
+    const val NO_SIGNAL = "signal"
+    /** Not on the kids' list of whoever's queue it is. */
+    const val NO_APPROVAL = "approval"
+
+    private const val TAG_BYTES = 8
+    private val random = java.security.SecureRandom()
+    fun newTag(): String = hex(ByteArray(TAG_BYTES).also(random::nextBytes))
+
+    /** What a host advertises: the version, the socket to connect to, its [tag]. All that fits: an advert holds 31 bytes, 18 of them the service's id. */
+    fun advert(psm: Int, tag: String): ByteArray = byteArrayOf(VERSION.toByte(), psm.toByte()) + unhex(tag)
+
+    /** The socket and tag in an advert; null if it isn't one this version can follow. */
+    fun readAdvert(data: ByteArray?): Pair<Int, String>? =
+        data?.takeIf { it.size >= 2 + TAG_BYTES && it[0].toInt() == VERSION }?.let { (it[1].toInt() and 0xff) to hex(it.copyOfRange(2, 2 + TAG_BYTES)) }
+
+    /** What to look for, and which bits of it matter: any host, or the one that's [tag]. */
+    fun advertFilter(tag: String?): Pair<ByteArray, ByteArray> =
+        if (tag == null) byteArrayOf(VERSION.toByte()) to byteArrayOf(-1)
+        else advert(0, tag) to ByteArray(2 + TAG_BYTES) { if (it == 1) 0 else -1 }
+
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+    private fun unhex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    /**
+     * Shows which server this device is on to one that's on it too, and nothing to anyone else:
+     * ids of playlists everyone there can see, hashed with [salt] (only these two devices have it).
+     * With more than fit, both sides pick the same ones.
+     */
+    fun places(lists: List<Playlist>, salt: ByteArray): List<String> {
+        fun sha(vararg parts: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").run { parts.forEach(::update); digest() }
+        val (ours, others) = lists.filter { it.public && !isShareList(it.name) }.partition { it.name.trim().startsWith("Seidr: ") }
+        fun pick(from: List<Playlist>, n: Int) = from.map { it.id }.sortedBy { hex(sha(it.toByteArray())) }.take(n)
+        return (pick(ours, PLACES) + pick(others, PLACES)).map { hex(sha(salt, it.toByteArray()).copyOf(8)) }
+    }
+    private const val PLACES = 40
 
     // --- Kids ---------------------------------------------------------------------
 

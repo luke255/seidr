@@ -24,4 +24,7 @@
     <string name="share_kid_already">Tahle skladba už ve frontě je</string>
     <string name="share_title">Společný poslech</string>
     <string name="share_nobody">Teď se není ke komu připojit. Až bude někdo další na tomto serveru přehrávat hudbu, objeví se tady.</string>
+    <string name="share_no_signal">Telefon uživatele %1$s nemá signál, takže můžou hrát jen skladby v něm stažené</string>
+    <string name="share_near_permission">Seiðr potřebuje oprávnění „Zařízení v okolí“, aby našel lidi poblízku, když není signál.</string>
+    <string name="share_near_off">Zapni Bluetooth, abys našel lidi poblízku, když není signál.</string>
 </resources>

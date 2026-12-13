@@ -244,6 +244,8 @@ class Graph(val app: Application) {
         sync = SyncCoordinator(app, logins, db.offline(), companions, settings, scope, beforeSync = {
             lyricsOffsets.sync()
         }, afterSync = {
+            if (settings.kidLogins.value.any { !it.guest }) runCatching { kids.keepOwn() }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; android.util.Log.w("Kids", "own lists: $it") }
             // Keep every playlist openable offline (see Library.warmPlaylists). Wi-Fi only.
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             if (status.online.value && !cm.isActiveNetworkMetered) library.warmPlaylists()

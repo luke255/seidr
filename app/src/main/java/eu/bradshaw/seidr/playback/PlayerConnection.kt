@@ -152,7 +152,8 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             }
             return
         }
-        val online = graph.status.online.value
+        // In someone's queue it's their device that plays, and knows what it can.
+        val online = graph.status.online.value || graph.share.joined.value != null
         var all = songs.mapIndexed { i, s -> s.toEntry(user = false, ctxIndex = i, ctxName = name, ctxPlaylist = playlistId, ctxArt = playlistArt) }
         var startEntry = all.getOrNull(start)
         // A kid's disabled songs stay out (PlaybackService would hide them anyway).

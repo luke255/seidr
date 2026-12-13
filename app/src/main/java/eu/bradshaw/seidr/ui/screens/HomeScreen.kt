@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import eu.bradshaw.seidr.ui.EdgeBringIntoView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -164,7 +165,13 @@ fun HomeScreen() {
     var together by remember { mutableStateOf(false) }
     if (together) eu.bradshaw.seidr.ui.player.TogetherDialog { together = false }
     val everyList by graph.library.allPlaylists.collectAsStateWithLifecycle()
-    val joinable = graph.share.allowed && remember(everyList, listeners) { graph.share.everyone(everyList.orEmpty()).isNotEmpty() }
+    // With no signal, someone could still be near enough to join.
+    val near by graph.share.near.collectAsStateWithLifecycle()
+    if (!online && graph.share.allowed) LifecycleResumeEffect(Unit) {
+        graph.share.look(true, hard = false)
+        onPauseOrDispose { graph.share.look(false, hard = false) }
+    }
+    val joinable = graph.share.allowed && (near.isNotEmpty() || remember(everyList, listeners) { graph.share.everyone(everyList.orEmpty()).isNotEmpty() })
     Column(Modifier.fillMaxSize()) {
         RefreshBox(vm.refreshing && vm.data != null, onRefresh = vm::load, modifier = Modifier.weight(1f)) {
             // With a remote, a shelf comes into view along with its title; for the first one, that's the top of the page.

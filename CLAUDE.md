@@ -167,7 +167,8 @@ and "Rules that must hold" before changing sync or playback.
   own client, `Kids` and `Library`, which only browsing screens read
   (`Graph.browse`/`browseKids`/`browseLogin`; `readOnly` hides every edit).
   Sync, playback, scrobbles and Connect stay on the admin's login.
-  Clean mode (`Kids.clean`, per device; queue shield, car button) is a
+  Clean mode (`Kids.clean`, per device; queue shield, car button; on by itself while a
+  kid's in this device's shared queue, `cleanForKids`) is a
   grown-up's own Approved list applied to this device's playback only
   (`Kids.playing`: data source and `HiddenQueue`), never to browsing or sync.
   A Connect controller switches the playing device's own (`RemoteOp.Clean`;
@@ -206,8 +207,9 @@ and "Rules that must hold" before changing sync or playback.
   queue, silently, from anywhere (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
   owns a list, so there are no codes. On the same Wi-Fi the same notes also go straight
   over Connect's socket (`dialShare`, keyed by ECDH between the keys in `Ask.key` and
-  `Room.key`), and the server's copy follows every 10 s in case the line drops. Nothing
-  may work only over the direct line: in a car there isn't one. Each device taking part has a `Seidr: Queue` list
+  `Room.key`), and the server's copy follows every 10 s in case the line drops. Near each
+  other they go by Bluetooth, signal or not (below). Nothing may work only over a direct
+  line, except joining with no signal. Each device taking part has a `Seidr: Queue` list
   while it does (`ShareBox`): a guest's holds an `Ask` (then numbered `ShareOp`s), the
   host's a `Room` (members, how far it's got with each one's ops, the queue around the
   current song). Ops name queue entries by key, never by index.
@@ -215,9 +217,23 @@ and "Rules that must hold" before changing sync or playback.
     player the session has, so casting and Connect need nothing special. A guest's
     session gets a `RemotePlayer`, and their own queue waits.
   - Being let in lasts for that session. Kids (`kidOf`) only add approved songs, at most
-    three waiting, in turns, and remove their own; the host enforces it. With Android Auto
-    connected, the host's own kids get in unasked and `Announcer` says so. The guest
-    account can't join.
+    three waiting, in turns, and remove their own; the host enforces it, its own kids'
+    songs against its own list (`Kids.own`, kept fresh by each sync pass, so it's there
+    with no signal). With Android Auto connected, the host's own kids, and anyone by
+    Bluetooth, get in unasked and `Announcer` says so. The guest account can't join.
+  - A kid joining turns clean mode on (unless nothing's approved). It goes off once no kid
+    is in the queue and the car's disconnected: one who leaves the queue is still in the car.
+  - **Bluetooth** (`Nearby`: LE, an L2CAP socket, no pairing; phones, not TVs). The host
+    advertises while it plays and the guest scans, so the phone talking to the car does
+    least. The advert is a random tag and the socket's number, nothing about whose it is.
+    Two strangers swap keys (`ConnectChannel.meet`), then show they're on the same server by
+    salted hashes of public playlists' ids (`ShareRules.places`): nobody else is told a name.
+    The names themselves are taken on trust, deliberately. `Room.tag` is how a guest already
+    in finds the host again. Closing the socket can lose what was just sent, so whoever
+    leaves waits for the other to hang up.
+  - A song the host can't play (no signal, not downloaded) or a kid may not have is left
+    out, and `Member.no` tells the guest why. In someone's queue a guest's own lists aren't
+    greyed out offline: what plays is the host's business.
   - `LiveEvents` stays open off screen while a queue is shared or could be joined.
 - **`data/Wrapped`** (a year in music; rules in `WrappedRules`, pure, tested):
   playlists an outside tool makes, named `Seidr: Wrapped! <year> (<user>)` with

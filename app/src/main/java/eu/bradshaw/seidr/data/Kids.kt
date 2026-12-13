@@ -224,21 +224,40 @@ class Kids(
      * first (with none, nothing would play, and the whole queue would be hidden
      * at once); if that fails it stays off and returns false.
      */
-    suspend fun setClean(on: Boolean): Boolean {
+    suspend fun setClean(on: Boolean, forKids: Boolean = false): Boolean {
         if (!on) { cleanOff(); return true }
         if (_clean.value) return true
         val c = loginNow()?.takeIf { !it.isKid } ?: return false
         val known = read(keyOf(c)) != null
         if (!known) runCatching { lock.withLock { loadClean(c) } }.onFailure { Log.w(TAG, "clean lists: $it"); return false }
-        device.edit().putBoolean(cleanKey(), true).apply()
+        device.edit().putBoolean(cleanKey(), true).putBoolean(cleanKey() + FOR_KIDS, forKids).apply()
         _clean.value = true
         _cleanRules.value = cleanCurrent()
         if (known) scope.launch { runCatching { refreshClean() }.onFailure { Log.w(TAG, "clean refresh failed: $it") } }
         return true
     }
 
+    /** Clean mode is on because a kid joined this device's queue, so it goes off again when they've gone. */
+    val cleanForKids: Boolean get() = _clean.value && device.getBoolean(cleanKey() + FOR_KIDS, false)
+
+    /**
+     * The grown-up's own lists as last fetched, clean mode or not: what their kids may add to
+     * a queue here. Null: never fetched, or this is a kid's login.
+     */
+    fun own(): KidRules? {
+        val c = loginNow()?.takeIf { !it.isKid } ?: return null
+        val key = keyOf(c)
+        loadedClean?.takeIf { it.key == key }?.let { return it.rules }
+        return KidRules(read(key) ?: return null).also { loadedClean = Loaded(key, it) }
+    }
+
+    /** Keeps [own] up to date: a kid may join, and clean mode with them, where there's no signal to fetch them. */
+    suspend fun keepOwn() {
+        lock.withLock { loadClean(loginNow()?.takeIf { !it.isKid } ?: return) }
+    }
+
     fun cleanOff() {
-        device.edit().putBoolean(cleanKey(), false).apply()
+        device.edit().putBoolean(cleanKey(), false).remove(cleanKey() + FOR_KIDS).apply()
         _clean.value = false
         _cleanRules.value = null
     }
@@ -324,5 +343,8 @@ class Kids(
         }.onFailure { Log.w(TAG, "couldn't save lists: $it") }
     }
 
-    companion object { private const val TAG = "Kids" }
+    companion object {
+        private const val TAG = "Kids"
+        private const val FOR_KIDS = ":for_kids"
+    }
 }

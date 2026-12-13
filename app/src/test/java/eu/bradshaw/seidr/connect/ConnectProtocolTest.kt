@@ -241,6 +241,33 @@ class ConnectProtocolTest {
     }
 
     @Test
+    fun strangersNearEachOtherCanTalkAndShareASalt() {
+        val host = ConnectKeys.newKeyPair()
+        val guest = ConnectKeys.newKeyPair()
+        val knock = ConnectMessage.Knock("jake", listOf("a"), null)
+        val (seen, theirs) = guestPair(host = { sock ->
+            ConnectChannel.acceptNear(sock, sock.getInputStream(), sock.getOutputStream(), host) { null }.let { it.receive() to it.met!! }
+        }, controller = { sock ->
+            ConnectChannel.meet(sock, sock.getInputStream(), sock.getOutputStream(), guest).also { it.send(knock) }.met!!
+        })
+        val (heard, met) = seen!!
+        assertEquals(knock, heard)
+        assertTrue(met.key.contentEquals(guest.public.encoded))
+        assertTrue(theirs.key.contentEquals(host.public.encoded))
+        assertTrue(met.salt.contentEquals(theirs.salt))
+    }
+
+    @Test
+    fun someoneAlreadyInComesBackOverBluetooth() {
+        val host = ConnectKeys.newKeyPair()
+        val guest = ConnectKeys.newKeyPair()
+        val (heard, _) = guestPair(host = { sock ->
+            ConnectChannel.acceptNear(sock, sock.getInputStream(), sock.getOutputStream(), host) { if (it == "visit") guest.public.encoded else null }.let { it.share to it.receive() }
+        }, controller = { sock -> ConnectChannel.dialShare(sock, sock.getInputStream(), sock.getOutputStream(), "visit", guest, host.public.encoded).send(shared) })
+        assertEquals("visit" to shared, heard)
+    }
+
+    @Test
     fun codesComeOnlyFromTheExchangedValues() {
         val a = ByteArray(91) { 1 }; val b = ByteArray(91) { 2 }; val n1 = ByteArray(16) { 3 }; val n2 = ByteArray(16) { 4 }
         assertEquals(ConnectKeys.code(a, b, n1, n2), ConnectKeys.code(a, b, n1, n2))

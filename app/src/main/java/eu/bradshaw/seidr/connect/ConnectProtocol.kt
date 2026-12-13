@@ -71,6 +71,9 @@ import javax.crypto.spec.SecretKeySpec
  *   devices' long-term ones, which each has put in its own list on the server; that
  *   says whose they are, so there's no code ([ConnectChannel.dialShare]). Then each
  *   sends the note it would write there.
+ * - **Near** (`share/Nearby`, over Bluetooth rather than the network): two devices that may never
+ *   have met swap long-term keys, then [ConnectMessage.Knock] and [ConnectMessage.Here]. Once
+ *   someone's in, the line carries notes as above.
  */
 
 /** A device on the network, as discovery found it (or as a [ConnectMessage.Moved] names it). */
@@ -202,6 +205,17 @@ sealed interface ConnectMessage {
     /** Between a shared queue's devices: what the sender's list on the server says, or will. */
     @Serializable @SerialName("shared")
     data class Shared(val note: eu.bradshaw.seidr.share.ShareNote) : ConnectMessage
+
+    /**
+     * Over Bluetooth, guest → host: who's here, and [ask] once they want in. [places] shows they're
+     * on the same server (`ShareRules.places`): nobody else is told anything.
+     */
+    @Serializable @SerialName("knock")
+    data class Knock(val user: String, val places: List<String>, val ask: eu.bradshaw.seidr.share.Ask? = null) : ConnectMessage
+
+    /** Over Bluetooth, host → guest: whose queue this is. */
+    @Serializable @SerialName("here")
+    data class Here(val user: String, val id: String, val name: String, val kind: String, val places: List<String>) : ConnectMessage
 
     /**
      * Controller → guest host: play here for this login. Kept in memory only; [theme] is the sender's colour.
@@ -394,6 +408,9 @@ object ConnectKeys {
 /** What a guest handshake settled: the host's long-term key and the code to compare. */
 class GuestHandshake(val hostKey: ByteArray, val code: String)
 
+/** Two devices that met over Bluetooth: the other's long-term key, and a [salt] only these two have, new each time. */
+class MetHandshake(val key: ByteArray, val salt: ByteArray)
+
 /** Thrown when a peer's first frame doesn't decrypt: it's signed in as someone else. */
 class WrongAccountException : IOException("not the same account")
 
@@ -404,15 +421,22 @@ class SignedInOrOutException : IOException("signed in or out since it was found"
  * Length-prefixed, deflated, AES-GCM frames. [open] runs the nonce exchange;
  * [send] is safe from any thread, [receive] is for one reader.
  */
-class ConnectChannel private constructor(private val socket: Socket, private val isHost: Boolean) : Closeable {
+class ConnectChannel private constructor(
+    private val socket: Closeable, rawIn: java.io.InputStream, rawOut: java.io.OutputStream, private val isHost: Boolean,
+) : Closeable {
+    private constructor(socket: Socket, isHost: Boolean) : this(socket, socket.getInputStream(), socket.getOutputStream(), isHost)
+
     /** Set by a guest handshake. */
     var guest: GuestHandshake? = null
         private set
     /** Set by a shared queue's handshake: which visit it's for. */
     var share: String? = null
         private set
-    private val input = DataInputStream(BufferedInputStream(socket.getInputStream()))
-    private val output = DataOutputStream(BufferedOutputStream(socket.getOutputStream()))
+    /** Set by the handshake of two devices that met over Bluetooth. */
+    var met: MetHandshake? = null
+        private set
+    private val input = DataInputStream(BufferedInputStream(rawIn))
+    private val output = DataOutputStream(BufferedOutputStream(rawOut))
     private lateinit var key: SecretKeySpec
     private var sent = 0L
     private var received = 0L
@@ -494,6 +518,28 @@ class ConnectChannel private constructor(private val socket: Socket, private val
         share = session
     }
 
+    /** Nobody to vouch for either: they swap keys, and what they say next shows whether they share a server. */
+    private fun meetAsController(identity: KeyPair) {
+        val cNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        output.write(MEET_MAGIC); writeBlob(identity.public.encoded); writeBlob(cNonce); output.flush()
+        readMagic(MEET_MAGIC)
+        val theirs = readBlob()
+        finishMeeting(ConnectKeys.agreeOrFail(identity.private, theirs), theirs, cNonce, readBlob())
+    }
+
+    private fun meetAsHost(identity: KeyPair) {
+        val theirs = readBlob()
+        val cNonce = readBlob()
+        val hNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        output.write(MEET_MAGIC); writeBlob(identity.public.encoded); writeBlob(hNonce); output.flush()
+        finishMeeting(ConnectKeys.agreeOrFail(identity.private, theirs), theirs, cNonce, hNonce)
+    }
+
+    private fun finishMeeting(shared: ByteArray, theirs: ByteArray, cNonce: ByteArray, hNonce: ByteArray) {
+        key = SecretKeySpec(ConnectKeys.shareSession(shared, "met", cNonce, hNonce), "AES")
+        met = MetHandshake(theirs, ConnectKeys.shareSession(shared, "places", cNonce, hNonce))
+    }
+
     private fun finishGuest(shared: ByteArray, cKey: ByteArray, hKey: ByteArray, cNonce: ByteArray, hNonce: ByteArray) {
         key = SecretKeySpec(ConnectKeys.guestSession(shared, cKey, hKey, cNonce, hNonce), "AES")
         guest = GuestHandshake(hKey, ConnectKeys.code(cKey, hKey, cNonce, hNonce))
@@ -549,6 +595,26 @@ class ConnectChannel private constructor(private val socket: Socket, private val
         fun dialShare(socket: Socket, session: String, identity: KeyPair, hostKey: ByteArray): ConnectChannel =
             ConnectChannel(socket, isHost = false).also { it.shareAsController(session, identity.private, hostKey) }
 
+        /** [dialShare] over something other than the network. */
+        fun dialShare(line: Closeable, input: java.io.InputStream, output: java.io.OutputStream, session: String, identity: KeyPair, hostKey: ByteArray): ConnectChannel =
+            ConnectChannel(line, input, output, isHost = false).also { it.shareAsController(session, identity.private, hostKey) }
+
+        /** Found someone near, who may or may not be on the same server ([met]). */
+        fun meet(line: Closeable, input: java.io.InputStream, output: java.io.OutputStream, identity: KeyPair): ConnectChannel =
+            ConnectChannel(line, input, output, isHost = false).also { it.meetAsController(identity) }
+
+        /** Host, over Bluetooth: someone in its queue already ([share]), or someone new ([met]). */
+        fun acceptNear(line: Closeable, input: java.io.InputStream, output: java.io.OutputStream, identity: KeyPair, sharer: (String) -> ByteArray?): ConnectChannel {
+            val ch = ConnectChannel(line, input, output, isHost = true)
+            val magic = ByteArray(MAGIC.size).also(ch.input::readFully)
+            when {
+                magic.contentEquals(SHARE_MAGIC) -> ch.shareAsHost(identity, sharer)
+                magic.contentEquals(MEET_MAGIC) -> ch.meetAsHost(identity)
+                else -> throw IOException("Not a Seiðr device")
+            }
+            return ch
+        }
+
         /**
          * Host: takes whichever handshake the controller started. Signed in
          * ([account] set), only the same account, and [guests] while the account
@@ -572,6 +638,7 @@ class ConnectChannel private constructor(private val socket: Socket, private val
         private val MAGIC = "SLC2".toByteArray() // SLC1 was the fast-hash account key (protocol 3)
         private val GUEST_MAGIC = "SLG1".toByteArray()
         private val SHARE_MAGIC = "SLS1".toByteArray()
+        private val MEET_MAGIC = "SLB1".toByteArray()
         private const val MAX_BLOB = 1024
         private const val NONCE_BYTES = 16
         private const val GCM_NONCE = 12

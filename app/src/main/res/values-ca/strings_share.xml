@@ -24,4 +24,7 @@
     <string name="share_kid_already">Aquesta cançó ja és a la cua</string>
     <string name="share_title">Escolta en companyia</string>
     <string name="share_nobody">Ara mateix no hi ha ningú a qui unir-se. Quan algú altre d\'aquest servidor posi música, apareixerà aquí.</string>
+    <string name="share_no_signal">El telèfon de %1$s no té cobertura, així que només hi poden sonar les cançons que s\'hi han baixat</string>
+    <string name="share_near_permission">Seiðr necessita el permís de dispositius propers per trobar qui és a prop quan no hi ha cobertura.</string>
+    <string name="share_near_off">Activa el Bluetooth per trobar qui és a prop quan no hi ha cobertura.</string>
 </resources>

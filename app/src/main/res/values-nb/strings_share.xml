@@ -24,4 +24,7 @@
     <string name="share_kid_already">Den sangen er allerede i køen</string>
     <string name="share_title">Lytt sammen</string>
     <string name="share_nobody">Det er ingen å lytte med akkurat nå. Når noen andre på denne tjeneren spiller musikk, vises de her.</string>
+    <string name="share_no_signal">Telefonen til %1$s har ikke dekning, så bare sanger som er lastet ned på den, kan spilles</string>
+    <string name="share_near_permission">Seiðr trenger tillatelsen Enheter i nærheten for å finne folk i nærheten når det ikke er dekning.</string>
+    <string name="share_near_off">Slå på Bluetooth for å finne folk i nærheten når det ikke er dekning.</string>
 </resources>

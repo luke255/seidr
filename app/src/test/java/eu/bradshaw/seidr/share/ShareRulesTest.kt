@@ -116,4 +116,42 @@ class ShareRulesTest {
         assertEquals(ShareRules.KidAnswer.TOO_MANY, ShareRules.kidMayAdd(full, 0, "jake", "4"))
         assertEquals(ShareRules.KidAnswer.OK, ShareRules.kidMayAdd(full, 0, "holly", "4"))
     }
+
+    @Test fun anAdvertSaysWhereToConnectAndNothingElse() {
+        val tag = ShareRules.newTag()
+        val a = ShareRules.advert(0xf3, tag)
+        // 31 bytes in all: 3 of flags, 18 for the service's id.
+        assertTrue(a.size <= 10)
+        assertEquals(0xf3 to tag, ShareRules.readAdvert(a))
+        assertNull(ShareRules.readAdvert(null))
+        assertNull(ShareRules.readAdvert(a.copyOf(5)))
+        assertNull(ShareRules.readAdvert(a.also { it[0] = 9 }))
+    }
+
+    @Test fun looksForAnyHostOrJustOne() {
+        fun matches(filter: Pair<ByteArray, ByteArray>, data: ByteArray) =
+            filter.first.indices.all { (filter.first[it].toInt() and filter.second[it].toInt()) == (data[it].toInt() and filter.second[it].toInt()) }
+        val tag = ShareRules.newTag()
+        val a = ShareRules.advert(200, tag)
+        assertTrue(matches(ShareRules.advertFilter(null), a))
+        assertTrue(matches(ShareRules.advertFilter(tag), a))
+        assertTrue(!matches(ShareRules.advertFilter(ShareRules.newTag()), a))
+    }
+
+    @Test fun onlyTheSameServerIsRecognised() {
+        val salt = ByteArray(32) { it.toByte() }
+        fun lists(server: String, n: Int) = (0 until n).map { Playlist("$server-$it", "Mix $it", owner = "luke", public = true) }
+        val hosts = lists("home", 500)
+        // A kid isn't told of private playlists, and lists them in any order.
+        val kids = hosts.shuffled() + Playlist("theirs", "Mine", owner = "jake")
+        val admins = hosts + Playlist("secret", "Private", owner = "luke", public = false)
+        fun meet(a: List<Playlist>, b: List<Playlist>, saltB: ByteArray = salt) = ShareRules.places(a, salt).any { it in ShareRules.places(b, saltB) }
+        assertTrue(meet(admins, kids))
+        assertTrue(!meet(hosts, lists("elsewhere", 500)))
+        assertTrue(!meet(hosts, hosts, ByteArray(32)))
+        assertTrue(!meet(emptyList(), emptyList()))
+        // What gives a private playlist away, or is gone in a minute, isn't used.
+        assertEquals(emptyList<String>(), ShareRules.places(listOf(Playlist("a", "Private"), Playlist("b", ShareRules.NAME, public = true)), salt))
+        assertTrue(ShareRules.places(hosts, salt).size <= 80)
+    }
 }

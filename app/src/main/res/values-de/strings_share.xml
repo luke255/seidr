@@ -24,4 +24,7 @@
     <string name="share_kid_already">Dieser Song ist schon in der Warteschlange</string>
     <string name="share_title">Gemeinsam hören</string>
     <string name="share_nobody">Gerade gibt es niemanden zum Mithören. Wenn jemand anderes auf diesem Server Musik hört, erscheint die Person hier.</string>
+    <string name="share_no_signal">Das Handy von %1$s hat kein Netz, deshalb laufen dort nur heruntergeladene Songs</string>
+    <string name="share_near_permission">Seiðr braucht die Berechtigung „Geräte in der Nähe“, um ohne Netz Leute in deiner Nähe zu finden.</string>
+    <string name="share_near_off">Schalte Bluetooth ein, um ohne Netz Leute in deiner Nähe zu finden.</string>
 </resources>

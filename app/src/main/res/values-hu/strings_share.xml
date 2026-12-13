@@ -24,4 +24,7 @@
     <string name="share_kid_already">Ez a dal már a sorban van</string>
     <string name="share_title">Közös hallgatás</string>
     <string name="share_nobody">Most nincs kihez csatlakozni. Ha valaki más zenét hallgat ezen a szerveren, itt fog megjelenni.</string>
+    <string name="share_no_signal">%1$s telefonján nincs térerő, ezért csak a rajta letöltött dalok játszhatók le</string>
+    <string name="share_near_permission">A Seiðrnek szüksége van a Közeli eszközök engedélyre, hogy térerő nélkül is megtalálja a közelben lévőket.</string>
+    <string name="share_near_off">Kapcsold be a Bluetooth-t, hogy térerő nélkül is megtaláld a közelben lévőket.</string>
 </resources>

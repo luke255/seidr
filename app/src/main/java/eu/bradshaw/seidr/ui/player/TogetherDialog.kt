@@ -1,5 +1,7 @@
 package eu.bradshaw.seidr.ui.player
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,15 +26,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.share.Nearby
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.ui.components.rememberRefusal
@@ -79,7 +86,7 @@ fun TogetherDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** People on the server playing something this device could join, wherever they are. */
+/** People on the server playing something this device could join, wherever they are; with no signal, whoever's near. */
 @Composable
 private fun Joinable() {
     val graph = LocalActions.current.graph
@@ -87,7 +94,13 @@ private fun Joinable() {
     LaunchedEffect(Unit) { runCatching { graph.library.refreshPlaylists() } }
     val lists by graph.library.allPlaylists.collectAsStateWithLifecycle()
     val asking by share.asking.collectAsStateWithLifecycle()
-    val people = remember(lists) { share.everyone(lists.orEmpty()) }
+    LifecycleResumeEffect(Unit) {
+        share.look(true, hard = true)
+        onPauseOrDispose { share.look(false, hard = true) }
+    }
+    val near by share.near.collectAsStateWithLifecycle()
+    val listed = remember(lists) { share.everyone(lists.orEmpty()) }
+    val people = listed + near.filter { n -> listed.none { it.deviceId == n.deviceId } }
     val shown = people + listOfNotNull(asking).filter { a -> people.none { it.deviceId == a.deviceId } }
     if (shown.isEmpty()) Text(stringResource(R.string.share_nobody), color = MaterialTheme.colorScheme.onSurfaceVariant)
     for (s in shown) {
@@ -99,6 +112,27 @@ private fun Joinable() {
             else Text(stringResource(R.string.share_ask), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
+    NearHelp()
+}
+
+/** What's in the way of finding people over Bluetooth, if anything is. */
+@Composable
+private fun NearHelp() {
+    val context = LocalContext.current
+    if (!remember { Nearby.supported(context) }) return
+    var missing by remember { mutableStateOf(Nearby.missing(context)) }
+    var on by remember { mutableStateOf(true) }
+    // Either may be changed outside the app while this is up.
+    LifecycleResumeEffect(Unit) {
+        missing = Nearby.missing(context)
+        on = Nearby.on(context)
+        onPauseOrDispose {}
+    }
+    val allow = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { missing = Nearby.missing(context); on = Nearby.on(context) }
+    if (missing.isEmpty() && on) return
+    Text(stringResource(if (missing.isNotEmpty()) R.string.share_near_permission else R.string.share_near_off),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp))
+    if (missing.isNotEmpty()) TextButton(onClick = { allow.launch(missing.toTypedArray()) }) { Text(stringResource(R.string.devices_allow)) }
 }
 
 @Composable
