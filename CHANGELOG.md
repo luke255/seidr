@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.17.2
+
+- A test beta, to check that beta updates arrive. Nothing else has changed.
+
 ## 1.17.1
 
 - Beta versions: turn them on in Settings → About to get new versions early, before they're finished. It's per device, so your TV can stay on full releases. Turning it off never goes back a version: you keep the beta until a newer release comes out.
