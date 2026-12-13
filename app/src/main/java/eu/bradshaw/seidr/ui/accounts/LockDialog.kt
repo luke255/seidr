@@ -74,7 +74,7 @@ fun SetLockDialog(graph: Graph, p: Profile, onDone: (set: Boolean) -> Unit) {
                     },
                     textAlign = TextAlign.Center, color = if (mismatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CodeDots(code.length, length ?: code.length, wrong = false)
+                CodeDots(code.length, k, wrong = false)
                 CodePad(k, enabled = true, onKey = {
                     mismatch = false
                     code += it

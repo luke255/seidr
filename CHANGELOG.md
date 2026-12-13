@@ -12,6 +12,7 @@ them, not how.
 - New built-in playlists beside Loved, made from your own plays: Anthems (your most played ever), Hot (your most played of the last 3 months) and Rediscover (old favourites you haven't played for 6 months). Download or star them like any other. They need a Navidrome server, and Hot needs a version that keeps a play log.
 - Your colour, your settings, the stars on built-in playlists which Wrapped! you've watched and the playlists you've played lately now follow you to your other devices, so Home looks the same on each. To keep a colour on one device, turn on Only on this device.
 - Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
+- Unlocking with a button combination no longer shows how many buttons it has.
 - Share as picture: albums and playlists can list your five most played songs.
 - Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work, and show its level if it reports one. It stops when you let go.
 - A TV asking who's listening can now be played on by anyone on the Wi-Fi, without picking an account first. It goes back to asking when they disconnect.

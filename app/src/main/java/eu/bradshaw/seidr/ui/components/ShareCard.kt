@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -279,15 +280,17 @@ private fun CardFace(card: ShareCard, listTop: Boolean, picture: ImageBitmap?, a
     PictureCard(CARD_W, CARD_H, layer, RoundedCornerShape(20.dp), modifier) {
         Column(Modifier.fillMaxSize().background(wash).padding(24.dp)) {
             if (listTop) {
-                // The same card, its art and title moved up to make room.
+                // The same card, its art and title moved up to make room. An album's songs are only
+                // titles, which leaves more of it: the art and the titles are bigger, and long ones wrap.
+                val plain = card.top.all { it.artist == null }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CardPicture(card, picture, Modifier.size(132.dp))
+                    CardPicture(card, picture, Modifier.size(if (plain) 148.dp else 132.dp))
                     Column(Modifier.weight(1f)) { Titles(card, s, small = true) }
                 }
                 Text(stringResource(R.string.share_top_songs), Modifier.padding(top = 20.dp), color = s.onSurfaceVariant, fontSize = 14.sp,
                     lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    card.top.forEachIndexed { i, t -> TopLine(i + 1, t, s) }
+                Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 16.dp), verticalArrangement = SpreadLines) {
+                    card.top.forEachIndexed { i, t -> TopLine(i + 1, t, s, plain) }
                 }
             } else {
                 CardPicture(card, picture, Modifier.fillMaxWidth().aspectRatio(1f))
@@ -330,12 +333,28 @@ private fun Titles(card: ShareCard, s: ColorScheme, small: Boolean) {
     }
 }
 
+/** Spreads a card's songs over the room there is, up to a point: three shouldn't drift apart. */
+private object SpreadLines : Arrangement.Vertical {
+    private val FULL = 264.dp
+    private val MOST = 48.dp
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        val spare = minOf(totalSize, FULL.roundToPx()) - sizes.sum()
+        val gap = (spare / (sizes.size - 1).coerceAtLeast(1)).coerceIn(0, MOST.roundToPx())
+        var y = 0
+        sizes.forEachIndexed { i, h -> outPositions[i] = y; y += h + gap }
+    }
+}
+
+/** [plain]: nobody in the list has an artist under their title, so there's room for more of it. */
 @Composable
-private fun TopLine(place: Int, song: TopSong, s: ColorScheme) {
+private fun TopLine(place: Int, song: TopSong, s: ColorScheme, plain: Boolean) {
+    val size = if (plain) 19.sp else 17.sp
+    val line = if (plain) 24.sp else 22.sp
     Row {
-        Text("%d".format(place), Modifier.width(26.dp), color = s.primary, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Black, maxLines = 1)
+        Text("%d".format(place), Modifier.width(if (plain) 30.dp else 26.dp), color = s.primary, fontSize = size, lineHeight = line, fontWeight = FontWeight.Black, maxLines = 1)
         Column(Modifier.weight(1f)) {
-            Text(song.title, color = s.onSurface, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.title, color = s.onSurface, fontSize = size, lineHeight = line, fontWeight = FontWeight.Bold, maxLines = if (plain) 2 else 1, overflow = TextOverflow.Ellipsis)
             song.artist?.let { Text(it, color = s.onSurfaceVariant, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }

@@ -57,9 +57,10 @@ import eu.bradshaw.seidr.ui.focusWhenReady
 import eu.bradshaw.seidr.ui.isSelect
 import eu.bradshaw.seidr.ui.keys
 
-/** How much of a code is in: never what, only how many. */
+/** How much of a code is in: never what, only how many. A PIN shows what's still to come; a button code doesn't, or its length would be there to see. */
 @Composable
-fun CodeDots(entered: Int, of: Int, wrong: Boolean, modifier: Modifier = Modifier) {
+fun CodeDots(entered: Int, kind: LockKind, wrong: Boolean, modifier: Modifier = Modifier) {
+    val of = if (kind == LockKind.PIN) LockRules.PIN_LENGTH else entered
     val cs = MaterialTheme.colorScheme
     val colour = if (wrong) cs.error else cs.primary
     val label = stringResource(R.string.accounts_code_progress, entered, of)

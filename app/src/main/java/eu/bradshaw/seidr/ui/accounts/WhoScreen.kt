@@ -192,7 +192,7 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
         Column(Modifier.widthIn(max = 360.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Avatar(graph, p, Modifier.size(96.dp))
             Text(p.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            CodeDots(code.length, lock.length, wrong)
+            CodeDots(code.length, lock.kind, wrong)
             Text(
                 when {
                     left > 0 -> stringResource(R.string.accounts_wait, android.text.format.DateUtils.formatElapsedTime((left + 999) / 1000))
