@@ -27,6 +27,9 @@
     <string name="settings_about">このアプリについて</string>
     <string name="settings_auto_update">アップデートを自動で確認</string>
     <string name="settings_auto_update_hint">アプリを開いたときに、GitHubで新しいリリースを確認します</string>
+    <string name="settings_betas">ベータ版</string>
+    <string name="settings_betas_hint">完成前の新しいバージョンをいち早く試せます。不具合があるかもしれません。</string>
+    <string name="settings_betas_staying">オフ：より新しいリリースが出るまで %1$s のままです</string>
     <string name="settings_install_update">アップデートをインストール</string>
     <string name="settings_check_updates">アップデートを確認</string>
     <string name="settings_checking">確認中…</string>

@@ -27,6 +27,9 @@
     <string name="settings_about">關於</string>
     <string name="settings_auto_update">自動檢查更新</string>
     <string name="settings_auto_update_hint">開啟應用程式時在 GitHub 上尋找新版本</string>
+    <string name="settings_betas">測試版</string>
+    <string name="settings_betas_hint">搶先試用尚未完成的新版本，可能會有問題。</string>
+    <string name="settings_betas_staying">已關閉：你會保留 %1$s，直到有更新的正式版本推出</string>
     <string name="settings_install_update">安裝更新</string>
     <string name="settings_check_updates">檢查更新</string>
     <string name="settings_checking">檢查中…</string>

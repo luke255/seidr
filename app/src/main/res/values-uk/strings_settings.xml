@@ -27,6 +27,9 @@
     <string name="settings_about">Про застосунок</string>
     <string name="settings_auto_update">Перевіряти оновлення автоматично</string>
     <string name="settings_auto_update_hint">Шукає новий випуск на GitHub, коли ви відкриваєте застосунок</string>
+    <string name="settings_betas">Бета-версії</string>
+    <string name="settings_betas_hint">Пробуйте нові версії раніше, поки вони ще не готові. У них можуть бути помилки.</string>
+    <string name="settings_betas_staying">Вимкнено: залишиться %1$s, доки не вийде новіша версія</string>
     <string name="settings_install_update">Встановити оновлення</string>
     <string name="settings_check_updates">Перевірити оновлення</string>
     <string name="settings_checking">Перевірка…</string>

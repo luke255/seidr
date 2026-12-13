@@ -23,6 +23,7 @@ import eu.bradshaw.seidr.ui.components.BackTopBar
 import eu.bradshaw.seidr.ui.components.CardLabel
 import eu.bradshaw.seidr.ui.components.bottomContentPadding
 import eu.bradshaw.seidr.update.Changelog
+import eu.bradshaw.seidr.update.Versions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -41,7 +42,8 @@ fun WhatsNewScreen() {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = bottomContentPadding(24.dp)) {
             for (r in releases) {
                 item(key = r.version) {
-                    CardLabel(if (r.version == BuildConfig.VERSION_NAME) stringResource(R.string.whatsnew_this_version, r.version) else r.version)
+                    // A beta shows under its release's notes, by its own name.
+                    CardLabel(if (r.version == Versions.base(BuildConfig.VERSION_NAME)) stringResource(R.string.whatsnew_this_version, BuildConfig.VERSION_NAME) else r.version)
                 }
                 // An item per change, focusable, so a remote can step through them.
                 items(r.items) { change ->

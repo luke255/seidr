@@ -356,6 +356,11 @@ and "Rules that must hold" before changing sync or playback.
   which a slow TV feels badly. A missing or bad one never stops an update.
   Check for updates installs straight away. Builds without the release
   keystore (debug, forks) have an empty `UPDATE_URL` and never self-update.
+  Betas are GitHub prereleases (never "latest"): with Settings → Beta versions
+  on (per device, in `device`), the check reads the release list
+  (`RELEASES_URL`, unauthenticated API) and takes the newest of either kind
+  (`Versions.newest`). Installs only ever go up, so turning betas off keeps a
+  beta until a newer release.
 - **`vis/`**: the MilkDrop visualiser (Now Playing's middle icon).
   - `VisEngine` drives libprojectM through `ProjectM` (JNI,
     `src/main/cpp/milkdrop_jni.cpp`): preset choice, the tuner, heavy presets.
@@ -510,8 +515,10 @@ and "Rules that must hold" before changing sync or playback.
   real server only when `~/.config/seidr/test-server.properties` exists (or
   `SEIDR_TEST_SERVER` names another file, e.g. for gonic); with
   `allowWrites=true` it creates, edits and deletes a scratch playlist.
-- Version: `seidr.version` in `gradle.properties` (major.minor.patch);
-  versionCode is derived from it. `seidr.repo` names the GitHub repo that
+- Version: `seidr.version` in `gradle.properties` (major.minor.patch, or
+  major.minor.patch-beta.N for a beta of it); versionCode is derived from it
+  (`update/Versions`, mirrored in `app/build.gradle.kts`): major·10⁶ +
+  minor·10⁴ + patch·100 + (N, or 99 for the release). `seidr.repo` names the GitHub repo that
   releases and self-updates come from.
 - Signing: `~/.config/seidr/release.jks` plus `signing.properties`, outside
   the repo. Without them release builds are unsigned. The debug build has the
@@ -528,7 +535,8 @@ and "Rules that must hold" before changing sync or playback.
   build (the only check of the native code). Actions are SHA-pinned and
   bumped by Dependabot; release signing stays off CI.
 - Release: bump `seidr.version`, commit on main, run `scripts/release.sh`. It
-  refuses unless `CHANGELOG.md`'s top section is that version, runs tests and
+  refuses a version not above every release so far, or unless `CHANGELOG.md`'s
+  top section is that version (a beta's is its release's: no beta sections), runs tests and
   lint, builds `:app:dist` (signed APK, its `.dm` and `version.json` in `build/dist/`),
   pushes, and publishes a GitHub release with those files and that section as
   its notes; the tag is `v<version>`.

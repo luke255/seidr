@@ -27,6 +27,9 @@
     <string name="settings_about">Acerca</string>
     <string name="settings_auto_update">Procurar atualizações automaticamente</string>
     <string name="settings_auto_update_hint">Procura uma nova versão no GitHub quando abres a aplicação</string>
+    <string name="settings_betas">Versões beta</string>
+    <string name="settings_betas_hint">Experimenta versões novas mais cedo, antes de estarem acabadas. Podem ter erros.</string>
+    <string name="settings_betas_staying">Desativado: ficas com a %1$s até sair uma versão mais recente</string>
     <string name="settings_install_update">Instalar atualização</string>
     <string name="settings_check_updates">Procurar atualizações</string>
     <string name="settings_checking">A procurar…</string>

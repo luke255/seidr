@@ -37,6 +37,12 @@ import java.util.concurrent.Executors
  *
  * Automatic checks can be turned off in Settings (`Settings.autoUpdate`);
  * Settings → Check for updates always works.
+ *
+ * Betas (`Settings.betas`, per device) are GitHub prereleases, which "latest"
+ * never names, so with them on the check reads the list of releases instead
+ * (RELEASES_URL) and takes the newest of either kind (`Versions.newest`). It
+ * only ever goes up: turning betas off leaves a beta in place until a newer
+ * release comes out.
  */
 object Updater {
     const val ACTION_INSTALL_STATUS = "eu.bradshaw.seidr.INSTALL_STATUS"
@@ -91,6 +97,18 @@ object Updater {
         }
     }
 
+    /**
+     * Betas were switched on or off: forget what the last check found (it may
+     * be a beta that's no longer wanted) and check again on the next resume.
+     */
+    fun channelChanged() {
+        ready = null
+        dialog?.dismiss()
+        available.value = null
+        declined = 0L
+        lastCheck = 0L
+    }
+
     private fun run(context: Context) {
         val update = fetch(context, skip = declined) ?: return
         main.post {
@@ -140,7 +158,7 @@ object Updater {
 
     /** Downloads and verifies a version newer than ours (and than [skip]), or null. */
     private fun fetch(context: Context, skip: Long): Ready? {
-        val versionUrl = URI(BuildConfig.UPDATE_URL)
+        val versionUrl = (if (Graph.get(context).settings.betas.value) newestListed() else null) ?: URI(BuildConfig.UPDATE_URL)
         val info = JSONObject(String(get(versionUrl) { it.readBytes() }, Charsets.UTF_8))
         val code = info.getLong("versionCode")
         if (code <= BuildConfig.VERSION_CODE) return null
@@ -165,6 +183,20 @@ object Updater {
             }
         }
         return Ready(code, versionName, apk, profile, info.optString("notes").takeIf { it.isNotBlank() })
+    }
+
+    /**
+     * The newest release's version.json, betas included, if it's newer than
+     * us; else null, and the stable check (which can't name a beta) goes ahead.
+     * GitHub allows 60 unauthenticated API calls an hour per address, plenty at
+     * one check per 30 minutes per device.
+     */
+    private fun newestListed(): URI? = try {
+        val list = String(get(URI(BuildConfig.RELEASES_URL), accept = "application/vnd.github+json") { it.readBytes() }, Charsets.UTF_8)
+        Versions.newest(list, BuildConfig.VERSION_CODE.toLong())?.let(::URI)
+    } catch (e: Exception) {
+        Log.w(TAG, "couldn't list releases, so no betas this time: $e")
+        null
     }
 
     /** Saves [from] as [to], or throws and leaves nothing if it isn't exactly what [sha256] says. */
@@ -256,13 +288,14 @@ object Updater {
         }
     }
 
-    private fun <T> get(uri: URI, read: (InputStream) -> T): T {
+    private fun <T> get(uri: URI, accept: String? = null, read: (InputStream) -> T): T {
         val c = uri.toURL().openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 10_000
             c.readTimeout = 30_000
             c.useCaches = false
             c.setRequestProperty("Cache-Control", "no-cache")
+            accept?.let { c.setRequestProperty("Accept", it) }
             if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode} for $uri")
             return c.inputStream.use(read)
         } finally {

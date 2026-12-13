@@ -35,7 +35,7 @@ class ChangelogTest {
         assertNull(Changelog.notes(text, "9.9.9"))
     }
 
-    private fun version(v: String) = v.split('.').map { it.toInt() }.let { (a, b, c) -> a * 10_000 + b * 100 + c }
+    private fun version(v: String) = Versions.parse(v)!!.code
 
     /**
      * The release gate (scripts/release.sh checks the same): the version in
@@ -43,7 +43,8 @@ class ChangelogTest {
      * A newer heading on top is notes being written ahead of the next release.
      */
     @Test fun `CHANGELOG has an entry for this version`() {
-        val current = Properties().apply { File("../gradle.properties").inputStream().use(::load) }.getProperty("seidr.version")
+        // A beta's notes are its release's section.
+        val current = Versions.base(Properties().apply { File("../gradle.properties").inputStream().use(::load) }.getProperty("seidr.version"))
         val releases = Changelog.parse(File("../CHANGELOG.md").readText())
         val mine = releases.firstOrNull { it.version == current }
         assertTrue("CHANGELOG.md has no '## $current' section", mine != null)

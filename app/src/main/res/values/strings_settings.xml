@@ -35,6 +35,9 @@
     <string name="settings_about">About</string>
     <string name="settings_auto_update">Check for updates automatically</string>
     <string name="settings_auto_update_hint">Looks for a new release on GitHub when you open the app</string>
+    <string name="settings_betas">Beta versions</string>
+    <string name="settings_betas_hint">Try new versions early, before they\'re finished. They may have bugs.</string>
+    <string name="settings_betas_staying">Off: you\'ll keep %1$s until a newer release comes out</string>
     <string name="settings_install_update">Install update</string>
     <string name="settings_check_updates">Check for updates</string>
     <string name="settings_checking">Checking…</string>

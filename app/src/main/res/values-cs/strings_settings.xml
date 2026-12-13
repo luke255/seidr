@@ -27,6 +27,9 @@
     <string name="settings_about">O aplikaci</string>
     <string name="settings_auto_update">Automaticky kontrolovat aktualizace</string>
     <string name="settings_auto_update_hint">Při otevření aplikace se podívá na GitHub, jestli nevyšla nová verze</string>
+    <string name="settings_betas">Beta verze</string>
+    <string name="settings_betas_hint">Vyzkoušej nové verze dřív, než jsou hotové. Můžou obsahovat chyby.</string>
+    <string name="settings_betas_staying">Vypnuto: zůstane ti %1$s, dokud nevyjde novější verze</string>
     <string name="settings_install_update">Nainstalovat aktualizaci</string>
     <string name="settings_check_updates">Zkontrolovat aktualizace</string>
     <string name="settings_checking">Kontrola…</string>

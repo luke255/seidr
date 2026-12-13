@@ -1,5 +1,7 @@
 package eu.bradshaw.seidr.data
 
+import eu.bradshaw.seidr.BuildConfig
+import eu.bradshaw.seidr.update.Versions
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -146,6 +148,11 @@ class Settings(context: Context) {
     private val _autoUpdate = MutableStateFlow(prefs.getBoolean("auto_update", true))
     /** Check GitHub for a newer release when the app comes to the front (`Updater`). */
     val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
+
+    // Off unless this is a beta already: whoever installed one by hand wants the next.
+    private val _betas = MutableStateFlow(device.getBoolean("betas", Versions.isBeta(BuildConfig.VERSION_NAME)))
+    /** Offer beta versions too (`Updater`). Per device, so the TV can stay on releases. */
+    val betas: StateFlow<Boolean> = _betas.asStateFlow()
 
     private val _badReports = MutableStateFlow(readBadReports(_server.value))
     /**
@@ -441,6 +448,11 @@ class Settings(context: Context) {
     fun setAutoUpdate(value: Boolean) {
         prefs.edit().putBoolean("auto_update", value).apply()
         _autoUpdate.value = value
+    }
+
+    fun setBetas(value: Boolean) {
+        device.edit().putBoolean("betas", value).apply()
+        _betas.value = value
     }
 
     fun setBadReports(value: Boolean) {

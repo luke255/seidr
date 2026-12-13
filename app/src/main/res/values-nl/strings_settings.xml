@@ -27,6 +27,9 @@
     <string name="settings_about">Over</string>
     <string name="settings_auto_update">Automatisch op updates controleren</string>
     <string name="settings_auto_update_hint">Kijkt bij het openen van de app of er een nieuwe versie op GitHub staat</string>
+    <string name="settings_betas">Bètaversies</string>
+    <string name="settings_betas_hint">Probeer nieuwe versies vroeg, voordat ze af zijn. Ze kunnen fouten bevatten.</string>
+    <string name="settings_betas_staying">Uit: je houdt %1$s tot er een nieuwere versie uitkomt</string>
     <string name="settings_install_update">Update installeren</string>
     <string name="settings_check_updates">Op updates controleren</string>
     <string name="settings_checking">Controleren…</string>

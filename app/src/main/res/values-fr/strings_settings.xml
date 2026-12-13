@@ -27,6 +27,9 @@
     <string name="settings_about">À propos</string>
     <string name="settings_auto_update">Rechercher les mises à jour automatiquement</string>
     <string name="settings_auto_update_hint">Cherche une nouvelle version sur GitHub à l\'ouverture de l\'appli</string>
+    <string name="settings_betas">Versions bêta</string>
+    <string name="settings_betas_hint">Essayez les nouvelles versions en avance, avant qu\'elles soient finies. Elles peuvent contenir des bugs.</string>
+    <string name="settings_betas_staying">Désactivé : vous gardez la %1$s jusqu\'à la sortie d\'une version plus récente</string>
     <string name="settings_install_update">Installer la mise à jour</string>
     <string name="settings_check_updates">Rechercher des mises à jour</string>
     <string name="settings_checking">Recherche…</string>

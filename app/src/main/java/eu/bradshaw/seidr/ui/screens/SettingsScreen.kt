@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material.icons.outlined.VpnKey
@@ -108,6 +109,7 @@ import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.theme.ThemeChoice
 import eu.bradshaw.seidr.ui.theme.colorSchemeFor
 import eu.bradshaw.seidr.update.Updater
+import eu.bradshaw.seidr.update.Versions
 import eu.bradshaw.seidr.ui.components.TrackSortButton
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import kotlin.math.roundToInt
@@ -252,6 +254,16 @@ fun SettingsScreen() {
                     val auto by graph.settings.autoUpdate.collectAsStateWithLifecycle()
                     ToggleItem(Icons.Outlined.Autorenew, stringResource(R.string.settings_auto_update), stringResource(R.string.settings_auto_update_hint), auto) {
                         graph.settings.setAutoUpdate(it)
+                    }
+                    CardDivider()
+                    // Per device. Only ever up: off on a beta waits for a newer release.
+                    val betas by graph.settings.betas.collectAsStateWithLifecycle()
+                    ToggleItem(Icons.Outlined.Science, stringResource(R.string.settings_betas),
+                        if (!betas && Versions.isBeta(BuildConfig.VERSION_NAME)) stringResource(R.string.settings_betas_staying, BuildConfig.VERSION_NAME)
+                        else stringResource(R.string.settings_betas_hint), betas) {
+                        graph.settings.setBetas(it)
+                        Updater.channelChanged()
+                        (context as? android.app.Activity)?.let(Updater::check)
                     }
                     CardDivider()
                     var checking by remember { mutableStateOf(false) }

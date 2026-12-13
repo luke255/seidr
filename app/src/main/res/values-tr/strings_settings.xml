@@ -27,6 +27,9 @@
     <string name="settings_about">Hakkında</string>
     <string name="settings_auto_update">Güncellemeleri otomatik denetle</string>
     <string name="settings_auto_update_hint">Uygulamayı açtığında GitHub’da yeni sürüm var mı diye bakar</string>
+    <string name="settings_betas">Beta sürümler</string>
+    <string name="settings_betas_hint">Yeni sürümleri bitmeden önce erkenden dene. Hata içerebilirler.</string>
+    <string name="settings_betas_staying">Kapalı: daha yeni bir sürüm çıkana kadar %1$s sürümünde kalırsın</string>
     <string name="settings_install_update">Güncellemeyi yükle</string>
     <string name="settings_check_updates">Güncellemeleri denetle</string>
     <string name="settings_checking">Denetleniyor…</string>

@@ -27,6 +27,9 @@
     <string name="settings_about">정보</string>
     <string name="settings_auto_update">자동으로 업데이트 확인</string>
     <string name="settings_auto_update_hint">앱을 열 때 GitHub에서 새 릴리스를 확인해요</string>
+    <string name="settings_betas">베타 버전</string>
+    <string name="settings_betas_hint">완성되기 전의 새 버전을 먼저 써 볼 수 있어요. 버그가 있을 수 있어요.</string>
+    <string name="settings_betas_staying">꺼짐: 더 새로운 버전이 나올 때까지 %1$s 버전을 유지해요</string>
     <string name="settings_install_update">업데이트 설치</string>
     <string name="settings_check_updates">업데이트 확인</string>
     <string name="settings_checking">확인 중…</string>

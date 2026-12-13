@@ -27,6 +27,9 @@
     <string name="settings_about">Σχετικά</string>
     <string name="settings_auto_update">Αυτόματος έλεγχος για ενημερώσεις</string>
     <string name="settings_auto_update_hint">Ψάχνει για νέα έκδοση στο GitHub όταν ανοίγεις την εφαρμογή</string>
+    <string name="settings_betas">Εκδόσεις beta</string>
+    <string name="settings_betas_hint">Δοκίμασε νέες εκδόσεις νωρίς, πριν ολοκληρωθούν. Μπορεί να έχουν σφάλματα.</string>
+    <string name="settings_betas_staying">Ανενεργό: θα κρατήσεις την %1$s μέχρι να βγει νεότερη έκδοση</string>
     <string name="settings_install_update">Εγκατάσταση ενημέρωσης</string>
     <string name="settings_check_updates">Έλεγχος για ενημερώσεις</string>
     <string name="settings_checking">Γίνεται έλεγχος…</string>

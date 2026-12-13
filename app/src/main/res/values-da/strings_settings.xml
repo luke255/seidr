@@ -27,6 +27,9 @@
     <string name="settings_about">Om</string>
     <string name="settings_auto_update">Søg automatisk efter opdateringer</string>
     <string name="settings_auto_update_hint">Kigger efter en ny version på GitHub, når du åbner appen</string>
+    <string name="settings_betas">Betaversioner</string>
+    <string name="settings_betas_hint">Prøv nye versioner tidligt, før de er færdige. De kan have fejl.</string>
+    <string name="settings_betas_staying">Fra: du beholder %1$s, indtil en nyere version udkommer</string>
     <string name="settings_install_update">Installer opdatering</string>
     <string name="settings_check_updates">Søg efter opdateringer</string>
     <string name="settings_checking">Søger…</string>

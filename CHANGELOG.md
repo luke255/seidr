@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.17.1
+
+- Beta versions: turn them on in Settings → About to get new versions early, before they're finished. It's per device, so your TV can stay on full releases. Turning it off never goes back a version: you keep the beta until a newer release comes out.
+
 ## 1.17.0
 
 - Share a queue: tap the people button in Now Playing, or beside Listening now, and choose Ask to join. Once they let you in, you both control what's playing, wherever each of you is, and your own queue waits until you leave. On the same Wi-Fi it answers at once. It needs a Navidrome server, and everyone on this version.

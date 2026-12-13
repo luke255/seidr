@@ -27,6 +27,9 @@
     <string name="settings_about">Névjegy</string>
     <string name="settings_auto_update">Frissítések automatikus keresése</string>
     <string name="settings_auto_update_hint">Az alkalmazás megnyitásakor új kiadást keres a GitHubon</string>
+    <string name="settings_betas">Béta verziók</string>
+    <string name="settings_betas_hint">Próbáld ki korán az új verziókat, mielőtt elkészülnének. Lehetnek bennük hibák.</string>
+    <string name="settings_betas_staying">Kikapcsolva: a(z) %1$s marad, amíg újabb verzió nem jelenik meg</string>
     <string name="settings_install_update">Frissítés telepítése</string>
     <string name="settings_check_updates">Frissítések keresése</string>
     <string name="settings_checking">Keresés…</string>

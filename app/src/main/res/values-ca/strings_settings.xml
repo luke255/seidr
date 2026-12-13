@@ -27,6 +27,9 @@
     <string name="settings_about">Quant a</string>
     <string name="settings_auto_update">Cerca actualitzacions automàticament</string>
     <string name="settings_auto_update_hint">Comprova si hi ha una versió nova a GitHub quan obres l\'aplicació</string>
+    <string name="settings_betas">Versions beta</string>
+    <string name="settings_betas_hint">Prova les versions noves abans que estiguin acabades. Poden tenir errors.</string>
+    <string name="settings_betas_staying">Desactivat: et quedaràs amb %1$s fins que surti una versió més nova</string>
     <string name="settings_install_update">Instal·la l\'actualització</string>
     <string name="settings_check_updates">Cerca actualitzacions</string>
     <string name="settings_checking">S\'està cercant…</string>

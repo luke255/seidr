@@ -10,13 +10,20 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-// Version and update source live in gradle.properties. versionCode follows the
-// version (1.2.3 -> 10203), so minor and patch stay below 100.
+// Version and update source live in gradle.properties. A release is 1.2.3, a beta
+// of it 1.2.3-beta.4. versionCode follows the version (update/Versions.kt has the
+// same rule): 1.2.3 -> 1020399 and 1.2.3-beta.4 -> 1020304, so a beta comes after
+// everything before its release and before the release itself.
 val appVersion = providers.gradleProperty("seidr.version").get()
-val appVersionCode = appVersion.split(".").map { it.toInt() }.let { (major, minor, patch) ->
-    require(minor < 100 && patch < 100) { "seidr.version: minor and patch must be below 100" }
-    major * 10_000 + minor * 100 + patch
-}
+val appVersionCode = Regex("""(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?""").matchEntire(appVersion)
+    .let { requireNotNull(it) { "seidr.version must be major.minor.patch or major.minor.patch-beta.N: '$appVersion'" } }
+    .groupValues.drop(1).let { (major, minor, patch, beta) ->
+        val n = beta.ifEmpty { "99" }.toInt()
+        require(minor.toInt() < 100 && patch.toInt() < 100 && n in 1..99) {
+            "seidr.version: minor and patch must be below 100, and a beta's number from 1 to 98"
+        }
+        major.toInt() * 1_000_000 + minor.toInt() * 10_000 + patch.toInt() * 100 + n
+    }
 val githubRepo = providers.gradleProperty("seidr.repo").get()
 
 // Release signing: a keystore outside the repo, in ~/.config/seidr/. Without it,
@@ -63,6 +70,9 @@ android {
         // The latest release's version.json (see the dist task and scripts/release.sh).
         buildConfigField("String", "UPDATE_URL",
             if (canSign) "\"https://github.com/$githubRepo/releases/latest/download/version.json\"" else "\"\"")
+        // With betas on: "latest" never names a prerelease, so the updater reads the list.
+        buildConfigField("String", "RELEASES_URL",
+            if (canSign) "\"https://api.github.com/repos/$githubRepo/releases?per_page=30\"" else "\"\"")
         // Phones and 64-bit TVs, plus 32-bit-userspace TVs.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {
@@ -99,6 +109,7 @@ android {
             applicationIdSuffix = ".debug"
             // No self-update: the published APK is the release build, another package.
             buildConfigField("String", "UPDATE_URL", "\"\"")
+            buildConfigField("String", "RELEASES_URL", "\"\"")
             resValue("string", "app_name", "Seiðr (debug)")
         }
     }
@@ -150,7 +161,7 @@ abstract class DistTask : DefaultTask() {
         out.deleteRecursively()
         out.mkdirs()
         val output = (loader.get().load(apkDir.get()) ?: throw GradleException("no APK built")).elements.single()
-        val version = output.versionName
+        val version = output.versionName ?: throw GradleException("the APK has no versionName")
         val name = "seidr-$version.apk"
         val dest = File(out, name)
         File(output.outputFile).copyTo(dest, overwrite = true)
@@ -164,14 +175,16 @@ abstract class DistTask : DefaultTask() {
         val profileSha = MessageDigest.getInstance("SHA-256").digest(profile.readBytes()).joinToString("") { "%02x".format(it) }
         // This version's section of CHANGELOG.md, for the update prompt's What's new
         // (the installed app only has its own). Same rules as update/Changelog.kt.
+        // A beta's is its release's: 1.2.3-beta.4 has what 1.2.3 has so far.
+        val base = version.substringBefore("-")
         val section = changelog.get().asFile.readLines()
-            .dropWhile { it.trim() != "## $version" }.drop(1).takeWhile { !it.startsWith("## ") }
+            .dropWhile { it.trim() != "## $base" }.drop(1).takeWhile { !it.startsWith("## ") }
         val items = mutableListOf<String>()
         for (line in section) when {
             line.startsWith("- ") -> items += line.removePrefix("- ").trim()
             line.isNotBlank() && line.first().isWhitespace() && items.isNotEmpty() -> items[items.lastIndex] += " " + line.trim()
         }
-        if (items.isEmpty()) throw GradleException("CHANGELOG.md has no entries under ## $version")
+        if (items.isEmpty()) throw GradleException("CHANGELOG.md has no entries under ## $base")
         val notes = groovy.json.JsonOutput.toJson(items.joinToString("\n") { "• " + it.replace("**", "") })
         File(out, "version.json").writeText(
             """

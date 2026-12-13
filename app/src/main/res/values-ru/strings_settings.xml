@@ -27,6 +27,9 @@
     <string name="settings_about">О приложении</string>
     <string name="settings_auto_update">Проверять обновления автоматически</string>
     <string name="settings_auto_update_hint">Ищет новый выпуск на GitHub при открытии приложения</string>
+    <string name="settings_betas">Бета-версии</string>
+    <string name="settings_betas_hint">Пробуйте новые версии раньше, пока они ещё не готовы. В них могут быть ошибки.</string>
+    <string name="settings_betas_staying">Выключено: останется %1$s, пока не выйдет более новая версия</string>
     <string name="settings_install_update">Установить обновление</string>
     <string name="settings_check_updates">Проверить обновления</string>
     <string name="settings_checking">Проверка…</string>

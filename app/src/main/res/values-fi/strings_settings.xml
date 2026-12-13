@@ -27,6 +27,9 @@
     <string name="settings_about">Tietoja</string>
     <string name="settings_auto_update">Tarkista päivitykset automaattisesti</string>
     <string name="settings_auto_update_hint">Etsii uutta julkaisua GitHubista, kun avaat sovelluksen</string>
+    <string name="settings_betas">Beetaversiot</string>
+    <string name="settings_betas_hint">Kokeile uusia versioita etuajassa, ennen kuin ne ovat valmiita. Niissä voi olla virheitä.</string>
+    <string name="settings_betas_staying">Pois: pidät version %1$s, kunnes uudempi versio julkaistaan</string>
     <string name="settings_install_update">Asenna päivitys</string>
     <string name="settings_check_updates">Tarkista päivitykset</string>
     <string name="settings_checking">Tarkistetaan…</string>

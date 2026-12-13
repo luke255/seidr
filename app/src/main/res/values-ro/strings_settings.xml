@@ -27,6 +27,9 @@
     <string name="settings_about">Despre</string>
     <string name="settings_auto_update">Caută actualizări automat</string>
     <string name="settings_auto_update_hint">Caută o versiune nouă pe GitHub când deschizi aplicația</string>
+    <string name="settings_betas">Versiuni beta</string>
+    <string name="settings_betas_hint">Încearcă versiunile noi mai devreme, înainte să fie gata. Pot avea erori.</string>
+    <string name="settings_betas_staying">Dezactivat: rămâi la %1$s până apare o versiune mai nouă</string>
     <string name="settings_install_update">Instalează actualizarea</string>
     <string name="settings_check_updates">Caută actualizări</string>
     <string name="settings_checking">Se caută…</string>
