@@ -4,9 +4,7 @@
     <string name="share_ask">Katılmak iste</string>
     <string name="share_asking">%1$s bekleniyor…</string>
     <string name="share_with">Birlikte dinleniyor: %1$s</string>
-    <string name="share_join_title">Birine katıl</string>
     <string name="share_yours">Senin sıranda</string>
-    <string name="share_places">Çalınan yer: %1$s</string>
     <string name="share_leave">Ayrıl</string>
     <string name="share_stop">Paylaşmayı durdur</string>
     <string name="share_request">%1$s sırana katılmak istiyor</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Bu sıraya yalnızca şarkı ekleyebilirsin</string>
     <string name="share_kid_too_many">Şimdilik bu kadar yeter: seninkilerden biri çalana kadar bekle</string>
     <string name="share_kid_already">Bu şarkı zaten sırada</string>
+    <string name="share_title">Birlikte dinle</string>
+    <string name="share_nobody">Şu anda katılabileceğin kimse yok. Bu sunucuda başka biri müzik çaldığında burada görünecek.</string>
 </resources>

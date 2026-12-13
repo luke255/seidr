@@ -128,9 +128,15 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 16.dp))
         }
-        ShownCode(graph.connect)
-        SignInRequestDialog(graph.connect)
+        GuestDialogs(graph.connect)
     }
+}
+
+/** What another device's owner, about to play on this one or sign it in, needs seen or answered here. */
+@Composable
+fun GuestDialogs(connect: Connect) {
+    ShownCode(connect)
+    SignInRequestDialog(connect)
 }
 
 @Composable
@@ -228,9 +234,9 @@ private fun Idle(onLogin: () -> Unit) {
 
 /** "Ready to play", with a slowly breathing dot: this device is waiting to be played on. */
 @Composable
-private fun ReadyPill(modifier: Modifier = Modifier) {
+fun ReadyPill(modifier: Modifier = Modifier, breathes: Boolean = true) {
     val cs = MaterialTheme.colorScheme
-    val pulse by rememberInfiniteTransition(label = "ready").animateFloat(
+    val pulse = if (!breathes) null else rememberInfiniteTransition(label = "ready").animateFloat(
         initialValue = 1f, targetValue = 0.3f,
         animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse), label = "dot",
     )
@@ -238,7 +244,7 @@ private fun ReadyPill(modifier: Modifier = Modifier) {
         modifier.clip(CircleShape).background(cs.primary.copy(alpha = 0.16f)).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(Modifier.size(8.dp).graphicsLayer { alpha = pulse }.background(cs.primary, CircleShape))
+        Box(Modifier.size(8.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.background(cs.primary, CircleShape))
         Text(stringResource(R.string.login_idle_ready), style = MaterialTheme.typography.labelLarge, color = cs.primary)
     }
 }

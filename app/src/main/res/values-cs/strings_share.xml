@@ -4,9 +4,7 @@
     <string name="share_ask">Požádat o připojení</string>
     <string name="share_asking">Čeká se na odpověď: %1$s…</string>
     <string name="share_with">Společný poslech: %1$s</string>
-    <string name="share_join_title">Připojit se k někomu</string>
     <string name="share_yours">Ve tvé frontě</string>
-    <string name="share_places">Kde se přehrává: %1$s</string>
     <string name="share_leave">Odejít</string>
     <string name="share_stop">Ukončit sdílení</string>
     <string name="share_request">%1$s se chce připojit k tvé frontě</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Do této fronty můžeš jen přidávat skladby</string>
     <string name="share_kid_too_many">Zatím to stačí: počkej, až se přehraje jedna z tvých skladeb</string>
     <string name="share_kid_already">Tahle skladba už ve frontě je</string>
+    <string name="share_title">Společný poslech</string>
+    <string name="share_nobody">Teď se není ke komu připojit. Až bude někdo další na tomto serveru přehrávat hudbu, objeví se tady.</string>
 </resources>

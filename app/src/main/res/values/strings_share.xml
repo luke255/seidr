@@ -4,9 +4,7 @@
     <string name="share_ask">Ask to join</string>
     <string name="share_asking">Asking %1$s…</string>
     <string name="share_with">Listening with %1$s</string>
-    <string name="share_join_title">Join someone</string>
     <string name="share_yours">In your queue</string>
-    <string name="share_places">Where %1$s is playing</string>
     <string name="share_leave">Leave</string>
     <string name="share_stop">Stop sharing</string>
     <string name="share_request">%1$s wants to join your queue</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">You can only add songs to this queue</string>
     <string name="share_kid_too_many">That\'s enough for now: wait until one of yours has played</string>
     <string name="share_kid_already">That song\'s already in the queue</string>
+    <string name="share_title">Listen together</string>
+    <string name="share_nobody">There\'s nobody to join right now. When someone else on this server is playing music, they\'ll show here.</string>
 </resources>

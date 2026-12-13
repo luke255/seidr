@@ -4,9 +4,7 @@
     <string name="share_ask">Ζήτα να μπεις</string>
     <string name="share_asking">Αναμονή για %1$s…</string>
     <string name="share_with">Μαζί: %1$s</string>
-    <string name="share_join_title">Άκου μαζί με άλλους</string>
     <string name="share_yours">Στην ουρά σου</string>
-    <string name="share_places">Συσκευή αναπαραγωγής: %1$s</string>
     <string name="share_leave">Αποχώρηση</string>
     <string name="share_stop">Διακοπή κοινής χρήσης</string>
     <string name="share_request">Αίτημα για την ουρά σου: %1$s</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Σε αυτή την ουρά μπορείς μόνο να προσθέτεις τραγούδια</string>
     <string name="share_kid_too_many">Αρκετά προς το παρόν: περίμενε να παίξει ένα από τα δικά σου</string>
     <string name="share_kid_already">Αυτό το τραγούδι είναι ήδη στην ουρά</string>
+    <string name="share_title">Ακρόαση μαζί</string>
+    <string name="share_nobody">Δεν υπάρχει κάποιος για να ακούσετε μαζί αυτή τη στιγμή. Όταν κάποιος άλλος σε αυτόν τον διακομιστή παίζει μουσική, θα εμφανιστεί εδώ.</string>
 </resources>

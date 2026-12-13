@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Bedtime
@@ -61,6 +62,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -231,14 +233,21 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     val remoteClean by actions.graph.connect.remoteClean.collectAsStateWithLifecycle()
     var devicesOpen by remember { mutableStateOf(false) }
     if (devicesOpen) DevicesDialog(onDismiss = { devicesOpen = false })
+    // Listening with other people, which isn't about where it plays.
+    var togetherOpen by remember { mutableStateOf(false) }
+    if (togetherOpen) TogetherDialog(onDismiss = { togetherOpen = false })
+    val together = stringResource(R.string.share_title)
     val devicesButton: @Composable () -> Unit = {
         if (asGuest) {
             IconButton(onClick = { actions.graph.connect.disconnectGuest() }) {
                 Icon(Icons.Filled.LinkOff, stringResource(R.string.player_disconnect), tint = MaterialTheme.colorScheme.primary)
             }
+        } else if (joined != null) {
+            // Where it plays is up to whoever's queue it is: from here there's only leaving.
+            IconButton(onClick = { togetherOpen = true }) { Icon(Icons.Filled.Group, together, tint = MaterialTheme.colorScheme.primary) }
         } else IconButton(onClick = { devicesOpen = true }) {
             Icon(Icons.Filled.Devices, stringResource(R.string.player_play_on_another_device),
-                tint = if (remote != null || company.isNotEmpty()) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                tint = if (remote != null) MaterialTheme.colorScheme.primary else LocalContentColor.current)
         }
     }
 
@@ -267,7 +276,10 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             else Box {
                 var sleepMenu by remember { mutableStateOf(false) }
                 IconButton(onClick = { menu = true }, enabled = cur != null) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
-                if (cur != null) TrackMenu(cur.asSong(), menu, { menu = false }, extra = listOf(sleepAction { sleepMenu = true }))
+                if (cur != null) TrackMenu(cur.asSong(), menu, { menu = false }, extra = listOfNotNull(
+                    eu.bradshaw.seidr.ui.components.MenuAction(together, Icons.Filled.Group) { togetherOpen = true }.takeIf { actions.graph.share.allowed },
+                    sleepAction { sleepMenu = true },
+                ))
                 SleepMenu(sleepMenu) { sleepMenu = false }
             }
         }
@@ -289,6 +301,11 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.player_nothing_playing))
                         devicesButton()
+                        if (actions.graph.share.allowed && joined == null) TextButton(onClick = { togetherOpen = true }) {
+                            Icon(Icons.Filled.Group, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(together)
+                        }
                     }
                 }
             }
@@ -392,7 +409,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             }
             if (company.isNotEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    Row(Modifier.clip(RoundedCornerShape(50)).clickable { devicesOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    Row(Modifier.clip(RoundedCornerShape(50)).clickable { togetherOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { for (u in company.take(3)) UserAvatar(actions.graph, u, Modifier.size(20.dp)) }
                         Spacer(Modifier.width(8.dp))

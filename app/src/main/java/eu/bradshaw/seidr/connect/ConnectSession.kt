@@ -85,6 +85,8 @@ class ConnectSession(
                 launch { serve(socket) }
             }
         }
+        // Asking who's listening, this device is anyone's, as when nobody's signed in.
+        scope.launch { graph.accounts.asking.collect { connect.welcome(it != null) } }
         // Controllers show this device's clean mode (and its Approved count).
         scope.launch {
             kotlinx.coroutines.flow.combine(graph.kids.clean, graph.kids.cleanRules) { _, _ -> }.drop(1).collect { scheduleBroadcast() }
@@ -374,9 +376,21 @@ class ConnectSession(
         try {
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
-            val ch = ConnectChannel.accept(socket, connect.awaitAccountKey()) { connect.identity }
+            val ch = connect.awaitAccountKey().let { key -> 
+                ConnectChannel.accept(socket, key, guests = key == null || connect.welcoming, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
+            }
+            ch.share?.let { session ->
+                socket.soTimeout = 0
+                socket.keepAlive = true
+                graph.share.session?.serve(session, ch)
+                return
+            }
             val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
             ch.send(ConnectMessage.Hello(connect.deviceId, connect.name, version = PROTOCOL_VERSION))
+            if (hello.visit && ch.guest == null) {
+                (ch.receive() as? ConnectMessage.Synced)?.let { graph.settingsSync.heardDirectly(it.lists) }
+                return
+            }
             var guestKey: ByteArray? = null
             val handshake = ch.guest
             if (handshake != null) {
@@ -418,7 +432,11 @@ class ConnectSession(
                     is ConnectMessage.Guest -> {
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf))
                         guestKey = ConnectKeys.loginId(config.username, config.password)
-                        withContext(Dispatchers.Main) { startGuest(GuestLogin(config, guestKey, hello.name, wants.theme)) }
+                        val room = withContext(Dispatchers.Main) {
+                            graph.accounts.makeWay().also { if (it) startGuest(GuestLogin(config, guestKey, hello.name, wants.theme)) }
+                        }
+                        // Someone here was picked while the code was being checked.
+                        if (!room) { ch.send(ConnectMessage.Ended(connect.str(R.string.connect_peer_signed_in, connect.name))); ch.close(); return }
                     }
                     else -> throw IOException("Expected guest or sign-in")
                 }
@@ -458,6 +476,7 @@ class ConnectSession(
         when (op) {
             is RemoteOp.SetQueue -> {
                 becomePlaying()
+                if (from.guestKey == null) graph.accounts.playedHere()
                 if (op.entries.isEmpty()) { local.clearMediaItems(); return }
                 vouch(op.entries, from)
                 local.setMediaItems(op.entries.map { it.toMediaItem(graph) }, op.index.coerceIn(0, op.entries.lastIndex), op.positionMs)
@@ -555,6 +574,7 @@ class ConnectSession(
         // What their login fetched stays theirs.
         graph.client.clearCache()
         graph.library.clear()
+        graph.accounts.guestGone()
         Log.i(Connect.TAG, "guest ended: $reason")
     }
 

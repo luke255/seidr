@@ -6,14 +6,16 @@ them, not how.
 
 ## 1.17.0
 
-- Share a queue: hold someone's card in Listening now, or open Play on, and choose Ask to join. Once they let you in, you both control what's playing, wherever each of you is, and your own queue waits until you leave. It needs a Navidrome server, and everyone on this version.
+- Share a queue: tap the people button beside Listening now, or Listen together in Now Playing's ⋮ menu, and choose Ask to join. Once they let you in, you both control what's playing, wherever each of you is, and your own queue waits until you leave. On the same Wi-Fi it answers at once. It needs a Navidrome server, and everyone on this version.
 - Kids who join can add approved songs, up to three at a time and taking turns, and take out their own. Nothing else.
 - In the car, kids you've added get straight into your queue, and Seiðr says out loud who joined.
 - New built-in playlists beside Loved, made from your own plays: Anthems (your most played ever), Hot (your most played of the last 3 months) and Rediscover (old favourites you haven't played for 6 months). Download or star them like any other. They need a Navidrome server, and Hot needs a version that keeps a play log.
-- Your colour, your settings, the stars on built-in playlists and which Wrapped! you've watched now follow you to your other devices. To keep a colour on one device, turn on Only on this device.
+- Your colour, your settings, the stars on built-in playlists which Wrapped! you've watched and the playlists you've played lately now follow you to your other devices, so Home looks the same on each. To keep a colour on one device, turn on Only on this device.
 - Listening now shows the song's cover and name, where it's playing from and the person's picture, and changes within a second or two. Tap to open the playlist or album, hold for details.
 - Share as picture: albums and playlists can list your five most played songs.
-- Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work, and show its level if it reports one.
+- Playing on a TV that uses a receiver or soundbar: your phone's volume buttons now work, and show its level if it reports one. It stops when you let go.
+- A TV asking who's listening can now be played on by anyone on the Wi-Fi, without picking an account first. It goes back to asking when they disconnect.
+- On a TV, going back up to the top of Home shows the first title in full again.
 - Holding an arrow to scroll a long list is much smoother on slower TVs, and stops at the end instead of jumping to Settings.
 - From the next update on, Seiðr runs at full speed as soon as it's updated. Until now Android could take a night to get it there, and on some TVs longer.
 - Undo now shows for 5 seconds instead of 10.

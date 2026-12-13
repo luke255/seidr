@@ -4,9 +4,7 @@
     <string name="share_ask">请求加入</string>
     <string name="share_asking">正在等待 %1$s 回应…</string>
     <string name="share_with">正在与 %1$s 一起听</string>
-    <string name="share_join_title">加入他人</string>
     <string name="share_yours">在你的播放队列中</string>
-    <string name="share_places">%1$s 的播放设备</string>
     <string name="share_leave">退出</string>
     <string name="share_stop">停止共享</string>
     <string name="share_request">%1$s 想加入你的播放队列</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">你只能向此队列添加歌曲</string>
     <string name="share_kid_too_many">先加这些吧：等你的一首歌播完再添加</string>
     <string name="share_kid_already">这首歌已在队列中</string>
+    <string name="share_title">一起听</string>
+    <string name="share_nobody">现在没有可以加入的人。当这台服务器上有其他人播放音乐时，会显示在这里。</string>
 </resources>

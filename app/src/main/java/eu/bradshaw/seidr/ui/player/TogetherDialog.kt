@@ -1,0 +1,119 @@
+package eu.bradshaw.seidr.ui.player
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.accounts.UserAvatar
+import eu.bradshaw.seidr.ui.components.rememberRefusal
+
+/**
+ * Listening together (`share`): who's in this device's queue, or else whose could
+ * be joined. In someone's queue there's only who's there, and the way out.
+ * Which device plays is another matter: that's [DevicesDialog].
+ */
+@Composable
+fun TogetherDialog(onDismiss: () -> Unit) {
+    val share = LocalActions.current.graph.share
+    val joined by share.joined.collectAsStateWithLifecycle()
+    val members by share.members.collectAsStateWithLifecycle()
+    val j = joined
+    // Let in while this was up: done here, and it shouldn't turn into a way out under their finger.
+    val asked = remember { j == null }
+    LaunchedEffect(j != null) { if (asked && j != null) onDismiss() }
+    if (asked && j != null) return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Filled.Group, null) },
+        title = { Text(if (j != null) stringResource(R.string.share_with, j.user) else stringResource(R.string.share_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                when {
+                    j != null -> for (u in j.others) PersonRow(u, null)
+                    members.isNotEmpty() -> {
+                        Text(stringResource(R.string.share_yours), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
+                        for (m in members) PersonRow(m.user, null) {
+                            IconButton(onClick = { share.remove(m.session) }) { Icon(Icons.Filled.Close, stringResource(R.string.kids_remove_description, m.user)) }
+                        }
+                    }
+                    else -> Joinable()
+                }
+            }
+        },
+        confirmButton = {
+            if (j != null) TextButton(onClick = { share.leave(); onDismiss() }) { Text(stringResource(R.string.share_leave)) }
+            else if (members.isNotEmpty()) TextButton(onClick = { share.leave(); onDismiss() }) { Text(stringResource(R.string.share_stop)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
+    )
+}
+
+/** People on the server playing something this device could join, wherever they are. */
+@Composable
+private fun Joinable() {
+    val graph = LocalActions.current.graph
+    val share = graph.share
+    LaunchedEffect(Unit) { runCatching { graph.library.refreshPlaylists() } }
+    val lists by graph.library.allPlaylists.collectAsStateWithLifecycle()
+    val asking by share.asking.collectAsStateWithLifecycle()
+    val people = remember(lists) { share.everyone(lists.orEmpty()) }
+    val shown = people + listOfNotNull(asking).filter { a -> people.none { it.deviceId == a.deviceId } }
+    if (shown.isEmpty()) Text(stringResource(R.string.share_nobody), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    for (s in shown) {
+        val waiting = asking?.deviceId == s.deviceId
+        val refusal = rememberRefusal(s.deviceId)
+        PersonRow(s.user, if (waiting) stringResource(R.string.share_asking, s.user) else refusal ?: s.device, isError = !waiting && refusal != null,
+            onClick = { if (waiting) share.stopAsking() else if (asking == null) share.ask(s) }) {
+            if (waiting) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            else Text(stringResource(R.string.share_ask), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null, isError: Boolean = false, trailing: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        UserAvatar(LocalActions.current.graph, user, Modifier.size(32.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(user, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing()
+    }
+}

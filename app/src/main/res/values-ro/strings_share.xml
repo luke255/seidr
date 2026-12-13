@@ -4,9 +4,7 @@
     <string name="share_ask">Cere să te alături</string>
     <string name="share_asking">Se așteaptă %1$s…</string>
     <string name="share_with">Asculți cu %1$s</string>
-    <string name="share_join_title">Alătură-te cuiva</string>
     <string name="share_yours">În coada ta</string>
-    <string name="share_places">Unde ascultă %1$s</string>
     <string name="share_leave">Ieși</string>
     <string name="share_stop">Oprește partajarea</string>
     <string name="share_request">%1$s vrea acces la coada ta</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">La această coadă poți doar să adaugi melodii</string>
     <string name="share_kid_too_many">Ajunge deocamdată: așteaptă să se redea una dintre ale tale</string>
     <string name="share_kid_already">Melodia este deja în coadă</string>
+    <string name="share_title">Ascultați împreună</string>
+    <string name="share_nobody">Momentan nu ai cui să te alături. Când altcineva de pe acest server ascultă muzică, va apărea aici.</string>
 </resources>

@@ -24,7 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
@@ -158,6 +161,10 @@ fun HomeScreen() {
     // A song that's neither from a playlist nor an album opens its details.
     var details by remember { mutableStateOf<List<Listener>?>(null) }
     details?.let { ListeningDialog(it) { details = null } }
+    var together by remember { mutableStateOf(false) }
+    if (together) eu.bradshaw.seidr.ui.player.TogetherDialog { together = false }
+    val everyList by graph.library.allPlaylists.collectAsStateWithLifecycle()
+    val joinable = graph.share.allowed && remember(everyList, listeners) { graph.share.everyone(everyList.orEmpty()).isNotEmpty() }
     Column(Modifier.fillMaxSize()) {
         RefreshBox(vm.refreshing && vm.data != null, onRefresh = vm::load, modifier = Modifier.weight(1f)) {
             // With a remote, a shelf comes into view along with its title; for the first one, that's the top of the page.
@@ -221,8 +228,18 @@ fun HomeScreen() {
                 // What everyone else is playing: a card each, or one for everyone sharing a queue.
                 val byId = playlists.orEmpty().associateBy { it.id }
                 val listening = ListeningRules.cards(listeners)
+                if (listening.isNotEmpty() || joinable) {
+                    item(key = "h:listening") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionHeader(stringResource(R.string.home_listening), Modifier.weight(1f))
+                            // A kid may join someone whose song they can't see here, so this is the way in for everyone.
+                            if (joinable) IconButton(onClick = { together = true }, modifier = Modifier.padding(top = 12.dp, end = 8.dp)) {
+                                Icon(Icons.Filled.GroupAdd, stringResource(R.string.share_title), tint = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
                 if (listening.isNotEmpty()) {
-                    item(key = "h:listening") { SectionHeader(stringResource(R.string.home_listening)) }
                     item(key = "s:listening") {
                         Shelf(shelfState(listening.first().first.user)) {
                             items(listening, key = { it.first.user.lowercase() }) { card ->

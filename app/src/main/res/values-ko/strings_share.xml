@@ -4,9 +4,7 @@
     <string name="share_ask">참여 요청</string>
     <string name="share_asking">%1$s님의 응답을 기다리는 중…</string>
     <string name="share_with">%1$s님과 함께 듣는 중</string>
-    <string name="share_join_title">다른 사람과 함께 듣기</string>
     <string name="share_yours">내 대기열 참여자</string>
-    <string name="share_places">%1$s님의 재생 기기</string>
     <string name="share_leave">나가기</string>
     <string name="share_stop">공유 중지</string>
     <string name="share_request">%1$s님이 대기열에 참여하려고 합니다</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">이 대기열에는 노래 추가만 할 수 있습니다</string>
     <string name="share_kid_too_many">지금은 여기까지예요. 내가 추가한 곡이 하나 재생될 때까지 기다려 주세요</string>
     <string name="share_kid_already">이미 대기열에 있는 곡입니다</string>
+    <string name="share_title">함께 듣기</string>
+    <string name="share_nobody">지금은 함께 들을 사람이 없습니다. 이 서버에서 다른 사람이 음악을 재생하면 여기에 표시됩니다.</string>
 </resources>

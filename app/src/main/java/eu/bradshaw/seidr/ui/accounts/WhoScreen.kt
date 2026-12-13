@@ -68,7 +68,9 @@ import eu.bradshaw.seidr.data.Account
 import eu.bradshaw.seidr.data.Accounts
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.ProfileRules
+import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.focusWhenReady
+import eu.bradshaw.seidr.ui.screens.ReadyPill
 import eu.bradshaw.seidr.ui.keys
 import eu.bradshaw.seidr.ui.selectToEdit
 import kotlinx.coroutines.Dispatchers
@@ -125,6 +127,12 @@ fun WhoScreen(graph: Graph, asking: Accounts.Asking) {
                         Icon(Icons.Filled.Add, null, Modifier.size(size * 0.4f), tint = cs.onSurfaceVariant)
                     }
                 }
+            }
+            // Anyone can play here meanwhile, as when nobody's signed in (Connect.welcome).
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReadyPill(breathes = !LocalIsTv.current)
+                Text(graph.connect.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.login_idle_hint), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }

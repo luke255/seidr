@@ -4,9 +4,7 @@
     <string name="share_ask">Chiedi di unirti</string>
     <string name="share_asking">In attesa di %1$s…</string>
     <string name="share_with">In ascolto con %1$s</string>
-    <string name="share_join_title">Unisciti a qualcuno</string>
     <string name="share_yours">Nella tua coda</string>
-    <string name="share_places">Dove ascolta %1$s</string>
     <string name="share_leave">Esci</string>
     <string name="share_stop">Interrompi condivisione</string>
     <string name="share_request">%1$s vuole unirsi alla tua coda</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">In questa coda puoi solo aggiungere brani</string>
     <string name="share_kid_too_many">Per ora basta: aspetta che venga riprodotto uno dei tuoi brani</string>
     <string name="share_kid_already">Il brano è già in coda</string>
+    <string name="share_title">Ascolta insieme</string>
+    <string name="share_nobody">Al momento non c\'è nessuno a cui unirsi. Quando qualcun altro su questo server ascolta musica, comparirà qui.</string>
 </resources>

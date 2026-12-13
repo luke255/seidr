@@ -4,9 +4,7 @@
     <string name="share_ask">Be om att vara med</string>
     <string name="share_asking">Väntar på %1$s…</string>
     <string name="share_with">Lyssnar tillsammans med %1$s</string>
-    <string name="share_join_title">Var med hos någon</string>
     <string name="share_yours">I din kö</string>
-    <string name="share_places">Här spelar %1$s</string>
     <string name="share_leave">Lämna</string>
     <string name="share_stop">Sluta dela</string>
     <string name="share_request">%1$s vill vara med i din kö</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Du kan bara lägga till låtar i den här kön</string>
     <string name="share_kid_too_many">Det räcker för nu: vänta tills en av dina har spelats</string>
     <string name="share_kid_already">Den låten finns redan i kön</string>
+    <string name="share_title">Lyssna tillsammans</string>
+    <string name="share_nobody">Det finns ingen att lyssna med just nu. När någon annan på den här servern spelar musik visas de här.</string>
 </resources>

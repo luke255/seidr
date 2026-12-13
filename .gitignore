@@ -6,4 +6,4 @@ local.properties
 *.iml
 .kotlin/
 /app/.cxx/
-CLAUDE.local.md
+*.local.md

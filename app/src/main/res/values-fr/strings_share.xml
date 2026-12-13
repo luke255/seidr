@@ -4,9 +4,7 @@
     <string name="share_ask">Demander à rejoindre</string>
     <string name="share_asking">Demande envoyée à %1$s…</string>
     <string name="share_with">À l\'écoute avec %1$s</string>
-    <string name="share_join_title">Rejoindre quelqu\'un</string>
     <string name="share_yours">Dans votre file d\'attente</string>
-    <string name="share_places">Où %1$s écoute</string>
     <string name="share_leave">Quitter</string>
     <string name="share_stop">Arrêter le partage</string>
     <string name="share_request">%1$s souhaite rejoindre votre file d\'attente</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Vous pouvez seulement ajouter des titres à cette file d\'attente</string>
     <string name="share_kid_too_many">C\'est assez pour l\'instant : attendez que l\'un de vos titres soit passé</string>
     <string name="share_kid_already">Ce titre est déjà dans la file d\'attente</string>
+    <string name="share_title">Écouter ensemble</string>
+    <string name="share_nobody">Il n\'y a personne à rejoindre pour l\'instant. Quand quelqu\'un d\'autre écoutera de la musique sur ce serveur, vous le verrez ici.</string>
 </resources>

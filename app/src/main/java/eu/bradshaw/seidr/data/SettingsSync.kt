@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
 import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.connect.ConnectMessage
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.ok
@@ -57,6 +58,21 @@ class SettingsSync(private val graph: Graph) {
                 current()?.let { p -> if (unsent(p)) sync(p) }
             }
         }
+        // Their devices on the same Wi-Fi hear at once; the server's copy is for the rest, and for later.
+        graph.scope.launch {
+            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere, graph.playlistPlays.lastPlayed) { _, _, _, _, _ -> }.collectLatest {
+                delay(SOON_MS)
+                current()?.let { p ->
+                    val lists = lock.withLock { SyncedList.entries.associateWith { noted(p, it) } }
+                    val (who, was) = told ?: (null to null)
+                    told = p.id to lists
+                    // Nothing new to say on starting, or on someone else arriving.
+                    if (who == p.id && was != lists) graph.connect.tellMine(ConnectMessage.Synced(
+                        lists.filterValues { it.isNotEmpty() }.map { (l, set) -> l.title to SyncedRules.encode(SyncedComment(SyncedDoc(set = set))) }.toMap(),
+                    ))
+                }
+            }
+        }
         // Another device's change comes in with the listing, whatever asked for that.
         graph.scope.launch {
             graph.library.allPlaylists.collect { all ->
@@ -67,6 +83,22 @@ class SettingsSync(private val graph: Graph) {
         }
         graph.scope.launch {
             graph.status.online.drop(1).collect { online -> if (online) current()?.let { p -> if (unsent(p)) sync(p) } }
+        }
+    }
+
+    /** What this person's devices nearby last heard from here, or said: no need to tell them that again. */
+    @Volatile private var told: Pair<String, Map<SyncedList, Map<String, SyncedValue>>>? = null
+
+    /** From another device of the account in use, over the Wi-Fi: [lists] as their comments would be, by title. */
+    suspend fun heardDirectly(lists: Map<String, String>) {
+        val p = current() ?: return
+        lock.withLock {
+            val now = SyncedList.entries.associateWith { l ->
+                val comment = lists[l.title]?.takeUnless { SyncedRules.tooNew(SyncedRules.parse(it)) } ?: return@associateWith noted(p, l)
+                // The other one is telling the server, unless there's more to say than it knows.
+                hear(p, l, comment).also { both -> if (both == SyncedRules.read(l, comment)) sent(p, l, both) }
+            }
+            told = p.id to now
         }
     }
 
@@ -222,6 +254,7 @@ class SettingsSync(private val graph: Graph) {
     private companion object {
         const val TAG = "SettingsSync"
         const val SETTLE_MS = 1_500L
+        const val SOON_MS = 300L
         /** Then a built-in playlist's `Stock.key`. */
         const val STAR = "star."
         /** Followed by the year of a Wrapped! that's been watched. */

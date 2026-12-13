@@ -4,9 +4,7 @@
     <string name="share_ask">Demana unir-t\'hi</string>
     <string name="share_asking">S\'està esperant %1$s…</string>
     <string name="share_with">Escoltant amb %1$s</string>
-    <string name="share_join_title">Uneix-te a algú</string>
     <string name="share_yours">A la teva cua</string>
-    <string name="share_places">On escolta %1$s</string>
     <string name="share_leave">Surt</string>
     <string name="share_stop">Deixa de compartir</string>
     <string name="share_request">%1$s vol unir-se a la teva cua</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">En aquesta cua només hi pots afegir cançons</string>
     <string name="share_kid_too_many">Ja n\'hi ha prou per ara: espera que soni una de les teves</string>
     <string name="share_kid_already">Aquesta cançó ja és a la cua</string>
+    <string name="share_title">Escolta en companyia</string>
+    <string name="share_nobody">Ara mateix no hi ha ningú a qui unir-se. Quan algú altre d\'aquest servidor posi música, apareixerà aquí.</string>
 </resources>

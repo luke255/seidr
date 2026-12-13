@@ -15,10 +15,11 @@ import java.util.zip.GZIPOutputStream
  * Shared queues: other people on the server join someone's queue and control it
  * with them, from anywhere. Only the host's device plays; everyone else's is a remote.
  *
- * It goes through the server, not the Wi-Fi (Connect does that, for one person's
- * own devices), so it works in a car or a street away, and nobody compares codes:
- * each side writes only in a playlist of its own, [ShareRules.NAME], and the server
- * says whose that is. The message is the playlist's comment, always whole: a reader
+ * It goes through the server, so it works in a car or a street away, and nobody
+ * compares codes: each side writes only in a playlist of its own, [ShareRules.NAME],
+ * and the server says whose that is. On the same Wi-Fi the two devices also find each
+ * other as Connect's do, and then the same notes go straight over ([Ask.key], [Room.key]):
+ * at once, with the server's copy following at its leisure. The message is the playlist's comment, always whole: a reader
  * may miss any number of them and still be right.
  *
  *   guest  Ask(to, session, ops)     asks to join, and once in, what they want done
@@ -67,10 +68,6 @@ sealed interface ShareOp {
     /** [step]: which way, for a press of a volume key (as in [RemoteOp.Volume]). */
     @Serializable @SerialName("vol")
     data class Volume(val volume: Int, val step: Int = 0) : ShareOp
-
-    /** Moves the music to one of the host's [Place]s; null: the host's device itself. */
-    @Serializable @SerialName("on")
-    data class PlayOn(val place: String?) : ShareOp
 }
 
 @Serializable
@@ -91,6 +88,8 @@ data class Ask(
     val ops: List<NumberedOp> = emptyList(),
     /** Changes now and then, so the host can tell they're still there. */
     val beat: Long = 0,
+    /** This device's long-term public key (`Connect.publicKey`), for a direct line. */
+    val key: String? = null,
 )
 
 @Serializable
@@ -125,25 +124,20 @@ data class SharedState(
     val volumeSteps: Boolean = false,
 )
 
-/** Somewhere the host can play: a speaker, a TV, another of their devices. [kind]: a Connect `Peer.KIND_…`. */
-@Serializable
-data class Place(val id: String, val name: String, val kind: String, val cast: Boolean = false)
-
 @Serializable
 data class Room(
     val device: String,
-    val name: String,
-    val kind: String = "phone",
-    /** Where the host can move the music to, and where it is: null for their own device. */
-    val places: List<Place> = emptyList(),
-    val place: String? = null,
+    /** The device the host's status list says is playing: this one, or another Seiðr it controls (a speaker doesn't report for itself). */
+    val playsOn: String = device,
     val members: List<Member> = emptyList(),
     val state: SharedState = SharedState(),
     val beat: Long = 0,
+    /** As [Ask.key]. */
+    val key: String? = null,
+    /** Goes up with every note: one that went straight over may be ahead of the server's. */
+    val rev: Long = 0,
 ) {
     val people: List<String> get() = members.filter { it.ok }.map { it.user }.distinctBy { it.trim().lowercase() }
-    /** The device the host's status list says is playing (another Seiðr reports for itself, a speaker doesn't). */
-    val playsOn: String get() = place?.takeUnless { p -> places.any { it.id == p && it.cast } } ?: device
 }
 
 @Serializable

@@ -4,9 +4,7 @@
     <string name="share_ask">Beitritt anfragen</string>
     <string name="share_asking">%1$s wird gefragt…</string>
     <string name="share_with">Gemeinsam mit %1$s</string>
-    <string name="share_join_title">Bei jemandem mithören</string>
     <string name="share_yours">In deiner Warteschlange</string>
-    <string name="share_places">Hier hört %1$s</string>
     <string name="share_leave">Verlassen</string>
     <string name="share_stop">Teilen beenden</string>
     <string name="share_request">%1$s möchte deiner Warteschlange beitreten</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Zu dieser Warteschlange kannst du nur Songs hinzufügen</string>
     <string name="share_kid_too_many">Das reicht erst mal: Warte, bis einer deiner Songs gespielt wurde</string>
     <string name="share_kid_already">Dieser Song ist schon in der Warteschlange</string>
+    <string name="share_title">Gemeinsam hören</string>
+    <string name="share_nobody">Gerade gibt es niemanden zum Mithören. Wenn jemand anderes auf diesem Server Musik hört, erscheint die Person hier.</string>
 </resources>

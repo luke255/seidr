@@ -62,7 +62,8 @@ and "Rules that must hold" before changing sync or playback.
     `Logins.letGo`, also run at the start of each sync pass.
   - `WhoScreen` is the picker, shown instead of the app, never over it. It comes
     up on opening (or after 5 min away) when `asks()` (TVs by default) or the
-    account is locked. `Locks` are per device: a PIN, or on a TV the remote's own
+    account is locked. While it's up the device also takes Connect guests
+    (`Connect.welcome`), as a signed-out one does, and it returns when they go. `Locks` are per device: a PIN, or on a TV the remote's own
     buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one.
   - `Avatars`: a profile picture is the picture of the user's private playlist
     `Seidr: Profile` (hidden everywhere), so it needs Navidrome; kept on the
@@ -197,12 +198,16 @@ and "Rules that must hold" before changing sync or playback.
 - **`data/SettingsSync`** (rules in `SyncedRules`, pure, tested): a user's settings
   across devices, in two lists: `Seidr: Profile` (public: picture, colour) and
   `Seidr: Settings` (private). Each setting has the time it was chosen and the newest
-  wins; unknown names are kept; the last two versions stay in the comment in case one is
-  damaged. It compares rather than being told, so to sync something more, add it to
+  wins (`PLAYED`, Home's playlist order, merges play by play); unknown names are kept; the last two versions stay in the comment in case one is
+  damaged. Changes also go straight to the user's other devices over Connect (`Synced`),
+  about a second sooner. It compares rather than being told, so to sync something more, add it to
   `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining someone's
-  queue, silently, from anywhere. It all goes through the server, which vouches for who
-  owns a list, so there are no codes. Each device taking part has a `Seidr: Queue` list
+  queue, silently, from anywhere (`ui/player/TogetherDialog`; Play on is only for places). It goes through the server, which vouches for who
+  owns a list, so there are no codes. On the same Wi-Fi the same notes also go straight
+  over Connect's socket (`dialShare`, keyed by ECDH between the keys in `Ask.key` and
+  `Room.key`), and the server's copy follows every 10 s in case the line drops. Nothing
+  may work only over the direct line: in a car there isn't one. Each device taking part has a `Seidr: Queue` list
   while it does (`ShareBox`): a guest's holds an `Ask` (then numbered `ShareOp`s), the
   host's a `Room` (members, how far it's got with each one's ops, the queue around the
   current song). Ops name queue entries by key, never by index.
@@ -283,7 +288,7 @@ and "Rules that must hold" before changing sync or playback.
   means don't retry. Picker: `ui/player/DevicesDialog`.
   `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI
   ARC Android ignores `setStreamVolume`, so requests become `adjustStreamVolume` steps
-  (CEC), and `State.volumeSteps` tells controllers; the level is a stand-in until
+  (CEC), paced by `StepPacer` (a receiver takes about five a second and queues the rest), and `State.volumeSteps` tells controllers; the level is a stand-in until
   the receiver is first seen reporting its own.
   An emulator advertises the laptop's address as `h` (from `debug.emu.lan_host`)
   and listens on `EMULATOR_PORT`, which the laptop forwards.

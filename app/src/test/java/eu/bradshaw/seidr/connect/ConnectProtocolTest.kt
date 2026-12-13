@@ -4,6 +4,7 @@ import eu.bradshaw.seidr.playback.QueueEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.ServerSocket
@@ -196,6 +197,47 @@ class ConnectProtocolTest {
             guestPair(host = { ConnectChannel.accept(it, null) { identity } }, controller = { runCatching { ConnectChannel.open(it, account, isHost = false) } })
         }.exceptionOrNull()
         assertTrue(signedOut is SignedInOrOutException)
+    }
+
+    @Test
+    fun askingWhosListeningTakesAnAccountsDevicesAndGuests() {
+        val identity = ConnectKeys.newKeyPair()
+        val account = ConnectKeys.account("luke", "pw")
+        val (own, _) = guestPair(host = { ConnectChannel.accept(it, account, guests = true) { identity }.guest }, controller = { ConnectChannel.open(it, account, isHost = false) })
+        assertNull(own)
+        val (guest, theirs) = guestPair(host = { ConnectChannel.accept(it, account, guests = true) { identity }.guest!!.code }, controller = { ConnectChannel.dialGuest(it).guest!!.code })
+        assertEquals(theirs, guest)
+    }
+
+    // --- Shared queues ---------------------------------------------------------------
+
+    private val shared = ConnectMessage.Shared(eu.bradshaw.seidr.share.ShareNote(ask = eu.bradshaw.seidr.share.Ask("visit", "tab", "luke", "fold")))
+
+    @Test
+    fun twoPeoplesDevicesTalkByTheirLongTermKeys() {
+        val host = ConnectKeys.newKeyPair()
+        val guest = ConnectKeys.newKeyPair()
+        val (heard, _) = guestPair(host = { sock ->
+            val ch = ConnectChannel.accept(sock, ConnectKeys.account("luke", "pw"), sharer = { if (it == "visit") guest.public.encoded else null }) { host }
+            ch.share to ch.receive()
+        }, controller = { sock -> ConnectChannel.dialShare(sock, "visit", guest, host.public.encoded).send(shared) })
+        assertEquals("visit" to shared, heard)
+    }
+
+    @Test
+    fun nobodyElseGetsIntoASharedQueue() {
+        val host = ConnectKeys.newKeyPair()
+        val guest = ConnectKeys.newKeyPair()
+        fun knock(session: String, with: java.security.KeyPair, believing: java.security.KeyPair) = runCatching {
+            guestPair(host = { sock -> ConnectChannel.accept(sock, null, sharer = { if (it == "visit") guest.public.encoded else null }) { host }.receive() },
+                controller = { runCatching { ConnectChannel.dialShare(it, session, with, believing.public.encoded).send(shared) } })
+        }
+        assertTrue(knock("visit", guest, host).isSuccess)
+        assertTrue(knock("another", guest, host).isFailure)
+        // Knows the session (an admin could read it), but isn't the device.
+        assertTrue(knock("visit", ConnectKeys.newKeyPair(), host).isFailure)
+        // And a host that isn't who the list says can't read what's sent.
+        assertTrue(knock("visit", guest, ConnectKeys.newKeyPair()).isFailure)
     }
 
     @Test

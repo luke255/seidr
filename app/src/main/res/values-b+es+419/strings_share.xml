@@ -4,9 +4,7 @@
     <string name="share_ask">Pedir unirse</string>
     <string name="share_asking">Preguntando a %1$s…</string>
     <string name="share_with">Escuchando con %1$s</string>
-    <string name="share_join_title">Unirse a alguien</string>
     <string name="share_yours">En tu cola</string>
-    <string name="share_places">Dónde suena la música de %1$s</string>
     <string name="share_leave">Salir</string>
     <string name="share_stop">Dejar de compartir</string>
     <string name="share_request">%1$s quiere unirse a tu cola</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">En esta cola solo puedes agregar canciones</string>
     <string name="share_kid_too_many">Ya es suficiente por ahora: espera a que suene una de las tuyas</string>
     <string name="share_kid_already">Esa canción ya está en la cola</string>
+    <string name="share_title">Escuchar juntos</string>
+    <string name="share_nobody">Ahora no hay nadie a quien unirse. Cuando otra persona de este servidor ponga música, aparecerá aquí.</string>
 </resources>

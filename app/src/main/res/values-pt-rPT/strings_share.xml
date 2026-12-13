@@ -4,9 +4,7 @@
     <string name="share_ask">Pedir para entrar</string>
     <string name="share_asking">A aguardar %1$s…</string>
     <string name="share_with">A ouvir com %1$s</string>
-    <string name="share_join_title">Entrar na fila de alguém</string>
     <string name="share_yours">Na tua fila</string>
-    <string name="share_places">Onde %1$s está a ouvir</string>
     <string name="share_leave">Sair</string>
     <string name="share_stop">Parar de partilhar</string>
     <string name="share_request">%1$s quer entrar na tua fila</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Nesta fila só podes adicionar músicas</string>
     <string name="share_kid_too_many">Já chega por agora: espera que toque uma das tuas</string>
     <string name="share_kid_already">Essa música já está na fila</string>
+    <string name="share_title">Ouvir em conjunto</string>
+    <string name="share_nobody">De momento não há ninguém a quem te juntares. Quando outra pessoa neste servidor ouvir música, aparece aqui.</string>
 </resources>

@@ -49,7 +49,8 @@ import javax.crypto.spec.SecretKeySpec
  *   host → controller   Ended(reason)         this link is over (taken over, disconnected); don't retry
  *
  * A device that's signed out advertises too, as a guest, so anyone signed in
- * can play on it or sign it in. With no account key in common, the channel's
+ * can play on it or sign it in; so does one asking who's listening, which its own
+ * account's devices still reach as theirs (both tags, `a` and `g`). With no account key in common, the channel's
  * key comes from an ECDH exchange instead ([ConnectChannel.dialGuest]): the
  * host's key is long-term, and a controller trusts it once someone has
  * checked that both screens show the same six-digit code (then it's pinned).
@@ -61,6 +62,15 @@ import javax.crypto.spec.SecretKeySpec
  * streams with its own). Its channel uses [ConnectKeys.OPEN], which is public:
  * framing, not secrecy. The Hello says who's playing and whether it's a kid's
  * login, so the device keeps to their rules.
+ *
+ * Two things that go through the server also go straight over while both ends are
+ * on the same Wi-Fi, which is quicker; the server's copy is still what counts if not.
+ *
+ * - Settings: a device of the same account calls ([ConnectMessage.Hello.visit]), leaves [ConnectMessage.Synced] and goes.
+ * - A shared queue (`share`): the two are different people's, so the key comes from both
+ *   devices' long-term ones, which each has put in its own list on the server; that
+ *   says whose they are, so there's no code ([ConnectChannel.dialShare]). Then each
+ *   sends the note it would write there.
  */
 
 /** A device on the network, as discovery found it (or as a [ConnectMessage.Moved] names it). */
@@ -181,7 +191,17 @@ sealed interface ConnectMessage {
         val verify: Boolean = false,
         val user: String? = null,
         val kidOf: String? = null,
+        /** Not here to control anything: only to say something to another of the same person's devices. */
+        val visit: Boolean = false,
     ) : ConnectMessage
+
+    /** On a [Hello.visit]: this person's settings, as `SettingsSync` has them, by list. */
+    @Serializable @SerialName("synced")
+    data class Synced(val lists: Map<String, String>) : ConnectMessage
+
+    /** Between a shared queue's devices: what the sender's list on the server says, or will. */
+    @Serializable @SerialName("shared")
+    data class Shared(val note: eu.bradshaw.seidr.share.ShareNote) : ConnectMessage
 
     /**
      * Controller → guest host: play here for this login. Kept in memory only; [theme] is the sender's colour.
@@ -325,6 +345,10 @@ object ConnectKeys {
         generateKeyPair()
     }
 
+    /** A shared queue's: only these two devices can work out [shared], and [session] is the one visit. */
+    internal fun shareSession(shared: ByteArray, session: String, cNonce: ByteArray, hNonce: ByteArray): ByteArray =
+        hmac(shared, join("seidr-share/session".toByteArray(), session.toByteArray(), cNonce, hNonce))
+
     /** Short, stable id for a public key, for pinning. */
     fun fingerprint(publicKey: ByteArray): String = sha256(publicKey).take(16).joinToString("") { "%02x".format(it) }
 
@@ -383,6 +407,9 @@ class SignedInOrOutException : IOException("signed in or out since it was found"
 class ConnectChannel private constructor(private val socket: Socket, private val isHost: Boolean) : Closeable {
     /** Set by a guest handshake. */
     var guest: GuestHandshake? = null
+        private set
+    /** Set by a shared queue's handshake: which visit it's for. */
+    var share: String? = null
         private set
     private val input = DataInputStream(BufferedInputStream(socket.getInputStream()))
     private val output = DataOutputStream(BufferedOutputStream(socket.getOutputStream()))
@@ -445,6 +472,28 @@ class ConnectChannel private constructor(private val socket: Socket, private val
         finishGuest(ConnectKeys.agreeOrFail(identity.private, cKey), cKey, hKey, cNonce, hNonce)
     }
 
+    private fun shareAsController(session: String, mine: PrivateKey, hostKey: ByteArray) {
+        val cNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        output.write(SHARE_MAGIC); writeBlob(session.toByteArray()); writeBlob(cNonce); output.flush()
+        readMagic(SHARE_MAGIC)
+        finishShare(ConnectKeys.agreeOrFail(mine, hostKey), session, cNonce, readBlob())
+    }
+
+    /** After the magic. [keyOf]: the public key of whoever was let in for a session, if anyone was. */
+    private fun shareAsHost(identity: KeyPair, keyOf: (String) -> ByteArray?) {
+        val session = readBlob().decodeToString()
+        val cNonce = readBlob()
+        val theirs = keyOf(session) ?: throw IOException("nobody's here as that")
+        val hNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+        output.write(SHARE_MAGIC); writeBlob(hNonce); output.flush()
+        finishShare(ConnectKeys.agreeOrFail(identity.private, theirs), session, cNonce, hNonce)
+    }
+
+    private fun finishShare(shared: ByteArray, session: String, cNonce: ByteArray, hNonce: ByteArray) {
+        key = SecretKeySpec(ConnectKeys.shareSession(shared, session, cNonce, hNonce), "AES")
+        share = session
+    }
+
     private fun finishGuest(shared: ByteArray, cKey: ByteArray, hKey: ByteArray, cNonce: ByteArray, hNonce: ByteArray) {
         key = SecretKeySpec(ConnectKeys.guestSession(shared, cKey, hKey, cNonce, hNonce), "AES")
         guest = GuestHandshake(hKey, ConnectKeys.code(cKey, hKey, cNonce, hNonce))
@@ -496,16 +545,24 @@ class ConnectChannel private constructor(private val socket: Socket, private val
         /** Controller: the guest handshake with a signed-out device. Its [guest] holds the key and code. */
         fun dialGuest(socket: Socket): ConnectChannel = ConnectChannel(socket, isHost = false).also { it.guestAsController() }
 
+        /** Joined someone's queue as [session]: their device's long-term key is [hostKey], from their list on the server. */
+        fun dialShare(socket: Socket, session: String, identity: KeyPair, hostKey: ByteArray): ConnectChannel =
+            ConnectChannel(socket, isHost = false).also { it.shareAsController(session, identity.private, hostKey) }
+
         /**
          * Host: takes whichever handshake the controller started. Signed in
-         * ([account] set), only the same account; signed out, only guests.
+         * ([account] set), only the same account, and [guests] while the account
+         * picker is up; signed out, only guests. And people in its queue ([sharer]: their key, by session).
          */
-        fun accept(socket: Socket, account: ByteArray?, identity: () -> KeyPair): ConnectChannel {
+        fun accept(
+            socket: Socket, account: ByteArray?, guests: Boolean = account == null, sharer: (String) -> ByteArray? = { null }, identity: () -> KeyPair,
+        ): ConnectChannel {
             val ch = ConnectChannel(socket, isHost = true)
             val magic = ByteArray(MAGIC.size).also(ch.input::readFully)
             when {
                 magic.contentEquals(MAGIC) && account != null -> ch.exchangeNonces(account, magicRead = true)
-                magic.contentEquals(GUEST_MAGIC) && account == null -> ch.guestAsHost(identity())
+                magic.contentEquals(GUEST_MAGIC) && (guests || account == null) -> ch.guestAsHost(identity())
+                magic.contentEquals(SHARE_MAGIC) -> ch.shareAsHost(identity(), sharer)
                 magic.contentEquals(MAGIC) || magic.contentEquals(GUEST_MAGIC) -> throw SignedInOrOutException()
                 else -> throw IOException("Not a Seiðr device")
             }
@@ -514,6 +571,7 @@ class ConnectChannel private constructor(private val socket: Socket, private val
 
         private val MAGIC = "SLC2".toByteArray() // SLC1 was the fast-hash account key (protocol 3)
         private val GUEST_MAGIC = "SLG1".toByteArray()
+        private val SHARE_MAGIC = "SLS1".toByteArray()
         private const val MAX_BLOB = 1024
         private const val NONCE_BYTES = 16
         private const val GCM_NONCE = 12

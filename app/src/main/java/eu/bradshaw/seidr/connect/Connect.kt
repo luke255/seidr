@@ -290,7 +290,7 @@ class Connect(
      * [signingIn]; null if the user cancels.
      * Throws IOException when it can't get through.
      */
-    internal suspend fun dial(peer: Peer, ask: Boolean, signingIn: Boolean = false, signingInAs: String? = null): Dialled? {
+    internal suspend fun dial(peer: Peer, ask: Boolean, signingIn: Boolean = false, signingInAs: String? = null, visit: Boolean = false): Dialled? {
         val account = awaitAccountKey() ?: throw IOException("not signed in")
         val (socket, ch, hello) = withContext(Dispatchers.IO) {
             val socket = connectTo(peer) ?: throw IOException("unreachable")
@@ -306,7 +306,7 @@ class Connect(
                 val check = ch.guest?.let { signingIn || !isPinned(it.hostKey) } ?: false
                 if (check && !ask) throw IOException("not paired")
                 val me = settings.server.value?.takeIf { peer.open }
-                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, user = me?.username?.trim(), kidOf = me?.kidOf))
+                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, user = me?.username?.trim(), kidOf = me?.kidOf, visit = visit))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
                 Triple(socket, ch, hello)
             } catch (e: IOException) {
@@ -328,6 +328,46 @@ class Connect(
         }
         return Dialled(socket, ch, hello)
     }
+
+    /**
+     * Says [message] to this person's other devices on the Wi-Fi, as far as they're
+     * known (only while the app's on screen) and listening. Whatever it's about has
+     * another way to get there.
+     */
+    internal fun tellMine(message: ConnectMessage) {
+        for (peer in devices.value.filter { !it.guest && !it.open && !it.cast }) main.launch(Dispatchers.IO) {
+            try {
+                val d = dial(peer, ask = false, visit = true) ?: return@launch
+                try { d.ch.send(message) } finally { d.ch.close() }
+            } catch (e: IOException) {
+                Log.i(TAG, "couldn't tell ${peer.name}: $e")
+            }
+        }
+    }
+
+    /**
+     * A line straight to the device whose queue this one has joined, if it's on the
+     * same Wi-Fi. Null if it isn't, or won't have it: the server carries on.
+     */
+    internal suspend fun dialShare(deviceId: String, session: String, hostKey: String): ConnectChannel? {
+        val peer = nearby[deviceId] ?: return null
+        return withContext(Dispatchers.IO) {
+            val socket = connectTo(peer) ?: return@withContext null
+            try {
+                socket.soTimeout = READ_TIMEOUT_MS
+                socket.tcpNoDelay = true
+                ConnectChannel.dialShare(socket, session, identity, Base64.decode(hostKey, Base64.NO_WRAP)).also { socket.soTimeout = 0; socket.keepAlive = true }
+            } catch (e: Exception) {
+                runCatching { socket.close() }
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.i(TAG, "no direct line to ${peer.name}: $e")
+                null
+            }
+        }
+    }
+
+    /** This device's long-term public key, as others' lists and [dialShare] have it. */
+    internal val publicKey: String by lazy { b64(identity.public.encoded) }
 
     /** What to tell the user when [dial] fails. */
     internal fun dialError(peer: Peer, e: IOException): String = when (e) {
@@ -394,9 +434,19 @@ class Connect(
         startDiscovery()
     }
 
+    /** The account picker is up: anyone may play here, whoever was last in use. */
+    @Volatile internal var welcoming = false
+        private set
+
+    internal fun welcome(anyone: Boolean) {
+        if (welcoming == anyone) return
+        welcoming = anyone
+        if (wantedPort > 0 && accountKey != null) advertise(wantedPort)
+    }
+
     /**
-     * Announces this device's server on [port]: tagged with the account, or
-     * signed out as a guest anyone can use. Again after a sign-in or out.
+     * Announces this device's server on [port]: tagged with the account, and
+     * signed out (or [welcoming]) as a guest anyone can use. Again after a sign-in or out.
      */
     fun advertise(port: Int) {
         unregister()
@@ -412,7 +462,8 @@ class Connect(
             setAttribute("id", deviceId)
             setAttribute("n", name.trim().take(60))
             setAttribute("k", kind)
-            if (key != null) setAttribute("a", ConnectKeys.tag(key)) else setAttribute("g", "1")
+            if (key != null) setAttribute("a", ConnectKeys.tag(key))
+            if (key == null || welcoming) setAttribute("g", "1")
             emulatorLanHost?.let { setAttribute("h", it) }
         }
         val listener = object : NsdManager.RegistrationListener {
@@ -445,6 +496,8 @@ class Connect(
     /** Per service name: the resolver watching it, and the device it resolved to. */
     private val watching = mutableMapOf<String, NsdManager.ServiceInfoCallback>()
     private val found = mutableMapOf<String, Peer>()
+    /** Every Seiðr on the network, whoever is signed in, by its id: for [dialShare]. */
+    private val nearby = java.util.concurrent.ConcurrentHashMap<String, Peer>()
 
     /** Discovery was asked for and not stopped: start it once the account key is ready. */
     private var discoveryWanted = false
@@ -500,9 +553,12 @@ class Connect(
         val key = accountKey
         val hosts = (listOfNotNull(attr("h")?.takeIf(InetAddresses::isNumericAddress)) +
             info.hostAddresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
-        val isGuest = attr("g") == "1"
+        if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
+            nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port)
+        val isMine = key != null && attr("a") == ConnectKeys.tag(key)
+        val isGuest = attr("g") == "1" && !isMine
         val isOpen = attr("o") == "1"
-        if (id == null || id == deviceId || key == null || (!isGuest && !isOpen && attr("a") != ConnectKeys.tag(key)) || hosts.isEmpty() || info.port <= 0) {
+        if (id == null || id == deviceId || key == null || (!isGuest && !isOpen && !isMine) || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)
         } else {
             found[name] = Peer(

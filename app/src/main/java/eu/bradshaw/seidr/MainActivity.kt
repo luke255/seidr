@@ -27,6 +27,7 @@ import eu.bradshaw.seidr.ui.Navigator
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.HeldArrow
 import eu.bradshaw.seidr.ui.Tab
+import eu.bradshaw.seidr.ui.screens.GuestDialogs
 import eu.bradshaw.seidr.ui.screens.SignedOutScreen
 import eu.bradshaw.seidr.ui.screens.isBatteryExempt
 import eu.bradshaw.seidr.ui.screens.requestBatteryExemption
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
                     val who = asking
                     if (who != null) {
                         eu.bradshaw.seidr.ui.accounts.WhoScreen(graph, who)
+                        GuestDialogs(graph.connect)
                     } else if (active == null) {
                         SignedOutScreen(graph, nav)
                     } else {

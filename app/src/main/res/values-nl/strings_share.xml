@@ -4,9 +4,7 @@
     <string name="share_ask">Vraag om mee te doen</string>
     <string name="share_asking">%1$s wordt gevraagd…</string>
     <string name="share_with">Samen met %1$s</string>
-    <string name="share_join_title">Met iemand meeluisteren</string>
     <string name="share_yours">In je wachtrij</string>
-    <string name="share_places">Waar %1$s luistert</string>
     <string name="share_leave">Verlaten</string>
     <string name="share_stop">Stoppen met delen</string>
     <string name="share_request">%1$s wil meedoen met je wachtrij</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Je kunt alleen nummers aan deze wachtrij toevoegen</string>
     <string name="share_kid_too_many">Dat is genoeg voor nu: wacht tot een van jouw nummers is gespeeld</string>
     <string name="share_kid_already">Dat nummer staat al in de wachtrij</string>
+    <string name="share_title">Samen luisteren</string>
+    <string name="share_nobody">Er is nu niemand om mee te luisteren. Als iemand anders op deze server muziek afspeelt, zie je diegene hier.</string>
 </resources>

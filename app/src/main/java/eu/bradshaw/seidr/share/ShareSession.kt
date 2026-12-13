@@ -12,6 +12,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.connect.ConnectChannel
 import eu.bradshaw.seidr.connect.ConnectMessage
 import eu.bradshaw.seidr.connect.ConnectSession
 import eu.bradshaw.seidr.connect.RemoteOp
@@ -35,9 +36,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.util.Base64
 import java.util.UUID
 import kotlin.math.abs
 
@@ -78,8 +80,16 @@ class ShareSession(
         follow(player())
         scope.launch { graph.library.allPlaylists.collect { if (it != null) heard(it) } }
         scope.launch { for (n in news) { delay(GATHER_MS); refresh() } }
-        scope.launch { for (d in dirty) { delay(GATHER_MS); write() } }
-        scope.launch { combine(connect.active, connect.devices) { _, _ -> }.collect { changed() } }
+        scope.launch { for (d in dirty) { delay(if (lines.isEmpty()) GATHER_MS else SOON_MS); sayDirectly(); unwritten.trySend(Unit) } }
+        scope.launch {
+            for (u in unwritten) {
+                // Everyone has it already: the server's copy needn't keep up with every change.
+                val since = SystemClock.elapsedRealtime()
+                while (everyoneHeard() && SystemClock.elapsedRealtime() - since < LAZY_MS) delay(GATHER_MS)
+                write()
+            }
+        }
+        scope.launch { connect.active.collect { changed() } }
         scope.launch { while (true) { delay(TICK_MS); tick() } }
         sweep()
     }
@@ -117,6 +127,7 @@ class ShareSession(
 
     private val news = Channel<Unit>(Channel.CONFLATED)
     private val dirty = Channel<Unit>(Channel.CONFLATED)
+    private val unwritten = Channel<Unit>(Channel.CONFLATED)
     private var box: ShareBox? = null
     private var sent: ShareNote? = null
     private var sentAt = 0L
@@ -162,9 +173,9 @@ class ShareSession(
         sweeping?.join()
         val b = box ?: ShareBox(graph.client.strictFor(login)).also { box = it }
         try {
-            // Only a sign of life is no news.
-            val news = was == null || !same(was.still(), note.still())
-            withContext(Dispatchers.IO) { b.put(note, news) }
+            // Only a sign of life is no news, nor what everyone's been told.
+            val news = was == null || (!same(was.still(), note.still()) && !everyoneHeard())
+            withContext(Dispatchers.IO) { b.put(note.numbered(), news) }
             if (box !== b) return
             sent = note
             sentAt = SystemClock.elapsedRealtime()
@@ -190,6 +201,9 @@ class ShareSession(
 
     private var beat = System.currentTimeMillis()
 
+    private var rev = 0L
+    private fun ShareNote.numbered() = if (room == null) this else copy(room = room.copy(rev = ++rev))
+
     private fun ShareNote.still() = copy(ask = ask?.copy(beat = 0), room = room?.copy(beat = 0))
 
     /** Nothing worth sending: a song that's simply played on a bit. */
@@ -202,7 +216,100 @@ class ShareSession(
         return abs(y.positionMs - expected) < 3_000
     }
 
+    // --- Direct lines (the same notes, over the Wi-Fi) ---------------------------------
+
+    private class Line(val ch: ConnectChannel) {
+        /** The latest is all that matters: a note is always whole. */
+        val out = Channel<ShareNote>(Channel.CONFLATED)
+        var told: ShareNote? = null
+        @Volatile var leaving = false
+        fun close() { out.close(); ch.close() }
+        /** Closes once what's waiting has gone, and a goodbye after it. */
+        fun leave() { leaving = true; out.close() }
+    }
+    /** By session: the host has one for each guest it can reach, a guest just its own. */
+    private val lines = mutableMapOf<String, Line>()
+    private var dialledAt = 0L
+
+    /** Everyone this device's notes are for has a line, and has all they say. */
+    private fun everyoneHeard(): Boolean {
+        val g = guest
+        val who = if (g != null) listOf(g.ask.session) else members.map { it.session }
+        // Who's in is for the server too: it's what says so to anyone who loses their line.
+        if (g == null && sent?.room?.members?.map { it.session to it.ok } != members.map { it.session to it.ok }) return false
+        return sent != null && who.isNotEmpty() && who.all { lines[it]?.told != null }
+    }
+
+    private fun sayDirectly() {
+        if (lines.isEmpty()) return
+        val note = note() ?: return
+        val numbered = note.numbered()
+        for (l in lines.values) if (l.told?.let { same(it, note) } != true) { l.told = note; l.out.trySend(numbered) }
+    }
+
+    /** The key of whoever was let in as [session]. Any thread. */
+    fun keyOf(session: String): ByteArray? = keys[session]?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+    private val keys = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Host: a guest has got through. Returns when they've gone. */
+    suspend fun serve(session: String, ch: ConnectChannel) = carry(session, ch, hosted = true)
+
+    /** Runs a line until it drops; [session]'s notes go out on it and theirs come in. */
+    private suspend fun carry(session: String, ch: ConnectChannel, hosted: Boolean) {
+        val line = Line(ch)
+        val ok = withContext(Dispatchers.Main) {
+            val wanted = if (hosted) members.any { it.session == session && it.ok } else guest?.ask?.session == session
+            if (wanted) { lines.put(session, line)?.close(); dirty.trySend(Unit) }
+            wanted
+        }
+        if (!ok) { ch.close(); return }
+        Log.i(TAG, "direct line open")
+        val writer = scope.launch(Dispatchers.IO) {
+            try {
+                for (n in line.out) ch.send(ConnectMessage.Shared(n))
+                if (line.leaving) ch.send(ConnectMessage.Ended("left"))
+            } catch (_: IOException) {} finally { ch.close() }
+        }
+        try {
+            withContext(Dispatchers.IO) {
+                while (true) {
+                    val said = ch.receive()
+                    if (said is ConnectMessage.Ended && hosted) withContext(Dispatchers.Main) { left += session; gone(session) }
+                    val note = (said as? ConnectMessage.Shared)?.note ?: continue
+                    withContext(Dispatchers.Main) {
+                        if (hosted) members.find { it.session == session && it.ok }?.let { m -> note.ask?.let { carryOut(m, it.ops) } }
+                        else guest?.takeIf { it.ask.session == session }?.let { g -> note.room?.let { heard(g, it) } }
+                    }
+                }
+            }
+        } catch (_: IOException) {
+            Log.i(TAG, "direct line closed")
+        } finally {
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
+                writer.cancel()
+                ch.close()
+                if (lines[session] === line) lines -= session
+                // Back to the server, which may have more to say (that they left, say).
+                changed()
+                news.trySend(Unit)
+            }
+        }
+    }
+
+    /** Guest: a line to the host, if it's on the same Wi-Fi. */
+    private fun reach(g: Guest, room: Room) {
+        val key = room.key ?: return
+        if (lines.isNotEmpty() || SystemClock.elapsedRealtime() - dialledAt < REDIAL_MS) return
+        dialledAt = SystemClock.elapsedRealtime()
+        scope.launch { connect.dialShare(room.device, g.ask.session, key)?.let { carry(g.ask.session, it, hosted = false) } }
+    }
+
+    private fun hangUp(session: String) { lines.remove(session)?.close() }
+
     private fun closeBox() {
+        lines.values.toList().forEach { it.close() }
+        lines.clear()
+        keys.clear()
         val b = box ?: return
         box = null
         sent = null
@@ -228,6 +335,7 @@ class ShareSession(
             if (box != null && volume().level != sent?.room?.state?.volume) changed()
         }
         asking?.let { if (now - it.since > ASK_MS) { stopAsking(); refused(it.someone, R.string.share_no_answer, it.someone.user) } }
+        guest?.let { g -> g.last?.let { reach(g, it) } }
         guest?.let { if (now - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
     }
 
@@ -254,15 +362,18 @@ class ShareSession(
         }
     /** Members whose list has gone from the server, and since when: one listing could be an old one. */
     private val missing = mutableMapOf<String, Long>()
+    /** Visits whose guest said goodbye directly. Their list may take a moment to go, and isn't a new request. */
+    private val left = mutableSetOf<String>()
 
     private fun host(me: String, posts: List<ShareRules.Post>) {
         val now = System.currentTimeMillis()
         val asks = posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }
-            .filter { (user, a) -> ShareRules.same(a.toUser, me) && !ShareRules.same(user, me) && abs(now - a.beat) < ShareRules.QUIET_MS }
+            .filter { (user, a) -> a.session !in left && ShareRules.same(a.toUser, me) && !ShareRules.same(user, me) && abs(now - a.beat) < ShareRules.QUIET_MS }
         for (m in members) {
             val a = asks.find { (user, a) -> a.session == m.session && ShareRules.same(user, m.user) }?.second
             if (a == null) { missing.getOrPut(m.session) { SystemClock.elapsedRealtime() }; continue }
             missing -= m.session
+            a.key?.let { keys[m.session] = it }
             if (m.ok) carryOut(m, a.ops)
         }
         // Another of this user's devices may have answered already (see below).
@@ -284,6 +395,8 @@ class ShareSession(
             if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
         }
         devices = open.associate { it.second.session to it.second.device }
+        // Ready for when they're let in: they may be quick.
+        for ((_, a) in open) a.key?.let { keys[a.session] = it }
         requests(waiting)
     }
 
@@ -318,6 +431,7 @@ class ShareSession(
     private fun gone(session: String) {
         val m = members.find { it.session == session } ?: return
         members = members - m
+        hangUp(session)
         if (m.ok) say(R.string.share_left, m.user)
         afterRemoval()
     }
@@ -380,10 +494,7 @@ class ShareSession(
             repeat = p.repeatMode, shuffle = PlayerPrefs.shuffle(context),
             volume = volume.level, maxVolume = volume.max, volumeSteps = volume.stepsOnly,
         )
-        // Not signed-out devices: they'd want a code checked here.
-        val places = (connect.devices.value.filter { !it.guest || it.open } + listOfNotNull(connect.active.value)).distinctBy { it.id }
-            .map { Place(it.id, it.name, it.kind, it.cast) }
-        return Room(connect.deviceId, connect.name, connect.kind, places, connect.active.value?.id, members, state, beat)
+        return Room(connect.deviceId, connect.active.value?.takeUnless { it.cast }?.id ?: connect.deviceId, members, state, beat, connect.publicKey)
     }
 
     private fun carryOut(m: Member, ops: List<NumberedOp>) {
@@ -450,10 +561,6 @@ class ShareSession(
                     op.step < 0 -> p.decreaseDeviceVolume(0)
                 }
             }
-            is ShareOp.PlayOn -> {
-                val to = op.place?.let { id -> connect.devices.value.find { it.id == id && (!it.guest || it.open) } ?: return }
-                connect.playOn(to)
-            }
         }
     }
 
@@ -498,7 +605,7 @@ class ShareSession(
         share._refused.value = null
         stopHosting()
         closeBox()
-        asking = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf))
+        asking = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf, key = connect.publicKey))
         beat = System.currentTimeMillis()
         tick()
         dirty.trySend(Unit)
@@ -558,9 +665,12 @@ class ShareSession(
             if (!g.gone) { g.gone = true; scope.launch { delay(1_500); news.trySend(Unit) }; return }
             leave(); say(R.string.share_ended, g.user); return
         }
+        // The server's copy of what came straight over, or of something since.
+        if (room.rev < (g.last?.rev ?: 0)) return
         g.gone = false
         if (!m.ok) { leave(); say(R.string.share_removed, g.user); return }
         if (room == g.last) return
+        reach(g, room)
         if (room.beat != g.last?.beat || room.state != g.last?.state) g.heardAt = SystemClock.elapsedRealtime()
         g.last = room
         g.ops.removeAll { it.n <= m.ack }
@@ -575,9 +685,7 @@ class ShareSession(
         ))
         // While this device's own change is on its way, what it shows is newer.
         if (g.ops.isEmpty() && PlayerPrefs.shuffle(context) != s.shuffle) { PlayerPrefs.setShuffle(context, s.shuffle); graph.player.syncShuffle(s.shuffle) }
-        share._joined.value = Sharing.Joined(
-            g.user, room.people.filterNot { ShareRules.same(it, m.user) }, g.limited, room.places, room.place, Place(room.device, room.name, room.kind),
-        )
+        share._joined.value = Sharing.Joined(g.user, room.people.filterNot { ShareRules.same(it, m.user) }, g.limited)
     }
 
     /** As `KidRules.song`: what plays may not be something a kid's allowed the name or cover of. */
@@ -611,6 +719,7 @@ class ShareSession(
         if (g == null) { stopHosting(); return }
         guest = null
         share._joined.value = null
+        lines.remove(g.ask.session)?.leave()
         closeBox()
         g.player.detach()
         setPlayer(home)
@@ -624,6 +733,10 @@ class ShareSession(
         const val TAG = "SeidrShare"
         /** Several changes often come together. */
         private const val GATHER_MS = 250L
+        private const val SOON_MS = 40L
+        /** The server's copy, while everyone has a line: in case one drops. */
+        private const val LAZY_MS = 10_000L
+        private const val REDIAL_MS = 20_000L
         private const val TICK_MS = 3_000L
         /** How often to look: while nudges arrive, while they don't, and while it's only in case someone asks. */
         private const val CALM_MS = 20_000L

@@ -69,7 +69,7 @@ class Accounts(private val graph: Graph) {
     /** The app came to the front: for the first time, or after a while away, it may need to ask. */
     fun opening() {
         val away = awayAt?.let { android.os.SystemClock.elapsedRealtime() - it }
-        if (_asking.value != null || (away != null && away < AWAY_MS)) return
+        if (_asking.value != null || graph.guest.value != null || (away != null && away < AWAY_MS)) return
         val all = settings.profiles.value
         val p = settings.active.value
         when {
@@ -106,6 +106,31 @@ class Accounts(private val graph: Graph) {
         adding = false
         _asking.value = Asking(canCancel = false)
         return true
+    }
+
+    /**
+     * Someone is about to play here with a login of their own (Connect's guests),
+     * which takes nobody being in use. With the picker up that's nobody's loss: the
+     * last person's queue is put away. False if someone has been picked. Main thread.
+     */
+    fun makeWay(): Boolean {
+        if (settings.active.value != null) {
+            if (_asking.value == null) return false
+            switchTo(null)
+        }
+        adding = false
+        _asking.value = null
+        return true
+    }
+
+    /** They've finished: whoever's next. Main thread. */
+    fun guestGone() {
+        if (settings.active.value == null && settings.profiles.value.isNotEmpty() && !adding) _asking.value = Asking(canCancel = false)
+    }
+
+    /** The person in use has sent music here from another of their devices, so it's them. A lock still asks. Main thread. */
+    fun playedHere() {
+        if (_asking.value != null && settings.active.value?.let { locks.of(it.id) } == null && settings.active.value != null) _asking.value = null
     }
 
     // --- Switching ---------------------------------------------------------------

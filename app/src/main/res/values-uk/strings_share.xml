@@ -4,9 +4,7 @@
     <string name="share_ask">Попроситися в чергу</string>
     <string name="share_asking">Чекаємо на відповідь: %1$s…</string>
     <string name="share_with">Слухаємо разом: %1$s</string>
-    <string name="share_join_title">Слухати разом із кимось</string>
     <string name="share_yours">У вашій черзі</string>
-    <string name="share_places">Де грає музика: %1$s</string>
     <string name="share_leave">Вийти</string>
     <string name="share_stop">Закрити спільний доступ</string>
     <string name="share_request">%1$s хоче приєднатися до вашої черги</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">До цієї черги можна лише додавати пісні</string>
     <string name="share_kid_too_many">Поки що досить: зачекай, доки зіграє одна з твоїх пісень</string>
     <string name="share_kid_already">Ця пісня вже в черзі</string>
+    <string name="share_title">Слухати разом</string>
+    <string name="share_nobody">Зараз немає до кого приєднатися. Коли хтось інший на цьому сервері ввімкне музику, він з\'явиться тут.</string>
 </resources>

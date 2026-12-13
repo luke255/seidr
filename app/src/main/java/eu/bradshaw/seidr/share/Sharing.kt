@@ -30,10 +30,6 @@ class Sharing(private val graph: Graph) {
         val others: List<String> = emptyList(),
         /** A kid: may only add songs, and take out their own. */
         val limited: Boolean = false,
-        /** Where the host can play, and does (null: their own [device]). */
-        val places: List<Place> = emptyList(),
-        val place: String? = null,
-        val device: Place,
     )
 
     internal val _requests = MutableStateFlow<List<Request>>(emptyList())
@@ -90,8 +86,6 @@ class Sharing(private val graph: Graph) {
     fun remove(session: String) = with { remove(session) }
     /** Everyone out of this device's queue, or this device out of the one it joined. */
     fun leave() = with { leave() }
-    /** In someone's queue: moves the music to one of their places, or null for the device itself. */
-    fun playOn(place: String?) = with { op(ShareOp.PlayOn(place)) }
 
     /** Something changed on the server (`LiveEvents`). */
     fun nudged(): Boolean = session?.nudged() == true

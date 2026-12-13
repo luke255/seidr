@@ -4,9 +4,7 @@
     <string name="share_ask">Poproś o dołączenie</string>
     <string name="share_asking">Oczekiwanie na odpowiedź: %1$s…</string>
     <string name="share_with">Wspólne słuchanie: %1$s</string>
-    <string name="share_join_title">Dołącz do kogoś</string>
     <string name="share_yours">W twojej kolejce</string>
-    <string name="share_places">Miejsce odtwarzania: %1$s</string>
     <string name="share_leave">Wyjdź</string>
     <string name="share_stop">Zakończ udostępnianie</string>
     <string name="share_request">%1$s chce dołączyć do twojej kolejki</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Do tej kolejki możesz tylko dodawać utwory</string>
     <string name="share_kid_too_many">Na razie wystarczy: poczekaj, aż zagra jeden z twoich utworów</string>
     <string name="share_kid_already">Ten utwór jest już w kolejce</string>
+    <string name="share_title">Słuchaj razem</string>
+    <string name="share_nobody">Teraz nie ma do kogo dołączyć. Gdy ktoś inny na tym serwerze włączy muzykę, pojawi się tutaj.</string>
 </resources>

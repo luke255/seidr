@@ -4,9 +4,7 @@
     <string name="share_ask">Csatlakozás kérése</string>
     <string name="share_asking">Várakozás: %1$s…</string>
     <string name="share_with">Közös hallgatás: %1$s</string>
-    <string name="share_join_title">Csatlakozás valakihez</string>
     <string name="share_yours">A te sorodban</string>
-    <string name="share_places">Lejátszás helye: %1$s</string>
     <string name="share_leave">Kilépés</string>
     <string name="share_stop">Megosztás leállítása</string>
     <string name="share_request">%1$s csatlakozna a sorodhoz</string>
@@ -24,4 +22,6 @@
     <string name="share_kid_only">Ehhez a sorhoz csak dalokat adhatsz hozzá</string>
     <string name="share_kid_too_many">Egyelőre ennyi elég: várd meg, amíg lemegy az egyik dalod</string>
     <string name="share_kid_already">Ez a dal már a sorban van</string>
+    <string name="share_title">Közös hallgatás</string>
+    <string name="share_nobody">Most nincs kihez csatlakozni. Ha valaki más zenét hallgat ezen a szerveren, itt fog megjelenni.</string>
 </resources>
