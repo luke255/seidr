@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Schone modus aanzetten</string>
     <string name="clean_turn_off">Schone modus uitzetten</string>
+    <string name="private_turn_on">Privé luisteren aanzetten</string>
+    <string name="private_turn_off">Privé luisteren uitzetten</string>
+    <string name="private_pill">Privé luisteren</string>
+    <string name="private_on_title">Privé luisteren staat aan</string>
+    <string name="private_on_body">Niemand anders op deze server ziet wat je afspeelt of kan meedoen met je wachtrij. Je afspeelbeurten tellen nog steeds mee.</string>
     <string name="clean_on_title">Schone modus staat aan</string>
     <string name="clean_on_body">Op dit apparaat spelen alleen nummers die voor kinderen zijn goedgekeurd. De rest wordt overgeslagen tot je hem uitzet.</string>
     <string name="clean_none_approved">Er zijn nog geen nummers voor kinderen goedgekeurd, dus er speelt niets.</string>

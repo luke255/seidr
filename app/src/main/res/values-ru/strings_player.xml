@@ -203,6 +203,11 @@
 
     <string name="clean_turn_on">Включить чистый режим</string>
     <string name="clean_turn_off">Выключить чистый режим</string>
+    <string name="private_turn_on">Включить приватное прослушивание</string>
+    <string name="private_turn_off">Выключить приватное прослушивание</string>
+    <string name="private_pill">Приватное прослушивание</string>
+    <string name="private_on_title">Приватное прослушивание включено</string>
+    <string name="private_on_body">Никто другой на этом сервере не увидит, что вы слушаете, и не сможет присоединиться к вашей очереди. Ваши прослушивания по-прежнему учитываются.</string>
     <string name="clean_on_title">Чистый режим включён</string>
     <string name="clean_on_body">На этом устройстве играют только песни, одобренные для детей. Остальные пропускаются, пока вы его не выключите.</string>
     <string name="clean_none_approved">Для детей пока не одобрено ни одной песни, поэтому ничего не будет играть.</string>

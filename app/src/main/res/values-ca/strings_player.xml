@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Activa el mode net</string>
     <string name="clean_turn_off">Desactiva el mode net</string>
+    <string name="private_turn_on">Activa l\'escolta privada</string>
+    <string name="private_turn_off">Desactiva l\'escolta privada</string>
+    <string name="private_pill">Escolta privada</string>
+    <string name="private_on_title">L\'escolta privada està activada</string>
+    <string name="private_on_body">Ningú més d\'aquest servidor pot veure què escoltes ni unir-se a la teva cua. Les teves reproduccions continuen comptant.</string>
     <string name="clean_on_title">El mode net està activat</string>
     <string name="clean_on_body">En aquest dispositiu només sonen les cançons aprovades per als nens. La resta se salten fins que el desactivis.</string>
     <string name="clean_none_approved">Encara no hi ha cap cançó aprovada per als nens, així que no sonarà res.</string>

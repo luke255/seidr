@@ -191,6 +191,11 @@
 
     <string name="clean_turn_on">クリーンモードをオン</string>
     <string name="clean_turn_off">クリーンモードをオフ</string>
+    <string name="private_turn_on">プライベートリスニングをオンにする</string>
+    <string name="private_turn_off">プライベートリスニングをオフにする</string>
+    <string name="private_pill">プライベートリスニング</string>
+    <string name="private_on_title">プライベートリスニングがオンです</string>
+    <string name="private_on_body">このサーバーの他の人には再生中の曲が見えず、あなたのキューにも参加できません。再生回数は引き続き記録されます。</string>
     <string name="clean_on_title">クリーンモードがオンです</string>
     <string name="clean_on_body">このデバイスでは子ども向けに承認された曲だけを再生します。ほかの曲はオフにするまでスキップされます。</string>
     <string name="clean_none_approved">子ども向けに承認された曲がまだないため、何も再生されません。</string>

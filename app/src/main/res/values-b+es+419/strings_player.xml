@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Activar modo apto</string>
     <string name="clean_turn_off">Desactivar modo apto</string>
+    <string name="private_turn_on">Activar la escucha privada</string>
+    <string name="private_turn_off">Desactivar la escucha privada</string>
+    <string name="private_pill">Escucha privada</string>
+    <string name="private_on_title">La escucha privada está activada</string>
+    <string name="private_on_body">Nadie más en este servidor puede ver lo que estás escuchando ni unirse a tu cola. Tus reproducciones siguen contando.</string>
     <string name="clean_on_title">El modo apto está activado</string>
     <string name="clean_on_body">En este dispositivo solo suenan las canciones aprobadas para niños. Las demás se saltan hasta que lo desactives.</string>
     <string name="clean_none_approved">Todavía no hay canciones aprobadas para niños, así que no sonará nada.</string>

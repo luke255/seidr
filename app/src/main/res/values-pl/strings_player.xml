@@ -203,6 +203,11 @@
 
     <string name="clean_turn_on">Włącz tryb bez wulgaryzmów</string>
     <string name="clean_turn_off">Wyłącz tryb bez wulgaryzmów</string>
+    <string name="private_turn_on">Włącz prywatne słuchanie</string>
+    <string name="private_turn_off">Wyłącz prywatne słuchanie</string>
+    <string name="private_pill">Prywatne słuchanie</string>
+    <string name="private_on_title">Prywatne słuchanie jest włączone</string>
+    <string name="private_on_body">Nikt inny na tym serwerze nie zobaczy, czego słuchasz, ani nie dołączy do twojej kolejki. Twoje odtworzenia nadal się liczą.</string>
     <string name="clean_on_title">Tryb bez wulgaryzmów jest włączony</string>
     <string name="clean_on_body">Na tym urządzeniu grają tylko utwory zatwierdzone dla dzieci. Pozostałe są pomijane, dopóki go nie wyłączysz.</string>
     <string name="clean_none_approved">Nie ma jeszcze utworów zatwierdzonych dla dzieci, więc nic nie zagra.</string>

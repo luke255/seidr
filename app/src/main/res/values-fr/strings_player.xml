@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Activer le mode tout public</string>
     <string name="clean_turn_off">Désactiver le mode tout public</string>
+    <string name="private_turn_on">Activer l\'écoute privée</string>
+    <string name="private_turn_off">Désactiver l\'écoute privée</string>
+    <string name="private_pill">Écoute privée</string>
+    <string name="private_on_title">L\'écoute privée est activée</string>
+    <string name="private_on_body">Personne d\'autre sur ce serveur ne voit ce que vous écoutez ni ne peut rejoindre votre file d\'attente. Vos écoutes comptent toujours.</string>
     <string name="clean_on_title">Le mode tout public est activé</string>
     <string name="clean_on_body">Seuls les titres approuvés pour les enfants sont lus sur cet appareil. Les autres sont passés jusqu\'à ce que vous le désactiviez.</string>
     <string name="clean_none_approved">Aucun titre n\'est encore approuvé pour les enfants, donc rien ne sera lu.</string>

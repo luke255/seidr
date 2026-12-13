@@ -39,6 +39,8 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import eu.bradshaw.seidr.playback.SleepTimer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -231,6 +233,9 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     val guest by actions.graph.guest.collectAsStateWithLifecycle()
     val asGuest = signedIn == null
     val cleanHere by actions.graph.kids.clean.collectAsStateWithLifecycle()
+    // Private listening: a kid always shares, and the guest account never does.
+    val sharing by actions.graph.settings.shareListening.collectAsStateWithLifecycle()
+    val canPrivate = signedIn?.let { !it.isKid && !it.guest } == true
     val remoteClean by actions.graph.connect.remoteClean.collectAsStateWithLifecycle()
     var devicesOpen by remember { mutableStateOf(false) }
     if (devicesOpen) DevicesDialog(onDismiss = { devicesOpen = false })
@@ -280,7 +285,12 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 Text(stringResource(R.string.player_playing_from), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(ui.contextName ?: stringResource(R.string.player_queue), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (signedIn?.isKid == false && joined == null && (if (remote == null || remote?.cast == true) cleanHere else remoteClean?.on == true)) CleanPill(onClick = onQueue)
+                val cleanPill = signedIn?.isKid == false && joined == null && (if (remote == null || remote?.cast == true) cleanHere else remoteClean?.on == true)
+                val privatePill = canPrivate && !sharing
+                if (cleanPill || privatePill) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (cleanPill) CleanPill(onClick = onQueue)
+                    if (privatePill) PrivatePill(onClick = onQueue)
+                }
             }
             var menu by remember { mutableStateOf(false) }
             if (asGuest) Spacer(Modifier.size(48.dp))
@@ -289,6 +299,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 IconButton(onClick = { menu = true }, enabled = cur != null) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
                 if (cur != null) TrackMenu(cur.asSong(), menu, { menu = false }, extra = listOfNotNull(
                     sleepAction { sleepMenu = true },
+                    if (canPrivate) privateAction(sharing) { actions.graph.settings.setShareListening(!sharing) } else null,
                 ))
                 SleepMenu(sleepMenu) { sleepMenu = false }
             }
@@ -635,6 +646,12 @@ private fun sleepAction(open: () -> Unit): eu.bradshaw.seidr.ui.components.MenuA
     }
     return eu.bradshaw.seidr.ui.components.MenuAction(label, Icons.Outlined.Bedtime, onClick = open)
 }
+
+@Composable
+private fun privateAction(sharing: Boolean, toggle: () -> Unit) = eu.bradshaw.seidr.ui.components.MenuAction(
+    stringResource(if (sharing) R.string.private_turn_on else R.string.private_turn_off),
+    if (sharing) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, onClick = toggle,
+)
 
 /** The wall-clock time a timed stop happens, in the device's own format. */
 private fun sleepClock(context: android.content.Context, m: SleepTimer.Mode.At): String =

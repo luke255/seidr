@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Attiva la modalità per tutti</string>
     <string name="clean_turn_off">Disattiva la modalità per tutti</string>
+    <string name="private_turn_on">Attiva l\'ascolto privato</string>
+    <string name="private_turn_off">Disattiva l\'ascolto privato</string>
+    <string name="private_pill">Ascolto privato</string>
+    <string name="private_on_title">L\'ascolto privato è attivo</string>
+    <string name="private_on_body">Nessun altro su questo server può vedere cosa ascolti né unirsi alla tua coda. I tuoi ascolti continuano a contare.</string>
     <string name="clean_on_title">La modalità per tutti è attiva</string>
     <string name="clean_on_body">Su questo dispositivo suonano solo i brani approvati per i bambini. Gli altri vengono saltati finché non la disattivi.</string>
     <string name="clean_none_approved">Non ci sono ancora brani approvati per i bambini, quindi non suonerà nulla.</string>

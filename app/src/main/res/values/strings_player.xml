@@ -242,6 +242,11 @@
 
     <string name="clean_turn_on">Turn on clean mode</string>
     <string name="clean_turn_off">Turn off clean mode</string>
+    <string name="private_turn_on">Turn on private listening</string>
+    <string name="private_turn_off">Turn off private listening</string>
+    <string name="private_pill">Private listening</string>
+    <string name="private_on_title">Private listening is on</string>
+    <string name="private_on_body">Nobody else on this server can see what you\'re playing or join your queue. Your plays still count.</string>
     <string name="clean_on_title">Clean mode is on</string>
     <string name="clean_on_body">Only songs approved for kids play on this device. The rest are skipped until you turn it off.</string>
     <string name="clean_none_approved">No songs are approved for kids yet, so nothing will play.</string>

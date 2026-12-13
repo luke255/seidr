@@ -40,6 +40,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -101,6 +102,7 @@ class ShareSession(
             }
         }
         scope.launch { connect.active.collect { changed() } }
+        scope.launch { settings.shareListening.drop(1).collect { if (!it) goPrivate() } }
         scope.launch { while (true) { delay(TICK_MS); tick() } }
         // Back in touch with the server: it hears what's happened meanwhile.
         scope.launch { graph.status.online.collect { if (it) { changed(); if (untidy && box == null) { untidy = false; sweep() } } } }
@@ -425,7 +427,7 @@ class ShareSession(
     private val knocks = mutableMapOf<String, Ask>()
 
     private fun knocked(user: String, a: Ask, key: String) {
-        if (guest != null || members.any { it.session == a.session }) return
+        if (private || guest != null || members.any { it.session == a.session }) return
         knocks[a.session] = a
         keys[a.session] = key
         val mine = ownKid(user)
@@ -594,7 +596,8 @@ class ShareSession(
             .flatMap { it.members }.map { it.session } + members.map { it.session }
         // For this device, or the one it's controlling: whoever's holding the remote can answer.
         val here = setOfNotNull(connect.deviceId, connect.active.value?.takeUnless { it.cast }?.id)
-        val open = asks.filter { (_, a) -> a.session !in answered && a.toDevice in here }
+        // Listening privately: nobody's asked about, and they hear nothing back.
+        val open = if (private) emptyList() else asks.filter { (_, a) -> a.session !in answered && a.toDevice in here }
         val waiting = share._requests.value.filter { r -> r.session in knocks || open.any { it.second.session == r.session } }.toMutableList()
         for ((user, a) in open) {
             if (waiting.any { it.session == a.session }) continue
@@ -671,6 +674,19 @@ class ShareSession(
         heardFrom -= session
         hangUp(session)
         if (m.ok) say(R.string.share_left, m.user)
+        afterRemoval()
+    }
+
+    /** Private listening: nobody can see this queue, so everyone in it is let go, and nobody waits. */
+    private val private get() = !graph.listening.sharing.value
+
+    private fun goPrivate() {
+        for (session in knocks.keys.toList()) hangUp(session)
+        knocks.clear()
+        requests(emptyList())
+        if (members.none { it.ok }) return
+        Log.i(TAG, "private listening: everyone's let go")
+        members = members.map { it.copy(ok = false) }
         afterRemoval()
     }
 

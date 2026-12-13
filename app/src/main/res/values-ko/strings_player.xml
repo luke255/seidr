@@ -191,6 +191,11 @@
 
     <string name="clean_turn_on">클린 모드 켜기</string>
     <string name="clean_turn_off">클린 모드 끄기</string>
+    <string name="private_turn_on">비공개 감상 켜기</string>
+    <string name="private_turn_off">비공개 감상 끄기</string>
+    <string name="private_pill">비공개 감상</string>
+    <string name="private_on_title">비공개 감상이 켜져 있습니다</string>
+    <string name="private_on_body">이 서버의 다른 사람은 내가 듣는 곡을 볼 수 없고 내 재생 대기열에 참여할 수도 없습니다. 재생 기록은 계속 집계됩니다.</string>
     <string name="clean_on_title">클린 모드가 켜져 있음</string>
     <string name="clean_on_body">이 기기에서는 아이용으로 승인된 곡만 재생됩니다. 나머지는 끌 때까지 건너뜁니다.</string>
     <string name="clean_none_approved">아직 아이용으로 승인된 곡이 없어 아무것도 재생되지 않습니다.</string>

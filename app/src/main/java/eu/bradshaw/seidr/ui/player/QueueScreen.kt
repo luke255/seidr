@@ -162,6 +162,8 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
             }
         }
         if (cleanAvailable && clean) CleanBanner(cleanApproved, onTurnOff = { setClean(false) })
+        val sharing by actions.graph.settings.shareListening.collectAsStateWithLifecycle()
+        if (!readOnly && me?.let { !it.isKid && !it.guest } == true && !sharing) PrivateBanner(onTurnOff = { actions.graph.settings.setShareListening(true) })
         val cur = ui.current
         if (cur == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.queue_empty)) }

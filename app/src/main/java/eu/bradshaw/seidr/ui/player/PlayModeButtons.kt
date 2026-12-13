@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.GppGood
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.draw.clip
@@ -428,6 +429,45 @@ internal fun CleanBanner(approved: Int?, onTurnOff: () -> Unit, modifier: Modifi
                 Text(stringResource(R.string.clean_off_button), color = cs.onTertiaryContainer, fontWeight = FontWeight.Bold)
             }
         }
+    }
+}
+
+/** Under the queue's header, beside [CleanBanner], while nobody else can see what's playing. */
+@Composable
+internal fun PrivateBanner(onTurnOff: () -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(16.dp)).background(cs.secondaryContainer)
+            .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides cs.onSecondaryContainer) {
+            Icon(Icons.Filled.VisibilityOff, null)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.private_on_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.private_on_body), style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onTurnOff, modifier = Modifier.focusRing(CircleShape)) {
+                Text(stringResource(R.string.clean_off_button), color = cs.onSecondaryContainer, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** On Now Playing, beside [CleanPill], while listening privately; a tap opens the queue, where it can be turned off. */
+@Composable
+internal fun PrivatePill(onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.padding(top = 4.dp).clip(CircleShape).background(cs.secondaryContainer)
+            .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.VisibilityOff, null, Modifier.size(14.dp), tint = cs.onSecondaryContainer)
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(R.string.private_pill), style = MaterialTheme.typography.labelMedium, color = cs.onSecondaryContainer, fontWeight = FontWeight.Bold)
     }
 }
 

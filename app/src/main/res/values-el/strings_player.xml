@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Ενεργοποίηση καθαρής λειτουργίας</string>
     <string name="clean_turn_off">Απενεργοποίηση καθαρής λειτουργίας</string>
+    <string name="private_turn_on">Ενεργοποίηση ιδιωτικής ακρόασης</string>
+    <string name="private_turn_off">Απενεργοποίηση ιδιωτικής ακρόασης</string>
+    <string name="private_pill">Ιδιωτική ακρόαση</string>
+    <string name="private_on_title">Η ιδιωτική ακρόαση είναι ενεργή</string>
+    <string name="private_on_body">Κανείς άλλος σε αυτόν τον διακομιστή δεν βλέπει τι ακούτε ούτε μπορεί να μπει στην ουρά σας. Οι αναπαραγωγές σας εξακολουθούν να μετράνε.</string>
     <string name="clean_on_title">Η καθαρή λειτουργία είναι ενεργή</string>
     <string name="clean_on_body">Σε αυτή τη συσκευή παίζουν μόνο τραγούδια εγκεκριμένα για παιδιά. Τα υπόλοιπα παραλείπονται μέχρι να την απενεργοποιήσεις.</string>
     <string name="clean_none_approved">Δεν υπάρχουν ακόμα τραγούδια εγκεκριμένα για παιδιά, οπότε δεν θα παίξει τίποτα.</string>

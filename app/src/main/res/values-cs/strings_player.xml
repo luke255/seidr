@@ -203,6 +203,11 @@
 
     <string name="clean_turn_on">Zapnout čistý režim</string>
     <string name="clean_turn_off">Vypnout čistý režim</string>
+    <string name="private_turn_on">Zapnout soukromý poslech</string>
+    <string name="private_turn_off">Vypnout soukromý poslech</string>
+    <string name="private_pill">Soukromý poslech</string>
+    <string name="private_on_title">Soukromý poslech je zapnutý</string>
+    <string name="private_on_body">Nikdo další na tomto serveru neuvidí, co posloucháte, ani se nepřipojí k vaší frontě. Vaše přehrání se dál počítají.</string>
     <string name="clean_on_title">Čistý režim je zapnutý</string>
     <string name="clean_on_body">Na tomto zařízení hrají jen skladby schválené pro děti. Ostatní se přeskakují, dokud ho nevypnete.</string>
     <string name="clean_none_approved">Pro děti zatím nejsou schválené žádné skladby, takže nic nezahraje.</string>

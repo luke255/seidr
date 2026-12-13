@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Slå på ren modus</string>
     <string name="clean_turn_off">Slå av ren modus</string>
+    <string name="private_turn_on">Slå på privat lytting</string>
+    <string name="private_turn_off">Slå av privat lytting</string>
+    <string name="private_pill">Privat lytting</string>
+    <string name="private_on_title">Privat lytting er på</string>
+    <string name="private_on_body">Ingen andre på denne serveren kan se hva du spiller eller bli med i køen din. Avspillingene dine teller fortsatt.</string>
     <string name="clean_on_title">Ren modus er på</string>
     <string name="clean_on_body">Bare sanger godkjent for barn spilles på denne enheten. Resten hoppes over til du slår den av.</string>
     <string name="clean_none_approved">Ingen sanger er godkjent for barn ennå, så ingenting vil spilles.</string>

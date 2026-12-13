@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Activează modul curat</string>
     <string name="clean_turn_off">Dezactivează modul curat</string>
+    <string name="private_turn_on">Activează ascultarea privată</string>
+    <string name="private_turn_off">Dezactivează ascultarea privată</string>
+    <string name="private_pill">Ascultare privată</string>
+    <string name="private_on_title">Ascultarea privată este activată</string>
+    <string name="private_on_body">Nimeni altcineva de pe acest server nu vede ce asculți și nu se poate alătura cozii tale. Redările tale se numără în continuare.</string>
     <string name="clean_on_title">Modul curat este activat</string>
     <string name="clean_on_body">Pe acest dispozitiv se aud doar melodiile aprobate pentru copii. Celelalte sunt sărite până îl dezactivezi.</string>
     <string name="clean_none_approved">Încă nu e aprobată nicio melodie pentru copii, așa că nu se va auzi nimic.</string>

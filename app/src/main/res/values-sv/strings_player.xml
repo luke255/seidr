@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Slå på rent läge</string>
     <string name="clean_turn_off">Slå av rent läge</string>
+    <string name="private_turn_on">Slå på privat lyssning</string>
+    <string name="private_turn_off">Slå av privat lyssning</string>
+    <string name="private_pill">Privat lyssning</string>
+    <string name="private_on_title">Privat lyssning är på</string>
+    <string name="private_on_body">Ingen annan på den här servern kan se vad du spelar eller gå med i din kö. Dina uppspelningar räknas fortfarande.</string>
     <string name="clean_on_title">Rent läge är på</string>
     <string name="clean_on_body">Bara låtar som är godkända för barn spelas på den här enheten. Resten hoppas över tills du slår av det.</string>
     <string name="clean_none_approved">Inga låtar är godkända för barn än, så inget kommer att spelas.</string>

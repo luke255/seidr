@@ -191,6 +191,11 @@
 
     <string name="clean_turn_on">開啟純淨模式</string>
     <string name="clean_turn_off">關閉純淨模式</string>
+    <string name="private_turn_on">開啟私密收聽</string>
+    <string name="private_turn_off">關閉私密收聽</string>
+    <string name="private_pill">私密收聽</string>
+    <string name="private_on_title">私密收聽已開啟</string>
+    <string name="private_on_body">此伺服器上的其他人看不到你在播放什麼，也無法加入你的佇列。你的播放仍會計入。</string>
     <string name="clean_on_title">純淨模式已開啟</string>
     <string name="clean_on_body">此裝置上只播放已為孩子核准的歌曲。其餘歌曲會被略過，直到你關閉它。</string>
     <string name="clean_none_approved">還沒有為孩子核准的歌曲，所以什麼都不會播放。</string>

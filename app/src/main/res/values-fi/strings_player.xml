@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Ota siisti tila käyttöön</string>
     <string name="clean_turn_off">Poista siisti tila käytöstä</string>
+    <string name="private_turn_on">Ota yksityinen kuuntelu käyttöön</string>
+    <string name="private_turn_off">Poista yksityinen kuuntelu käytöstä</string>
+    <string name="private_pill">Yksityinen kuuntelu</string>
+    <string name="private_on_title">Yksityinen kuuntelu on käytössä</string>
+    <string name="private_on_body">Kukaan muu tällä palvelimella ei näe, mitä kuuntelet, eikä voi liittyä jonoosi. Toistosi lasketaan edelleen.</string>
     <string name="clean_on_title">Siisti tila on käytössä</string>
     <string name="clean_on_body">Tällä laitteella soivat vain lapsille hyväksytyt kappaleet. Muut ohitetaan, kunnes poistat sen käytöstä.</string>
     <string name="clean_none_approved">Lapsille ei ole vielä hyväksytty kappaleita, joten mitään ei soi.</string>

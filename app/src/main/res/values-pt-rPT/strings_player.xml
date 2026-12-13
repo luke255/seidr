@@ -199,6 +199,11 @@
 
     <string name="clean_turn_on">Ativar modo livre</string>
     <string name="clean_turn_off">Desativar modo livre</string>
+    <string name="private_turn_on">Ativar audição privada</string>
+    <string name="private_turn_off">Desativar audição privada</string>
+    <string name="private_pill">Audição privada</string>
+    <string name="private_on_title">A audição privada está ativada</string>
+    <string name="private_on_body">Mais ninguém neste servidor vê o que está a ouvir nem pode juntar-se à sua fila. As suas reproduções continuam a contar.</string>
     <string name="clean_on_title">O modo livre está ativado</string>
     <string name="clean_on_body">Neste dispositivo só tocam músicas aprovadas para crianças. As outras são saltadas até o desativares.</string>
     <string name="clean_none_approved">Ainda não há músicas aprovadas para crianças, por isso nada vai tocar.</string>

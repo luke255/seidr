@@ -184,8 +184,9 @@ and "Rules that must hold" before changing sync or playback.
   listing. `playback/ListeningReporter` writes it from the session's player
   (own or Cast; while controlling another device, that one reports).
   Status lists are hidden everywhere, kept out of history, and their live
-  events don't reload screens. Opt-out (Settings → Library) also stops the
-  now-playing scrobble. A kid's login always shares (no switch); a guest's
+  events don't reload screens. Private listening (Now Playing's ⋮, and a car
+  button beside clean mode's; a pill and queue banner like clean mode's) opts out: it also stops the now-playing scrobble, lets go
+  of everyone in a shared queue and refuses requests. Plays still scrobble. A kid's login always shares (no switch); a guest's
   never does. Kids see only listeners on songs they're approved for.
 - **`data/Stock`**: Anthems, Hot and Rediscover, worked out from the user's own
   plays (rules in `StockRules`, pure, tested). `StockSource` reads Navidrome's native

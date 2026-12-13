@@ -139,6 +139,7 @@ class PlaybackService : MediaLibraryService() {
         updateLikeButton()
         scope.launch { graph.library.starredSongs.collectLatest { updateLikeButton() } }
         scope.launch { graph.kids.clean.collectLatest { updateLikeButton() } }
+        scope.launch { graph.settings.shareListening.collectLatest { updateLikeButton() } }
         scope.launch {
             kotlinx.coroutines.flow.combine(graph.bad.skipped, graph.kids.rules, graph.kids.cleanRules) { _, _, _ -> }
                 .collect { restoreFixedSongs(); hideBadSongs() }
@@ -512,9 +513,11 @@ class PlaybackService : MediaLibraryService() {
         // actions, and Media3 drops per-controller preferences for its (legacy) controllers.
         // So the phone's notification shows the switch too while the car is connected.
         val clean = if (cars.isEmpty()) null else cleanButton()
+        // And private listening, so nobody in the back can join in.
+        val private = if (cars.isEmpty()) null else privateButton()
         // The guest account is read-only: nothing to love with.
         val love = button.takeUnless { graph.guestAccount }
-        session.setMediaButtonPreferences(ImmutableList.copyOf(listOfNotNull(love, clean)))
+        session.setMediaButtonPreferences(ImmutableList.copyOf(listOfNotNull(love, clean, private)))
     }
 
     /** Car controllers connected now (Android Auto, Automotive), kept from connect/disconnect callbacks. */
@@ -528,6 +531,19 @@ class PlaybackService : MediaLibraryService() {
             .setCustomIconResId(if (on) R.drawable.ic_clean_on else R.drawable.ic_clean_off)
             .setDisplayName(getString(if (on) R.string.clean_turn_off else R.string.clean_turn_on))
             .setSessionCommand(SessionCommand(CMD_CLEAN, Bundle.EMPTY))
+            .setSlots(CommandButton.SLOT_OVERFLOW)
+            .build()
+    }
+
+    /** Private listening's switch; none where it can't change (a kid always shares, a guest never does). */
+    private fun privateButton(): CommandButton? {
+        val login = graph.settings.server.value ?: return null
+        if (login.isKid || login.guest) return null
+        val on = !graph.settings.shareListening.value
+        return CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+            .setCustomIconResId(if (on) R.drawable.ic_private_on else R.drawable.ic_private_off)
+            .setDisplayName(getString(if (on) R.string.private_turn_off else R.string.private_turn_on))
+            .setSessionCommand(SessionCommand(CMD_PRIVATE, Bundle.EMPTY))
             .setSlots(CommandButton.SLOT_OVERFLOW)
             .build()
     }
@@ -563,6 +579,7 @@ class PlaybackService : MediaLibraryService() {
             val base = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(SessionCommand(CMD_LIKE, Bundle.EMPTY))
                 .add(SessionCommand(CMD_CLEAN, Bundle.EMPTY))
+                .add(SessionCommand(CMD_PRIVATE, Bundle.EMPTY))
                 .add(SessionCommand(CMD_FADE, Bundle.EMPTY))
                 .build()
             // Shuffle is ours (PlayerConnection reorders the queue); ExoPlayer's must never switch on,
@@ -641,6 +658,11 @@ class PlaybackService : MediaLibraryService() {
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
             }
+            if (customCommand.customAction == CMD_PRIVATE) {
+                val login = graph.settings.server.value
+                if (login != null && !login.isKid && !login.guest) graph.settings.setShareListening(!graph.settings.shareListening.value)
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
             if (customCommand.customAction == CMD_FADE) {
                 // Another device fades its own way.
                 val p = session.player
@@ -675,6 +697,7 @@ class PlaybackService : MediaLibraryService() {
     companion object {
         const val CMD_LIKE = "eu.bradshaw.seidr.LIKE"
         const val CMD_CLEAN = "eu.bradshaw.seidr.CLEAN"
+        const val CMD_PRIVATE = "eu.bradshaw.seidr.PRIVATE"
         /** Play ([FADE_PLAY]) or pause, over [FADE_MS]. */
         const val CMD_FADE = "eu.bradshaw.seidr.FADE"
         const val FADE_PLAY = "play"

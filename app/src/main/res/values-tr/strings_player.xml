@@ -195,6 +195,11 @@
 
     <string name="clean_turn_on">Temiz modu aç</string>
     <string name="clean_turn_off">Temiz modu kapat</string>
+    <string name="private_turn_on">Gizli dinlemeyi aç</string>
+    <string name="private_turn_off">Gizli dinlemeyi kapat</string>
+    <string name="private_pill">Gizli dinleme</string>
+    <string name="private_on_title">Gizli dinleme açık</string>
+    <string name="private_on_body">Bu sunucudaki başka kimse ne dinlediğini göremez ya da kuyruğuna katılamaz. Dinlemelerin sayılmaya devam eder.</string>
     <string name="clean_on_title">Temiz mod açık</string>
     <string name="clean_on_body">Bu cihazda yalnızca çocuklar için onaylanan şarkılar çalar. Diğerleri siz kapatana kadar atlanır.</string>
     <string name="clean_none_approved">Henüz çocuklar için onaylanmış şarkı yok, bu yüzden hiçbir şey çalmayacak.</string>
