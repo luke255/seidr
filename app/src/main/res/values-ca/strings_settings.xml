@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Aquest enllaç de certificat no ha funcionat. Torna\'l a obrir des de la pàgina de configuració.</string>
     <string name="settings_theme_here">Només en aquest dispositiu</string>
     <string name="settings_theme_here_hint">Si està desactivat, el teu color és el mateix a tots els teus dispositius.</string>
+    <string name="settings_keep_awake">Mantén la pantalla encesa</string>
+    <string name="settings_keep_awake_hint">A la pantalla de reproducció, mentre sona música. Si no toques res, els controls s\'esvaeixen i la imatge es mou de tant en tant perquè res no quedi marcat a la pantalla.</string>
+    <string name="settings_anyone_plays">Permet que qualsevol reprodueixi aquí</string>
+    <string name="settings_anyone_plays_hint">Qualsevol persona de la teva Wi-Fi pot reproduir en aquest dispositiu des de Seiðr, encara que tinguis la sessió iniciada. La teva cua es guarda per a quan acabi.</string>
 </resources>

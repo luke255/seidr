@@ -273,4 +273,15 @@ class ConnectProtocolTest {
         assertEquals(ConnectKeys.code(a, b, n1, n2), ConnectKeys.code(a, b, n1, n2))
         assertNotEquals(ConnectKeys.code(a, b, n1, n2), ConnectKeys.code(b, a, n1, n2))
     }
+
+    @Test
+    fun onlyThisAccountsDevicesReportWhatTheyPlay() {
+        val tv = Peer("tv", "TV", listOf("10.0.0.9"), 1, Peer.KIND_TV)
+        assertTrue(tv.reports)
+        // A guest host plays with a login it can't write as, and the others aren't Seiðr with a login at all.
+        assertFalse(tv.copy(guest = true).reports)
+        assertFalse(tv.copy(guest = true, inUse = true).reports)
+        assertFalse(tv.copy(open = true).reports)
+        assertFalse(tv.copy(cast = true).reports)
+    }
 }

@@ -93,6 +93,8 @@ class MainActivity : ComponentActivity() {
                         // Browsing as a kid starts or ends: every screen comes back fresh, reading the other library.
                         val view by graph.kidView.collectAsStateWithLifecycle()
                         androidx.compose.runtime.key(view, active?.id) { MainScreen(graph, nav) }
+                        // Anyone may play here while it's in use too (Settings.anyonePlays), and may have a code to compare.
+                        GuestDialogs(graph.connect)
                         FirstRunPrompts()
                         AskNearby()
                     }

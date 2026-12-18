@@ -11,12 +11,10 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.withFrameNanos
 import android.os.SystemClock
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -146,13 +144,6 @@ private fun LyricsList(raw: Lyrics, cur: QueueEntry, interactive: Boolean) {
     val ui by player.ui.collectAsStateWithLifecycle()
     val lyrics = remember(raw, cur.duration) { raw.withBreaks(cur.duration * 1000L) }
 
-    // No dimming while reading along. Paused, the screen times out as usual. showPause
-    // rather than isPlaying, so buffering between tracks doesn't let it dim.
-    val view = LocalView.current
-    DisposableEffect(view, ui.showPause) {
-        view.keepScreenOn = ui.showPause
-        onDispose { view.keepScreenOn = false }
-    }
     // The user's timing nudge for this song (see TimingRuler). Re-read when a sync brings a new one.
     var adjust by remember(cur.songId, offsetsVersion) { mutableLongStateOf(offsets.get(cur.songId)) }
     // Open on the current line rather than at the top and then scrolling down to it.
@@ -170,7 +161,9 @@ private fun LyricsList(raw: Lyrics, cur: QueueEntry, interactive: Boolean) {
     val scope = rememberCoroutineScope()
     // The sub-pixel part of the glide, applied as a layer translation (see fadeEdges).
     var shift by remember { mutableFloatStateOf(0f) }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // No dimming while reading along. Paused, the screen times out as usual. showPause
+    // rather than isPlaying, so buffering between tracks doesn't let it dim.
+    BoxWithConstraints(Modifier.fillMaxSize().keepAwake(ui.showPause)) {
         // Top padding puts a scrolled-to line at a third of the height; bottom lets the last line get there.
         val top = if (lyrics.synced) maxHeight / 3 else 16.dp
         val lineStyle = (if (lyrics.synced) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge)

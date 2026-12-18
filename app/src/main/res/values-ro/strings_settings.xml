@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Linkul certificatului nu a funcționat. Deschide-l din nou din pagina de configurare.</string>
     <string name="settings_theme_here">Doar pe acest dispozitiv</string>
     <string name="settings_theme_here_hint">Când este dezactivat, culoarea ta este aceeași pe toate dispozitivele tale.</string>
+    <string name="settings_keep_awake">Ține ecranul aprins</string>
+    <string name="settings_keep_awake_hint">Pe ecranul de redare, cât timp se aude muzica. Dacă nu atingi nimic, butoanele dispar, iar imaginea se mută din când în când, ca să nu rămână nimic imprimat pe ecran.</string>
+    <string name="settings_anyone_plays">Permite oricui să redea aici</string>
+    <string name="settings_anyone_plays_hint">Oricine din rețeaua ta Wi-Fi poate reda pe acest dispozitiv din Seiðr, chiar și când contul tău e în uz. Coada ta se păstrează până termină.</string>
 </resources>

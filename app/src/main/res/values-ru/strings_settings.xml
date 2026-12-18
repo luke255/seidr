@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Ссылка на сертификат не сработала. Откройте её снова со страницы настройки.</string>
     <string name="settings_theme_here">Только на этом устройстве</string>
     <string name="settings_theme_here_hint">Если выключено, ваш цвет одинаков на всех ваших устройствах.</string>
+    <string name="settings_keep_awake">Не выключать экран</string>
+    <string name="settings_keep_awake_hint">На экране плеера, пока играет музыка. Если ничего не нажимать, кнопки исчезают, а изображение время от времени сдвигается, чтобы экран не выгорал.</string>
+    <string name="settings_anyone_plays">Разрешить всем воспроизводить здесь</string>
+    <string name="settings_anyone_plays_hint">Любой в вашей сети Wi-Fi может включать музыку на этом устройстве из Seiðr, даже когда выполнен вход в ваш аккаунт. Ваша очередь сохранится до тех пор, пока он не закончит.</string>
 </resources>

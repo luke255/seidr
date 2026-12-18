@@ -80,7 +80,7 @@ fun SignInDeviceScreen() {
         lanMissing = !it
         if (it) { connect.stopDiscovery(); connect.onLanGranted() }
     }
-    val signedOut = devices.filter { it.guest }
+    val signedOut = devices.filter { it.guest && !it.inUse }
 
     Column(Modifier.fillMaxSize()) {
         BackTopBar(stringResource(R.string.pair_title))

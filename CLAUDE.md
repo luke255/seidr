@@ -63,7 +63,9 @@ and "Rules that must hold" before changing sync or playback.
   - `WhoScreen` is the picker, shown instead of the app, never over it. It comes
     up on opening (or after 5 min away) when `asks()` (TVs by default) or the
     account is locked. While it's up the device also takes Connect guests
-    (`Connect.welcome`), as a signed-out one does, and it returns when they go. `Locks` are per device: a PIN, or on a TV the remote's own
+    (`Connect.welcome`), as a signed-out one does, and it returns when they go. With
+    Let anyone play here (`Settings.anyonePlays`, per device, on for TVs) it takes them while
+    someone's using it too: `makeWay` puts that one away, and `whoNext` brings them back. `Locks` are per device: a PIN, or on a TV the remote's own
     buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one.
   - `Avatars`: a profile picture is the picture of the user's private playlist
     `Seidr: Profile` (hidden everywhere), so it needs Navidrome; kept on the
@@ -182,7 +184,8 @@ and "Rules that must hold" before changing sync or playback.
   `Seidr: Listening` whose comment holds each device's `DeviceStatus` (song,
   playlist id only, state, output, `until`, whether its queue can be joined); everyone's comes in with the
   listing. `playback/ListeningReporter` writes it from the session's player
-  (own or Cast; while controlling another device, that one reports).
+  (own or Cast; while controlling another of the account's devices, that one reports,
+  but a guest host can't, so then its controller does: `Peer.reports`).
   Status lists are hidden everywhere, kept out of history, and their live
   events don't reload screens. Private listening (Now Playing's ⋮, and a car
   button beside clean mode's; a pill and queue banner like clean mode's) opts out: it also stops the now-playing scrobble, lets go
@@ -310,11 +313,12 @@ and "Rules that must hold" before changing sync or playback.
   An emulator advertises the laptop's address as `h` (from `debug.emu.lan_host`)
   and listens on `EMULATOR_PORT`, which the laptop forwards.
   - **Guests**: signed out, a device advertises `g=1`, and anyone signed in
-    can play on it or sign it in (Settings → Sign in a device). The channel
+    can play on it or sign it in (Settings → Sign in a device). One in use that lets
+    anyone play adds `u=1`: it can't be signed in. The channel
     keys from ECDH against the host's long-term key (`Connect.identity`) with
-    a committed nonce exchange, and both screens show a six-digit code
-    (`ConnectKeys.code`). The controller pins the key once the user confirms
-    a match; signing in always shows the code again. Then it sends `Guest`
+    a committed nonce exchange. Playing takes the key on trust the first time and
+    remembers it by device; both screens show a six-digit code (`ConnectKeys.code`)
+    only if it has changed since, and always for signing in. Then it sends `Guest`
     (play with this login, held only in `Graph.guest`, which the client falls
     back to; sync never uses it) or `SignIn` (the host pings the server, then
     saves it; `data/Account`). Another user's `Guest` takes the device over.
@@ -427,6 +431,10 @@ and "Rules that must hold" before changing sync or playback.
     real library, so check changes against many covers, not one. A new
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.
+  - `ui/player/ScreenRest`: while Now Playing keeps the screen on (`Settings.keepAwake`, per
+    device, on for TVs), a minute alone fades its controls, dims, and moves the picture
+    each minute, against burn-in. The first press only wakes it. Keep a screen on with
+    `Modifier.keepAwake`, never `View.keepScreenOn` (they'd undo each other).
   - Navigation is our own `Navigator` (a back stack per tab; each `Entry` owns
     a `ViewModelStore`), not navigation-compose.
   - `MainScreen` switches layouts at 600dp. Narrow: screens scroll under a

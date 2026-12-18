@@ -36,6 +36,8 @@ class RemotePlayer(
     /** What it may be asked to do; everything, when null. */
     commands: Player.Commands? = null,
     private val ackTimeoutMs: Long = ACK_TIMEOUT_MS,
+    /** The device it controls, under Connect. */
+    val peer: Peer? = null,
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     private val allowed = commands ?: COMMANDS
     private val handler = Handler(Looper.getMainLooper())

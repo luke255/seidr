@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Essa ligação de certificado não funcionou. Abra-a novamente a partir da página de configuração.</string>
     <string name="settings_theme_here">Apenas neste dispositivo</string>
     <string name="settings_theme_here_hint">Quando está desativado, a sua cor é a mesma em todos os seus dispositivos.</string>
+    <string name="settings_keep_awake">Manter o ecrã ligado</string>
+    <string name="settings_keep_awake_hint">No ecrã de reprodução, enquanto a música toca. Se não tocares em nada, os controlos desaparecem e a imagem move-se de vez em quando, para nada ficar marcado no ecrã.</string>
+    <string name="settings_anyone_plays">Deixar qualquer pessoa reproduzir aqui</string>
+    <string name="settings_anyone_plays_hint">Qualquer pessoa na tua rede Wi-Fi pode reproduzir neste dispositivo a partir do Seiðr, mesmo com a tua sessão iniciada. A tua fila fica guardada para quando acabar.</string>
 </resources>

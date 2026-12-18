@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Tells others what this device plays (Listening now), from whichever player
- * the session drives: this device's own, or a Cast device it plays through.
- * While it controls another Seiðr device, that one reports itself and this
- * one reports stopped. Changes are batched: a skip is a burst of events.
+ * the session drives: this device's own, or a Cast device (or a Seiðr playing as
+ * its guest, `Peer.reports`) it plays through. While it controls another of this
+ * account's devices, that one reports itself and this one reports stopped. Changes are batched: a skip is a burst of events.
  */
 class ListeningReporter(
     private val context: Context,
@@ -32,7 +32,7 @@ class ListeningReporter(
     private val inCar: () -> Boolean,
 ) {
     private var player: Player? = null
-    private var cast: Peer? = null
+    private var through: Peer? = null
     private var job: Job? = null
     private val audio = context.getSystemService(AudioManager::class.java)
 
@@ -58,11 +58,11 @@ class ListeningReporter(
         scope.launch { graph.listening.sharing.drop(1).collect { if (it) changed() } }
     }
 
-    /** The session's player changed: [p] is this device's or a Cast device's (with [castTo]); null while controlling another device. */
-    fun follow(p: Player?, castTo: Peer? = null) {
+    /** The session's player changed: [p] is this device's, or what it plays [via]; null while the device it controls reports itself. */
+    fun follow(p: Player?, via: Peer? = null) {
         player?.removeListener(listener)
         player = p
-        cast = castTo
+        through = via
         p?.addListener(listener)
         changed()
     }
@@ -116,9 +116,9 @@ class ListeningReporter(
         )
     }
 
-    /** Where the sound goes: a Cast device by name; headphones, Bluetooth or the car by kind only. */
+    /** Where the sound goes: another device by name; headphones, Bluetooth or the car by kind only. */
     private fun output(): Output? {
-        cast?.let { return Output(it.kind, it.name) }
+        through?.let { return Output(it.kind, it.name) }
         if (inCar()) return Output(ListeningRules.OUT_CAR)
         val attrs = android.media.AudioAttributes.Builder()
             .setUsage(android.media.AudioAttributes.USAGE_MEDIA)

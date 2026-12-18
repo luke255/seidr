@@ -65,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -75,7 +76,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -211,12 +211,6 @@ fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, ba
         onStopOrDispose { music.hold(true) }
     }
 
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
-
     val arts = rememberArts(stats, show.playlist)
     val card = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
@@ -243,7 +237,7 @@ fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, ba
     val nextLabel = stringResource(R.string.player_next)
     val previousLabel = stringResource(R.string.player_previous)
     Box(
-        modifier.fillMaxSize().graphicsLayer { alpha = 1f - back() }.background(WrappedColours.Night)
+        modifier.fillMaxSize().keepScreenOn().graphicsLayer { alpha = 1f - back() }.background(WrappedColours.Night)
             // Nothing underneath gets a touch the story doesn't want.
             .pointerInput(Unit) { detectTapGestures { } },
     ) {

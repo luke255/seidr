@@ -74,7 +74,7 @@ class Accounts(private val graph: Graph) {
         val p = settings.active.value
         when {
             all.isEmpty() -> {}
-            p == null -> if (!adding) _asking.value = Asking(canCancel = false)
+            p == null -> if (!adding) whoNext()
             locks.of(p.id) != null -> _asking.value = Asking(canCancel = false, unlock = if (asks() && all.size > 1) null else p.id)
             // Someone's in the middle of something: whoever opened the app is them.
             playback?.playing == true -> {}
@@ -111,12 +111,17 @@ class Accounts(private val graph: Graph) {
     /**
      * Someone is about to play here with a login of their own (Connect's guests),
      * which takes nobody being in use. With the picker up that's nobody's loss: the
-     * last person's queue is put away. False if someone has been picked. Main thread.
+     * last person's queue is put away. So it is for someone in the middle of something,
+     * if anyone may play here (`Settings.anyonePlays`), and they're back afterwards.
+     * False if they may not. [leaving] runs before anything's put away. Main thread.
      */
-    fun makeWay(): Boolean {
-        if (settings.active.value != null) {
-            if (_asking.value == null) return false
+    fun makeWay(leaving: () -> Unit): Boolean {
+        settings.active.value?.let { p ->
+            val asked = _asking.value != null
+            if (!asked && !settings.anyonePlays.value) return false
+            leaving()
             switchTo(null)
+            settings.interrupted = p.id.takeUnless { asked }
         }
         adding = false
         _asking.value = null
@@ -125,7 +130,18 @@ class Accounts(private val graph: Graph) {
 
     /** They've finished: whoever's next. Main thread. */
     fun guestGone() {
-        if (settings.active.value == null && settings.profiles.value.isNotEmpty() && !adding) _asking.value = Asking(canCancel = false)
+        if (settings.active.value == null && settings.profiles.value.isNotEmpty() && !adding) whoNext()
+    }
+
+    /** Nobody's in use: back to whoever a guest interrupted, unless this device asks (or they have a lock). */
+    private fun whoNext() {
+        val p = settings.interrupted?.let(settings::profile)
+        settings.interrupted = null
+        when {
+            p == null || (asks() && settings.profiles.value.size > 1) -> _asking.value = Asking(canCancel = false)
+            locks.of(p.id) != null -> _asking.value = Asking(canCancel = false, unlock = p.id)
+            else -> switchTo(p)
+        }
     }
 
     /** The person in use has sent music here from another of their devices, so it's them. A lock still asks. Main thread. */
@@ -157,6 +173,7 @@ class Accounts(private val graph: Graph) {
     private fun arrive() {
         val p = settings.active.value ?: return
         adding = false
+        settings.interrupted = null
         // The last one's server may have been out of reach; this one's hasn't been tried.
         graph.status.reportSuccess()
         graph.kids.loginChanged()

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
@@ -140,11 +141,19 @@ class Connect(
                 // Advertising and discovery wait for the key; catch them up.
                 if (wantedPort > 0) advertise(wantedPort)
                 if (discoveryWanted) startDiscovery()
+                // Whose each device is depends on who's asking.
+                for ((name, info) in infos.toMap()) resolved(name, info)
             }
         }
     }
 
-    /** This install's long-term key, which signed-in devices pin once its code is checked. */
+    init {
+        main.launch(Dispatchers.Main) {
+            settings.anyonePlays.drop(1).collect { if (wantedPort > 0 && accountKey != null) advertise(wantedPort) }
+        }
+    }
+
+    /** This install's long-term key, which devices that play here remember ([changed]). */
     val identity: KeyPair by lazy {
         val f = KeyFactory.getInstance("EC")
         runCatching {
@@ -159,12 +168,19 @@ class Connect(
         }
     }
 
-    private fun isPinned(hostKey: ByteArray) = ConnectKeys.fingerprint(hostKey) in prefs.getStringSet("pinned", emptySet()).orEmpty()
-
-    private fun pin(hostKey: ByteArray) {
-        val pinned = prefs.getStringSet("pinned", emptySet()).orEmpty()
-        prefs.edit().putStringSet("pinned", pinned + ConnectKeys.fingerprint(hostKey)).apply()
+    /**
+     * Whether [peer] isn't who it was: its key isn't the one it had last time, so something
+     * may be posing as it to be sent a login. One never met is taken on trust, as a code
+     * to compare every time anyone plays on a new TV was more than it's worth.
+     */
+    private fun changed(peer: Peer, hostKey: ByteArray): Boolean {
+        val known = prefs.getString(keyOf(peer), null) ?: return false
+        return known != ConnectKeys.fingerprint(hostKey)
     }
+
+    private fun remember(peer: Peer, hostKey: ByteArray) = prefs.edit().putString(keyOf(peer), ConnectKeys.fingerprint(hostKey)).apply()
+
+    private fun keyOf(peer: Peer) = "host:${peer.id}"
 
     private val _devices = MutableStateFlow<List<Peer>>(emptyList())
     /** Other devices on the same network: signed in as this user, or signed out ([Peer.guest]). */
@@ -192,7 +208,7 @@ class Connect(
     /** Id of a device being switched to. */
     val connecting: StateFlow<String?> = _connecting.asStateFlow()
 
-    /** A code to compare before trusting a signed-out device; the UI shows it and answers. */
+    /** A code to compare before signing a device in, or trusting one that's changed; the UI shows it and answers. */
     /** [signingInAs]: the account a sign-in hands over (a kid's, or null for this device's own). */
     class Check(val peer: Peer, val code: String, val signingIn: Boolean, val signingInAs: String? = null) {
         internal val answer = CompletableDeferred<Boolean>()
@@ -285,9 +301,8 @@ class Connect(
     internal class Dialled(val socket: Socket, val ch: ConnectChannel, val hello: ConnectMessage.Hello)
 
     /**
-     * Connects to [peer] and says hello. A signed-out device's key must be
-     * pinned, or (with [ask]) checked by code now, as it always is when
-     * [signingIn]; null if the user cancels.
+     * Connects to [peer] and says hello. A code is compared (with [ask]) if a
+     * guest host's key has [changed], and always when [signingIn]; null if the user cancels.
      * Throws IOException when it can't get through.
      */
     internal suspend fun dial(peer: Peer, ask: Boolean, signingIn: Boolean = false, signingInAs: String? = null, visit: Boolean = false): Dialled? {
@@ -303,8 +318,8 @@ class Connect(
                     else -> ConnectChannel.open(socket, account, isHost = false)
                 }
                 // Signing in always shows the code: it leaves the password there for good.
-                val check = ch.guest?.let { signingIn || !isPinned(it.hostKey) } ?: false
-                if (check && !ask) throw IOException("not paired")
+                val check = ch.guest?.let { signingIn || changed(peer, it.hostKey) } ?: false
+                if (check && !ask) throw IOException("its key has changed")
                 val me = settings.server.value?.takeIf { peer.open }
                 ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, user = me?.username?.trim(), kidOf = me?.kidOf, visit = visit))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
@@ -315,7 +330,7 @@ class Connect(
             }
         }
         val g = ch.guest
-        if (g != null && (signingIn || !isPinned(g.hostKey))) {
+        if (g != null && (signingIn || changed(peer, g.hostKey))) {
             val c = Check(peer, g.code, signingIn, signingInAs)
             _check.value = c
             val ok = try {
@@ -324,8 +339,8 @@ class Connect(
                 if (_check.value === c) _check.value = null
             }
             if (!ok) { ch.close(); return null }
-            pin(g.hostKey)
         }
+        if (g != null) remember(peer, g.hostKey)
         return Dialled(socket, ch, hello)
     }
 
@@ -438,6 +453,9 @@ class Connect(
     @Volatile internal var welcoming = false
         private set
 
+    /** Anyone may play here: the picker's up, or the setting says so. */
+    internal val open: Boolean get() = welcoming || settings.anyonePlays.value
+
     internal fun welcome(anyone: Boolean) {
         if (welcoming == anyone) return
         welcoming = anyone
@@ -446,7 +464,7 @@ class Connect(
 
     /**
      * Announces this device's server on [port]: tagged with the account, and
-     * signed out (or [welcoming]) as a guest anyone can use. Again after a sign-in or out.
+     * signed out (or [open]) as a guest anyone can use. Again after a sign-in or out.
      */
     fun advertise(port: Int) {
         unregister()
@@ -463,7 +481,8 @@ class Connect(
             setAttribute("n", name.trim().take(60))
             setAttribute("k", kind)
             if (key != null) setAttribute("a", ConnectKeys.tag(key))
-            if (key == null || welcoming) setAttribute("g", "1")
+            if (key == null || open) setAttribute("g", "1")
+            if (key != null && !welcoming) setAttribute("u", "1")
             emulatorLanHost?.let { setAttribute("h", it) }
         }
         val listener = object : NsdManager.RegistrationListener {
@@ -496,6 +515,8 @@ class Connect(
     /** Per service name: the resolver watching it, and the device it resolved to. */
     private val watching = mutableMapOf<String, NsdManager.ServiceInfoCallback>()
     private val found = mutableMapOf<String, Peer>()
+    /** What each last said, to go over again when the account changes. */
+    private val infos = mutableMapOf<String, NsdServiceInfo>()
     /** Every Seiðr on the network, whoever is signed in, by its id: for [dialShare]. */
     private val nearby = java.util.concurrent.ConcurrentHashMap<String, Peer>()
 
@@ -537,7 +558,7 @@ class Connect(
         val callback = object : NsdManager.ServiceInfoCallback {
             override fun onServiceInfoCallbackRegistrationFailed(error: Int) { main.launch { watching.remove(name) } }
             override fun onServiceUpdated(info: NsdServiceInfo) { main.launch { resolved(name, info) } }
-            override fun onServiceLost() { main.launch { found.remove(name); publish() } }
+            override fun onServiceLost() { main.launch { infos.remove(name); found.remove(name); publish() } }
             override fun onServiceInfoCallbackUnregistered() {}
         }
         watching[name] = callback
@@ -547,6 +568,7 @@ class Connect(
 
     private fun resolved(name: String, info: NsdServiceInfo) {
         if (name !in watching) return
+        infos[name] = info
         val attrs = info.attributes
         fun attr(k: String) = attrs[k]?.decodeToString()
         val id = attr("id")
@@ -563,7 +585,7 @@ class Connect(
         } else {
             found[name] = Peer(
                 id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
-                attr("k") ?: Peer.KIND_PHONE, guest = isGuest && !isOpen, open = isOpen,
+                attr("k") ?: Peer.KIND_PHONE, guest = isGuest && !isOpen, open = isOpen, inUse = attr("u") == "1",
             )
         }
         publish()
@@ -571,6 +593,7 @@ class Connect(
 
     private fun forget(name: String) {
         watching.remove(name)?.let { runCatching { nsd.unregisterServiceInfoCallback(it) } }
+        infos.remove(name)
         found.remove(name)
         publish()
     }

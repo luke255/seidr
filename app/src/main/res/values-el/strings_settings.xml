@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Ο σύνδεσμος πιστοποιητικού δεν λειτούργησε. Άνοιξέ τον ξανά από τη σελίδα ρύθμισης.</string>
     <string name="settings_theme_here">Μόνο σε αυτή τη συσκευή</string>
     <string name="settings_theme_here_hint">Όταν είναι ανενεργό, το χρώμα σου είναι ίδιο σε όλες τις συσκευές σου.</string>
+    <string name="settings_keep_awake">Η οθόνη μένει αναμμένη</string>
+    <string name="settings_keep_awake_hint">Στην οθόνη αναπαραγωγής, όσο παίζει μουσική. Αν δεν αγγίξεις τίποτα, τα κουμπιά σβήνουν και η εικόνα μετακινείται πότε πότε, για να μη μείνουν σημάδια στην οθόνη.</string>
+    <string name="settings_anyone_plays">Αναπαραγωγή εδώ από οποιονδήποτε</string>
+    <string name="settings_anyone_plays_hint">Οποιοσδήποτε στο Wi-Fi σου μπορεί να παίξει μουσική σε αυτή τη συσκευή από το Seiðr, ακόμα κι όσο χρησιμοποιείται ο λογαριασμός σου. Η δική σου ουρά φυλάσσεται μέχρι να τελειώσει.</string>
 </resources>

@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Sertifika bağlantısı çalışmadı. Kurulum sayfasından yeniden aç.</string>
     <string name="settings_theme_here">Yalnızca bu cihazda</string>
     <string name="settings_theme_here_hint">Kapalıyken rengin tüm cihazlarında aynıdır.</string>
+    <string name="settings_keep_awake">Ekranı açık tut</string>
+    <string name="settings_keep_awake_hint">Çalma ekranında, müzik çalarken. Dokunmazsan düğmeler kaybolur ve ekranda iz kalmasın diye görüntü ara sıra yer değiştirir.</string>
+    <string name="settings_anyone_plays">Herkes burada çalabilsin</string>
+    <string name="settings_anyone_plays_hint">Wi-Fi ağındaki herkes, sen oturum açmışken bile Seiðr’den bu cihazda çalabilir. Kendi sıran, işleri bitene kadar saklanır.</string>
 </resources>

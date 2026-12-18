@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Посилання на сертифікат не спрацювало. Відкрийте його знову зі сторінки налаштування.</string>
     <string name="settings_theme_here">Лише на цьому пристрої</string>
     <string name="settings_theme_here_hint">Якщо вимкнено, ваш колір однаковий на всіх ваших пристроях.</string>
+    <string name="settings_keep_awake">Не вимикати екран</string>
+    <string name="settings_keep_awake_hint">На екрані плеєра, поки грає музика. Якщо нічого не натискати, кнопки зникають, а зображення час від часу зсувається, щоб екран не вигоряв.</string>
+    <string name="settings_anyone_plays">Дозволити всім відтворювати тут</string>
+    <string name="settings_anyone_plays_hint">Будь-хто у вашій мережі Wi-Fi може вмикати музику на цьому пристрої із Seiðr, навіть коли виконано вхід у ваш запис. Ваша черга збережеться, доки він не закінчить.</string>
 </resources>

@@ -121,7 +121,7 @@ class ConnectSession(
             if (state != null && queue.isNotEmpty()) adopt(state, queue, play = false)
         }
         cast?.let { c -> endCast(c)?.let { adopt(it.copy(play = false)) } }
-        endGuest(connect.str(R.string.connect_peer_signed_in, connect.name))
+        endGuest(connect.str(R.string.connect_peer_signed_in, connect.name), leaving = true)
         clients.toList().forEach { it.close() }
     }
 
@@ -377,7 +377,7 @@ class ConnectSession(
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
             val ch = connect.awaitAccountKey().let { key -> 
-                ConnectChannel.accept(socket, key, guests = key == null || connect.welcoming, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
+                ConnectChannel.accept(socket, key, guests = key == null || connect.open, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
             }
             ch.share?.let { session ->
                 socket.soTimeout = 0
@@ -394,7 +394,7 @@ class ConnectSession(
             var guestKey: ByteArray? = null
             val handshake = ch.guest
             if (handshake != null) {
-                // Signed out: show the code while they compare it, then they say what they want.
+                // Not this account's: show the code if they're to compare it, then they say what they want.
                 val shown = Connect.ShownCode(handshake.code, hello.name)
                 if (hello.verify) withContext(Dispatchers.Main) { connect._shown.value = shown }
                 socket.soTimeout = (Connect.CHECK_TIMEOUT_MS + 10_000).toInt()
@@ -405,6 +405,12 @@ class ConnectSession(
                 }
                 when (wants) {
                     is ConnectMessage.SignIn -> {
+                        // Open to play on, but someone's using it.
+                        if (graph.settings.server.value != null && !connect.welcoming) {
+                            ch.send(ConnectMessage.SignedIn(connect.str(R.string.connect_peer_signed_in, connect.name)))
+                            ch.close()
+                            return
+                        }
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf), guest = wants.guestAccount)
                         // The code protects the sender, not this device: ask here before anything is tried.
                         val host = runCatching { java.net.URI(config.url).host }.getOrNull() ?: config.url
@@ -433,9 +439,12 @@ class ConnectSession(
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf))
                         guestKey = ConnectKeys.loginId(config.username, config.password)
                         val room = withContext(Dispatchers.Main) {
-                            graph.accounts.makeWay().also { if (it) startGuest(GuestLogin(config, guestKey, hello.name, wants.theme)) }
+                            graph.accounts.makeWay(leaving = {
+                                // Whoever was controlling this one, so they don't try to get it back.
+                                clients.forEach { it.post(ConnectMessage.Ended(connect.str(R.string.connect_taken_over, hello.name, connect.name))) }
+                            }).also { if (it) startGuest(GuestLogin(config, guestKey, hello.name, wants.theme)) }
                         }
-                        // Someone here was picked while the code was being checked.
+                        // Someone here was picked meanwhile, or it's no longer open to anyone.
                         if (!room) { ch.send(ConnectMessage.Ended(connect.str(R.string.connect_peer_signed_in, connect.name))); ch.close(); return }
                     }
                     else -> throw IOException("Expected guest or sign-in")
@@ -524,7 +533,7 @@ class ConnectSession(
         }
     }
 
-    // --- Guests (this device signed out) ---------------------------------------------
+    // --- Guests (nobody in use here) ---------------------------------------------
 
     /** A kid's own device sent these, so they play: it only sends approved songs (`Kids.vouch`). */
     private fun vouch(entries: List<QueueEntry>, from: Client) {
@@ -561,8 +570,8 @@ class ConnectSession(
         Log.i(Connect.TAG, "playing for ${login.config.username} from ${login.from}")
     }
 
-    /** Stops playing for the guest and forgets their login. [reason] goes to their controllers. */
-    fun endGuest(reason: String?) {
+    /** Stops playing for the guest and forgets their login. [reason] goes to their controllers. [leaving]: someone's already on their way in. */
+    fun endGuest(reason: String?, leaving: Boolean = false) {
         if (graph.guest.value == null) return
         endGuestJob?.cancel()
         clients.filter { it.guestKey != null }.forEach { c ->
@@ -574,7 +583,7 @@ class ConnectSession(
         // What their login fetched stays theirs.
         graph.client.clearCache()
         graph.library.clear()
-        graph.accounts.guestGone()
+        if (!leaving) graph.accounts.guestGone()
         Log.i(Connect.TAG, "guest ended: $reason")
     }
 
@@ -657,7 +666,7 @@ class ConnectSession(
 
     /**
      * Connects to [peer] for control. A signed-out one gets this login to play
-     * with (its code checked first, unless [quiet] or already pinned).
+     * with (a code checked first if its key has changed; with [quiet], that's a failure).
      * Failures go to [onError] when it takes them, else to a toast; never when [quiet].
      */
     private suspend fun openLink(peer: Peer, quiet: Boolean = false, onError: ((String) -> Boolean)? = null): Link? {
@@ -696,7 +705,7 @@ class ConnectSession(
 
     /** The connection to a device this one controls. */
     private inner class Link(val peer: Peer, private val ch: ConnectChannel, private val socket: Socket) {
-        val player = RemotePlayer(graph, ::send)
+        val player = RemotePlayer(graph, ::send, peer = peer)
         val first = CompletableDeferred<ConnectMessage.State>()
         /** The last shuffle op sent: states that don't ack it yet still show the old flag. */
         var shuffleSeq = 0L
@@ -801,7 +810,8 @@ class ConnectSession(
                 delay(1_500)
                 if (link !== l) return@launch
                 val peer = connect.devices.value.find { it.id == l.peer.id } ?: l.peer
-                val again = openLink(peer, quiet = true)
+                // It's someone else's now, or nobody's: not this link to pick up.
+                val again = if (peer.guest == l.peer.guest) openLink(peer, quiet = true) else null
                 if (again != null) {
                     if (link === l) use(again) else again.close()
                     return@launch

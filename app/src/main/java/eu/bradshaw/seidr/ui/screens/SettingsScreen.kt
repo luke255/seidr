@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.RestoreFromTrash
@@ -164,6 +165,15 @@ fun SettingsScreen() {
                 val coverage = tagged?.let { stringResource(R.string.settings_replay_gain_coverage, (it * 100).roundToInt()) }
                 ToggleItem(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.settings_replay_gain), listOfNotNull(hint, coverage, auto).joinToString(" "), evenOut) {
                     graph.settings.setReplayGain(it)
+                }
+                CardDivider()
+                ToggleItem(Icons.Outlined.LightMode, stringResource(R.string.settings_keep_awake), stringResource(R.string.settings_keep_awake_hint),
+                    graph.settings.keepAwake.collectAsStateWithLifecycle().value) { graph.settings.setKeepAwake(it) }
+                // Whose device it is isn't a kid's to say.
+                if (!kid) {
+                    CardDivider()
+                    ToggleItem(Icons.Filled.Devices, stringResource(R.string.settings_anyone_plays), stringResource(R.string.settings_anyone_plays_hint),
+                        graph.settings.anyonePlays.collectAsStateWithLifecycle().value) { graph.settings.setAnyonePlays(it) }
                 }
                 // TVs are on mains power, and don't download.
                 if (!tv) {

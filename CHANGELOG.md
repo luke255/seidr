@@ -6,7 +6,11 @@ them, not how.
 
 ## 1.17.2
 
-- A test beta, to check that beta updates arrive. Nothing else has changed.
+- Anyone on your Wi-Fi can now play on a TV running Seiðr, even while someone's signed in on it. When they finish, the TV goes back to whoever was using it. To change it, or turn it on for a phone, go to Settings → Let anyone play here.
+- No more comparing codes to play on someone else's device. You're only asked if the device isn't the one you used before. Signing a device in still shows a code, since that leaves your password on it.
+- On a TV, Now Playing keeps the screen on while music plays. Left alone for a minute, the controls fade and the picture moves now and then, so nothing burns in. Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
+- Fixed: someone playing on a TV that isn't signed in as them showed as not listening, so you couldn't ask to join their queue.
+- Fixed: after switching account, Play on could miss devices until you reopened Seiðr.
 
 ## 1.17.1
 

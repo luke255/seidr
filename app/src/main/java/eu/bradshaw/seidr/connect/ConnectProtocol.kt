@@ -49,11 +49,13 @@ import javax.crypto.spec.SecretKeySpec
  *   host → controller   Ended(reason)         this link is over (taken over, disconnected); don't retry
  *
  * A device that's signed out advertises too, as a guest, so anyone signed in
- * can play on it or sign it in; so does one asking who's listening, which its own
- * account's devices still reach as theirs (both tags, `a` and `g`). With no account key in common, the channel's
+ * can play on it or sign it in; so does one asking who's listening, or that anyone may
+ * play on (`Settings.anyonePlays`; `u=1` while someone's using it, so it can't be signed in),
+ * which its own account's devices still reach as theirs (both tags, `a` and `g`). With no account key in common, the channel's
  * key comes from an ECDH exchange instead ([ConnectChannel.dialGuest]): the
- * host's key is long-term, and a controller trusts it once someone has
- * checked that both screens show the same six-digit code (then it's pinned).
+ * host's key is long-term. To play there, a controller takes it on trust the first time
+ * and remembers it; both screens show a six-digit code to compare only if it
+ * has changed since, and always for a sign-in, which leaves the password there.
  * The controller then sends either Guest (play here, with this login, held in
  * memory only) or SignIn (save this login; SignedIn says how it went).
  *
@@ -91,7 +93,15 @@ data class Peer(
     val cast: Boolean = false,
     /** Open to anyone signed in, with no login sent (see the top of this file). */
     val open: Boolean = false,
+    /** A [guest] that someone's signed in on and using: it can be played on, but not signed in. */
+    val inUse: Boolean = false,
 ) {
+    /**
+     * Tells others what it plays (Listening now), as it plays under this account's login.
+     * Anything else can't, so whoever controls it does, and is who to ask to join.
+     */
+    val reports: Boolean get() = !cast && !guest && !open
+
     companion object {
         const val KIND_PHONE = "phone"
         const val KIND_TV = "tv"
@@ -182,7 +192,7 @@ sealed interface RemoteOp {
 @Serializable
 sealed interface ConnectMessage {
     /**
-     * [verify]: (controller → guest host) this host's key isn't pinned yet, so show the code.
+     * [verify]: (controller → guest host) show the code: it's a sign-in, or this host's key isn't the one it had.
      * Senders always state [version]; one that's missing came from a peer that never did ([UNSTATED_VERSION]).
      * [user] and [kidOf]: (controller → open host only) whose music it is, and whether that's a kid's login.
      */

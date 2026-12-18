@@ -381,7 +381,7 @@ private fun outputIcon(o: Output): ImageVector = when (o.kind) {
     ListeningRules.OUT_HEADPHONES -> Icons.Filled.Headphones
     ListeningRules.OUT_BLUETOOTH -> Icons.Filled.Bluetooth
     ListeningRules.OUT_CAR -> Icons.Filled.DirectionsCar
-    else -> kindIcon(o.kind.takeIf { it in CAST_KINDS } ?: Peer.KIND_SPEAKER)
+    else -> kindIcon(o.kind.takeIf { it in DEVICE_KINDS } ?: Peer.KIND_SPEAKER)
 }
 
-private val CAST_KINDS = setOf(Peer.KIND_SPEAKER, Peer.KIND_SPEAKER_GROUP, Peer.KIND_TV)
+private val DEVICE_KINDS = setOf(Peer.KIND_SPEAKER, Peer.KIND_SPEAKER_GROUP, Peer.KIND_TV, Peer.KIND_PHONE, Peer.KIND_HEADSET, Peer.KIND_COMPUTER)

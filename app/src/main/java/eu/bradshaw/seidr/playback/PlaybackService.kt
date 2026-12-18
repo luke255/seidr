@@ -473,9 +473,11 @@ class PlaybackService : MediaLibraryService() {
         if (old !== fading) old.release()
         share.follow(p)
         updateLikeButton()
-        // Controlling another Seiðr device, that one tells others; through a Cast device, this one does.
+        // Controlling another of this account's devices, that one tells others; through anything else
+        // (a Cast device, a TV playing as a guest) nobody would, so this one does.
         val cast = p as? eu.bradshaw.seidr.cast.CastPlayer
-        listening.follow(if (p === fading || cast != null) p else null, cast?.peer)
+        val via = cast?.peer ?: (p as? eu.bradshaw.seidr.connect.RemotePlayer)?.peer?.takeIf { !it.reports }
+        listening.follow(if (p === fading || via != null) p else null, via)
         // A Cast queue is this device's to keep clean (it may have come from another device).
         if (cast != null && anyBlocked()) scope.launch { hideBadSongs() }
     }

@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Deze certificaatlink werkte niet. Open hem opnieuw via de instellingenpagina.</string>
     <string name="settings_theme_here">Alleen op dit apparaat</string>
     <string name="settings_theme_here_hint">Als dit uit staat, is je kleur op al je apparaten hetzelfde.</string>
+    <string name="settings_keep_awake">Scherm aan houden</string>
+    <string name="settings_keep_awake_hint">Op het afspeelscherm, zolang er muziek speelt. Raak je niets aan, dan vervagen de knoppen en verschuift het beeld af en toe, zodat er niets inbrandt.</string>
+    <string name="settings_anyone_plays">Iedereen hier laten afspelen</string>
+    <string name="settings_anyone_plays_hint">Iedereen op je wifi kan vanuit Seiðr op dit apparaat afspelen, ook terwijl jij bent aangemeld. Je eigen wachtrij blijft bewaard tot ze klaar zijn.</string>
 </resources>

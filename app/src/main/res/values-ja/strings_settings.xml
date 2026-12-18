@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">証明書のリンクが機能しませんでした。セットアップページからもう一度開いてください。</string>
     <string name="settings_theme_here">このデバイスのみ</string>
     <string name="settings_theme_here_hint">オフにすると、すべてのデバイスで同じカラーになります。</string>
+    <string name="settings_keep_awake">画面をオンのままにする</string>
+    <string name="settings_keep_awake_hint">再生画面で音楽の再生中に有効です。しばらく操作しないとボタンが消え、焼き付きを防ぐために表示位置がときどき動きます。</string>
+    <string name="settings_anyone_plays">だれでもここで再生できるようにする</string>
+    <string name="settings_anyone_plays_hint">サインイン中でも、同じWi-FiにいるだれでもSeiðrからこのデバイスで再生できます。あなたのキューは、終わるまで保存されます。</string>
 </resources>

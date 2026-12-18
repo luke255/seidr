@@ -193,4 +193,8 @@
     <string name="cert_link_unreadable">Certifikatlinket virkede ikke. Åbn det igen fra opsætningssiden.</string>
     <string name="settings_theme_here">Kun på denne enhed</string>
     <string name="settings_theme_here_hint">Når dette er slået fra, er din farve den samme på alle dine enheder.</string>
+    <string name="settings_keep_awake">Hold skærmen tændt</string>
+    <string name="settings_keep_awake_hint">På afspilningsskærmen, mens der spiller musik. Rører du ikke noget, toner knapperne ud, og billedet flytter sig af og til, så intet brænder fast.</string>
+    <string name="settings_anyone_plays">Lad alle afspille her</string>
+    <string name="settings_anyone_plays_hint">Alle på dit Wi-Fi kan afspille på denne enhed fra Seiðr, også mens du er logget ind. Din egen kø gemmes, til de er færdige.</string>
 </resources>

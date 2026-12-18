@@ -750,7 +750,7 @@ class ShareSession(
             repeat = p.repeatMode, shuffle = PlayerPrefs.shuffle(context),
             volume = volume.level, maxVolume = volume.max, volumeSteps = volume.stepsOnly,
         )
-        return Room(connect.deviceId, connect.active.value?.takeUnless { it.cast }?.id ?: connect.deviceId, members, state, beat, connect.publicKey, tag = tag)
+        return Room(connect.deviceId, connect.active.value?.takeIf { it.reports }?.id ?: connect.deviceId, members, state, beat, connect.publicKey, tag = tag)
     }
 
     private fun carryOut(m: Member, ops: List<NumberedOp>) {

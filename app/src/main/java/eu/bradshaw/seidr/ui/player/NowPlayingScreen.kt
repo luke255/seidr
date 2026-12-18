@@ -87,6 +87,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
@@ -262,10 +263,17 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             Icon(Icons.Filled.Group, together, tint = if (company.isNotEmpty()) MaterialTheme.colorScheme.primary else LocalContentColor.current)
         }
     }
+    val onTop = !actions.queueOpen && (onClose == null || actions.nowPlayingOpen)
     // On the artwork rather than along the bottom, where the buttons are.
     val toasts: @Composable (Modifier) -> Unit = { m ->
-        if (!actions.queueOpen && (onClose == null || actions.nowPlayingOpen)) SnackbarHost(actions.snackbar, m)
+        if (onTop) SnackbarHost(actions.snackbar, m)
     }
+    // showPause rather than isPlaying, so buffering between tracks doesn't let the screen go off.
+    val keepAwake by actions.graph.settings.keepAwake.collectAsStateWithLifecycle()
+    val awake = keepAwake && onTop && cur != null && ui.showPause
+    val rest = rememberScreenRest(awake)
+    // Registered as it starts resting, so it's ahead of the one that closes this.
+    if (rest.resting) BackHandler { rest.touch() }
 
     val pc = MaterialTheme.colorScheme.primaryContainer
     val plainBg = MaterialTheme.colorScheme.background
@@ -278,7 +286,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
 
     // Header: close, "Playing from", overflow.
     val header: @Composable () -> Unit = {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().then(rest.controls).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onClose != null) IconButton(onClick = onClose) { Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.common_close)) }
             else Spacer(Modifier.size(48.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -309,7 +317,10 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     BoxWithConstraints(
         modifier
             .fillMaxSize()
+            .keepAwake(awake)
+            .then(rest.screen)
             .then(background)
+            .then(rest.picture)
             .safeDrawingPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -363,92 +374,94 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
 
-            Scrubber(cur)
+            Column(Modifier.fillMaxWidth().then(rest.controls), horizontalAlignment = Alignment.CenterHorizontally) {
+                Scrubber(cur)
 
-            Transport()
-            // Devices, people, lyrics, visualiser, queue: each centred in its share of the width.
-            // On a Quest, the immersive visualiser sits beside the flat one.
-            val context = LocalContext.current
-            val headset = remember { XrVisualiserActivity.available(context) }
-            val pill = remote != null || company.isNotEmpty() || (asGuest && guest != null)
-            Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = if (pill) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { devicesButton() }
-                if (withOthers) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { togetherButton() }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || lyrics != LyricsState.None) {
-                        Icon(Icons.Filled.Lyrics, stringResource(if (showLyrics) R.string.player_hide_lyrics else R.string.player_lyrics),
-                            tint = if (showLyrics) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                Transport()
+                // Devices, people, lyrics, visualiser, queue: each centred in its share of the width.
+                // On a Quest, the immersive visualiser sits beside the flat one.
+                val context = LocalContext.current
+                val headset = remember { XrVisualiserActivity.available(context) }
+                val pill = remote != null || company.isNotEmpty() || (asGuest && guest != null)
+                Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = if (pill) 4.dp else 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { devicesButton() }
+                    if (withOthers) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { togetherButton() }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || lyrics != LyricsState.None) {
+                            Icon(Icons.Filled.Lyrics, stringResource(if (showLyrics) R.string.player_hide_lyrics else R.string.player_lyrics),
+                                tint = if (showLyrics) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                        }
                     }
-                }
-                Box(Modifier.weight(if (headset) 2f else 1f), contentAlignment = Alignment.Center) {
-                    Row {
-                        // It visualises what this device plays: nothing, while another one is playing.
-                        // The first time for each, a flashing-lights warning.
-                        val prefs = actions.graph.visPrefs
-                        var warn by remember { mutableStateOf<Boolean?>(null) } // immersive, or not
-                        val open = { immersive: Boolean ->
-                            context.startActivity(Intent(context, if (immersive) XrVisualiserActivity::class.java else VisualiserActivity::class.java))
-                        }
-                        warn?.let { immersive ->
-                            VisWarning(immersive, onCancel = { warn = null }, onContinue = {
-                                warn = null
-                                prefs.setWarned(immersive)
-                                open(immersive)
-                            })
-                        }
-                        // The presets download once (PresetPack); until then, offer that first.
-                        var fetch by remember { mutableStateOf<Boolean?>(null) } // immersive, or not
-                        val visualise = { immersive: Boolean ->
-                            when {
-                                !actions.graph.presetPack.ready -> fetch = immersive
-                                prefs.warned(immersive) -> open(immersive)
-                                else -> warn = immersive
+                    Box(Modifier.weight(if (headset) 2f else 1f), contentAlignment = Alignment.Center) {
+                        Row {
+                            // It visualises what this device plays: nothing, while another one is playing.
+                            // The first time for each, a flashing-lights warning.
+                            val prefs = actions.graph.visPrefs
+                            var warn by remember { mutableStateOf<Boolean?>(null) } // immersive, or not
+                            val open = { immersive: Boolean ->
+                                context.startActivity(Intent(context, if (immersive) XrVisualiserActivity::class.java else VisualiserActivity::class.java))
+                            }
+                            warn?.let { immersive ->
+                                VisWarning(immersive, onCancel = { warn = null }, onContinue = {
+                                    warn = null
+                                    prefs.setWarned(immersive)
+                                    open(immersive)
+                                })
+                            }
+                            // The presets download once (PresetPack); until then, offer that first.
+                            var fetch by remember { mutableStateOf<Boolean?>(null) } // immersive, or not
+                            val visualise = { immersive: Boolean ->
+                                when {
+                                    !actions.graph.presetPack.ready -> fetch = immersive
+                                    prefs.warned(immersive) -> open(immersive)
+                                    else -> warn = immersive
+                                }
+                            }
+                            fetch?.let { immersive ->
+                                PresetPackDialog(onDismiss = { fetch = null }, onReady = { fetch = null; visualise(immersive) })
+                            }
+                            IconButton(onClick = { visualise(false) }, enabled = remote == null && joined == null) {
+                                Icon(Icons.Filled.GraphicEq, stringResource(R.string.player_visualiser))
+                            }
+                            if (headset) {
+                                IconButton(onClick = { visualise(true) }, enabled = remote == null && joined == null) {
+                                    Icon(Icons.Filled.ViewInAr, stringResource(R.string.player_immersive_visualiser))
+                                }
                             }
                         }
-                        fetch?.let { immersive ->
-                            PresetPackDialog(onDismiss = { fetch = null }, onReady = { fetch = null; visualise(immersive) })
-                        }
-                        IconButton(onClick = { visualise(false) }, enabled = remote == null && joined == null) {
-                            Icon(Icons.Filled.GraphicEq, stringResource(R.string.player_visualiser))
-                        }
-                        if (headset) {
-                            IconButton(onClick = { visualise(true) }, enabled = remote == null && joined == null) {
-                                Icon(Icons.Filled.ViewInAr, stringResource(R.string.player_immersive_visualiser))
-                            }
+                    }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = onQueue) { Icon(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.player_queue)) }
+                    }
+                }
+                remote?.let { r ->
+                    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                        Row(Modifier.clip(RoundedCornerShape(50)).clickable { devicesOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(kindIcon(r.kind), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.player_playing_on, r.name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = onQueue) { Icon(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.player_queue)) }
-                }
-            }
-            remote?.let { r ->
-                Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    Row(Modifier.clip(RoundedCornerShape(50)).clickable { devicesOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Icon(kindIcon(r.kind), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.player_playing_on, r.name), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (company.isNotEmpty()) {
+                    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                        Row(Modifier.clip(RoundedCornerShape(50)).clickable { togetherOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { for (u in company.take(3)) UserAvatar(actions.graph, u, Modifier.size(20.dp)) }
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.share_with, peopleNames(company)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 }
-            }
-            if (company.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    Row(Modifier.clip(RoundedCornerShape(50)).clickable { togetherOpen = true }.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) { for (u in company.take(3)) UserAvatar(actions.graph, u, Modifier.size(20.dp)) }
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.share_with, peopleNames(company)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (asGuest) guest?.let { g ->
+                    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.player_playing_for, g.config.username, g.from), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                     }
-                }
-            }
-            if (asGuest) guest?.let { g ->
-                Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.player_playing_for, g.config.username, g.from), style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
                 }
             }
         }

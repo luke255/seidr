@@ -45,6 +45,7 @@ class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     /** This device's own flags: never backed up. */
     private val device = context.getSharedPreferences("device", Context.MODE_PRIVATE)
+    private val tv = eu.bradshaw.seidr.ui.isTv(context)
     private val secrets = Secrets(context, legacy = prefs)
 
     /** The Keystore wouldn't encrypt a login, so it's stored plain (see [Secrets]). */
@@ -372,6 +373,30 @@ class Settings(context: Context) {
         device.edit().putBoolean("ask_who", value).apply()
         _askWho.value = value
     }
+
+    // Both are a TV's nature: it's everyone's, and it's for looking at.
+    private val _anyonePlays = MutableStateFlow(device.getBoolean("anyone_plays", tv))
+    /** Anyone on the Wi-Fi can play here with their own login, even while someone's signed in (Connect's guests). */
+    val anyonePlays: StateFlow<Boolean> = _anyonePlays.asStateFlow()
+
+    fun setAnyonePlays(value: Boolean) {
+        device.edit().putBoolean("anyone_plays", value).apply()
+        _anyonePlays.value = value
+    }
+
+    private val _keepAwake = MutableStateFlow(device.getBoolean("keep_awake", tv))
+    /** Now Playing keeps the screen on while music plays (`ScreenRest` looks after the screen). */
+    val keepAwake: StateFlow<Boolean> = _keepAwake.asStateFlow()
+
+    fun setKeepAwake(value: Boolean) {
+        device.edit().putBoolean("keep_awake", value).apply()
+        _keepAwake.value = value
+    }
+
+    /** Whoever was in use when a Connect guest took over, to go back to. Kept, as a guest can outlast the process. */
+    var interrupted: String?
+        get() = device.getString("interrupted", null)
+        set(value) { device.edit().putString("interrupted", value).apply() }
 
     private fun readPlaylistsSort() = PlaylistSort.of(prefs.getString(own("playlists_sort"), null), PlaylistSort.RECENT)
     private fun readAlbumSort() = AlbumSort.of(prefs.getString(own("album_sort"), null))

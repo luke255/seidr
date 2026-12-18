@@ -258,4 +258,8 @@
     <string name="cert_link_unreadable">That certificate link didn\'t work. Try opening it again from the set-up page.</string>
     <string name="settings_theme_here">Only on this device</string>
     <string name="settings_theme_here_hint">When this is off, your colour is the same on all your devices.</string>
+    <string name="settings_keep_awake">Keep the screen on</string>
+    <string name="settings_keep_awake_hint">In Now Playing, while music plays. Left alone, the controls fade and the picture moves now and then, so nothing burns in.</string>
+    <string name="settings_anyone_plays">Let anyone play here</string>
+    <string name="settings_anyone_plays_hint">Anyone on your Wi-Fi can play on this device from Seiðr, even while you\'re signed in. Your own queue is kept for when they finish.</string>
 </resources>

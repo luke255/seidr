@@ -134,7 +134,7 @@ data class SharedState(
 @Serializable
 data class Room(
     val device: String,
-    /** The device the host's status list says is playing: this one, or another Seiðr it controls (a speaker doesn't report for itself). */
+    /** The device the host's status list says is playing: this one, or another of their devices it controls (`Peer.reports`). */
     val playsOn: String = device,
     val members: List<Member> = emptyList(),
     val state: SharedState = SharedState(),
