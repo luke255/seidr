@@ -104,7 +104,7 @@ fun colorSchemeFor(choice: ThemeChoice, context: Context): ColorScheme = when (c
     else -> vividDarkScheme(choice.hue!!, lowestRed = RED_FLOOR)
 }
 
-/** False for Neutral: screens skip their colour washes and keep the plain near-black look. */
+/** False for Neutral: screens skip the theme's colour wash and stay near-black. Colours from a cover show all the same. */
 val LocalColourful = staticCompositionLocalOf { true }
 
 /**

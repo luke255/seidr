@@ -427,7 +427,7 @@ and "Rules that must hold" before changing sync or playback.
     seeded colour; `Palette.kt` builds tonal palettes in CIELAB LCh, so no
     material-color-utilities.
   - Now Playing overrides the theme with a scheme from the current cover
-    (`ArtPalette.kt`; not under Neutral), and so do album pages (`ArtPage`
+    (`ArtPalette.kt`, whatever the theme, Neutral included), and so do album pages (`ArtPage`
     in `Wash.kt`; the shell draws its gradient), and playlists with a picture of
     their own (from it; the mosaic doesn't count). Other playlists and
     artists keep the theme. Every colour-from-art look goes through one rule

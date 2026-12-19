@@ -38,7 +38,7 @@ data class FullArt(val cover: String?, val mosaic: List<String>? = null, val wra
 
 /**
  * [art] big, centred on its own colours (Now Playing's gradient; the
- * theme's wash for a mosaic, or under Neutral). A tap anywhere closes it.
+ * theme's wash for a mosaic). A tap anywhere closes it.
  * [back] is how far a back swipe has gone (0..1): the picture fades and
  * shrinks a little with the finger, so letting go finishes the fade.
  */

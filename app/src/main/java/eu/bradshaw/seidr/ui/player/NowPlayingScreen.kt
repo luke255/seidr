@@ -115,7 +115,6 @@ import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.accounts.UserAvatar
 import eu.bradshaw.seidr.ui.components.peopleNames
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.TrackMenu
@@ -193,31 +192,29 @@ fun QueueEntry.asSong() = Song(
  */
 @Composable
 fun NowPlayingScreen(onClose: (() -> Unit)?, onQueue: () -> Unit, modifier: Modifier = Modifier) {
-    // Colours follow the current track's art (not under Neutral). Monochrome
+    // Colours follow the current track's art, whatever the theme. Monochrome
     // art, or none, goes grey rather than back to the app's theme colour.
     val ui by LocalActions.current.player.ui.collectAsStateWithLifecycle()
-    val colourful = LocalColourful.current
-    val base = MaterialTheme.colorScheme
     val look = rememberArtLook(ui.current?.coverArt)
-    val target = remember(look, colourful, base) { lookOrDefault(look, colourful, base) }
+    val target = lookOrDefault(look)
     val justBack = rememberJustBack()
     // Stepped for the theme, smooth for the background: see SchemeFade.
     val fade = rememberSchemeFade(target.scheme, target.wash, artFadeProgress(justBack()))
     val scheme = fade.scheme
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(LocalContentColor provides scheme.onBackground) {
-            NowPlayingContent(onClose, onQueue, modifier, fade = if (colourful) fade else null, justBack = justBack)
+            NowPlayingContent(onClose, onQueue, modifier, fade = fade, justBack = justBack)
         }
     }
 }
 
 /**
- * [fade]: the colours, for the wash fading down from the top; null for Neutral's quieter look.
+ * [fade]: the colours, for the wash fading down from the top.
  * A clearly landscape window (TV, a phone on its side) puts the artwork on the
  * left at full height with the controls beside it; otherwise it's stacked.
  */
 @Composable
-private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modifier: Modifier, fade: SchemeFade?, justBack: () -> Boolean) {
+private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modifier: Modifier, fade: SchemeFade, justBack: () -> Boolean) {
     val actions = LocalActions.current
     val player = actions.player
     val ui by player.ui.collectAsStateWithLifecycle()
@@ -274,14 +271,12 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     // Registered as it starts resting, so it's ahead of the one that closes this.
     if (rest.resting) BackHandler { rest.touch() }
 
-    val pc = MaterialTheme.colorScheme.primaryContainer
-    val plainBg = MaterialTheme.colorScheme.background
     // Drawn every frame of a fade from the fade itself, which recomposes nothing.
-    val background = if (fade != null) Modifier.drawBehind {
+    val background = Modifier.drawBehind {
         val wash = fade.wash()
         val under = fade.background()
         drawRect(artGradient(wash, under))
-    } else Modifier.background(plainBg).background(Brush.verticalGradient(listOf(pc.copy(alpha = 0.55f), plainBg)))
+    }
 
     // Header: close, "Playing from", overflow.
     val header: @Composable () -> Unit = {

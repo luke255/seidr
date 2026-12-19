@@ -57,10 +57,10 @@ fun artGradient(wash: Color, under: Color): Brush = Brush.verticalGradient(listO
 
 /**
  * Gives [content] Now Playing's treatment from the cover [coverId]: its colour
- * scheme, and its gradient over the whole page (not under Neutral). Until the
+ * scheme, and its gradient over the whole page. Until the
  * colours load (or if they can't), the page keeps the app's theme; then it
  * fades across, stepping the theme as [SchemeFade] does. [fixed] is a look of
- * the page's own instead (under Neutral too), with [backdrop] behind it.
+ * the page's own instead, with [backdrop] behind it.
  */
 @Composable
 fun ArtPage(coverId: String?, fixed: ArtScheme? = null, backdrop: (@Composable (Modifier) -> Unit)? = null, content: @Composable () -> Unit) {

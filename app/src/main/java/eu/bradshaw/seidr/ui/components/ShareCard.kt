@@ -75,7 +75,6 @@ import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.player.loadArtLook
 import eu.bradshaw.seidr.ui.player.lookOrDefault
 import eu.bradshaw.seidr.ui.theme.ArtScheme
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -179,8 +178,8 @@ private suspend fun loadPicture(context: Context, covers: List<String>): Bitmap?
  * The card's picture, and its look by the app's one rule ([loadArtLook]): only a
  * single cover has one; a mosaic or Loved's heart counts as no art, as in Now Playing.
  */
-private suspend fun loadArt(context: Context, card: ShareCard, colourful: Boolean): CardArt = coroutineScope {
-    val look = card.covers.singleOrNull()?.takeIf { !card.loved }?.let { async { runCatching { loadArtLook(context, it, colourful) }.getOrNull() } }
+private suspend fun loadArt(context: Context, card: ShareCard): CardArt = coroutineScope {
+    val look = card.covers.singleOrNull()?.takeIf { !card.loved }?.let { async { runCatching { loadArtLook(context, it) }.getOrNull() } }
     val picture = if (card.loved) null else runCatching { loadPicture(context, card.covers) }.getOrNull()
     CardArt(picture?.asImageBitmap(), look?.await())
 }
@@ -202,13 +201,12 @@ fun ShareCardDialog() {
     val card = actions.shareCard ?: return
     val context = LocalContext.current
     val dismiss = { actions.shareCard = null }
-    val colourful = LocalColourful.current
-    val art by produceState<ArtState>(ArtState.Loading, card, colourful) {
-        value = ArtState.Ready(loadArt(context.applicationContext, card, colourful))
+    val art by produceState<ArtState>(ArtState.Loading, card) {
+        value = ArtState.Ready(loadArt(context.applicationContext, card))
     }
     val ready = art as? ArtState.Ready
     // Now Playing's colours for the art, by the app's one rule.
-    val scheme = lookOrDefault(ready?.art?.look, colourful, MaterialTheme.colorScheme)
+    val scheme = lookOrDefault(ready?.art?.look)
     val layer = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
     var listTop by remember(card) { mutableStateOf(false) }

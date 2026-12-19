@@ -39,7 +39,6 @@ import eu.bradshaw.seidr.ui.player.lookOrDefault
 import eu.bradshaw.seidr.ui.player.rememberArtLook
 import eu.bradshaw.seidr.ui.player.rememberSchemeFade
 import eu.bradshaw.seidr.ui.player.rememberLyrics
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.vis.xr.XrVisualiserActivity
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -290,12 +289,11 @@ fun VisOverlay(
                         // amount above and below, so they stay centred.
                         val clear = maxOf(if (card) 96.dp else 0.dp, if (headset) 64.dp else 0.dp)
                         val middle = Modifier.fillMaxSize().padding(vertical = clear)
-                        // Colours follow the track's art, like Now Playing's (not under Neutral).
+                        // Colours follow the track's art, like Now Playing's.
                         val ui by player.ui.collectAsStateWithLifecycle()
-                        val colourful = LocalColourful.current
                         val look = rememberArtLook(ui.current?.coverArt)
                         val base = MaterialTheme.colorScheme
-                        val artTarget = remember(look, colourful, base) { lookOrDefault(look, colourful, base).scheme }
+                        val artTarget = lookOrDefault(look).scheme
                         // Borrowed pieces' greys go white: a dim grey vanishes over a bright preset.
                         val scheme = rememberSchemeFade(artTarget, Color.Transparent, artFadeProgress(false)).scheme.copy(
                             onBackground = Color.White, onSurface = Color.White, onSurfaceVariant = Color.White.copy(alpha = 0.85f),

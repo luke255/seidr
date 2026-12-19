@@ -94,7 +94,6 @@ import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.theme.ArtScheme
-import eu.bradshaw.seidr.ui.theme.LocalColourful
 import eu.bradshaw.seidr.ui.theme.artScheme
 import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
 import eu.bradshaw.seidr.ui.components.Cover
