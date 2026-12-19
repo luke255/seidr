@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Se disattivato, il tuo colore è lo stesso su tutti i tuoi dispositivi.</string>
     <string name="settings_keep_awake">Tieni lo schermo acceso</string>
     <string name="settings_keep_awake_hint">Nella schermata di riproduzione, mentre c\'è musica. Se non tocchi nulla, i comandi svaniscono e l\'immagine si sposta ogni tanto, così nulla resta impresso sullo schermo.</string>
+    <string name="settings_plays_in_background">Riproduci in background</string>
+    <string name="settings_plays_in_background_hint">Se è disattivato, la musica su questo dispositivo si ferma quando esci da Seiðr, e al ritorno può chiedere chi ascolta.</string>
     <string name="settings_anyone_plays">Consenti a chiunque di riprodurre qui</string>
     <string name="settings_anyone_plays_hint">Chiunque sulla tua rete Wi-Fi può riprodurre su questo dispositivo da Seiðr, anche mentre hai effettuato l\'accesso. La tua coda resta salvata per quando ha finito.</string>
 </resources>

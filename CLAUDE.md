@@ -50,7 +50,8 @@ and "Rules that must hold" before changing sync or playback.
   every login on the device (`Profile`: pool + username is its id), `active` the
   one in use. `Accounts.switchTo` is the only way to switch: it puts one person's
   things away (queue via `PlaybackHandover`, library, live events) before the
-  next one's load. Anything holding per-user state needs a line in `leave` or
+  next one's load. With `Settings.playsInBackground` off (per device), leaving the app (not for the screensaver) pauses what plays here and asks again
+  (`Accounts.left`). Anything holding per-user state needs a line in `leave` or
   `arrive`. Per-user settings use `Settings.own(name)`; the queue is
   `queues/<key>.json`.
   - **Pools**: the same server by another address must be the same pool, or every
@@ -234,7 +235,7 @@ and "Rules that must hold" before changing sync or playback.
   - A kid joining turns clean mode on (unless nothing's approved), on the device that sent the music. It goes off once no kid
     is in the queue and the car's disconnected: one who leaves the queue is still in the car.
   - **Bluetooth** (`Nearby`: LE, an L2CAP socket, no pairing; phones, not TVs). The host
-    advertises while it plays and the guest scans, so the phone talking to the car does
+    advertises while it could be joined and the guest scans, so the phone talking to the car does
     least. The advert is a random tag and the socket's number, nothing about whose it is.
     Two strangers swap keys (`ConnectChannel.meet`), then show they're on the same server by
     salted hashes of public playlists' ids (`ShareRules.places`): nobody else is told a name.
@@ -438,7 +439,7 @@ and "Rules that must hold" before changing sync or playback.
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.
   - `ui/player/ScreenRest`: while Now Playing keeps the screen on (`Settings.keepAwake`, per
-    device, on for TVs), two minutes alone fades its controls (not the song's name and progress) and dims, and
+    device, on for TVs), two minutes alone fades its controls (not the song's name and progress, which move to the middle) and dims, and
     against burn-in the cover and song swap sides every 5 minutes (lyrics wait for a break, `Lyrics.quietAt`, or the next song; stacked, the picture moves a little each minute). The first press only wakes it. Keep a screen on with
     `Modifier.keepAwake`, never `View.keepScreenOn` (they'd undo each other).
   - Navigation is our own `Navigator` (a back stack per tab; each `Entry` owns

@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Quando desativado, sua cor é a mesma em todos os seus dispositivos.</string>
     <string name="settings_keep_awake">Manter a tela ligada</string>
     <string name="settings_keep_awake_hint">Na tela de reprodução, enquanto a música toca. Sem nenhum toque, os controles somem e a imagem se move de vez em quando, para nada ficar marcado na tela.</string>
+    <string name="settings_plays_in_background">Tocar em segundo plano</string>
+    <string name="settings_plays_in_background_hint">Quando está desativado, a música neste dispositivo para quando você sai do Seiðr, e ele pode perguntar quem está ouvindo quando você volta.</string>
     <string name="settings_anyone_plays">Deixar qualquer pessoa tocar aqui</string>
     <string name="settings_anyone_plays_hint">Qualquer pessoa no seu Wi-Fi pode tocar neste dispositivo pelo Seiðr, mesmo com a sua conta em uso. Sua fila fica guardada para quando ela terminar.</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import eu.bradshaw.seidr.ui.components.RefreshBox
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.primaryFocus
@@ -164,14 +165,13 @@ fun HomeScreen() {
     details?.let { ListeningDialog(it) { details = null } }
     var together by remember { mutableStateOf(false) }
     if (together) eu.bradshaw.seidr.ui.player.TogetherDialog { together = false }
-    val everyList by graph.library.allPlaylists.collectAsStateWithLifecycle()
     // With no signal, someone could still be near enough to join.
     val near by graph.share.near.collectAsStateWithLifecycle()
     if (!online && graph.share.allowed) LifecycleResumeEffect(Unit) {
         graph.share.look(true, hard = false)
         onPauseOrDispose { graph.share.look(false, hard = false) }
     }
-    val joinable = graph.share.allowed && (near.isNotEmpty() || remember(everyList, listeners) { graph.share.everyone(everyList.orEmpty()).isNotEmpty() })
+    val joinable = graph.share.allowed && (near.isNotEmpty() || listeners.any { graph.share.someone(it) != null })
     Column(Modifier.fillMaxSize()) {
         RefreshBox(vm.refreshing && vm.data != null, onRefresh = vm::load, modifier = Modifier.weight(1f)) {
             // With a remote, a shelf comes into view along with its title; for the first one, that's the top of the page.
@@ -244,6 +244,12 @@ fun HomeScreen() {
                                 Icon(Icons.Filled.GroupAdd, stringResource(R.string.share_title), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
+                    }
+                }
+                // Only someone found by Bluetooth: a way to them, rather than a title over nothing.
+                if (listening.isEmpty() && joinable) {
+                    item(key = "b:listening") {
+                        TextButton(onClick = { together = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.share_title)) }
                     }
                 }
                 if (listening.isNotEmpty()) {

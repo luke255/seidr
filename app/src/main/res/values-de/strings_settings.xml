@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Wenn dies aus ist, ist deine Farbe auf allen deinen Geräten gleich.</string>
     <string name="settings_keep_awake">Bildschirm anlassen</string>
     <string name="settings_keep_awake_hint">In der Wiedergabeansicht, solange Musik läuft. Ohne Eingabe blenden sich die Bedienelemente aus, und das Bild verschiebt sich ab und zu, damit nichts einbrennt.</string>
+    <string name="settings_plays_in_background">Im Hintergrund abspielen</string>
+    <string name="settings_plays_in_background_hint">Wenn das aus ist, stoppt die Musik auf diesem Gerät, sobald du Seiðr verlässt, und bei der Rückkehr wird eventuell gefragt, wer zuhört.</string>
     <string name="settings_anyone_plays">Alle hier abspielen lassen</string>
     <string name="settings_anyone_plays_hint">Alle in deinem WLAN können mit Seiðr auf diesem Gerät abspielen, auch während du angemeldet bist. Deine eigene Warteschlange bleibt erhalten, bis sie fertig sind.</string>
 </resources>

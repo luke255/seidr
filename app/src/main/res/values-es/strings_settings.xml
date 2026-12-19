@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Si está desactivado, tu color es el mismo en todos tus dispositivos.</string>
     <string name="settings_keep_awake">Mantener la pantalla encendida</string>
     <string name="settings_keep_awake_hint">En la pantalla de reproducción, mientras suena música. Si no tocas nada, los controles se ocultan y la imagen se mueve de vez en cuando para que nada quede marcado en la pantalla.</string>
+    <string name="settings_plays_in_background">Reproducir en segundo plano</string>
+    <string name="settings_plays_in_background_hint">Si lo desactivas, la música de este dispositivo se detiene al salir de Seiðr, y al volver puede preguntar quién escucha.</string>
     <string name="settings_anyone_plays">Permitir que cualquiera reproduzca aquí</string>
     <string name="settings_anyone_plays_hint">Cualquiera en tu Wi-Fi puede reproducir en este dispositivo desde Seiðr, aunque tengas la sesión iniciada. Tu cola se guarda para cuando termine.</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.coroutineScope
@@ -37,7 +41,8 @@ import kotlinx.coroutines.launch
 /**
  * Looks after a screen Now Playing keeps on (`Settings.keepAwake`), so nothing burns
  * in: left alone for two minutes, the controls (the same pixels, song after song) fade
- * out and the rest dims. Side by side, the artwork and the song then swap sides every few
+ * out and the rest dims. Side by side, the song moves to the middle of the height they leave
+ * ([middle]) and both draw in a little; the artwork and the song then swap sides every few
  * minutes ([artwork], [song]), and stay as they are when it's woken. Lyrics are being read, so
  * that waits for a break in them, or the next song ([reading]). Stacked, there's no other
  * side: it draws in a little, and every minute moves somewhere else in the room that leaves
@@ -116,16 +121,32 @@ internal class ScreenRest {
         return (code == waking).also { if (it) waking = null }
     }
 
+    private var pane by mutableIntStateOf(0)
+    private var middle by mutableFloatStateOf(0f)
+
+    /** Side by side: for the song's name and how far it's got, inside [song]. With the controls gone, it's centred. */
+    val centred: Modifier = Modifier
+        .onPlaced { middle = it.positionInParent().y + it.size.height / 2f }
+        .graphicsLayer {
+            translationY = (pane / 2f - middle) * depth.value
+            val scale = 1f - SIDE_SHRINK * depth.value
+            scaleX = scale
+            scaleY = scale
+        }
+
     /** For what's around the artwork, the song's name and how far it's got. */
     val controls: Modifier = Modifier.graphicsLayer { alpha = 1f - depth.value }
 
     /** Side by side: for the artwork, and what's beside it. [by]: how far it goes to be on the other side. */
-    fun artwork(by: Dp): Modifier = side(by)
-    fun song(by: Dp): Modifier = side(-by)
+    fun artwork(by: Dp): Modifier = side(by, SIDE_SHRINK)
+    fun song(by: Dp): Modifier = side(-by, 0f).onSizeChanged { pane = it.height }
 
-    private fun side(by: Dp) = Modifier.graphicsLayer {
+    private fun side(by: Dp, shrink: Float) = Modifier.graphicsLayer {
         alpha = shown.value
         translationX = if (swapped) by.toPx() else 0f
+        val scale = 1f - shrink * depth.value
+        scaleX = scale
+        scaleY = scale
     }
 
     /** Stacked: for everything but the background. */
@@ -171,6 +192,7 @@ internal class ScreenRest {
         private const val SETTLE_MS = 2_000
         private const val WAKE_MS = 250
         private const val SHRINK = 0.14f
+        private const val SIDE_SHRINK = 0.08f
         private const val DIM = 0.35f
         /** Where the picture goes, from -1 to 1 each way: every edge and corner, each far from the last. */
         val SPOTS = listOf(

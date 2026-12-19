@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">オフにすると、すべてのデバイスで同じカラーになります。</string>
     <string name="settings_keep_awake">画面をオンのままにする</string>
     <string name="settings_keep_awake_hint">再生画面で音楽の再生中に有効です。しばらく操作しないとボタンが消え、焼き付きを防ぐために表示位置がときどき動きます。</string>
+    <string name="settings_plays_in_background">バックグラウンドで再生</string>
+    <string name="settings_plays_in_background_hint">オフにすると、Seiðrを離れたときにこのデバイスの音楽が止まります。戻ったときに、だれが聴くのかを確認することがあります。</string>
     <string name="settings_anyone_plays">だれでもここで再生できるようにする</string>
     <string name="settings_anyone_plays_hint">サインイン中でも、同じWi-FiにいるだれでもSeiðrからこのデバイスで再生できます。あなたのキューは、終わるまで保存されます。</string>
 </resources>

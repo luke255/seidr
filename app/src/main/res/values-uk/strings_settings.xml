@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Якщо вимкнено, ваш колір однаковий на всіх ваших пристроях.</string>
     <string name="settings_keep_awake">Не вимикати екран</string>
     <string name="settings_keep_awake_hint">На екрані плеєра, поки грає музика. Якщо нічого не натискати, кнопки зникають, а зображення час від часу зсувається, щоб екран не вигоряв.</string>
+    <string name="settings_plays_in_background">Відтворювати у фоні</string>
+    <string name="settings_plays_in_background_hint">Якщо вимкнути, музика на цьому пристрої зупиниться, коли ви вийдете із Seiðr, а після повернення може з’явитися запитання, хто слухає.</string>
     <string name="settings_anyone_plays">Дозволити всім відтворювати тут</string>
     <string name="settings_anyone_plays_hint">Будь-хто у вашій мережі Wi-Fi може вмикати музику на цьому пристрої із Seiðr, навіть коли виконано вхід у ваш запис. Ваша черга збережеться, доки він не закінчить.</string>
 </resources>

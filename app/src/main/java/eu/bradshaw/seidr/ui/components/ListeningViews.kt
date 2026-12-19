@@ -255,6 +255,10 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     // Only someone near can be joined.
     val around by actions.graph.connect.around.collectAsStateWithLifecycle()
     val near by actions.graph.share.near.collectAsStateWithLifecycle()
+    // Let in from here: Now Playing opens, and this would be over it.
+    val joinedNow = actions.graph.share.joined.collectAsStateWithLifecycle().value != null
+    val wasIn = remember { joinedNow }
+    LaunchedEffect(joinedNow) { if (joinedNow && !wasIn) onDismiss() }
     LifecycleResumeEffect(Unit) {
         actions.graph.share.look(true, hard = true)
         onPauseOrDispose { actions.graph.share.look(false, hard = true) }

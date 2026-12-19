@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Kun tämä on pois päältä, värisi on sama kaikilla laitteillasi.</string>
     <string name="settings_keep_awake">Pidä näyttö päällä</string>
     <string name="settings_keep_awake_hint">Toistonäkymässä, kun musiikki soi. Kun mihinkään ei kosketa, painikkeet häipyvät ja kuva siirtyy silloin tällöin, jotta mikään ei pala kiinni näyttöön.</string>
+    <string name="settings_plays_in_background">Toista taustalla</string>
+    <string name="settings_plays_in_background_hint">Kun tämä on pois päältä, musiikki pysähtyy tällä laitteella, kun poistut Seiðristä, ja palatessasi se voi kysyä, kuka kuuntelee.</string>
     <string name="settings_anyone_plays">Anna kenen tahansa toistaa tässä</string>
     <string name="settings_anyone_plays_hint">Kuka tahansa Wi-Fi-verkossasi voi toistaa tällä laitteella Seiðristä, vaikka olisit kirjautuneena. Oma jonosi säilyy siihen asti, että hän lopettaa.</string>
 </resources>

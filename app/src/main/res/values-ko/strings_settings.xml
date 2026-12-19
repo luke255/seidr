@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">끄면 모든 기기에서 같은 색상이 사용됩니다.</string>
     <string name="settings_keep_awake">화면 켜진 상태로 유지</string>
     <string name="settings_keep_awake_hint">재생 화면에서 음악이 나오는 동안 적용돼요. 조작하지 않으면 버튼이 사라지고, 번인이 생기지 않도록 화면 위치가 가끔 움직여요.</string>
+    <string name="settings_plays_in_background">백그라운드에서 재생</string>
+    <string name="settings_plays_in_background_hint">끄면 Seiðr에서 나갈 때 이 기기의 음악이 멈추고, 돌아오면 누가 듣는지 물어볼 수 있어요.</string>
     <string name="settings_anyone_plays">누구나 여기서 재생하도록 허용</string>
     <string name="settings_anyone_plays_hint">로그인되어 있어도 같은 Wi-Fi에 있는 누구나 Seiðr로 이 기기에서 재생할 수 있어요. 내 대기열은 끝날 때까지 보관돼요.</string>
 </resources>

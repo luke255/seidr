@@ -91,9 +91,10 @@ class Listening(private val graph: Graph) {
         if (!graph.status.online.value) return emptyList()
         // A kid (or an admin browsing as one) sees everyone, but of a song they may not play only what they'd see elsewhere.
         val kid = graph.browseKids.current
-        return ListeningRules.listeners(login.username, lists, server, System.currentTimeMillis(), graph.connect.deviceId).mapNotNull { l ->
-            val song = l.song ?: song(l.songId) ?: return@mapNotNull null
-            l.copy(song = if (kid == null) song else kid.heard(song))
+        return ListeningRules.listeners(login.username, lists, server, System.currentTimeMillis(), graph.connect.deviceId).map { l ->
+            // Couldn't be looked up: they're listening all the same.
+            val song = l.song ?: song(l.songId)
+            l.copy(song = if (kid == null || song == null) song else kid.heard(song))
         }
     }
 

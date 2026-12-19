@@ -388,9 +388,10 @@ class ShareSession(
     /** What this device is advertised as: a new one for each time it's findable. */
     private var tag: String? = null
 
-    /** Host: whoever's near can find this queue while it plays, signal or not. */
+    /** Host: whoever's near can find this queue while it could be joined, signal or not. */
     private fun beNear() {
-        val on = login != null && runsHere && guest == null && asking == null && (hosting || (findable && playing))
+        // Paused, for as long as it can be joined on Wi-Fi: they may pause it to ask who's coming.
+        val on = login != null && runsHere && guest == null && asking == null && (hosting || findable)
         if (!on || !near.ready) tag = null else if (tag == null) { tag = ShareRules.newTag(); changed() }
         near.host(tag, eager = inCar() || hosting) { line -> met(line) }
     }

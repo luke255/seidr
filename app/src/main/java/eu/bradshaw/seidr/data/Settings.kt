@@ -393,6 +393,15 @@ class Settings(context: Context) {
         _keepAwake.value = value
     }
 
+    private val _playsInBackground = MutableStateFlow(device.getBoolean("plays_in_background", true))
+    /** Music on this device carries on once Seiðr isn't on screen. Off: it stops there (`Accounts.left`). */
+    val playsInBackground: StateFlow<Boolean> = _playsInBackground.asStateFlow()
+
+    fun setPlaysInBackground(value: Boolean) {
+        device.edit().putBoolean("plays_in_background", value).apply()
+        _playsInBackground.value = value
+    }
+
     private fun readPlaylistsSort() = PlaylistSort.of(prefs.getString(own("playlists_sort"), null), PlaylistSort.RECENT)
     private fun readAlbumSort() = AlbumSort.of(prefs.getString(own("album_sort"), null))
     private fun readArtistSort() = ArtistSort.of(prefs.getString(own("artist_sort"), null))

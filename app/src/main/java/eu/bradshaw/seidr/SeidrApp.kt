@@ -68,11 +68,30 @@ class SeidrApp : Application(), SingletonImageLoader.Factory {
             // Live updates only while on screen: an open connection in the background costs battery.
             override fun onStop(owner: LifecycleOwner) {
                 graph.accounts.leaving()
+                if (!dreaming) graph.accounts.left()
                 graph.live.stop()
                 graph.connect.stopDiscovery()
             }
         })
+        watchScreensaver()
         if (graph.settings.profiles.value.isNotEmpty()) graph.sync.schedulePeriodic()
+    }
+
+    /** The screensaver's up: the app's covered, but nobody has left it. */
+    private var dreaming = false
+
+    private fun watchScreensaver() {
+        val filter = android.content.IntentFilter(android.content.Intent.ACTION_DREAMING_STARTED).apply { addAction(android.content.Intent.ACTION_DREAMING_STOPPED) }
+        registerReceiver(object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                dreaming = intent.action == android.content.Intent.ACTION_DREAMING_STARTED
+                if (!dreaming) graph.scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                    // Back to the app, or on to the home screen or standby?
+                    kotlinx.coroutines.delay(3_000)
+                    if (!dreaming && !ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) graph.accounts.left()
+                }
+            }
+        }, filter, RECEIVER_NOT_EXPORTED)
     }
 
     /**

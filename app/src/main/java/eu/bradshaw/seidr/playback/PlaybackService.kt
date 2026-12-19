@@ -152,6 +152,8 @@ class PlaybackService : MediaLibraryService() {
     private val handover = object : eu.bradshaw.seidr.data.PlaybackHandover {
         override val playing: Boolean get() = session.player.playWhenReady && session.player.mediaItemCount > 0
 
+        override fun hush() { if (player.playWhenReady) player.pause() }
+
         override fun park() {
             share.leaveAccount()
             connect.leaveAccount()

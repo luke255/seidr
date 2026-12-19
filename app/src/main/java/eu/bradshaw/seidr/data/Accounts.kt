@@ -20,6 +20,8 @@ import kotlinx.coroutines.withContext
 interface PlaybackHandover {
     /** Something is playing (here, or on a device this one controls). */
     val playing: Boolean
+    /** Pauses what plays here. What another device plays carries on. */
+    fun hush()
     /** Saves the queue for the account it's for, lets go of other devices, and goes quiet. */
     fun park()
     /** Brings back the queue of the account now in use, paused. */
@@ -66,10 +68,21 @@ class Accounts(private val graph: Graph) {
 
     fun leaving() { awayAt = android.os.SystemClock.elapsedRealtime() }
 
+    /** Left with no playing in the background: whoever was here is done, so it's quiet, and asks again. */
+    private var done = false
+
+    /** The app's off screen, and it isn't only the screensaver. Main thread. */
+    fun left() {
+        if (settings.playsInBackground.value) return
+        playback?.hush()
+        done = true
+    }
+
     /** The app came to the front: for the first time, or after a while away, it may need to ask. */
     fun opening() {
         val away = awayAt?.let { android.os.SystemClock.elapsedRealtime() - it }
-        if (_asking.value != null || graph.guest.value != null || (away != null && away < AWAY_MS)) return
+        val wasDone = done.also { done = false }
+        if (_asking.value != null || graph.guest.value != null || (away != null && away < AWAY_MS && !wasDone)) return
         val all = settings.profiles.value
         val p = settings.active.value
         when {

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -169,6 +170,9 @@ fun SettingsScreen() {
                 CardDivider()
                 ToggleItem(Icons.Outlined.LightMode, stringResource(R.string.settings_keep_awake), stringResource(R.string.settings_keep_awake_hint),
                     graph.settings.keepAwake.collectAsStateWithLifecycle().value) { graph.settings.setKeepAwake(it) }
+                CardDivider()
+                ToggleItem(Icons.Outlined.Layers, stringResource(R.string.settings_plays_in_background), stringResource(R.string.settings_plays_in_background_hint),
+                    graph.settings.playsInBackground.collectAsStateWithLifecycle().value) { graph.settings.setPlaysInBackground(it) }
                 // Whose device it is isn't a kid's to say.
                 if (!kid) {
                     CardDivider()

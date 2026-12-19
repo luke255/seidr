@@ -4,7 +4,7 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
-## 1.17.2
+## 1.18.0
 
 - Anyone on your Wi-Fi can now play on a TV running Seiðr, even while someone's signed in on it. When they finish, the TV asks who's listening. To change it, or turn it on for a phone, go to Settings → Let anyone play here.
 - Music you send to another device now plays there on its own: your phone can sleep, run out of battery or leave the house, and the music carries on and still counts as your plays. Open Seiðr again and you're back in control. To stop it, pause it, or disconnect on the device that's playing.
@@ -22,6 +22,11 @@ them, not how.
 - Fixed: a TV listed itself under Play on, as something to cast to.
 - Fixed: after switching account, Play on could miss devices until you reopened Seiðr.
 - Kids now see everyone in Listening now, even when the song isn't approved for them: it's greyed out, its title and cover hidden unless they're approved, and they can still ask to join.
+- New setting, Play in the background. Turn it off, on a TV say, and music on that device stops when you leave Seiðr, which then asks who's listening when someone comes back.
+- When Now Playing rests on a TV, the song's name and progress move to the middle of the screen's height, and everything shrinks a little.
+- When you're let into someone's queue, Now Playing opens.
+- Fixed: pausing hid your queue from anyone looking to join over Bluetooth.
+- Fixed: Listening now could show only its title, with nobody under it.
 - Fixed: turning clean mode on or off with a long queue could freeze Seiðr for several seconds, or close it.
 - Fixed: on a TV, sending music to another device left the remote with nothing to select in Now Playing.
 

@@ -195,6 +195,8 @@
     <string name="settings_theme_here_hint">Když je vypnuto, máte na všech svých zařízeních stejnou barvu.</string>
     <string name="settings_keep_awake">Nechat obrazovku zapnutou</string>
     <string name="settings_keep_awake_hint">Na obrazovce přehrávání, dokud hraje hudba. Když se ničeho nedotkneš, ovládání zmizí a obraz se občas posune, aby se nic nevypálilo.</string>
+    <string name="settings_plays_in_background">Přehrávat na pozadí</string>
+    <string name="settings_plays_in_background_hint">Když je to vypnuté, hudba na tomhle zařízení se po opuštění Seiðr zastaví a po návratu se může zeptat, kdo poslouchá.</string>
     <string name="settings_anyone_plays">Povolit přehrávání komukoli</string>
     <string name="settings_anyone_plays_hint">Kdokoli na tvé Wi-Fi může na tomhle zařízení přehrávat ze Seiðr, i když je přihlášený tvůj účet. Tvoje fronta počká, než skončí.</string>
 </resources>

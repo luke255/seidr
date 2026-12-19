@@ -240,6 +240,14 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         if (nav.requestNowPlaying) { actions.nowPlayingOpen = true; nav.requestNowPlaying = false }
     }
 
+    // Let into someone's queue: straight to what's playing in it.
+    val inQueue = graph.share.joined.collectAsStateWithLifecycle().value != null
+    var wasInQueue by remember { mutableStateOf(inQueue) }
+    LaunchedEffect(inQueue) {
+        if (inQueue && !wasInQueue) { actions.fullArt = null; actions.nowPlayingOpen = true }
+        wasInQueue = inQueue
+    }
+
     // Remote/keyboard: opening a screen focuses its main action, going back returns
     // to where you were, switching tabs leaves focus on the tab. Closing an overlay
     // returns focus to where it was.
