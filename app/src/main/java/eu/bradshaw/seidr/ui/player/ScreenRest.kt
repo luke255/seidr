@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Looks after a screen Now Playing keeps on (`Settings.keepAwake`), so nothing burns
- * in: left alone for a minute, the controls (the same pixels, song after song) fade
+ * in: left alone for two minutes, the controls (the same pixels, song after song) fade
  * out, the rest dims and draws in a little, and every minute it moves somewhere else
  * in the room that leaves. The first press or touch only brings it back.
  *
@@ -81,7 +81,7 @@ internal class ScreenRest {
         return (code == waking).also { if (it) waking = null }
     }
 
-    /** For what's around the artwork and the song's name. */
+    /** For what's around the artwork, the song's name and how far it's got. */
     val controls: Modifier = Modifier.graphicsLayer { alpha = 1f - depth.value }
 
     /** For everything but the background. */
@@ -117,7 +117,7 @@ internal class ScreenRest {
         }
 
     internal companion object {
-        const val AFTER_MS = 60_000L
+        const val AFTER_MS = 120_000L
         const val MOVE_MS = 60_000L
         private const val SETTLE_MS = 2_000
         private const val WAKE_MS = 250

@@ -199,6 +199,8 @@ and "Rules that must hold" before changing sync or playback.
   `Profile`, `Settings`, `Queue`) are comments on playlists that are never shown, synced
   or kept in history. After writing one, `ring` it: Navidrome announces nothing when a
   playlist is edited or renamed, but a rating (even 0) goes to every open app by name.
+  `PlaylistEditor.onListing` rings one of them when a playlist is shared, renamed or deleted, so
+  others (Home Assistant's buttons too) look again.
 - **`data/SettingsSync`** (rules in `SyncedRules`, pure, tested): a user's settings
   across devices, in two lists: `Seidr: Profile` (public: picture, colour) and
   `Seidr: Settings` (private). Each setting has the time it was chosen and the newest
@@ -435,8 +437,8 @@ and "Rules that must hold" before changing sync or playback.
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.
   - `ui/player/ScreenRest`: while Now Playing keeps the screen on (`Settings.keepAwake`, per
-    device, on for TVs), a minute alone fades its controls, dims, and moves the picture
-    each minute, against burn-in. The first press only wakes it. Keep a screen on with
+    device, on for TVs), two minutes alone fades its controls (not the song's name and progress), dims, and moves
+    the picture each minute, against burn-in. The first press only wakes it. Keep a screen on with
     `Modifier.keepAwake`, never `View.keepScreenOn` (they'd undo each other).
   - Navigation is our own `Navigator` (a back stack per tab; each `Entry` owns
     a `ViewModelStore`), not navigation-compose.

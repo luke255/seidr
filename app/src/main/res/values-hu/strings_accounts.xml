@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Balra</string>
     <string name="accounts_arrow_right">Jobbra</string>
     <string name="accounts_picture">Profilkép</string>
-    <string name="accounts_picture_hint">Fénykép vagy borító: válaszd a Használat profilképként lehetőséget bármelyik dal, album vagy lejátszási lista menüjében</string>
-    <string name="accounts_picture_hint_tv">Válaszd a Használat profilképként lehetőséget bármelyik dal, album vagy lejátszási lista menüjében</string>
+    <string name="accounts_picture_hint">Fénykép vagy borító: válaszd a Használat profilképként lehetőséget bármelyik dal, album, előadó vagy lejátszási lista menüjében</string>
+    <string name="accounts_picture_hint_tv">Válaszd a Használat profilképként lehetőséget bármelyik dal, album, előadó vagy lejátszási lista menüjében</string>
     <string name="accounts_use_as_picture">Használat profilképként</string>
     <string name="accounts_picture_changed">Profilkép módosítva</string>
     <string name="accounts_picture_remove">Kép eltávolítása</string>

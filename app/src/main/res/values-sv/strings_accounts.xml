@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Vänster</string>
     <string name="accounts_arrow_right">Höger</string>
     <string name="accounts_picture">Profilbild</string>
-    <string name="accounts_picture_hint">Ett foto eller ett omslag: välj Använd som profilbild i menyn för en låt, ett album eller en spellista</string>
-    <string name="accounts_picture_hint_tv">Välj Använd som profilbild i menyn för en låt, ett album eller en spellista</string>
+    <string name="accounts_picture_hint">Ett foto eller ett omslag: välj Använd som profilbild i menyn för en låt, ett album, en artist eller en spellista</string>
+    <string name="accounts_picture_hint_tv">Välj Använd som profilbild i menyn för en låt, ett album, en artist eller en spellista</string>
     <string name="accounts_use_as_picture">Använd som profilbild</string>
     <string name="accounts_picture_changed">Profilbilden har ändrats</string>
     <string name="accounts_picture_remove">Ta bort bilden</string>

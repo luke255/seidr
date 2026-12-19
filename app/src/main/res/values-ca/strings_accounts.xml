@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Esquerra</string>
     <string name="accounts_arrow_right">Dreta</string>
     <string name="accounts_picture">Foto de perfil</string>
-    <string name="accounts_picture_hint">Una foto o una caràtula: tria Fes servir com a foto de perfil al menú de qualsevol cançó, àlbum o llista</string>
-    <string name="accounts_picture_hint_tv">Tria Fes servir com a foto de perfil al menú de qualsevol cançó, àlbum o llista</string>
+    <string name="accounts_picture_hint">Una foto o una caràtula: tria Fes servir com a foto de perfil al menú de qualsevol cançó, àlbum, artista o llista</string>
+    <string name="accounts_picture_hint_tv">Tria Fes servir com a foto de perfil al menú de qualsevol cançó, àlbum, artista o llista</string>
     <string name="accounts_use_as_picture">Fes servir com a foto de perfil</string>
     <string name="accounts_picture_changed">S\'ha canviat la foto de perfil</string>
     <string name="accounts_picture_remove">Treu la foto</string>

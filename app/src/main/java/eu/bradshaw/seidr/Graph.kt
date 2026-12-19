@@ -194,6 +194,13 @@ class Graph(val app: Application) {
         },
         text = { app.getString(it) },
         onCreated = { if (p?.id == settings.active.value?.id) playlistPlays.record(it) },
+        onListing = {
+            if (p != null) scope.launch {
+                // One of Seiðr's own lists, not the playlist itself: ringing would take off its rating, if it has one.
+                val list = library.allPlaylists.value?.firstOrNull { eu.bradshaw.seidr.data.HiddenLists.isOne(it.name) && it.owner != null && it.ownedBy(p.username) }
+                if (list != null) eu.bradshaw.seidr.data.HiddenLists.ring(client.strictFor((settings.profile(p.id) ?: p).config), list.id)
+            }
+        },
     )
 
     /** Smart playlists' rules: reading, saving and making them (Navidrome's own API). */

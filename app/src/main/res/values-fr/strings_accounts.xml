@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Gauche</string>
     <string name="accounts_arrow_right">Droite</string>
     <string name="accounts_picture">Photo de profil</string>
-    <string name="accounts_picture_hint">Une photo ou une pochette : choisissez Utiliser comme photo de profil dans le menu d\'un titre, d\'un album ou d\'une playlist</string>
-    <string name="accounts_picture_hint_tv">Choisissez Utiliser comme photo de profil dans le menu d\'un titre, d\'un album ou d\'une playlist</string>
+    <string name="accounts_picture_hint">Une photo ou une pochette : choisissez Utiliser comme photo de profil dans le menu d\'un titre, d\'un album, d\'un artiste ou d\'une playlist</string>
+    <string name="accounts_picture_hint_tv">Choisissez Utiliser comme photo de profil dans le menu d\'un titre, d\'un album, d\'un artiste ou d\'une playlist</string>
     <string name="accounts_use_as_picture">Utiliser comme photo de profil</string>
     <string name="accounts_picture_changed">Photo de profil modifiée</string>
     <string name="accounts_picture_remove">Supprimer la photo</string>

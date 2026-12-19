@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">W lewo</string>
     <string name="accounts_arrow_right">W prawo</string>
     <string name="accounts_picture">Zdjęcie profilowe</string>
-    <string name="accounts_picture_hint">Zdjęcie albo okładka: wybierz Użyj jako zdjęcia profilowego w menu dowolnego utworu, albumu lub playlisty</string>
-    <string name="accounts_picture_hint_tv">Wybierz Użyj jako zdjęcia profilowego w menu dowolnego utworu, albumu lub playlisty</string>
+    <string name="accounts_picture_hint">Zdjęcie albo okładka: wybierz Użyj jako zdjęcia profilowego w menu dowolnego utworu, albumu, wykonawcy lub playlisty</string>
+    <string name="accounts_picture_hint_tv">Wybierz Użyj jako zdjęcia profilowego w menu dowolnego utworu, albumu, wykonawcy lub playlisty</string>
     <string name="accounts_use_as_picture">Użyj jako zdjęcia profilowego</string>
     <string name="accounts_picture_changed">Zmieniono zdjęcie profilowe</string>
     <string name="accounts_picture_remove">Usuń zdjęcie</string>

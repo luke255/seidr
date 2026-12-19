@@ -374,9 +374,9 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
 
-            Column(Modifier.fillMaxWidth().then(rest.controls), horizontalAlignment = Alignment.CenterHorizontally) {
-                Scrubber(cur)
+            Scrubber(cur)
 
+            Column(Modifier.fillMaxWidth().then(rest.controls), horizontalAlignment = Alignment.CenterHorizontally) {
                 Transport()
                 // Devices, people, lyrics, visualiser, queue: each centred in its share of the width.
                 // On a Quest, the immersive visualiser sits beside the flat one.

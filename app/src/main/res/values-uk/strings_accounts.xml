@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Ліворуч</string>
     <string name="accounts_arrow_right">Праворуч</string>
     <string name="accounts_picture">Зображення профілю</string>
-    <string name="accounts_picture_hint">Фото чи обкладинка: виберіть «Використати як зображення профілю» в меню будь-якої пісні, альбому чи плейлиста</string>
-    <string name="accounts_picture_hint_tv">Виберіть «Використати як зображення профілю» в меню будь-якої пісні, альбому чи плейлиста</string>
+    <string name="accounts_picture_hint">Фото чи обкладинка: виберіть «Використати як зображення профілю» в меню будь-якої пісні, альбому, виконавця чи плейлиста</string>
+    <string name="accounts_picture_hint_tv">Виберіть «Використати як зображення профілю» в меню будь-якої пісні, альбому, виконавця чи плейлиста</string>
     <string name="accounts_use_as_picture">Використати як зображення профілю</string>
     <string name="accounts_picture_changed">Зображення профілю змінено</string>
     <string name="accounts_picture_remove">Вилучити зображення</string>

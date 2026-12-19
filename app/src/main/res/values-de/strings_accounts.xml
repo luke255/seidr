@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Links</string>
     <string name="accounts_arrow_right">Rechts</string>
     <string name="accounts_picture">Profilbild</string>
-    <string name="accounts_picture_hint">Ein Foto oder ein Cover: Wähle im Menü eines Songs, Albums oder einer Playlist „Als Profilbild verwenden“</string>
-    <string name="accounts_picture_hint_tv">Wähle im Menü eines Songs, Albums oder einer Playlist „Als Profilbild verwenden“</string>
+    <string name="accounts_picture_hint">Ein Foto oder ein Cover: Wähle im Menü eines Songs, Albums, Künstlers oder einer Playlist „Als Profilbild verwenden“</string>
+    <string name="accounts_picture_hint_tv">Wähle im Menü eines Songs, Albums, Künstlers oder einer Playlist „Als Profilbild verwenden“</string>
     <string name="accounts_use_as_picture">Als Profilbild verwenden</string>
     <string name="accounts_picture_changed">Profilbild geändert</string>
     <string name="accounts_picture_remove">Bild entfernen</string>

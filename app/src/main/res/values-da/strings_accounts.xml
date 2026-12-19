@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Venstre</string>
     <string name="accounts_arrow_right">Højre</string>
     <string name="accounts_picture">Profilbillede</string>
-    <string name="accounts_picture_hint">Et foto eller et cover: vælg Brug som profilbillede i menuen for en sang, et album eller en playliste</string>
-    <string name="accounts_picture_hint_tv">Vælg Brug som profilbillede i menuen for en sang, et album eller en playliste</string>
+    <string name="accounts_picture_hint">Et foto eller et cover: vælg Brug som profilbillede i menuen for en sang, et album, en kunstner eller en playliste</string>
+    <string name="accounts_picture_hint_tv">Vælg Brug som profilbillede i menuen for en sang, et album, en kunstner eller en playliste</string>
     <string name="accounts_use_as_picture">Brug som profilbillede</string>
     <string name="accounts_picture_changed">Profilbilledet er skiftet</string>
     <string name="accounts_picture_remove">Fjern billede</string>

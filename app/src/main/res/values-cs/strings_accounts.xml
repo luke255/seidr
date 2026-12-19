@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Doleva</string>
     <string name="accounts_arrow_right">Doprava</string>
     <string name="accounts_picture">Profilový obrázek</string>
-    <string name="accounts_picture_hint">Fotka nebo obal: v nabídce kterékoli skladby, alba nebo playlistu zvol Použít jako profilový obrázek</string>
-    <string name="accounts_picture_hint_tv">V nabídce kterékoli skladby, alba nebo playlistu zvol Použít jako profilový obrázek</string>
+    <string name="accounts_picture_hint">Fotka nebo obal: v nabídce kterékoli skladby, alba, interpreta nebo playlistu zvol Použít jako profilový obrázek</string>
+    <string name="accounts_picture_hint_tv">V nabídce kterékoli skladby, alba, interpreta nebo playlistu zvol Použít jako profilový obrázek</string>
     <string name="accounts_use_as_picture">Použít jako profilový obrázek</string>
     <string name="accounts_picture_changed">Profilový obrázek změněn</string>
     <string name="accounts_picture_remove">Odebrat obrázek</string>

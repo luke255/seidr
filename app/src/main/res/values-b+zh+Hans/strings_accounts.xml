@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">左</string>
     <string name="accounts_arrow_right">右</string>
     <string name="accounts_picture">头像</string>
-    <string name="accounts_picture_hint">可以是照片或封面：在任意歌曲、专辑或歌单的菜单中选择“用作头像”</string>
-    <string name="accounts_picture_hint_tv">在任意歌曲、专辑或歌单的菜单中选择“用作头像”</string>
+    <string name="accounts_picture_hint">可以是照片或封面：在任意歌曲、专辑、艺人或歌单的菜单中选择“用作头像”</string>
+    <string name="accounts_picture_hint_tv">在任意歌曲、专辑、艺人或歌单的菜单中选择“用作头像”</string>
     <string name="accounts_use_as_picture">用作头像</string>
     <string name="accounts_picture_changed">头像已更改</string>
     <string name="accounts_picture_remove">移除头像</string>

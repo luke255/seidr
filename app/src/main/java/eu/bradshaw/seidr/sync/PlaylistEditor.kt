@@ -51,6 +51,8 @@ class PlaylistEditor(
     private val text: (Int) -> String = { "" },
     /** A playlist this device made (or copied): counts as played, so Recent puts it first. */
     private val onCreated: (playlistId: String) -> Unit = {},
+    /** What others see listed changed (shared, renamed, gone), which the server tells nobody. */
+    private val onListing: () -> Unit = {},
     private val afterEdit: (playlistId: String) -> Unit,
 ) {
     private suspend fun fresh(playlistId: String): List<String> =
@@ -122,11 +124,12 @@ class PlaylistEditor(
 
     /** Undo for [delete]: the playlist again, as a new one (same name, songs and sharing). Its new id, or null. */
     suspend fun undoDelete(name: String, songIds: List<String>, shared: Boolean): String? =
-        create(name, songIds)?.also { id -> if (shared) runCatching { api().updatePlaylist(id, public = true).ok() } }
+        create(name, songIds)?.also { id -> if (shared) runCatching { api().updatePlaylist(id, public = true).ok(); onListing() } }
 
     suspend fun rename(playlistId: String, name: String): EditResult =
         attempt(playlistId, PendingEdit(playlistId = playlistId, type = EditType.RENAME, name = name)) {
             api().updatePlaylist(playlistId, name = name).ok()
+            onListing()
         }
 
     suspend fun reorder(playlistId: String, seen: List<String>, desired: List<String>): EditResult {
@@ -159,6 +162,7 @@ class PlaylistEditor(
     /** Shares a playlist with everyone on the server (Subsonic's "public"), or stops sharing it. Needs the server. */
     suspend fun setShared(playlistId: String, shared: Boolean): EditResult = attempt(playlistId, null) {
         api().updatePlaylist(playlistId, public = shared).ok()
+        onListing()
     }
 
     /**
@@ -178,6 +182,7 @@ class PlaylistEditor(
 
     suspend fun delete(playlistId: String): EditResult = attempt(playlistId, null) {
         api().deletePlaylist(playlistId).ok()
+        onListing()
     }
 
     /**
@@ -194,7 +199,7 @@ class PlaylistEditor(
                         val index = EditResolver.removeIndex(fresh(edit.playlistId), edit.songId ?: "", edit.indexHint)
                         if (index != null) api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok()
                     }
-                    EditType.RENAME -> api().updatePlaylist(edit.playlistId, name = edit.name).ok()
+                    EditType.RENAME -> { api().updatePlaylist(edit.playlistId, name = edit.name).ok(); onListing() }
                 }
                 dao.deleteEdit(edit.id)
             } catch (e: SubsonicException) {

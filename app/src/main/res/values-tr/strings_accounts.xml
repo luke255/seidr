@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Sol</string>
     <string name="accounts_arrow_right">Sağ</string>
     <string name="accounts_picture">Profil resmi</string>
-    <string name="accounts_picture_hint">Bir fotoğraf veya kapak: herhangi bir şarkının, albümün veya çalma listesinin menüsünde Profil resmi olarak kullan’ı seç</string>
-    <string name="accounts_picture_hint_tv">Herhangi bir şarkının, albümün veya çalma listesinin menüsünde Profil resmi olarak kullan’ı seç</string>
+    <string name="accounts_picture_hint">Bir fotoğraf veya kapak: herhangi bir şarkının, albümün, sanatçının veya çalma listesinin menüsünde Profil resmi olarak kullan’ı seç</string>
+    <string name="accounts_picture_hint_tv">Herhangi bir şarkının, albümün, sanatçının veya çalma listesinin menüsünde Profil resmi olarak kullan’ı seç</string>
     <string name="accounts_use_as_picture">Profil resmi olarak kullan</string>
     <string name="accounts_picture_changed">Profil resmi değiştirildi</string>
     <string name="accounts_picture_remove">Resmi kaldır</string>

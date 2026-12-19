@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Αριστερά</string>
     <string name="accounts_arrow_right">Δεξιά</string>
     <string name="accounts_picture">Εικόνα προφίλ</string>
-    <string name="accounts_picture_hint">Μια φωτογραφία ή ένα εξώφυλλο: διάλεξε Χρήση ως εικόνα προφίλ στο μενού ενός τραγουδιού, άλμπουμ ή playlist</string>
-    <string name="accounts_picture_hint_tv">Διάλεξε Χρήση ως εικόνα προφίλ στο μενού ενός τραγουδιού, άλμπουμ ή playlist</string>
+    <string name="accounts_picture_hint">Μια φωτογραφία ή ένα εξώφυλλο: διάλεξε Χρήση ως εικόνα προφίλ στο μενού ενός τραγουδιού, άλμπουμ, καλλιτέχνη ή playlist</string>
+    <string name="accounts_picture_hint_tv">Διάλεξε Χρήση ως εικόνα προφίλ στο μενού ενός τραγουδιού, άλμπουμ, καλλιτέχνη ή playlist</string>
     <string name="accounts_use_as_picture">Χρήση ως εικόνα προφίλ</string>
     <string name="accounts_picture_changed">Η εικόνα προφίλ άλλαξε</string>
     <string name="accounts_picture_remove">Κατάργηση εικόνας</string>

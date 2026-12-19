@@ -50,8 +50,8 @@
 
     <!-- Profile pictures -->
     <string name="accounts_picture">Profile picture</string>
-    <string name="accounts_picture_hint">A photo, or a cover: choose Use as profile picture in any song\'s, album\'s or playlist\'s menu</string>
-    <string name="accounts_picture_hint_tv">Choose Use as profile picture in any song\'s, album\'s or playlist\'s menu</string>
+    <string name="accounts_picture_hint">A photo, or a cover: choose Use as profile picture in any song\'s, album\'s, artist\'s or playlist\'s menu</string>
+    <string name="accounts_picture_hint_tv">Choose Use as profile picture in any song\'s, album\'s, artist\'s or playlist\'s menu</string>
     <string name="accounts_use_as_picture">Use as profile picture</string>
     <string name="accounts_picture_changed">Profile picture changed</string>
     <string name="accounts_picture_remove">Remove picture</string>

@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Vasemmalle</string>
     <string name="accounts_arrow_right">Oikealle</string>
     <string name="accounts_picture">Profiilikuva</string>
-    <string name="accounts_picture_hint">Valokuva tai kansikuva: valitse Käytä profiilikuvana minkä tahansa kappaleen, albumin tai soittolistan valikosta</string>
-    <string name="accounts_picture_hint_tv">Valitse Käytä profiilikuvana minkä tahansa kappaleen, albumin tai soittolistan valikosta</string>
+    <string name="accounts_picture_hint">Valokuva tai kansikuva: valitse Käytä profiilikuvana minkä tahansa kappaleen, albumin, artistin tai soittolistan valikosta</string>
+    <string name="accounts_picture_hint_tv">Valitse Käytä profiilikuvana minkä tahansa kappaleen, albumin, artistin tai soittolistan valikosta</string>
     <string name="accounts_use_as_picture">Käytä profiilikuvana</string>
     <string name="accounts_picture_changed">Profiilikuva vaihdettu</string>
     <string name="accounts_picture_remove">Poista kuva</string>

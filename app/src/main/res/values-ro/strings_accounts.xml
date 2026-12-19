@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Stânga</string>
     <string name="accounts_arrow_right">Dreapta</string>
     <string name="accounts_picture">Poză de profil</string>
-    <string name="accounts_picture_hint">O fotografie sau o copertă: alege Folosește ca poză de profil în meniul oricărei piese, al oricărui album sau playlist</string>
-    <string name="accounts_picture_hint_tv">Alege Folosește ca poză de profil în meniul oricărei piese, al oricărui album sau playlist</string>
+    <string name="accounts_picture_hint">O fotografie sau o copertă: alege Folosește ca poză de profil în meniul oricărei piese, al oricărui album, artist sau playlist</string>
+    <string name="accounts_picture_hint_tv">Alege Folosește ca poză de profil în meniul oricărei piese, al oricărui album, artist sau playlist</string>
     <string name="accounts_use_as_picture">Folosește ca poză de profil</string>
     <string name="accounts_picture_changed">Poza de profil a fost schimbată</string>
     <string name="accounts_picture_remove">Elimină poza</string>

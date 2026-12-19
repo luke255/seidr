@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Влево</string>
     <string name="accounts_arrow_right">Вправо</string>
     <string name="accounts_picture">Фото профиля</string>
-    <string name="accounts_picture_hint">Фото или обложка: выберите «Использовать как фото профиля» в меню любой песни, альбома или плейлиста</string>
-    <string name="accounts_picture_hint_tv">Выберите «Использовать как фото профиля» в меню любой песни, альбома или плейлиста</string>
+    <string name="accounts_picture_hint">Фото или обложка: выберите «Использовать как фото профиля» в меню любой песни, альбома, исполнителя или плейлиста</string>
+    <string name="accounts_picture_hint_tv">Выберите «Использовать как фото профиля» в меню любой песни, альбома, исполнителя или плейлиста</string>
     <string name="accounts_use_as_picture">Использовать как фото профиля</string>
     <string name="accounts_picture_changed">Фото профиля изменено</string>
     <string name="accounts_picture_remove">Удалить фото</string>

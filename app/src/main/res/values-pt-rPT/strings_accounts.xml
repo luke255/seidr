@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">Esquerda</string>
     <string name="accounts_arrow_right">Direita</string>
     <string name="accounts_picture">Imagem de perfil</string>
-    <string name="accounts_picture_hint">Uma fotografia ou uma capa: escolhe Usar como imagem de perfil no menu de qualquer música, álbum ou playlist</string>
-    <string name="accounts_picture_hint_tv">Escolhe Usar como imagem de perfil no menu de qualquer música, álbum ou playlist</string>
+    <string name="accounts_picture_hint">Uma fotografia ou uma capa: escolhe Usar como imagem de perfil no menu de qualquer música, álbum, artista ou playlist</string>
+    <string name="accounts_picture_hint_tv">Escolhe Usar como imagem de perfil no menu de qualquer música, álbum, artista ou playlist</string>
     <string name="accounts_use_as_picture">Usar como imagem de perfil</string>
     <string name="accounts_picture_changed">Imagem de perfil alterada</string>
     <string name="accounts_picture_remove">Remover imagem</string>

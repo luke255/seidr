@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">左</string>
     <string name="accounts_arrow_right">右</string>
     <string name="accounts_picture">個人圖片</string>
-    <string name="accounts_picture_hint">可以是相片或封面：在任何歌曲、專輯或播放清單的選單中選擇「設為個人圖片」</string>
-    <string name="accounts_picture_hint_tv">在任何歌曲、專輯或播放清單的選單中選擇「設為個人圖片」</string>
+    <string name="accounts_picture_hint">可以是相片或封面：在任何歌曲、專輯、藝人或播放清單的選單中選擇「設為個人圖片」</string>
+    <string name="accounts_picture_hint_tv">在任何歌曲、專輯、藝人或播放清單的選單中選擇「設為個人圖片」</string>
     <string name="accounts_use_as_picture">設為個人圖片</string>
     <string name="accounts_picture_changed">個人圖片已變更</string>
     <string name="accounts_picture_remove">移除圖片</string>

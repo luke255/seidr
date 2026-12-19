@@ -17,6 +17,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.lazy.rememberLazyListState
 import eu.bradshaw.seidr.ui.components.bottomContentPadding
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +29,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +59,7 @@ import eu.bradshaw.seidr.data.api.Artist
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.Route
+import eu.bradshaw.seidr.ui.accounts.canSetProfilePicture
 import eu.bradshaw.seidr.ui.components.ArtistImage
 import eu.bradshaw.seidr.ui.components.BackTopBar
 import eu.bradshaw.seidr.ui.components.Cover
@@ -149,7 +158,19 @@ fun ArtistScreen(id: String) {
         val singlesTitle = stringResource(R.string.artist_singles)
         val appearsOnTitle = stringResource(R.string.artist_appears_on)
         Column(Modifier.fillMaxSize()) {
-            BackTopBar(page.artist.name, showTitle = showTitle) { StarButton(Star.OfArtist(page.artist.copy(album = emptyList()), null)) }
+            BackTopBar(page.artist.name, showTitle = showTitle) {
+                StarButton(Star.OfArtist(page.artist.copy(album = emptyList()), null))
+                page.artist.coverArt?.takeIf { canSetProfilePicture(graph) }?.let { art ->
+                    Box {
+                        var open by remember { mutableStateOf(false) }
+                        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
+                        DropdownMenu(open, { open = false }) {
+                            DropdownMenuItem({ Text(stringResource(R.string.accounts_use_as_picture)) },
+                                leadingIcon = { Icon(Icons.Outlined.AccountCircle, null) }, onClick = { open = false; actions.profileArt = art })
+                        }
+                    }
+                }
+            }
             LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = bottomContentPadding(24.dp)) {
                 item {
                     if (wide) {

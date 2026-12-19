@@ -40,8 +40,8 @@
     <string name="accounts_arrow_left">左</string>
     <string name="accounts_arrow_right">右</string>
     <string name="accounts_picture">プロフィール画像</string>
-    <string name="accounts_picture_hint">写真またはジャケット：曲、アルバム、プレイリストのメニューで「プロフィール画像に使う」を選びます</string>
-    <string name="accounts_picture_hint_tv">曲、アルバム、プレイリストのメニューで「プロフィール画像に使う」を選びます</string>
+    <string name="accounts_picture_hint">写真またはジャケット：曲、アルバム、アーティスト、プレイリストのメニューで「プロフィール画像に使う」を選びます</string>
+    <string name="accounts_picture_hint_tv">曲、アルバム、アーティスト、プレイリストのメニューで「プロフィール画像に使う」を選びます</string>
     <string name="accounts_use_as_picture">プロフィール画像に使う</string>
     <string name="accounts_picture_changed">プロフィール画像を変更しました</string>
     <string name="accounts_picture_remove">画像を削除</string>

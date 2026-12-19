@@ -12,11 +12,13 @@ them, not how.
 - Everyone listening together now gets the play counted, not just whoever's queue it is.
 - Joining someone's queue is now for people near each other: on the same Wi-Fi, or close enough for Bluetooth. Listening now still shows what everyone's playing, wherever they are.
 - If others are in your queue when you move the music to another device, they come with it. You can let people in from your phone or on the device that's playing.
+- An artist's picture can be your profile picture too: choose Use as profile picture in the ⋮ menu on their page.
 - Every device needs this version to play on each other.
 - No more comparing codes to play on someone else's device. You're only asked if the device isn't the one you used before. Signing a device in still shows a code, since that leaves your password on it.
-- On a TV, Now Playing keeps the screen on while music plays. Left alone for a minute, the controls fade and the picture moves now and then, so nothing burns in. Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
+- On a TV, Now Playing keeps the screen on while music plays. Left alone for two minutes, the buttons fade, leaving the cover, the song and how far it's got, and the picture moves now and then so nothing burns in. Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
 - Fixed: someone playing on a TV that isn't signed in as them showed as not listening, so you couldn't ask to join their queue.
 - Fixed: on a TV, music sent from another device just as Seiðr was opening played without showing Now Playing.
+- Fixed: a TV listed itself under Play on, as something to cast to.
 - Fixed: after switching account, Play on could miss devices until you reopened Seiðr.
 
 ## 1.17.1

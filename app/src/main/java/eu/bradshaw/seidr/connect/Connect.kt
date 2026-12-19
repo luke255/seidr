@@ -606,11 +606,11 @@ class Connect(
 
     /**
      * Seiðr devices, then Cast ones. A Cast TV that runs Seiðr is listed once,
-     * as Seiðr (its groups, on their own ports, stay).
+     * as Seiðr, and not at all on itself (its groups, on their own ports, stay).
      */
     private fun publish() {
         val seidr = found.values.distinctBy { it.id }.sortedWith(nameOrder { it.name })
-        val hosts = seidr.flatMap { it.hosts }.toSet()
+        val hosts = seidr.flatMap { it.hosts }.toSet() + (if (castFound.isEmpty()) emptySet() else ownAddresses())
         val cast = castFound
             .filterNot { it.port == eu.bradshaw.seidr.cast.CastDiscovery.DEFAULT_PORT && it.hosts.any(hosts::contains) }
             .sortedWith(nameOrder { it.name })
@@ -669,6 +669,11 @@ fun localAddresses(): List<String> = runCatching {
         .mapNotNull { it.second.hostAddress }
         .distinct()
 }.getOrDefault(emptyList())
+
+/** Every address this device has, of either kind. */
+private fun ownAddresses(): Set<String> = runCatching {
+    NetworkInterface.getNetworkInterfaces().toList().flatMap { it.inetAddresses.toList() }.mapNotNull { it.hostAddress?.substringBefore('%') }.toSet()
+}.getOrDefault(emptySet())
 
 private fun isCgnat(a: Inet4Address): Boolean {
     val b = a.address

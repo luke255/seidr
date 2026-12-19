@@ -101,8 +101,8 @@ fun DevicesDialog(onDismiss: () -> Unit) {
                     // Your own devices, then the speakers and TVs that can only be played to.
                     if (d.cast && others.getOrNull(i - 1)?.cast != true) HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     val error = failed?.takeIf { it.first == d.id && connecting != d.id }?.second
-                    DeviceRow(kindIcon(d.kind), d.name, // A TV is everyone's: whether it's signed in doesn't matter to anyone picking it.
-                        error ?: if (d.guest && !d.inUse && d.kind != Peer.KIND_TV) stringResource(R.string.devices_not_signed_in) else null,
+                    // Whether anyone's signed in on it makes no difference to playing there.
+                    DeviceRow(kindIcon(d.kind), d.name, error,
                         selected = active?.id == d.id, busy = connecting == d.id, isError = error != null) {
                         if (connecting != null) return@DeviceRow
                         if (active?.id == d.id) { onDismiss(); return@DeviceRow }
