@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">先加這些吧：等你的一首歌播完再新增</string>
     <string name="share_kid_already">這首歌已在清單中</string>
     <string name="share_title">一起聽</string>
-    <string name="share_nobody">目前沒有可以加入的人。當這台伺服器上有其他人播放音樂時，就會顯示在這裡。</string>
+    <string name="share_nobody">目前沒有可以加入的人。當這台伺服器上有其他人在你附近播放音樂時，就會顯示在這裡。</string>
     <string name="share_no_signal">%1$s 的手機沒有訊號，只能播放已下載到該手機的歌曲</string>
-    <string name="share_near_permission">Seiðr 需要「鄰近裝置」權限，才能在沒有訊號時找到附近的人。</string>
-    <string name="share_near_off">開啟藍牙，即可在沒有訊號時找到附近的人。</string>
+    <string name="share_near_permission">Seiðr 需要「鄰近裝置」權限，才能在你們不在同一個 Wi-Fi 時找到附近的人。</string>
+    <string name="share_near_off">開啟藍牙，即可在你們不在同一個 Wi-Fi 時找到附近的人。</string>
 </resources>

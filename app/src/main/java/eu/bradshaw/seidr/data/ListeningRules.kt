@@ -149,7 +149,7 @@ object ListeningRules {
                     val song = s.song ?: continue
                     if (s.state == DeviceStatus.STOP || s.until <= now || id == here) continue
                     out += Listener(owner, song, null, s.name, s.kind, s.output, s.playlist, s.state == DeviceStatus.PAUSE, s.position, s.at,
-                        rooms.find { (who, r) -> ShareRules.same(who, owner) && r.playsOn == id }?.second?.people.orEmpty(), id, s.join == ShareRules.VERSION)
+                        rooms.find { (who, r) -> ShareRules.same(who, owner) && r.device == id }?.second?.people.orEmpty(), id, s.join == ShareRules.VERSION)
                 }
             }
         }

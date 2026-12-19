@@ -192,7 +192,8 @@ class Library(
             val before = _allPlaylists.value
             setAll(list)
             if (before != null) changedPlaylists(before, list).forEach(::notifyPlaylistEdited)
-            history?.let { h -> scope.launch { h.listed(list, owner) } }
+            // Nobody's signed in, and it's playing for someone: their history is their own devices' to keep.
+            history?.takeIf { owner.isNotEmpty() }?.let { h -> scope.launch { h.listed(list, owner) } }
         }
         return list
     }
@@ -203,7 +204,7 @@ class Library(
         val p = api.getPlaylist(id).ok().playlist ?: error("No playlist")
         ifStill(e) {
             rememberSongs(p)
-            history?.takeUnless { isOthers(p) }?.let { h -> scope.launch { h.seen(p, owner) } }
+            history?.takeUnless { isOthers(p) || owner.isEmpty() }?.let { h -> scope.launch { h.seen(p, owner) } }
             checkListing(p)
         }
         return forKid(named(p))

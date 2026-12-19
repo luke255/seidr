@@ -92,8 +92,8 @@ import eu.bradshaw.seidr.ui.player.QueueScreen
 /**
  * Signed out, the app is a Now Playing screen. Idle, it shows the device's
  * name and a way to log in; once another device plays here over Connect, it's
- * that music's Now Playing (lyrics, visualiser and a read-only queue, and
- * nowhere else). A code shows over either while someone checks it.
+ * that music's Now Playing (lyrics, visualiser and the queue, and nowhere
+ * else), where someone asking to join can be let in. A code shows over either while someone checks it.
  */
 @Composable
 fun SignedOutScreen(graph: Graph, nav: Navigator) {
@@ -130,6 +130,7 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
             if (guest == null || actions.queueOpen) SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 16.dp))
         }
         GuestDialogs(graph.connect)
+        eu.bradshaw.seidr.ui.components.JoinRequests()
     }
 }
 
@@ -158,7 +159,7 @@ private fun GuestPlayer(actions: AppActions) {
     }
     AnimatedVisibility(actions.queueOpen, Modifier.graphicsLayer { translationY = queueSwipe.value * size.height }, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
         CompositionLocalProvider(LocalPrimaryFocus provides queuePrimary) {
-            QueueScreen(onClose = { actions.queueOpen = false }, readOnly = true,
+            QueueScreen(onClose = { actions.queueOpen = false },
                 modifier = Modifier.overlayFocus(actions.queueOpen, queuePrimary))
         }
     }

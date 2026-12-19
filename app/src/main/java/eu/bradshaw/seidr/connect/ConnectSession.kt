@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
@@ -20,6 +22,7 @@ import eu.bradshaw.seidr.playback.toMediaItem
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -33,23 +36,19 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.UUID
 
 /**
- * Seiðr Connect inside PlaybackService. Two roles at once:
+ * Seiðr Connect inside PlaybackService (the rules: `ConnectProtocol.kt`). A device is
+ * one of two things at a time:
  *
- * - **Host**: serves this device's playback ([local], the session's own
- *   player) to controllers on other devices, applying their ops and sending
- *   them state.
- * - **Controller**: while [link] is set, this device is a remote for another
- *   one. Its [RemotePlayer] is in the media session in place of [local], which
- *   stays paused.
+ * - **Receiver**: plays for whoever sent music here ([GuestLogin], in `Graph.guest`),
+ *   on [local], the session's own player. Whoever was using this device is put away
+ *   meanwhile. It applies the sender's ops and sends it State.
+ * - **Sender**: while [link] is set, this device's music plays on another. Its
+ *   [RemotePlayer] is in the media session in place of [local], which stays paused.
+ *   The connection may come and go; the session doesn't depend on it.
  *
- * Only one device plays: moving playback somewhere pauses where it was, and
- * that device's other controllers are sent after it ([ConnectMessage.Moved]).
- *
- * Signed out, it hosts guests: whoever connects sends a login to play with
- * ([GuestLogin], in `Graph.guest`), and another user connecting takes the
- * device over. Playback leaving, the Disconnect button or a sign-in ends it.
  * Everything here runs on the main thread except socket reads and writes.
  */
 @OptIn(UnstableApi::class)
@@ -58,6 +57,8 @@ class ConnectSession(
     private val graph: Graph,
     private val local: Player,
     private val setSessionPlayer: (Player) -> Unit,
+    /** Songs this device may not send (kids' rules, clean mode, Bad: Songs). */
+    private val blocked: (String) -> Boolean,
 ) {
     private val connect = graph.connect
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -87,10 +88,12 @@ class ConnectSession(
         }
         // Asking who's listening, this device is anyone's, as when nobody's signed in.
         scope.launch { graph.accounts.asking.collect { connect.welcome(it != null) } }
-        // Controllers show this device's clean mode (and its Approved count).
-        scope.launch {
-            kotlinx.coroutines.flow.combine(graph.kids.clean, graph.kids.cleanRules) { _, _ -> }.drop(1).collect { scheduleBroadcast() }
-        }
+        // It was playing on another device when this app last stopped.
+        scope.launch { pickUp() }
+        scope.launch { graph.listening.sharing.drop(1).collect { link?.send(RemoteOp.Private(!it)) } }
+        // The sender sees who's in the queue, and who's asking.
+        scope.launch { graph.share.members.collect { scheduleBroadcast() } }
+        scope.launch { graph.share.requests.collect { scheduleBroadcast() } }
         // Controllers extrapolate the position; this keeps them honest, and catches volume changes.
         scope.launch {
             var lastVolume: VolumeRules.Shown? = null
@@ -110,13 +113,14 @@ class ConnectSession(
     /**
      * The account in use is about to change ([Accounts][eu.bradshaw.seidr.data.Accounts]):
      * every connection was made under its key, or for a guest while there was none.
-     * Music playing elsewhere comes back to this device's queue, paused, so it's
+     * Music playing elsewhere stops, and comes back to this device's queue, paused, so it's
      * saved with the rest. (Connect re-advertises itself, once the new key is ready.)
      */
     fun leaveAccount() {
         link?.let { l ->
             val state = l.player.state
             val queue = l.player.queue
+            l.send(RemoteOp.Release())
             dropLink(l)
             if (state != null && queue.isNotEmpty()) adopt(state, queue, play = false)
         }
@@ -131,7 +135,6 @@ class ConnectSession(
         if (graph.settings.server.value == null) graph.guest.value = null
         if (connect.session === this) connect.session = null
         connect._active.value = null
-        connect._remoteClean.value = null
         local.removeListener(hostListener)
         link?.close()
         link = null
@@ -141,11 +144,8 @@ class ConnectSession(
         scope.cancel()
     }
 
-    /** This device as others should reach it. */
     /** A kid's login names the grown-up who signed them in; blank means it isn't one. */
     private fun kidOf(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
-
-    private fun me() = Peer(connect.deviceId, connect.name, localAddresses(), port, connect.kind)
 
     // --- Moving playback -----------------------------------------------------------
 
@@ -163,32 +163,20 @@ class ConnectSession(
                 return
             }
             if ((cur?.peer ?: curCast?.peer)?.id == target.id) return
+            // Nothing to send: the screens don't offer it.
+            if (cur == null && curCast == null && local.mediaItemCount == 0) return
             connect._connecting.value = target.id
             if (target.cast) { castOn(target, onError); return }
-            val next = openLink(target, onError = onError) ?: return
-            val first = next.first.await()
-            if (curCast != null) {
-                endCast(curCast, back = false)?.let { next.send(it) }
-            } else if (cur != null) {
-                // From one remote device to another: carry its final state over. Whether it
-                // was playing is read first: the release pauses it.
-                val wasPlaying = cur.player.state?.playWhenReady == true
-                val final = cur.request(RemoteOp.Release(next.peer)) ?: cur.player.state
-                val queue = cur.player.queue
-                cur.close()
-                if (final != null && queue.isNotEmpty()) next.send(final.toSetQueue(queue).copy(play = wasPlaying))
-                else next.send(RemoteOp.TakeOver)
-            } else {
-                val playingHere = local.playWhenReady && local.playbackState != Player.STATE_ENDED && local.mediaItemCount > 0
-                when {
-                    playingHere -> next.send(localState(play = true))
-                    // It's controlling another device: it takes that playback over.
-                    first.remoteOf != null -> next.send(RemoteOp.TakeOver)
-                    // Already playing there: just control it.
-                    first.playWhenReady && first.playbackState != Player.STATE_IDLE -> {}
-                    local.mediaItemCount > 0 -> next.send(localState(play = false))
-                }
+            val sharing = graph.share.session
+            val company = graph.share.members.value
+            val next = (openLink(target, UUID.randomUUID().toString(), members = company, onError = onError) as? Opened.Yes)?.link ?: return
+            // Whether it was playing is read first: letting go pauses it.
+            val from = when {
+                curCast != null -> { sharing?.moveTo(target.id); endCast(curCast, back = false) }
+                cur != null -> letGo(cur, target.id)
+                else -> { sharing?.moveTo(target.id); localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED) }
             }
+            from?.let(next::send)
             use(next)
         } finally {
             busy = false
@@ -196,19 +184,28 @@ class ConnectSession(
         }
     }
 
-    /** Playback comes back to this device, where the remote one had got to. */
-    private suspend fun bringBack(cur: Link, play: Boolean = true) {
-        // Read before the release, which pauses it.
-        val wasPlaying = play && cur.player.state?.playWhenReady == true
-        val final = cur.request(RemoteOp.Release(me())) ?: cur.player.state
-        val queue = cur.player.queue
+    /** Ends the session [l] is for, which carries on at the device [to]; what it was playing, as it should carry on there. */
+    private suspend fun letGo(l: Link, to: String?): RemoteOp.SetQueue? {
+        val live = if (!l.gone) l else (openLink(connect.whereabouts(l.peer), l.session, resume = true) as? Opened.Yes)?.link ?: l
+        val state = live.player.state
+        val final = live.request(RemoteOp.Release(to)) ?: state?.copy(positionMs = live.player.positionNow())
+        val queue = live.player.queue
+        if (live !== l) live.close()
+        return final?.takeIf { queue.isNotEmpty() }?.toSetQueue(queue)?.copy(play = state?.playWhenReady == true)
+    }
+
+    /** Playback comes back to this device, where the other had got to, and everyone in the queue with it. */
+    private suspend fun bringBack(cur: Link, play: Boolean = true, company: Boolean = true) {
+        val members = graph.share.members.value.takeIf { company }.orEmpty()
+        val h = letGo(cur, connect.deviceId.takeIf { members.isNotEmpty() })
         dropLink(cur)
-        if (final != null && queue.isNotEmpty()) adopt(final, queue, play = wasPlaying)
+        h?.let { adopt(if (play) it else it.copy(play = false)) }
+        graph.share.session?.adopt(members)
     }
 
     /** This device is joining someone's queue (`share`): its own music stops, wherever it is, and waits here. */
     suspend fun putAway() {
-        link?.let { bringBack(it, play = false) }
+        link?.let { bringBack(it, play = false, company = false) }
         cast?.let { c -> endCast(c)?.let { adopt(it.copy(play = false)) } }
         local.pause()
     }
@@ -236,18 +233,10 @@ class ConnectSession(
         }
         val l = link
         val c = cast
+        val members = if (l != null) graph.share.members.value else emptyList()
         val from: RemoteOp.SetQueue? = when {
             c != null -> endCast(c, back = false)
-            l != null -> {
-                // Read before the release, which pauses it. Not sent anywhere: other devices can't follow to a speaker.
-                val wasPlaying = l.player.state?.playWhenReady == true
-                val final = l.request(RemoteOp.Release(null)) ?: l.player.state
-                val queue = l.player.queue
-                link = null
-                publishClean()
-                l.close()
-                if (final != null && queue.isNotEmpty()) final.toSetQueue(queue).copy(play = wasPlaying) else null
-            }
+            l != null -> letGo(l, connect.deviceId.takeIf { members.isNotEmpty() }).also { link = null; connect.casting = null; l.close(); graph.share.session?.mirror(emptyList(), emptyList()) }
             local.mediaItemCount > 0 -> localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED)
             else -> null
         }
@@ -256,6 +245,7 @@ class ConnectSession(
         setSessionPlayer(next)
         connect._active.value = target
         next.start(from)
+        graph.share.session?.adopt(members)
     }
 
     /**
@@ -301,10 +291,10 @@ class ConnectSession(
         if (local.playWhenReady) local.pause()
         setSessionPlayer(next.player)
         connect._active.value = next.peer
-        publishClean()
+        connect.casting = Connect.Casting(next.peer, next.session, graph.settings.active.value?.id.orEmpty())
+        next.player.state?.let { graph.share.session?.mirror(it.members, it.requests) }
+        if (old?.session == next.session) old.unsent.forEach(next::send)
         old?.takeIf { it !== next }?.close()
-        // Anyone controlling this device follows the music.
-        clients.forEach { it.post(ConnectMessage.Moved(next.peer)) }
     }
 
     /** Stops controlling [l]; the session gets this device's own player back. */
@@ -313,7 +303,8 @@ class ConnectSession(
             link = null
             setSessionPlayer(local)
             connect._active.value = null
-            publishClean()
+            connect.casting = null
+            graph.share.session?.mirror(emptyList(), emptyList())
         }
         l.close()
     }
@@ -332,32 +323,9 @@ class ConnectSession(
         graph.player.syncShuffle(on)
     }
 
-    /** Tells the UI the controlled device's clean mode (null while there's none to switch). */
-    private fun publishClean() {
-        val s = link?.player?.state
-        connect._remoteClean.value = s?.clean?.let { Connect.RemoteClean(it, s.cleanApproved) }
-    }
-
-    /** Switches the controlled device's clean mode; an error for the user, or null. */
-    suspend fun setRemoteClean(on: Boolean): String? {
-        val l = link ?: return connect.str(R.string.connect_playback_not_ready)
-        // The host may fetch the lists first, as Kids.setClean does here.
-        val s = l.request(RemoteOp.Clean(on), CLEAN_TIMEOUT_MS) ?: return connect.str(R.string.connect_no_answer, l.peer.name)
-        return if (s.clean == on || !on) null else connect.str(R.string.clean_lists_failed)
-    }
-
     /** PlayerConnection toggled shuffle; a remote device needs the flag too. */
     fun shuffleChanged(on: Boolean) {
         link?.let { it.shuffleSeq = it.send(RemoteOp.Shuffle(on)) ?: 0 }
-    }
-
-    /** This device is taking playback (from a controller's op): stop controlling anything else. */
-    private fun becomePlaying() {
-        graph.share.session?.playsHere()
-        cast?.let { endCast(it) }
-        val l = link ?: return
-        l.send(RemoteOp.Release(me()))
-        dropLink(l)
     }
 
     // --- Host: serving controllers --------------------------------------------------
@@ -368,7 +336,7 @@ class ConnectSession(
 
     private val hostListener = object : Player.Listener {
         override fun onTimelineChanged(timeline: Timeline, reason: Int) { version++; queueCache = null }
-        override fun onEvents(player: Player, events: Player.Events) = scheduleBroadcast()
+        override fun onEvents(player: Player, events: Player.Events) { scheduleBroadcast(); watchEnd() }
     }
 
     private suspend fun serve(socket: Socket) {
@@ -376,7 +344,7 @@ class ConnectSession(
         try {
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
-            val ch = connect.awaitAccountKey().let { key -> 
+            val ch = connect.awaitAccountKey().let { key ->
                 ConnectChannel.accept(socket, key, guests = key == null || connect.open, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
             }
             ch.share?.let { session ->
@@ -391,12 +359,12 @@ class ConnectSession(
                 (ch.receive() as? ConnectMessage.Synced)?.let { graph.settingsSync.heardDirectly(it.lists) }
                 return
             }
-            var guestKey: ByteArray? = null
+            // Not one of this account's devices: show the code if they're to compare it, then they say what they want.
             val handshake = ch.guest
-            if (handshake != null) {
-                // Not this account's: show the code if they're to compare it, then they say what they want.
-                val shown = Connect.ShownCode(handshake.code, hello.name)
-                if (hello.verify) withContext(Dispatchers.Main) { connect._shown.value = shown }
+            val session: String
+            run {
+                val shown = handshake?.let { Connect.ShownCode(it.code, hello.name) }
+                if (hello.verify && shown != null) withContext(Dispatchers.Main) { connect._shown.value = shown }
                 socket.soTimeout = (Connect.CHECK_TIMEOUT_MS + 10_000).toInt()
                 val wants = try {
                     ch.receive()
@@ -405,6 +373,7 @@ class ConnectSession(
                 }
                 when (wants) {
                     is ConnectMessage.SignIn -> {
+                        if (handshake == null) throw IOException("it's signed in already")
                         // Open to play on, but someone's using it.
                         if (graph.settings.server.value != null && !connect.welcoming) {
                             ch.send(ConnectMessage.SignedIn(connect.str(R.string.connect_peer_signed_in, connect.name)))
@@ -437,15 +406,23 @@ class ConnectSession(
                     }
                     is ConnectMessage.Guest -> {
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf))
-                        guestKey = ConnectKeys.loginId(config.username, config.password)
-                        val room = withContext(Dispatchers.Main) {
-                            graph.accounts.makeWay(leaving = {
-                                // Whoever was controlling this one, so they don't try to get it back.
-                                clients.forEach { it.post(ConnectMessage.Ended(connect.str(R.string.connect_taken_over, hello.name, connect.name))) }
-                            }).also { if (it) startGuest(GuestLogin(config, guestKey, hello.name, wants.theme)) }
+                        val login = GuestLogin(config, hello.name, wants.theme, wants.session, wants.private, wants.once, wants.open)
+                        // Before anyone's music stops for it.
+                        val fresh = withContext(Dispatchers.Main) { !wants.resume && graph.guest.value?.session != wants.session && (handshake == null || connect.open) }
+                        val wrong = if (fresh) turnedDown(config) else null
+                        val refusal = wrong ?: withContext(Dispatchers.Main) {
+                            val now = graph.guest.value
+                            when {
+                                now?.session == wants.session -> { graph.guest.value = now.copy(private = wants.private); null }
+                                // It's over, or someone else's: theirs to carry on with.
+                                wants.resume -> now?.let { connect.str(R.string.connect_taken_over, it.from, connect.name) }.orEmpty()
+                                // Playing for someone, nobody's signed in, so it takes more than that to be anyone's.
+                                handshake != null && !connect.open -> connect.str(R.string.connect_peer_signed_in, connect.name)
+                                else -> { startSession(login, wants.members); null }
+                            }
                         }
-                        // Someone here was picked meanwhile, or it's no longer open to anyone.
-                        if (!room) { ch.send(ConnectMessage.Ended(connect.str(R.string.connect_peer_signed_in, connect.name))); ch.close(); return }
+                        if (refusal != null) { ch.send(ConnectMessage.Ended(refusal)); ch.close(); return }
+                        session = wants.session
                     }
                     else -> throw IOException("Expected guest or sign-in")
                 }
@@ -453,7 +430,7 @@ class ConnectSession(
             // A quiet controller is fine; a dead one fails our next write.
             socket.soTimeout = 0
             socket.keepAlive = true
-            val c = Client(ch, hello, guestKey)
+            val c = Client(ch, hello, session)
             client = c
             withContext(Dispatchers.Main) { clients += c; c.start(); sendState(c) }
             Log.i(Connect.TAG, "${hello.name} connected")
@@ -469,8 +446,22 @@ class ConnectSession(
         }
     }
 
+    /** Why [config]'s server won't have that login, or null if it will. One that can't be reached (or is slow to say) gets the benefit of the doubt. */
+    private suspend fun turnedDown(config: ServerConfig): String? = try {
+        withTimeoutOrNull(LOGIN_CHECK_MS) { graph.client.strictFor(config).ping().ok() }
+        null
+    } catch (e: eu.bradshaw.seidr.data.api.SubsonicException) {
+        Log.i(Connect.TAG, "${config.username}'s login: $e")
+        if (e.code in LOGIN_ERRORS) e.message.orEmpty() else null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     private suspend fun onClientMessage(c: Client, msg: ConnectMessage) {
-        if (msg !is ConnectMessage.Op) return
+        // What's still on its way from before someone else took over.
+        if (msg !is ConnectMessage.Op || c.session != graph.guest.value?.session) return
         try {
             apply(msg.op, c)
         } catch (e: RuntimeException) {
@@ -484,10 +475,7 @@ class ConnectSession(
         val count = local.mediaItemCount
         when (op) {
             is RemoteOp.SetQueue -> {
-                becomePlaying()
-                if (from.guestKey == null) graph.accounts.playedHere()
                 if (op.entries.isEmpty()) { local.clearMediaItems(); return }
-                vouch(op.entries, from)
                 local.setMediaItems(op.entries.map { it.toMediaItem(graph) }, op.index.coerceIn(0, op.entries.lastIndex), op.positionMs)
                 op.repeat?.let { local.repeatMode = it }
                 op.shuffle?.let(::setShuffleFlag)
@@ -496,7 +484,6 @@ class ConnectSession(
                 showOnTv()
             }
             is RemoteOp.Add -> {
-                vouch(op.entries, from)
                 local.addMediaItems(op.index.coerceIn(0, count), op.entries.map { it.toMediaItem(graph) })
             }
             is RemoteOp.Move -> if (op.from in 0..op.to && op.to <= count && op.newIndex in 0..count - (op.to - op.from)) {
@@ -515,79 +502,92 @@ class ConnectSession(
             RemoteOp.Stop -> local.stop()
             is RemoteOp.Repeat -> local.repeatMode = op.mode
             is RemoteOp.Shuffle -> setShuffleFlag(op.on)
-            // Applied before the ack, so the state that acks it says whether it took.
-            is RemoteOp.Clean -> if (cleanHere()) { if (op.on) graph.kids.setClean(true) else graph.kids.cleanOff() }
             is RemoteOp.Volume -> volume.set(op.volume, op.step, told = from.sentVolume)
-            RemoteOp.TakeOver -> {
-                graph.share.session?.playsHere()
-                val l = link
-                if (l != null) bringBack(l) else if (count > 0) playLocal()
-            }
+            is RemoteOp.Private -> graph.guest.value = graph.guest.value?.copy(private = op.on)
+            is RemoteOp.Answer -> graph.share.session?.answer(op.session, op.letIn)
+            is RemoteOp.LetGo -> graph.share.session?.let { s -> op.session?.let(s::remove) ?: s.leave() }
             is RemoteOp.Release -> {
+                // While there's still a queue to tell them about.
+                graph.share.session?.moveTo(op.to)
                 local.pause()
-                if (op.to != null) graph.share.session?.movedAway()
-                op.to?.let { to -> clients.filter { it !== from }.forEach { it.post(ConnectMessage.Moved(to)) } }
-                // A guest's music has gone elsewhere: once the final state is on its way, forget them.
-                if (from.guestKey != null) endGuestJob = scope.launch { delay(2_000); endGuest(null) }
+                // Once the final state is on its way, forget them.
+                endLater(2_000)
             }
         }
     }
 
-    // --- Guests (nobody in use here) ---------------------------------------------
+    // --- Receiver: whose music plays here -----------------------------------------
 
-    /** A kid's own device sent these, so they play: it only sends approved songs (`Kids.vouch`). */
-    private fun vouch(entries: List<QueueEntry>, from: Client) {
-        if (from.guestKey != null) graph.kids.vouch(entries.map { it.songId })
-    }
-
-    /** Someone is playing here with [login]. Another user takes over: the last one's music stops. */
     /**
      * Android TV: playback just arrived from another device, so put Now
      * Playing on screen. Android may refuse while Seiðr is in the background
-     * (it doesn't let apps open themselves); then the music plays anyway.
+     * (it doesn't let apps open themselves); then the music plays anyway, and
+     * Now Playing comes up when Seiðr is next opened (which something else may be
+     * doing right now: Home Assistant opens it, then plays).
      */
     private fun showOnTv() {
         if (!eu.bradshaw.seidr.ui.isTv(context)) return
+        eu.bradshaw.seidr.MainActivity.nowPlayingDue = true
         val i = android.content.Intent(context, eu.bradshaw.seidr.MainActivity::class.java)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             .putExtra("open", "nowplaying")
         runCatching { context.startActivity(i) }.onFailure { Log.i(Connect.TAG, "couldn't show Now Playing: $it") }
     }
 
-    private fun startGuest(login: GuestLogin) {
-        endGuestJob?.cancel()
-        val cur = graph.guest.value
-        if (cur != null && !cur.key.contentEquals(login.key)) {
-            clients.filter { it.guestKey?.contentEquals(login.key) != true }.forEach {
-                it.post(ConnectMessage.Ended(connect.str(R.string.connect_taken_over, login.from, connect.name)))
-                it.close()
-            }
-            clearPlayback()
-        }
+    /** [login]'s music is about to play here, for them and [members]: whoever else's was stops, and whoever was using this device is put away. */
+    private fun startSession(login: GuestLogin, members: List<eu.bradshaw.seidr.share.Member>) {
+        ending?.cancel()
+        endGuest(connect.str(R.string.connect_taken_over, login.from, connect.name), leaving = true)
+        graph.accounts.makeWay()
+        clearPlayback()
         graph.guest.value = login
         // Online or not decides whether streams are tried; check against this login.
         graph.scope.launch { runCatching { graph.client.strict.ping().ok() } }
+        graph.share.session?.let { it.sweep(); it.adopt(members) }
+        if (login.config.isKid) graph.scope.launch(Dispatchers.IO) { runCatching { graph.kids.fetchVisiting() }.onFailure { Log.w(Connect.TAG, "approved songs: $it") } }
+        watchEnd()
         Log.i(Connect.TAG, "playing for ${login.config.username} from ${login.from}")
     }
 
-    /** Stops playing for the guest and forgets their login. [reason] goes to their controllers. [leaving]: someone's already on their way in. */
+    /** Stops playing for whoever sent this music, and forgets their login. [reason] goes to their device. [leaving]: someone's already on their way in. */
     fun endGuest(reason: String?, leaving: Boolean = false) {
         if (graph.guest.value == null) return
-        endGuestJob?.cancel()
-        clients.filter { it.guestKey != null }.forEach { c ->
-            reason?.let { c.post(ConnectMessage.Ended(it)) }
+        ending?.cancel()
+        ending = null
+        graph.share.session?.leave()
+        clients.toList().forEach { c ->
+            c.post(ConnectMessage.Ended(reason.orEmpty()))
             c.close()
         }
         clearPlayback()
+        graph.listening.leave()
+        graph.live.reset()
         graph.guest.value = null
         // What their login fetched stays theirs.
         graph.client.clearCache()
         graph.library.clear()
         if (!leaving) graph.accounts.guestGone()
-        Log.i(Connect.TAG, "guest ended: $reason")
+        Log.i(Connect.TAG, "session ended: $reason")
     }
 
-    private var endGuestJob: kotlinx.coroutines.Job? = null
+    private var ending: kotlinx.coroutines.Job? = null
+    private var idle = false
+
+    private fun endLater(ms: Long) {
+        ending?.cancel()
+        ending = scope.launch { delay(ms); ending = null; endGuest(null) }
+    }
+
+    /** The queue's done (or never came): time for something else to be put on, and then the session is too. */
+    private fun watchEnd() {
+        val g = graph.guest.value
+        val now = g != null && (local.mediaItemCount == 0 || local.playbackState == Player.STATE_ENDED)
+        if (now == idle && (ending != null || !now)) return
+        idle = now
+        if (g == null) return
+        // Home Assistant's queue is on its way when there's none yet, so only its end counts.
+        if (now) endLater(if (g.once && local.mediaItemCount > 0) ONCE_MS else IDLE_MS) else { ending?.cancel(); ending = null }
+    }
 
     private fun clearPlayback() {
         local.stop()
@@ -628,25 +628,16 @@ class ConnectSession(
             volume = v.level,
             maxVolume = v.max,
             volumeSteps = v.stepsOnly,
-            remoteOf = link?.peer?.id,
-            clean = if (cleanHere()) graph.kids.clean.value else null,
-            cleanApproved = if (cleanHere() && graph.kids.clean.value) graph.kids.cleanRules.value?.lists?.approved?.size else null,
+            session = c.session,
+            members = graph.share.members.value,
+            requests = graph.share.requests.value,
         ))
         c.sentVersion = version
         c.sentVolume = v.level
     }
 
-    /**
-     * Whether controllers may switch this device's clean mode: it's playing (not
-     * a remote itself) under a grown-up's login, its own or a guest's. Either way
-     * that's the controller's account, so its Approved list is the controller's
-     * too. Like any device's, the flag outlasts a guest: the next one finds it on.
-     */
-    private fun cleanHere() = link == null && cast == null &&
-        (graph.settings.server.value ?: graph.guest.value?.config)?.isKid == false
-
     /** A controller connected to this device. */
-    private inner class Client(val ch: ConnectChannel, val hello: ConnectMessage.Hello, val guestKey: ByteArray? = null) {
+    private inner class Client(val ch: ConnectChannel, val hello: ConnectMessage.Hello, val session: String) {
         var ack = 0L
         var sentVersion = -1
         var sentVolume = 0
@@ -662,55 +653,82 @@ class ConnectSession(
         fun close() { outbox.close() }
     }
 
-    // --- Controller: links to other devices -----------------------------------------
+    // --- Sender: links to other devices ----------------------------------------------
+
+    private sealed interface Opened {
+        class Yes(val link: Link) : Opened
+        /** It answered, and it's over: what to tell the user, if anything. */
+        class Over(val reason: String) : Opened
+        data object No : Opened
+    }
 
     /**
-     * Connects to [peer] for control. A signed-out one gets this login to play
-     * with (a code checked first if its key has changed; with [quiet], that's a failure).
-     * Failures go to [onError] when it takes them, else to a toast; never when [quiet].
+     * Connects to [peer] to play there as [session], which gets this login (a code
+     * checked first if its key has changed; with [resume], that's a failure).
+     * Failures go to [onError] when it takes them, else to a toast; never with [resume].
      */
-    private suspend fun openLink(peer: Peer, quiet: Boolean = false, onError: ((String) -> Boolean)? = null): Link? {
-        fun fail(message: String) { if (!quiet && onError?.invoke(message) != true) connect.tell(message) }
-        val config = graph.settings.server.value ?: return null
+    private suspend fun openLink(peer: Peer, session: String, resume: Boolean = false, members: List<eu.bradshaw.seidr.share.Member> = emptyList(), onError: ((String) -> Boolean)? = null): Opened {
+        fun fail(message: String): Opened { if (!resume && onError?.invoke(message) != true) connect.tell(message); return Opened.No }
+        val config = graph.settings.server.value ?: return Opened.No
         val d = try {
-            connect.dial(peer, ask = !quiet) ?: return null
+            connect.dial(peer, ask = !resume) ?: return Opened.No
         } catch (e: IOException) {
             Log.i(Connect.TAG, "couldn't connect to ${peer.name}: $e")
-            fail(connect.dialError(peer, e))
-            return null
+            // Someone's signed in there since, so it's not playing this any more.
+            if (resume && e is SignedInOrOutException) return Opened.Over("")
+            return fail(connect.dialError(peer, e))
         }
-        val socket = d.socket
-        val ch = d.ch
-        if (peer.guest) {
-            if (config.isKid && d.hello.version < eu.bradshaw.seidr.connect.KIDS_VERSION) {
-                ch.close()
-                fail(connect.str(R.string.connect_update_first, peer.name))
-                return null
-            }
-            val sent = withContext(Dispatchers.IO) {
-                runCatching { ch.send(ConnectMessage.Guest(config.url, config.username, config.password,
-                    eu.bradshaw.seidr.ui.theme.portableTheme(graph.settings.theme.value, context), config.kidOf)) }.isSuccess
-            }
-            if (!sent) { ch.close(); fail(connect.str(R.string.connect_lost_connection, peer.name)); return null }
+        if (d.hello.version < SESSION_VERSION) {
+            d.ch.close()
+            return fail(connect.str(R.string.connect_update_first, peer.name))
         }
-        val l = Link(peer, ch, socket)
+        val sent = withContext(Dispatchers.IO) {
+            runCatching { d.ch.send(ConnectMessage.Guest(config.url, config.username, config.password, session, resume,
+                eu.bradshaw.seidr.ui.theme.portableTheme(graph.settings.theme.value, context), config.kidOf, private = !graph.listening.sharing.value, members = members)) }.isSuccess
+        }
+        if (!sent) { d.ch.close(); return fail(connect.str(R.string.connect_lost_connection, peer.name)) }
+        val l = Link(peer, session, d.ch, d.socket)
         l.start()
-        if (withTimeoutOrNull(FIRST_STATE_TIMEOUT_MS) { l.first.await() } == null) {
-            l.close()
-            fail(connect.str(R.string.connect_no_answer, peer.name))
-            return null
-        }
-        return l
+        val first = withTimeoutOrNull(FIRST_STATE_TIMEOUT_MS) { l.first.await() }
+        l.over?.let { l.close(); if (!resume) fail(it); return Opened.Over(it) }
+        if (first == null) { l.close(); return fail(connect.str(R.string.connect_no_answer, peer.name)) }
+        return Opened.Yes(l)
     }
 
     /** The connection to a device this one controls. */
-    private inner class Link(val peer: Peer, private val ch: ConnectChannel, private val socket: Socket) {
+    private inner class Link(val peer: Peer, val session: String, private val ch: ConnectChannel, private val socket: Socket) {
         val player = RemotePlayer(graph, ::send, peer = peer)
-        val first = CompletableDeferred<ConnectMessage.State>()
+        /** Null: it was [over] before it began. */
+        val first = CompletableDeferred<ConnectMessage.State?>()
+        var over: String? = null
         /** The last shuffle op sent: states that don't ack it yet still show the old flag. */
         var shuffleSeq = 0L
         private var seq = 0L
         private var closed = false
+        val gone get() = closed
+        private var heardAt = SystemClock.elapsedRealtime()
+        /** Connected as far as anyone knows, but it should have said something by now: this phone was asleep. */
+        val quiet get() = SystemClock.elapsedRealtime() - heardAt > 2 * HEARTBEAT_MS + 2_000
+        /** Asked for while the connection was gone, for when it's back: only what still means the same by then. */
+        val unsent = mutableListOf<RemoteOp>()
+
+        private fun keep(op: RemoteOp) {
+            when (op) {
+                is RemoteOp.SetQueue -> unsent.clear()
+                is RemoteOp.Play, is RemoteOp.Repeat, is RemoteOp.Shuffle, is RemoteOp.Private -> unsent.removeAll { it::class == op::class }
+                is RemoteOp.Seek -> if (op.command !in SKIPS) return
+                else -> return
+            }
+            unsent += op
+        }
+
+        /** No use any more, whatever the socket says. */
+        fun drop() {
+            if (closed) return
+            closed = true
+            scope.launch(Dispatchers.IO) { runCatching { socket.close() } }
+        }
+
         private val outbox = Channel<ConnectMessage>(Channel.UNLIMITED)
         private val acks = mutableListOf<Pair<Long, CompletableDeferred<ConnectMessage.State>>>()
 
@@ -726,14 +744,16 @@ class ConnectSession(
                     }
                 } catch (e: IOException) {
                     withContext(NonCancellable + Dispatchers.Main) {
-                        if (!closed) { Log.i(Connect.TAG, "lost ${peer.name}: $e"); closed = true; lost(this@Link) }
+                        if (!closed) { Log.i(Connect.TAG, "lost ${peer.name}: $e"); closed = true; first.complete(null); lost(this@Link) }
                     }
                 }
             }
         }
 
-        fun send(op: RemoteOp): Long? {
-            if (closed) return null
+        fun send(asked: RemoteOp): Long? {
+            val op = checked(asked) ?: return null
+            // Someone's using it, so it's worth another try now.
+            if (closed) { if (link === this) { keep(op); comeBack() }; return null }
             val s = ++seq
             outbox.trySend(ConnectMessage.Op(s, op))
             return s
@@ -748,22 +768,19 @@ class ConnectSession(
         }
 
         private fun onMessage(msg: ConnectMessage) {
+            if (closed) return
+            heardAt = SystemClock.elapsedRealtime()
             when (msg) {
                 is ConnectMessage.State -> {
+                    if (link === this) graph.share.session?.mirror(msg.members, msg.requests)
                     player.update(msg)
                     first.complete(msg)
                     if (link === this && msg.ack >= shuffleSeq) setShuffleFlag(msg.shuffle)
-                    if (link === this) publishClean()
                     val done = acks.filter { it.first <= msg.ack }
                     acks.removeAll(done)
                     done.forEach { it.second.complete(msg) }
                 }
-                is ConnectMessage.Moved -> {
-                    val to = msg.to ?: return
-                    // Coming here arrives as a SetQueue of its own.
-                    if (to.id != connect.deviceId && link === this) follow(this, to)
-                }
-                is ConnectMessage.Ended -> ended(this, msg.reason)
+                is ConnectMessage.Ended -> if (first.isCompleted) ended(this, msg.reason) else { over = msg.reason; first.complete(null) }
                 else -> {}
             }
         }
@@ -786,44 +803,81 @@ class ConnectSession(
         if (link !== l) { l.close(); return }
         val state = l.player.state
         val queue = l.player.queue
+        val meant = l.unsent.firstNotNullOfOrNull { it as? RemoteOp.SetQueue }
         dropLink(l)
-        if (state != null && queue.isNotEmpty()) adopt(state, queue, play = false)
-        connect.tell(reason)
+        if (meant != null) adopt(meant.copy(play = false))
+        else if (state != null && queue.isNotEmpty()) adopt(state.copy(positionMs = l.player.positionNow()), queue, play = false)
+        if (reason.isNotBlank()) connect.tell(reason)
     }
 
-    /** The playing device handed playback to [to]: control that one instead. */
-    private fun follow(from: Link, to: Peer) = scope.launch {
-        val next = openLink(connect.devices.value.find { it.id == to.id } ?: to, quiet = true)
-        if (link !== from) { next?.close(); return@launch }
-        if (next == null) { from.close(); lost(from); return@launch }
-        use(next)
+    /** [op] without the songs that may not be sent from here; null if there's nothing left of it. */
+    private fun checked(op: RemoteOp): RemoteOp? = when (op) {
+        is RemoteOp.SetQueue -> if (op.entries.none { blocked(it.songId) }) op else {
+            val kept = op.entries.filterNot { blocked(it.songId) }
+            // The song to start with, or the next that may play.
+            val start = op.entries.drop(op.index).firstOrNull { !blocked(it.songId) }
+            if (kept.isEmpty()) null else op.copy(entries = kept, index = kept.indexOfFirst { it.key == start?.key }.coerceAtLeast(0),
+                positionMs = if (start?.key == op.entries.getOrNull(op.index)?.key) op.positionMs else 0)
+        }
+        is RemoteOp.Add -> op.entries.filterNot { blocked(it.songId) }.takeIf { it.isNotEmpty() }?.let { op.copy(entries = it) }
+        else -> op
     }
+
+    private var returning: kotlinx.coroutines.Job? = null
 
     /**
-     * The link dropped by itself. Tries again briefly (a Wi-Fi blip), else
-     * playback comes back here, paused where the other device was.
+     * The connection has gone, but not the session: this phone slept, or the Wi-Fi did.
+     * It's tried again for as long as it takes while nobody's looking; with the app on
+     * screen and no answer for a while, the music comes back here, paused where it was.
      */
     private fun lost(l: Link) {
-        scope.launch {
-            if (link !== l) return@launch
-            repeat(2) {
-                delay(1_500)
+        if (link !== l || returning?.isActive == true) return
+        returning = scope.launch {
+            var wait = RETRY_MS
+            var seen = 0
+            while (link === l) {
+                withTimeoutOrNull(wait) { hurry.receive() }
                 if (link !== l) return@launch
-                val peer = connect.devices.value.find { it.id == l.peer.id } ?: l.peer
-                // It's someone else's now, or nobody's: not this link to pick up.
-                val again = if (peer.guest == l.peer.guest) openLink(peer, quiet = true) else null
-                if (again != null) {
-                    if (link === l) use(again) else again.close()
-                    return@launch
+                when (val o = openLink(connect.whereabouts(l.peer), l.session, resume = true)) {
+                    is Opened.Yes -> { if (link === l) use(o.link) else o.link.close(); return@launch }
+                    is Opened.Over -> { ended(l, o.reason); return@launch }
+                    Opened.No -> {}
                 }
+                val looking = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                seen = if (looking) seen + 1 else 0
+                if (seen >= TRIES) { ended(l, connect.str(R.string.connect_lost_connection, l.peer.name)); return@launch }
+                wait = if (looking) RETRY_MS else (wait * 2).coerceIn(RETRY_MS, RETRY_FAR_MS)
             }
-            if (link !== l) return@launch
-            val state = l.player.state
-            val queue = l.player.queue
-            dropLink(l)
-            if (state != null && queue.isNotEmpty()) adopt(state, queue, play = false)
-            connect.tell(connect.str(R.string.connect_lost_connection, l.peer.name))
         }
+    }
+    private val hurry = Channel<Unit>(Channel.CONFLATED)
+
+    /** The app's on screen again, or in use: straight back to a session whose connection has gone. */
+    fun comeBack() {
+        val l = link ?: return
+        if (l.quiet) l.drop()
+        if (l.gone) { lost(l); hurry.trySend(Unit) }
+    }
+
+    /** Asks the device playing for something, if this one sent it there. */
+    fun tellHost(op: RemoteOp) { link?.send(op) }
+
+    /** The app stopped while its music played on another device: it's still playing there, or it isn't and this says nothing. */
+    private suspend fun pickUp() {
+        val c = connect.casting ?: return
+        if (c.account != graph.settings.active.value?.id) { connect.casting = null; return }
+        for (attempt in 1..TRIES) {
+            when (val o = openLink(connect.whereabouts(c.peer), c.session, resume = true)) {
+                is Opened.Yes -> {
+                    // Something else was started here, or sent elsewhere, meanwhile.
+                    if (link == null && cast == null && !local.playWhenReady && connect.casting == c) use(o.link) else o.link.close()
+                    return
+                }
+                is Opened.Over -> break
+                Opened.No -> delay(RETRY_MS)
+            }
+        }
+        if (link == null && connect.casting == c) connect.casting = null
     }
 
     private companion object {
@@ -831,7 +885,19 @@ class ConnectSession(
         const val HANDSHAKE_TIMEOUT_MS = 5_000
         const val FIRST_STATE_TIMEOUT_MS = 5_000L
         const val REQUEST_TIMEOUT_MS = 3_000L
-        /** A host that's never seen its lists fetches them first: megabytes, ~25 s on a slow TV. */
-        const val CLEAN_TIMEOUT_MS = 90_000L
+        val SKIPS = setOf(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+        const val RETRY_MS = 1_500L
+        const val RETRY_FAR_MS = 60_000L
+        /** With the app on screen. */
+        const val TRIES = 5
+        /** After the last song, to put something else on. */
+        const val IDLE_MS = 5 * 60_000L
+        const val ONCE_MS = 1_500L
+
+        /** How long a sender's login may take to check before it's taken on trust. */
+        const val LOGIN_CHECK_MS = 3_000L
+
+        /** Subsonic's and OpenSubsonic's ways of refusing a login. */
+        val LOGIN_ERRORS = 40..44
     }
 }

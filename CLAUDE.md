@@ -63,9 +63,10 @@ and "Rules that must hold" before changing sync or playback.
   - `WhoScreen` is the picker, shown instead of the app, never over it. It comes
     up on opening (or after 5 min away) when `asks()` (TVs by default) or the
     account is locked. While it's up the device also takes Connect guests
-    (`Connect.welcome`), as a signed-out one does, and it returns when they go. With
-    Let anyone play here (`Settings.anyonePlays`, per device, on for TVs) it takes them while
-    someone's using it too: `makeWay` puts that one away, and `whoNext` brings them back. `Locks` are per device: a PIN, or on a TV the remote's own
+    (`Connect.welcome`), as a signed-out one does. With Let anyone play here
+    (`Settings.anyonePlays`, per device, on for TVs) it takes them while someone's
+    using it too. Either way `makeWay` puts whoever was in use away, and it's the picker
+    again afterwards (`guestGone`). `Locks` are per device: a PIN, or on a TV the remote's own
     buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one.
   - `Avatars`: a profile picture is the picture of the user's private playlist
     `Seidr: Profile` (hidden everywhere), so it needs Navidrome; kept on the
@@ -173,9 +174,8 @@ and "Rules that must hold" before changing sync or playback.
   kid's in this device's shared queue, `cleanForKids`) is a
   grown-up's own Approved list applied to this device's playback only
   (`Kids.playing`: data source and `HiddenQueue`), never to browsing or sync.
-  A Connect controller switches the playing device's own (`RemoteOp.Clean`;
-  only when its `State.clean` isn't null); a Cast queue is this device's, so
-  it's hidden here too and `CastRelay` refuses what's blocked. It fetches the
+  Music sent to another device is kept clean from here too, by taking songs out of that
+  device's queue and putting them back (`PlaybackService.queuePlayer`); `CastRelay` refuses what's blocked. It fetches the
   lists before switching on: with none, everything would be hidden at once.
 - **`data/Listening`** (Listening now; rules in `ListeningRules`, pure,
   tested): Home's row of what others play, and a strip plus song-row badges
@@ -184,8 +184,7 @@ and "Rules that must hold" before changing sync or playback.
   `Seidr: Listening` whose comment holds each device's `DeviceStatus` (song,
   playlist id only, state, output, `until`, whether its queue can be joined); everyone's comes in with the
   listing. `playback/ListeningReporter` writes it from the session's player
-  (own or Cast; while controlling another of the account's devices, that one reports,
-  but a guest host can't, so then its controller does: `Peer.reports`).
+  (own or Cast; another Seiðr playing for this one reports itself).
   Status lists are hidden everywhere, kept out of history, and their live
   events don't reload screens. Private listening (Now Playing's ⋮, and a car
   button beside clean mode's; a pill and queue banner like clean mode's) opts out: it also stops the now-playing scrobble, lets go
@@ -207,25 +206,29 @@ and "Rules that must hold" before changing sync or playback.
   damaged. Changes also go straight to the user's other devices over Connect (`Synced`),
   about a second sooner. It compares rather than being told, so to sync something more, add it to
   `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
-- **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining someone's
-  queue, silently, from anywhere (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
+- **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining the
+  queue of someone near, on the same Wi-Fi (`Connect.around`) or in Bluetooth range
+  (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
   owns a list, so there are no codes. On the same Wi-Fi the same notes also go straight
   over Connect's socket (`dialShare`, keyed by ECDH between the keys in `Ask.key` and
   `Room.key`), and the server's copy follows every 10 s in case the line drops. Near each
-  other they go by Bluetooth, signal or not (below). Nothing may work only over a direct
-  line, except joining with no signal. Each device taking part has a `Seidr: Queue` list
+  other they go by Bluetooth, signal or not (below). Each device taking part has a `Seidr: Queue` list
   while it does (`ShareBox`): a guest's holds an `Ask` (then numbered `ShareOp`s), the
   host's a `Room` (members, how far it's got with each one's ops, the queue around the
   current song). Ops name queue entries by key, never by index.
-  - `ShareSession` (in `PlaybackService`) is both sides. The host applies ops to whatever
-    player the session has, so casting and Connect need nothing special. A guest's
+  - The host is the device making the sound, for whoever's login it plays with
+    (`Graph.login`). When the music changes device everyone goes with it (`moveTo`, `adopt`,
+    `Room.movedTo`). The device that sent it shows who's in and may answer (`mirror`).
+  - Everyone in the queue gets the play: their own device logs it from `Room.played`
+    (`ShareRules.owed`), so one that slept catches up.
+  - `ShareSession` (in `PlaybackService`) is both sides. A guest's
     session gets a `RemotePlayer`, and their own queue waits.
   - Being let in lasts for that session. Kids (`kidOf`) only add approved songs, at most
     three waiting, in turns, and remove their own; the host enforces it, its own kids'
     songs against its own list (`Kids.own`, kept fresh by each sync pass, so it's there
     with no signal). With Android Auto connected, everyone gets in unasked (the
     driver can't answer) and `Announcer` says so. The guest account can't join.
-  - A kid joining turns clean mode on (unless nothing's approved). It goes off once no kid
+  - A kid joining turns clean mode on (unless nothing's approved), on the device that sent the music. It goes off once no kid
     is in the queue and the car's disconnected: one who leaves the queue is still in the car.
   - **Bluetooth** (`Nearby`: LE, an L2CAP socket, no pairing; phones, not TVs). The host
     advertises while it plays and the guest scans, so the phone talking to the car does
@@ -296,48 +299,48 @@ and "Rules that must hold" before changing sync or playback.
 - **`data/LiveEvents`**: while the app is on screen (or a queue is shared), listens to Navidrome's
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger
   sync or screen reloads; on any failure it backs off and polling carries on.
-- **`connect/`**: Connect (LAN only). Each install advertises `_seidr._tcp`
+- **`connect/`**: Connect (LAN only; the rules are at the top of `ConnectProtocol.kt`). Each install advertises `_seidr._tcp`
   over mDNS. Signed in, it's tagged from `ConnectKeys.account` (username +
-  password, not the URL) and frames are AES-GCM under a per-connection key
-  from it. `ConnectSession` (in `PlaybackService`) both hosts this device's
-  player for controllers and, while controlling another device, swaps a
-  `RemotePlayer` (a `SimpleBasePlayer` sending `RemoteOp`s) into the media
-  session, so app, notification and volume keys drive the remote. One device
-  plays: moving playback releases the old one, and its other controllers get
-  `Moved`. A dropped link retries, then falls back here, paused; `Ended`
-  means don't retry. Picker: `ui/player/DevicesDialog`.
+  password, not the URL) and frames are AES-GCM under a per-connection key from it.
+  **The device making the sound runs the session; whoever sends a song checks it's allowed.**
+  `ConnectSession` (in `PlaybackService`) is both ends:
+  - **Receiver**: the sender's login comes with the music (`Guest`, held only in
+    `Graph.guest`, which the client falls back to; sync never uses it), its own account's
+    devices included. It holds the queue, logs the plays, announces Listening now and takes
+    joiners as that login, and never filters. Its screen is `SignedOutScreen`'s `GuestPlayer`:
+    Now Playing and an editable queue, never the sender's library. The session ends on
+    `Release`, Disconnect, someone else's `Guest` or a sign-in, or 5 min after the queue does
+    (at once with `once`). Its queue isn't saved and its scrobbles aren't queued for retry.
+  - **Sender**: a `RemotePlayer` (a `SimpleBasePlayer` sending `RemoteOp`s) goes in the
+    media session, so app, notification and volume keys drive the remote. It may sleep or
+    vanish: nothing stops there, and it comes back by session id (`Guest.resume`,
+    `Connect.casting`, after a restart too). `Ended` means it's over: the queue comes back here, paused.
+  - Picker: `ui/player/DevicesDialog`, only with something queued. Playing on a device always replaces what's there.
+
   `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI
   ARC Android ignores `setStreamVolume`, so requests become `adjustStreamVolume` steps
   (CEC), paced by `StepPacer` (a receiver takes about five a second and queues the rest), and `State.volumeSteps` tells controllers; the level is a stand-in until
   the receiver is first seen reporting its own.
   An emulator advertises the laptop's address as `h` (from `debug.emu.lan_host`)
   and listens on `EMULATOR_PORT`, which the laptop forwards.
-  - **Guests**: signed out, a device advertises `g=1`, and anyone signed in
-    can play on it or sign it in (Settings → Sign in a device). One in use that lets
-    anyone play adds `u=1`: it can't be signed in. The channel
+  - **Anyone's devices**: signed out (or with the picker up, or letting anyone play), a device
+    advertises `g=1`, and anyone signed in can play on it or sign it in (Settings → Sign in a
+    device). `u=1` while someone's using it: it can't be signed in. The channel
     keys from ECDH against the host's long-term key (`Connect.identity`) with
     a committed nonce exchange. Playing takes the key on trust the first time and
     remembers it by device; both screens show a six-digit code (`ConnectKeys.code`)
-    only if it has changed since, and always for signing in. Then it sends `Guest`
-    (play with this login, held only in `Graph.guest`, which the client falls
-    back to; sync never uses it) or `SignIn` (the host pings the server, then
-    saves it; `data/Account`). Another user's `Guest` takes the device over.
-    The guest ends on Disconnect, when playback moves away, or on sign-in.
-    Its queue isn't saved and its scrobbles aren't queued for retry.
-    A kid guest's rules are just what their own device sent (`Kids.vouch`):
-    it only sends approved songs, so the host doesn't fetch the lists.
-  - **Open devices** (`o=1`, `Peer.open`: the retro PC's bridge, outside this
-    repo) work like Cast: listed for anyone signed in, no code, no login sent
-    (they stream with their own); the channel key `ConnectKeys.OPEN` is public.
-    The Hello carries `user`/`kidOf` so the device keeps to a kid's rules.
+    only if it has changed since, and always for signing in (`SignIn`: the host pings the
+    server, then saves it; `data/Account`).
+  - The retro PC's bridge and Home Assistant (outside this repo) speak the same protocol.
+    A kid-like login (`kidOf`, Home Assistant's too) sets what joiners may add (`Kids.visiting`).
   - On Android TV, `TvKeeper` (a "connected device" foreground service,
     started at boot, on update and at app start) keeps the process out of
     the freezer so Connect answers with Seiðr closed; a frozen app never
     answers. Android still won't let it open itself (background activity
     launch), so playback arriving there plays without the screen following.
   - Signed out, the app is `ui/screens/SignedOutScreen`: an idle Now Playing
-    with Log in, or a locked Now Playing (read-only queue, lyrics,
-    visualiser) in the sender's colour (`portableTheme`).
+    with Log in, or the sender's music (Now Playing, its queue, lyrics,
+    visualiser) in their colour (`portableTheme`).
 - **`cast/`**: Google Cast (speakers, groups, TVs) with no Google libraries,
   after pychromecast (credited in `README.md`). `CastWire` hand-encodes the
   protobuf frames, `CastChannel` is the TLS socket (devices' certificates

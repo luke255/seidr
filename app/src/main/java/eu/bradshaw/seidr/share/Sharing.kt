@@ -24,6 +24,7 @@ class Sharing(private val graph: Graph) {
     data class Someone(val user: String, val deviceId: String, val device: String, val kind: String, val output: Output?, val songId: String)
 
     /** Asking to join this device's queue. [session] says which visit it is. */
+    @kotlinx.serialization.Serializable
     data class Request(val session: String, val user: String, val kid: Boolean)
 
     /** The queue this device has joined. */
@@ -41,11 +42,11 @@ class Sharing(private val graph: Graph) {
     }.distinctUntilChanged()
 
     internal val _requests = MutableStateFlow<List<Request>>(emptyList())
-    /** Waiting for an answer here. */
+    /** Waiting for an answer, here or where this device's music plays. */
     val requests: StateFlow<List<Request>> = _requests.asStateFlow()
 
     internal val _members = MutableStateFlow<List<Member>>(emptyList())
-    /** In this device's queue. */
+    /** In this device's queue, wherever it plays. */
     val members: StateFlow<List<Member>> = _members.asStateFlow()
 
     internal val _joined = MutableStateFlow<Joined?>(null)
@@ -84,10 +85,11 @@ class Sharing(private val graph: Graph) {
     /** Not for the guest account, nor while looking at a kid's screens. */
     val allowed: Boolean get() = graph.settings.server.value != null && !graph.readOnly
 
+    /** [l], if their queue could be joined by someone near them. */
     fun someone(l: Listener): Someone? =
         l.deviceId?.takeIf { l.joinable && allowed }?.let { Someone(l.user, it, l.device, l.deviceKind.orEmpty(), l.output, l.songId) }
 
-    /** Everyone whose queue could be joined, whatever they're playing: a kid may join one they can't see the song of. */
+    /** Everyone whose queue could be joined from near them, whatever they're playing: a kid may join one they can't see the song of. */
     fun everyone(lists: List<Playlist>): List<Someone> {
         val me = graph.settings.server.value?.username ?: return emptyList()
         return ListeningRules.listeners(me, lists, emptyList(), System.currentTimeMillis(), graph.connect.deviceId).mapNotNull(::someone).distinctBy { it.deviceId }
@@ -103,9 +105,9 @@ class Sharing(private val graph: Graph) {
     fun stopAsking() = with { stopAsking() }
     fun answer(session: String, letIn: Boolean) = with { answer(session, letIn) }
     /** Takes someone out of this device's queue. */
-    fun remove(session: String) = with { remove(session) }
+    fun remove(session: String) = with { removeByHand(session) }
     /** Everyone out of this device's queue, or this device out of the one it joined. */
-    fun leave() = with { leave() }
+    fun leave() = with { leaveByHand() }
 
     /** Something changed on the server (`LiveEvents`). */
     fun nudged(): Boolean = session?.nudged() == true

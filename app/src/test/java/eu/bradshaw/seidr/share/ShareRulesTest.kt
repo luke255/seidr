@@ -19,7 +19,7 @@ class ShareRulesTest {
         val note = ShareNote(ask = Ask("s", "dev", "Luke", "fold", kidOf = "Luke", ops = listOf(
             NumberedOp(1, ShareOp.Add("a|1", listOf(e("x", "jake")))), NumberedOp(2, ShareOp.Play(false)), NumberedOp(3, ShareOp.Go(null, 5)))))
         assertEquals(note, ShareRules.decode(ShareRules.encode(note)))
-        val room = ShareNote(room = Room("fold", "Fold", members = listOf(Member("s", "jake", "dev", ack = 3)), state = SharedState(queue, 2, play = true)))
+        val room = ShareNote(room = Room("fold", members = listOf(Member("s", "jake", "dev", ack = 3)), state = SharedState(queue, 2, play = true)))
         assertEquals(room, ShareRules.decode(ShareRules.encode(room)))
     }
 
@@ -43,16 +43,29 @@ class ShareRulesTest {
 
     @Test fun roomsAreFoundUntilTheyGoQuiet() {
         val now = 10_000_000L
-        fun list(owner: String, beat: Long, place: String? = null, name: String = ShareRules.NAME) = Playlist("p-$owner", name, owner = owner, comment = ShareRules.encode(ShareNote(room = Room(
-            "fold", playsOn = place ?: "fold", beat = beat,
+        fun list(owner: String, beat: Long, movedTo: String? = null, name: String = ShareRules.NAME) = Playlist("p-$owner", name, owner = owner, comment = ShareRules.encode(ShareNote(room = Room(
+            "fold", movedTo = movedTo, beat = beat,
             members = listOf(Member("1", "jake", "a"), Member("2", "Jake", "b"), Member("3", "holly", "c", ok = false))))))
         val rooms = ShareRules.rooms(listOf(list("luke", now), list("sam", now - ShareRules.QUIET_MS), list("vikki", now, name = "Mine")), now)
         assertEquals(listOf("luke"), rooms.map { it.first })
         assertEquals(listOf("jake"), rooms.single().second.people)
-        // Another Seiðr it controls says for itself what it plays.
-        fun on(place: String?) = ShareRules.rooms(listOf(list("luke", now, place)), now).single().second.playsOn
-        assertEquals("fold", on(null))
-        assertEquals("tv", on("tv"))
+        // The music's gone to another device, which has a room of its own.
+        assertTrue(ShareRules.rooms(listOf(list("luke", now, movedTo = "tv")), now).isEmpty())
+    }
+
+    @Test fun everyoneInTheQueueGetsThePlaysOnce() {
+        fun p(id: String, started: Long) = Played("$id|1", started, started + 100)
+        val room = Room("tv", members = listOf(Member("1", "vikki", "a", since = 1_000), Member("2", "jake", "b", since = 2_050), Member("3", "Vikki", "c", since = 1_000), Member("4", "holly", "d", ok = false)),
+            played = listOf(p("a", 500), p("b", 1_000), p("c", 2_000), p("b", 3_000)))
+        fun owed(session: String, logged: Set<String> = emptySet()) = ShareRules.owed(room, session, logged).joinToString("") { it.key.take(1) }
+        // Nothing from before they joined.
+        assertEquals("bcb", owed("1"))
+        // Partway through a song counts, if it counted after.
+        assertEquals("cb", owed("2"))
+        // Her other device, someone turned away, and a stranger.
+        assertEquals("", owed("3") + owed("4") + owed("5"))
+        // The same song again is another play; one that's logged isn't.
+        assertEquals("cb", owed("1", setOf(p("b", 1_000).id)))
     }
 
     @Test fun placesBecomeKeys() {
@@ -68,7 +81,7 @@ class ShareRulesTest {
         assertEquals(ShareOp.Skip(true, "a|1"), ShareRules.byKey(RemoteOp.Seek(1, 0, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM), queue, 0))
         assertEquals(ShareOp.Skip(false, "b|1"), ShareRules.byKey(RemoteOp.Seek(0, 0, Player.COMMAND_SEEK_TO_PREVIOUS), queue, 1))
         assertEquals(ShareOp.Skip(false, "b|1"), ShareRules.byKey(RemoteOp.Seek(0, 0, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM), queue, 1))
-        assertNull(ShareRules.byKey(RemoteOp.Release(null), queue, 0))
+        assertNull(ShareRules.byKey(RemoteOp.Release(), queue, 0))
     }
 
     @Test fun aNewQueueStartsFromTheSongChosen() {

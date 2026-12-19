@@ -45,12 +45,15 @@ import java.net.Inet4Address
 import java.util.UUID
 
 /**
- * A login a signed-out device is playing for, sent by the device controlling
- * it. In memory only: gone on disconnect, takeover or restart. [key] is its
- * [ConnectKeys.loginId], to tell a second controller of the same user from a
- * takeover; [from] names the sending device; [theme] is its colour.
+ * Who this device is playing for: the login another device sent with its music. In
+ * memory only: gone when the session is, or on restart. [from] names the sending
+ * device; [theme] is its colour.
  */
-class GuestLogin(val config: ServerConfig, val key: ByteArray, val from: String, val theme: String?)
+data class GuestLogin(
+    val config: ServerConfig, val from: String, val theme: String?,
+    /** See [ConnectMessage.Guest]. */
+    val session: String, val private: Boolean = false, val once: Boolean = false, val open: Boolean = false,
+)
 
 /**
  * Seiðr Connect, app side: who this device is, which other devices are on
@@ -190,20 +193,6 @@ class Connect(
     /** The device this one is controlling; null while playback is here. */
     val active: StateFlow<Peer?> = _active.asStateFlow()
 
-    /** Clean mode on the device this one controls, when that one can be switched. */
-    data class RemoteClean(val on: Boolean, val approved: Int?)
-
-    internal val _remoteClean = MutableStateFlow<RemoteClean?>(null)
-    /** The controlled device's clean mode; null while playback is here, or it can't be switched from here. */
-    val remoteClean: StateFlow<RemoteClean?> = _remoteClean.asStateFlow()
-
-    /** Switches clean mode on the device this one controls. Returns an error for the user, or null. */
-    suspend fun setRemoteClean(on: Boolean): String? = withContext(Dispatchers.Main) {
-        // Not `?:`: the session's null means it worked.
-        val s = session ?: return@withContext str(R.string.connect_playback_not_ready)
-        s.setRemoteClean(on)
-    }
-
     internal val _connecting = MutableStateFlow<String?>(null)
     /** Id of a device being switched to. */
     val connecting: StateFlow<String?> = _connecting.asStateFlow()
@@ -313,15 +302,13 @@ class Connect(
                 socket.soTimeout = READ_TIMEOUT_MS
                 socket.tcpNoDelay = true
                 val ch = when {
-                    peer.open -> ConnectChannel.open(socket, ConnectKeys.OPEN, isHost = false)
                     peer.guest -> ConnectChannel.dialGuest(socket)
                     else -> ConnectChannel.open(socket, account, isHost = false)
                 }
                 // Signing in always shows the code: it leaves the password there for good.
                 val check = ch.guest?.let { signingIn || changed(peer, it.hostKey) } ?: false
                 if (check && !ask) throw IOException("its key has changed")
-                val me = settings.server.value?.takeIf { peer.open }
-                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, user = me?.username?.trim(), kidOf = me?.kidOf, visit = visit))
+                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, visit = visit))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
                 Triple(socket, ch, hello)
             } catch (e: IOException) {
@@ -350,7 +337,7 @@ class Connect(
      * another way to get there.
      */
     internal fun tellMine(message: ConnectMessage) {
-        for (peer in devices.value.filter { !it.guest && !it.open && !it.cast }) main.launch(Dispatchers.IO) {
+        for (peer in devices.value.filter { !it.guest && !it.cast }) main.launch(Dispatchers.IO) {
             try {
                 val d = dial(peer, ask = false, visit = true) ?: return@launch
                 try { d.ch.send(message) } finally { d.ch.close() }
@@ -380,6 +367,16 @@ class Connect(
             }
         }
     }
+
+    /** Where [peer] is now. With a session on it, nobody's signed in there, whoever's it is. */
+    internal fun whereabouts(peer: Peer): Peer = (nearby[peer.id]?.copy(name = peer.name) ?: peer).copy(guest = true)
+
+    /** What this device was last playing on, and the session: to pick up again after a restart. */
+    @kotlinx.serialization.Serializable
+    internal data class Casting(val peer: Peer, val session: String, val account: String)
+    internal var casting: Casting?
+        get() = prefs.getString("casting", null)?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString(Casting.serializer(), it) }.getOrNull() }
+        set(value) { prefs.edit().putString("casting", value?.let { kotlinx.serialization.json.Json.encodeToString(Casting.serializer(), it) }).apply() }
 
     /** This device's long-term public key, as others' lists and [dialShare] have it. */
     internal val publicKey: String by lazy { b64(identity.public.encoded) }
@@ -453,8 +450,8 @@ class Connect(
     @Volatile internal var welcoming = false
         private set
 
-    /** Anyone may play here: the picker's up, or the setting says so. */
-    internal val open: Boolean get() = welcoming || settings.anyonePlays.value
+    /** Anyone may play here: it's nobody's, the picker's up, or the setting says so. */
+    internal val open: Boolean get() = welcoming || settings.anyonePlays.value || settings.profiles.value.isEmpty()
 
     internal fun welcome(anyone: Boolean) {
         if (welcoming == anyone) return
@@ -481,7 +478,7 @@ class Connect(
             setAttribute("n", name.trim().take(60))
             setAttribute("k", kind)
             if (key != null) setAttribute("a", ConnectKeys.tag(key))
-            if (key == null || open) setAttribute("g", "1")
+            if (open) setAttribute("g", "1")
             if (key != null && !welcoming) setAttribute("u", "1")
             emulatorLanHost?.let { setAttribute("h", it) }
         }
@@ -520,11 +517,18 @@ class Connect(
     /** Every Seiðr on the network, whoever is signed in, by its id: for [dialShare]. */
     private val nearby = java.util.concurrent.ConcurrentHashMap<String, Peer>()
 
+    /** Ids by service name, of those there now. */
+    private val ids = mutableMapOf<String, String>()
+    private val _around = MutableStateFlow<Set<String>>(emptySet())
+    /** The Seiðr devices on this Wi-Fi, anyone's, while the app's on screen: only their queues can be joined (or those Bluetooth finds). */
+    val around: StateFlow<Set<String>> = _around.asStateFlow()
+
     /** Discovery was asked for and not stopped: start it once the account key is ready. */
     private var discoveryWanted = false
 
     fun startDiscovery() = main.launch {
         discoveryWanted = true
+        session?.comeBack()
         if (discovery != null || accountKey == null || !lanAllowed()) return@launch
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) {}
@@ -558,7 +562,7 @@ class Connect(
         val callback = object : NsdManager.ServiceInfoCallback {
             override fun onServiceInfoCallbackRegistrationFailed(error: Int) { main.launch { watching.remove(name) } }
             override fun onServiceUpdated(info: NsdServiceInfo) { main.launch { resolved(name, info) } }
-            override fun onServiceLost() { main.launch { infos.remove(name); found.remove(name); publish() } }
+            override fun onServiceLost() { main.launch { infos.remove(name); found.remove(name); gone(name); publish() } }
             override fun onServiceInfoCallbackUnregistered() {}
         }
         watching[name] = callback
@@ -576,16 +580,15 @@ class Connect(
         val hosts = (listOfNotNull(attr("h")?.takeIf(InetAddresses::isNumericAddress)) +
             info.hostAddresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
-            nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port)
+            nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port, attr("k") ?: Peer.KIND_PHONE).also { ids[name] = id; _around.value = ids.values.toSet() }
         val isMine = key != null && attr("a") == ConnectKeys.tag(key)
         val isGuest = attr("g") == "1" && !isMine
-        val isOpen = attr("o") == "1"
-        if (id == null || id == deviceId || key == null || (!isGuest && !isOpen && !isMine) || hosts.isEmpty() || info.port <= 0) {
+        if (id == null || id == deviceId || key == null || (!isGuest && !isMine) || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)
         } else {
             found[name] = Peer(
                 id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
-                attr("k") ?: Peer.KIND_PHONE, guest = isGuest && !isOpen, open = isOpen, inUse = attr("u") == "1",
+                attr("k") ?: Peer.KIND_PHONE, guest = isGuest, inUse = attr("u") == "1",
             )
         }
         publish()
@@ -595,8 +598,11 @@ class Connect(
         watching.remove(name)?.let { runCatching { nsd.unregisterServiceInfoCallback(it) } }
         infos.remove(name)
         found.remove(name)
+        gone(name)
         publish()
     }
+
+    private fun gone(name: String) { if (ids.remove(name) != null) _around.value = ids.values.toSet() }
 
     /**
      * Seiðr devices, then Cast ones. A Cast TV that runs Seiðr is listed once,

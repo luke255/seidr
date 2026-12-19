@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">Ajunge deocamdată: așteaptă să se redea una dintre ale tale</string>
     <string name="share_kid_already">Melodia este deja în coadă</string>
     <string name="share_title">Ascultați împreună</string>
-    <string name="share_nobody">Momentan nu ai cui să te alături. Când altcineva de pe acest server ascultă muzică, va apărea aici.</string>
+    <string name="share_nobody">Momentan nu ai cui să te alături. Când altcineva de pe acest server ascultă muzică în apropierea ta, va apărea aici.</string>
     <string name="share_no_signal">Telefonul lui %1$s nu are semnal, așa că pot fi redate doar melodiile descărcate pe el</string>
-    <string name="share_near_permission">Seiðr are nevoie de permisiunea Dispozitive din apropiere ca să găsească persoanele din apropiere când nu există semnal.</string>
-    <string name="share_near_off">Activează Bluetooth ca să găsești persoanele din apropiere când nu există semnal.</string>
+    <string name="share_near_permission">Seiðr are nevoie de permisiunea Dispozitive din apropiere ca să găsească persoanele din apropiere când nu sunteți în aceeași rețea Wi-Fi.</string>
+    <string name="share_near_off">Activează Bluetooth ca să găsești persoanele din apropiere când nu sunteți în aceeași rețea Wi-Fi.</string>
 </resources>

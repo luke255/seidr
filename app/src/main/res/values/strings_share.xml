@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">That\'s enough for now: wait until one of yours has played</string>
     <string name="share_kid_already">That song\'s already in the queue</string>
     <string name="share_title">Listen together</string>
-    <string name="share_nobody">There\'s nobody to join right now. When someone else on this server is playing music, they\'ll show here.</string>
+    <string name="share_nobody">There\'s nobody to join right now. When someone else on this server is playing music near you, they\'ll show here.</string>
     <string name="share_no_signal">%1$s\'s phone has no signal, so only songs downloaded on it can play</string>
-    <string name="share_near_permission">Seiðr needs the Nearby devices permission to find people close by when there\'s no signal.</string>
-    <string name="share_near_off">Turn on Bluetooth to find people close by when there\'s no signal.</string>
+    <string name="share_near_permission">Seiðr needs the Nearby devices permission to find people close by when you\'re not on the same Wi-Fi.</string>
+    <string name="share_near_off">Turn on Bluetooth to find people close by when you\'re not on the same Wi-Fi.</string>
 </resources>

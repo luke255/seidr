@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">Şimdilik bu kadar yeter: seninkilerden biri çalana kadar bekle</string>
     <string name="share_kid_already">Bu şarkı zaten sırada</string>
     <string name="share_title">Birlikte dinle</string>
-    <string name="share_nobody">Şu anda katılabileceğin kimse yok. Bu sunucuda başka biri müzik çaldığında burada görünecek.</string>
+    <string name="share_nobody">Şu anda katılabileceğin kimse yok. Bu sunucuda başka biri yakınında müzik çaldığında burada görünecek.</string>
     <string name="share_no_signal">%1$s adlı kişinin telefonu çekmiyor, bu yüzden yalnızca ona indirilmiş şarkılar çalabilir</string>
-    <string name="share_near_permission">Seiðr’in şebeke yokken yakındaki kişileri bulabilmesi için Yakındaki cihazlar izni gerekiyor.</string>
-    <string name="share_near_off">Şebeke yokken yakındaki kişileri bulmak için Bluetooth’u aç.</string>
+    <string name="share_near_permission">Seiðr’in aynı Wi-Fi ağında değilken yakındaki kişileri bulabilmesi için Yakındaki cihazlar izni gerekiyor.</string>
+    <string name="share_near_off">Aynı Wi-Fi ağında değilken yakındaki kişileri bulmak için Bluetooth’u aç.</string>
 </resources>

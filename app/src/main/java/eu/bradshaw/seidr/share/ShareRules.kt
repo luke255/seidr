@@ -12,16 +12,17 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /*
- * Shared queues: other people on the server join someone's queue and control it
- * with them, from anywhere. Only the host's device plays; everyone else's is a remote.
+ * Shared queues: other people on the server join someone's queue and control it with
+ * them, when they're near: on the same Wi-Fi, or in Bluetooth range. Only the host's
+ * device plays (the one making the sound, whoever sent the music there); everyone
+ * else's is a remote.
  *
- * It goes through the server, so it works in a car or a street away, and nobody
- * compares codes: each side writes only in a playlist of its own, [ShareRules.NAME],
- * and the server says whose that is. On the same Wi-Fi the two devices also find each
- * other as Connect's do, and then the same notes go straight over ([Ask.key], [Room.key]):
- * at once, with the server's copy following at its leisure. Near each other, with or without
- * a signal, they go by Bluetooth (`Nearby`), where someone can also ask to join. The message is the playlist's comment, always whole: a reader
- * may miss any number of them and still be right.
+ * Nobody compares codes: each side writes only in a playlist of its own, [ShareRules.NAME],
+ * and the server says whose that is. The two devices also find each other as Connect's do,
+ * and then the same notes go straight over ([Ask.key], [Room.key]): at once, with the
+ * server's copy following at its leisure. Near each other, with or without a signal, they go
+ * by Bluetooth (`Nearby`), where someone can also ask to join. The message is the playlist's
+ * comment, always whole: a reader may miss any number of them and still be right.
  *
  *   guest  Ask(to, session, ops)     asks to join, and once in, what they want done
  *   host   Room(members, state)      who's in, up to which op is done, what's playing
@@ -29,6 +30,9 @@ import java.util.zip.GZIPOutputStream
  * Each write is followed by `HiddenLists.ring`, which reaches every open app at once.
  * Entries are named by their key, never their place: two people changing a queue at
  * the same moment would otherwise move or remove each other's songs.
+ *
+ * Everyone in the queue gets the play: their own device logs what [Room.played] says has
+ * been, so one that slept through it catches up.
  */
 
 /** What a guest wants done to the queue. Full control, except a kid's: [Add], and [Remove] of their own. */
@@ -105,7 +109,15 @@ data class Member(
     val ack: Long = 0,
     /** The last one that couldn't be, or not all of it. */
     val no: Refusal? = null,
+    /** When they were let in, by the host's clock: plays from then on are theirs too. */
+    val since: Long = 0,
 )
+
+/** A song played for long enough to count: the queue entry [key], which began at [started] and counted at [counted] (the host's clock). */
+@Serializable
+data class Played(@SerialName("k") val key: String, @SerialName("s") val started: Long, @SerialName("c") val counted: Long) {
+    val id: String get() = "$key@$started"
+}
 
 /** Op [n] added less than was asked: [why] is one of [ShareRules]' `NO_…`. */
 @Serializable
@@ -134,8 +146,6 @@ data class SharedState(
 @Serializable
 data class Room(
     val device: String,
-    /** The device the host's status list says is playing: this one, or another of their devices it controls (`Peer.reports`). */
-    val playsOn: String = device,
     val members: List<Member> = emptyList(),
     val state: SharedState = SharedState(),
     val beat: Long = 0,
@@ -145,6 +155,10 @@ data class Room(
     val rev: Long = 0,
     /** What it's advertised as over Bluetooth, if it is. */
     val tag: String? = null,
+    /** Lately, oldest first. */
+    val played: List<Played> = emptyList(),
+    /** The music's gone to another device, and everyone here with it: that one has a room of its own. */
+    val movedTo: String? = null,
 ) {
     val people: List<String> get() = members.filter { it.ok }.map { it.user }.distinctBy { it.trim().lowercase() }
 }
@@ -193,10 +207,22 @@ object ShareRules {
 
     /** Queues being shared now, by host. One that's gone quiet (their phone died) isn't. */
     fun rooms(lists: List<Playlist>, now: Long): List<Pair<String, Room>> =
-        posts(lists).mapNotNull { p -> p.note.room?.takeIf { now - it.beat < QUIET_MS }?.let { p.owner to it } }
+        posts(lists).mapNotNull { p -> p.note.room?.takeIf { it.movedTo == null && now - it.beat < QUIET_MS }?.let { p.owner to it } }
 
     /** Nothing from the other side for this long: they're gone. Longer than a tunnel. */
     const val QUIET_MS = 8 * 60_000L
+    /** As [QUIET_MS], for someone in the queue: they're listening to it, and their phone may well be asleep. */
+    const val MEMBER_QUIET_MS = 60 * 60_000L
+    /** How many plays a [Room] tells of: more than fit in [MEMBER_QUIET_MS]. */
+    const val PLAYS = 60
+
+    /** The plays in [room] that are for [session] to log, and not [logged] yet ([Played.id]). Once a person: their first device in does it. */
+    fun owed(room: Room, session: String, logged: Set<String>): List<Played> {
+        val ok = room.members.filter { it.ok }
+        val me = ok.find { it.session == session } ?: return emptyList()
+        if (ok.first { same(it.user, me.user) } !== me) return emptyList()
+        return room.played.filter { it.counted >= me.since && it.id !in logged }
+    }
 
     /** The part of [queue] guests see, and where [index] is in it. */
     fun window(queue: List<QueueEntry>, index: Int): Pair<List<QueueEntry>, Int> {
@@ -231,7 +257,7 @@ object ShareRules {
             is RemoteOp.Shuffle -> ShareOp.Shuffle(op.on)
             is RemoteOp.Volume -> ShareOp.Volume(op.volume, op.step)
             // The host's player looks after itself, and where it plays is the host's to say.
-            RemoteOp.Prepare, RemoteOp.Stop, RemoteOp.TakeOver, is RemoteOp.Release, is RemoteOp.Clean -> null
+            RemoteOp.Prepare, RemoteOp.Stop, is RemoteOp.Release, is RemoteOp.Private, is RemoteOp.Answer, is RemoteOp.LetGo -> null
         }
     }
     // Player.COMMAND_SEEK_TO_…: plain numbers, to keep this free of Android.

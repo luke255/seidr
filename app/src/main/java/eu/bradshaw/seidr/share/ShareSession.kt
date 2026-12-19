@@ -23,6 +23,7 @@ import eu.bradshaw.seidr.data.DeviceStatus
 import eu.bradshaw.seidr.data.KidRules
 import eu.bradshaw.seidr.data.ListeningRules
 import eu.bradshaw.seidr.data.api.Playlist
+import eu.bradshaw.seidr.playback.NowPlaying
 import eu.bradshaw.seidr.playback.PlayerPrefs
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.playback.songIdOf
@@ -53,9 +54,10 @@ import kotlin.math.abs
  * Shared queues inside PlaybackService (what goes between devices: `ShareRules.kt`).
  * A device is one of two things at a time:
  *
- * - **Host**: others are in its queue. It carries out what they ask ([ShareOp]) on
- *   whatever the session plays through, so it makes no difference whether that's
- *   this device, a speaker or another Seiðr under Connect, or that it changes.
+ * - **Host**: others are in its queue, which plays here (or on a Cast speaker), for the
+ *   login in use or the one that came with the music. It carries out what they ask
+ *   ([ShareOp]). When the music goes to another Seiðr, that one's the host and they go
+ *   with it ([moveTo], [adopt]); this one shows who's there, and can answer ([mirror]).
  * - **Guest**: in someone else's. A [RemotePlayer] stands in for this device's own
  *   player, as under Connect, and its queue waits, paused, until they leave.
  *
@@ -81,6 +83,10 @@ class ShareSession(
     private val share = graph.share
     private val connect = graph.connect
     private val settings = graph.settings
+    /** Whose queue plays here. The guest account doesn't share. */
+    private val login get() = graph.login?.takeIf { !it.guest }
+    /** This device's queue plays here, or on a speaker that can't look after it; not on another Seiðr. */
+    private val runsHere get() = connect.active.value?.cast != false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val announcer by lazy { Announcer(context) }
     private val near = Nearby(context, scope)
@@ -102,7 +108,7 @@ class ShareSession(
             }
         }
         scope.launch { connect.active.collect { changed() } }
-        scope.launch { settings.shareListening.drop(1).collect { if (!it) goPrivate() } }
+        scope.launch { graph.listening.sharing.drop(1).collect { if (!it) goPrivate() } }
         scope.launch { while (true) { delay(TICK_MS); tick() } }
         // Back in touch with the server: it hears what's happened meanwhile.
         scope.launch { graph.status.online.collect { if (it) { changed(); if (untidy && box == null) { untidy = false; sweep() } } } }
@@ -116,7 +122,7 @@ class ShareSession(
 
     /** An account is in use here: what an earlier run left on the server goes, before anything new is made. */
     fun sweep() {
-        val login = settings.server.value?.takeIf { !it.guest } ?: return
+        val login = login ?: return
         sweeping = graph.scope.launch {
             runCatching { ShareBox.sweep(graph.client.strictFor(login), login.username, connect.deviceId) }.onFailure { untidy = true }
         }
@@ -164,7 +170,7 @@ class ShareSession(
     private val hosting get() = members.isNotEmpty()
     private val playing get() = player().let { it.playWhenReady && it.mediaItemCount > 0 }
     /** Whether anyone could ask to join: they'd have to see it's playing. */
-    private val findable get() = graph.listening.sharing.value && player().mediaItemCount > 0 &&
+    private val findable get() = runsHere && graph.listening.sharing.value && player().mediaItemCount > 0 &&
         (playing || SystemClock.elapsedRealtime() - playedAt < ListeningRules.PAUSED_MS)
     private var playedAt = -ListeningRules.PAUSED_MS
 
@@ -175,7 +181,7 @@ class ShareSession(
     fun nudged(): Boolean = wanted.also { if (it) news.trySend(Unit) }
 
     private suspend fun refresh() {
-        if (!graph.status.online.value) return
+        if (!graph.status.online.value || graph.login == null) return
         fetchedAt = SystemClock.elapsedRealtime()
         try {
             val g = guest
@@ -186,9 +192,9 @@ class ShareSession(
                     val note = withContext(Dispatchers.IO) { ShareBox.read(g.api, id) }
                     if (guest === g) heard(g, note?.room)
                 } else {
-                    // Let in by Bluetooth: their list turns up once they have a signal.
+                    // Let in by Bluetooth, or the music's changed devices: their list turns up once they have a signal.
                     val found = ShareRules.posts(withContext(Dispatchers.IO) { graph.library.fetchAllPlaylists() }).find { p ->
-                        ShareRules.same(p.owner, g.user) && p.note.room?.members?.any { it.session == g.ask.session } == true
+                        ShareRules.same(p.owner, g.user) && p.note.room?.movedTo == null && p.note.room?.members?.any { it.session == g.ask.session } == true
                     }
                     if (guest === g && found != null) { g.room = found.id; heard(g, found.note.room) }
                 }
@@ -206,7 +212,7 @@ class ShareSession(
         val note = note() ?: return
         val was = sent
         if (was != null && same(was, note)) return
-        val login = settings.server.value ?: return
+        val login = login ?: return
         // It's told once it can be.
         if (!graph.status.online.value) return
         sweeping?.join()
@@ -384,8 +390,7 @@ class ShareSession(
 
     /** Host: whoever's near can find this queue while it plays, signal or not. */
     private fun beNear() {
-        val login = settings.server.value
-        val on = login != null && !login.guest && guest == null && asking == null && (hosting || (findable && playing))
+        val on = login != null && runsHere && guest == null && asking == null && (hosting || (findable && playing))
         if (!on || !near.ready) tag = null else if (tag == null) { tag = ShareRules.newTag(); changed() }
         near.host(tag, eager = inCar() || hosting) { line -> met(line) }
     }
@@ -398,7 +403,7 @@ class ShareSession(
             val m = ch.met ?: return
             val ask = Nearby.inTime(line) {
                 val knock = ch.receive() as? ConnectMessage.Knock ?: return@inTime null
-                val me = settings.server.value?.username ?: return@inTime null
+                val me = login?.username ?: return@inTime null
                 val places = ShareRules.places(graph.library.allPlaylists.value.orEmpty(), m.salt)
                 // Someone else's server, or another of this user's own devices: not theirs to join.
                 if (knock.places.none { it in places } || ShareRules.same(knock.user, me)) { Log.i(TAG, "someone near isn't on this server"); return@inTime null }
@@ -433,14 +438,17 @@ class ShareSession(
         val mine = ownKid(user)
         val r = Sharing.Request(a.session, user, mine || a.kidOf != null)
         // In the car, as [heard] does.
-        if (inCar()) { admit(r, a.device, a.kidOf); return }
+        if (unasked) { admit(r, a.device, a.kidOf); return }
         if (share._requests.value.any { it.session == r.session }) return
         requests(share._requests.value + r)
         if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
     }
 
+    /** In the car the driver can't answer; and some queues are anyone's (Home Assistant's). */
+    private val unasked get() = inCar() || graph.guest.value?.open == true
+
     /** A kid this grown-up looks after. */
-    private fun ownKid(user: String) = settings.kidLogins.value.any { !it.guest && ShareRules.same(it.username, user) }
+    private fun ownKid(user: String) = settings.server.value != null && settings.kidLogins.value.any { !it.guest && ShareRules.same(it.username, user) }
 
     /** Guest: queues near enough to join, by what they're advertised as. */
     private class Found(var spot: Nearby.Spot, val someone: Sharing.Someone?, var at: Long) { val met = at }
@@ -537,15 +545,15 @@ class ShareSession(
         if (hosting) {
             for ((session, since) in missing.toMap()) if (now - since > GONE_MS) { missing -= session; gone(session) }
             // Came by Bluetooth, and the server's never heard of them.
-            for (m in members) if (m.session !in lines && m.session !in listed && now - (heardFrom[m.session] ?: now) > ShareRules.QUIET_MS) gone(m.session)
+            for (m in members) if (m.session !in lines && m.session !in listed && now - (heardFrom[m.session] ?: now) > ShareRules.MEMBER_QUIET_MS) gone(m.session)
             if (box != null && volume().level != sent?.room?.state?.volume) changed()
         }
         asking?.let { if (now - it.since > ASK_MS) { stopAsking(); refused(it.someone, R.string.share_no_answer, it.someone.user) } }
         beNear()
         // The kids have gone, and not just from the queue: in the car they're still listening.
-        if (graph.kids.cleanForKids && !inCar() && members.none { it.kid && it.ok } && (cleaned || now - startedAt > SETTLE_MS)) graph.kids.cleanOff()
+        if (!graph.receiving && graph.kids.cleanForKids && !inCar() && share._members.value.none { it.kid } && (cleaned || now - startedAt > SETTLE_MS)) graph.kids.cleanOff()
         guest?.let { g -> g.last?.let { reach(g, it) } }
-        guest?.let { if (now - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
+        guest?.let { if (SystemClock.uptimeMillis() - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
     }
 
     /** Listening costs little: on Wi-Fi, or plugged in (as in most cars). Otherwise it looks now and then. */
@@ -555,11 +563,11 @@ class ShareSession(
     private fun say(id: Int, vararg args: Any) = connect.tell(connect.str(id, *args))
 
     private fun heard(lists: List<Playlist>) {
-        val login = settings.server.value?.takeIf { !it.guest } ?: return
+        val login = login ?: return
         if (guest != null) return
         val posts = ShareRules.posts(lists)
         asking?.let { answered(it, posts) }
-        if (guest == null) host(login.username, posts)
+        if (guest == null && runsHere) host(login.username, posts)
     }
 
     // --- Host --------------------------------------------------------------------------
@@ -573,13 +581,14 @@ class ShareSession(
     private val missing = mutableMapOf<String, Long>()
     /** Members the server has had a list from. One who came by Bluetooth may never have had a signal. */
     private val listed = mutableSetOf<String>()
-    /** Visits whose guest said goodbye directly. Their list may take a moment to go, and isn't a new request. */
+    /** Visits that are over here: they said goodbye, or the music stopped or went elsewhere. Their list may take a moment to go (or go on saying who they asked), and isn't a new request. */
     private val left = mutableSetOf<String>()
 
     private fun host(me: String, posts: List<ShareRules.Post>) {
         val now = System.currentTimeMillis()
         val asks = posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }
-            .filter { (user, a) -> a.session !in left && ShareRules.same(a.toUser, me) && !ShareRules.same(user, me) && abs(now - a.beat) < ShareRules.QUIET_MS }
+            .filter { (user, a) -> a.session !in left && ShareRules.same(a.toUser, me) && !ShareRules.same(user, me) &&
+                abs(now - a.beat) < if (members.any { it.session == a.session }) ShareRules.MEMBER_QUIET_MS else ShareRules.QUIET_MS }
         for (m in members) {
             val a = asks.find { (user, a) -> a.session == m.session && ShareRules.same(user, m.user) }?.second
             if (a == null) {
@@ -589,15 +598,14 @@ class ShareSession(
             missing -= m.session
             listed += m.session
             a.key?.let { keys[m.session] = it }
+            if (m.kid && m.session !in ours && ShareRules.same(a.kidOf, me)) own(m.session)
             if (m.ok) carryOut(m, a.ops)
         }
         // Another of this user's devices may have answered already (see below).
         val answered = posts.filter { ShareRules.same(it.owner, me) }.mapNotNull { it.note.room }.filter { it.device != connect.deviceId }
             .flatMap { it.members }.map { it.session } + members.map { it.session }
-        // For this device, or the one it's controlling: whoever's holding the remote can answer.
-        val here = setOfNotNull(connect.deviceId, connect.active.value?.takeUnless { it.cast }?.id)
         // Listening privately: nobody's asked about, and they hear nothing back.
-        val open = if (private) emptyList() else asks.filter { (_, a) -> a.session !in answered && a.toDevice in here }
+        val open = if (private) emptyList() else asks.filter { (_, a) -> a.session !in answered && a.toDevice == connect.deviceId }
         val waiting = share._requests.value.filter { r -> r.session in knocks || open.any { it.second.session == r.session } }.toMutableList()
         for ((user, a) in open) {
             if (waiting.any { it.session == a.session }) continue
@@ -605,7 +613,7 @@ class ShareSession(
             val kid = mine || a.kidOf != null
             val r = Sharing.Request(a.session, user, kid)
             // In the car the driver can't say yes, and whoever's asking is probably in it too.
-            if (inCar()) { admit(r, a.device, a.kidOf); continue }
+            if (unasked) { admit(r, a.device, a.kidOf); continue }
             waiting += r
             if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
         }
@@ -626,6 +634,7 @@ class ShareSession(
     fun answer(session: String, letIn: Boolean) {
         val r = share._requests.value.find { it.session == session } ?: return
         requests(share._requests.value - r)
+        if (!runsHere) { connectSession.tellHost(RemoteOp.Answer(session, letIn)); return }
         val a = knocks[session] ?: askers[session]
         if (letIn) admit(r, a?.device.orEmpty(), a?.kidOf)
         else { members = members + Member(session, r.user, a?.device.orEmpty(), r.kid, ok = false); knocks -= session; startHosting() }
@@ -637,9 +646,9 @@ class ShareSession(
         // It may have come by the server as well.
         requests(share._requests.value.filter { it.session != r.session })
         heardFrom[r.session] = SystemClock.elapsedRealtime()
-        if (ownKid(r.user) || ShareRules.same(kidOf, settings.server.value?.username)) ours += r.session
+        if (ownKid(r.user) || ShareRules.same(kidOf, login?.username)) own(r.session)
         // Again from the same device: their last visit ended badly.
-        members = members.filterNot { it.device == device && ShareRules.same(it.user, r.user) } + Member(r.session, r.user, device, r.kid)
+        members = members.filterNot { it.device == device && ShareRules.same(it.user, r.user) } + Member(r.session, r.user, device, r.kid, since = System.currentTimeMillis())
         startHosting()
         if (inCar()) announcer.say(connect.str(R.string.share_joined, r.user))
         say(R.string.share_joined, r.user)
@@ -652,13 +661,20 @@ class ShareSession(
     /** Kids who are this grown-up's, by session: what they add is checked against the grown-up's list. */
     private val ours = mutableSetOf<String>()
 
+    private fun own(session: String) {
+        ours += session
+        // Anywhere else, every sync keeps it.
+        if (graph.receiving) graph.scope.launch(Dispatchers.IO) { runCatching { graph.kids.keepOwn() }.onFailure { Log.i(TAG, "approved songs: $it") } }
+    }
+
     /** Clean mode went on for a kid since this started: they needn't be given time to come back. */
     private var cleaned = false
 
     /** A kid's listening now, so clean mode goes on, until they've gone. Not with nothing approved: that would be silence. */
     private fun cleanUp() = scope.launch {
         val kids = graph.kids
-        if (kids.isKid || kids.clean.value) return@launch
+        // Whoever sent the music keeps it clean, from their own device.
+        if (graph.receiving || kids.isKid || kids.clean.value) return@launch
         val known = withContext(Dispatchers.IO) { kids.own() ?: runCatching { kids.keepOwn(); kids.own() }.getOrNull() }
         if (known?.lists?.approved.isNullOrEmpty() || !kids.setClean(true, forKids = true)) { Log.i(TAG, "no songs approved here, so no clean mode"); return@launch }
         cleaned = true
@@ -700,15 +716,74 @@ class ShareSession(
     /** Whatever this device's queue was shared as is over. Guests see their list go. */
     private fun stopHosting() {
         if (!hosting) return
+        left += members.map { it.session }
         members = emptyList()
         missing.clear()
         listed.clear()
         ours.clear()
+        plays.clear()
         closeBox()
     }
 
-    /** Playback has gone to another of this user's devices (Connect), which nobody here asked to join. */
-    fun movedAway() = stopHosting()
+    // --- The queue changing devices ------------------------------------------------------
+
+    /** This queue's music is on its way to [device], and everyone in it with it. Null: it's over, for them too. */
+    fun moveTo(device: String?) {
+        if (device == null || members.none { it.ok }) { stopHosting(); return }
+        val last = ShareNote(room = room().copy(movedTo = device)).numbered()
+        for ((session, line) in lines.toMap()) if (session !in knocks) { lines -= session; line.out.trySend(last); line.leave() }
+        val b = box
+        box = null
+        sent = null
+        stopHosting()
+        // Not this scope: it may be going. The list stays until everyone's had time to read it.
+        if (b != null) graph.scope.launch { runCatching { b.put(last, news = true) }; delay(MOVING_MS); b.close() }
+    }
+
+    /** They were in the queue where it last played ([moveTo]). */
+    fun adopt(from: List<Member>) {
+        val them = from.filter { it.ok }
+        if (them.isEmpty()) return
+        val now = SystemClock.elapsedRealtime()
+        for (m in them) { heardFrom[m.session] = now; left -= m.session }
+        members = members.filterNot { m -> them.any { it.session == m.session } } + them
+        startHosting()
+    }
+
+    /** This device's queue plays on another, which says who's in it and who's asking. */
+    fun mirror(of: List<Member>, asking: List<Sharing.Request>) {
+        val fresh = asking.filter { r -> share._requests.value.none { it.session == r.session } }
+        if (asking != share._requests.value) requests(asking)
+        if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) fresh.forEach { Notifications.joinRequest(context, it) }
+        val now = of.filter { it.ok }
+        val kid = now.any { m -> m.kid && share._members.value.none { it.session == m.session } }
+        share._members.value = now
+        if (kid) cleanUp()
+    }
+
+    fun removeByHand(session: String) = if (runsHere) remove(session) else connectSession.tellHost(RemoteOp.LetGo(session))
+
+    fun leaveByHand() = if (runsHere || guest != null) leave() else connectSession.tellHost(RemoteOp.LetGo())
+
+    // --- What's been played ---------------------------------------------------------------
+
+    private val plays = ArrayDeque<Played>()
+
+    /** The queue entry [key], which began at [started], has played for long enough to count. */
+    fun counted(key: String, started: Long) {
+        if (!hosting) return
+        plays += Played(key, started, System.currentTimeMillis())
+        while (plays.size > ShareRules.PLAYS) plays.removeFirst()
+        changed()
+    }
+
+    /** Guest: what's been played counts for this one too. */
+    private fun logPlays(g: Guest, room: Room) {
+        for (p in ShareRules.owed(room, g.ask.session, g.logged)) {
+            g.logged += p.id
+            graph.scope.launch(Dispatchers.IO) { NowPlaying.scrobble(graph, songIdOf(p.key), p.started) }
+        }
+    }
 
     private var following: Player? = null
 
@@ -750,7 +825,7 @@ class ShareSession(
             repeat = p.repeatMode, shuffle = PlayerPrefs.shuffle(context),
             volume = volume.level, maxVolume = volume.max, volumeSteps = volume.stepsOnly,
         )
-        return Room(connect.deviceId, connect.active.value?.takeIf { it.reports }?.id ?: connect.deviceId, members, state, beat, connect.publicKey, tag = tag)
+        return Room(connect.deviceId, members, state, beat, connect.publicKey, tag = tag, played = plays.toList())
     }
 
     private fun carryOut(m: Member, ops: List<NumberedOp>) {
@@ -768,20 +843,25 @@ class ShareSession(
         changed()
     }
 
-    /** Whether [songId] would play here: with no signal, only what's downloaded. Another device under Connect sees to itself. */
-    private fun playsHere(songId: String) =
-        graph.status.online.value || connect.active.value?.cast == false || graph.downloads.localFile(songId) != null
+    /** Whether [songId] would play here: with no signal, only what's downloaded. */
+    private fun playsHere(songId: String) = graph.status.online.value || graph.downloads.localFile(songId) != null
 
     /** Does it; why not, if some of what it adds had to be left out (`ShareRules.NO_…`). */
     private fun apply(asked: ShareOp, m: Member): String? {
         if (m.kid) return applyKids(asked, m)
-        val op = when (asked) {
-            is ShareOp.Set -> asked.copy(entries = asked.entries.filter { playsHere(it.songId) })
-            is ShareOp.Add -> asked.copy(entries = asked.entries.filter { playsHere(it.songId) })
-            else -> asked
+        val rules = graph.kids.visiting
+        fun ok(e: QueueEntry) = rules?.playable(e.songId) != false && playsHere(e.songId)
+        val (op, all) = when (asked) {
+            is ShareOp.Set -> asked.copy(entries = asked.entries.filter(::ok)) to asked.entries
+            is ShareOp.Add -> asked.copy(entries = asked.entries.filter(::ok)) to asked.entries
+            else -> asked to emptyList()
         }
         carryOut(op, m)
-        return ShareRules.NO_SIGNAL.takeIf { op != asked }
+        return when {
+            op == asked -> null
+            all.any { rules?.playable(it.songId) == false } -> ShareRules.NO_APPROVAL
+            else -> ShareRules.NO_SIGNAL
+        }
     }
 
     private fun carryOut(op: ShareOp, m: Member) {
@@ -838,7 +918,8 @@ class ShareSession(
 
     /** On the list a kid in this queue goes by. This grown-up's own kids: theirs. Anyone else's: their own phone's, and this one's while clean mode is on. */
     private fun approved(songId: String, m: Member): Boolean =
-        (m.session !in ours || graph.kids.own()?.playable(songId) == true) && graph.kids.playing?.playable(songId) != false
+        (m.session !in ours || graph.kids.own()?.playable(songId) == true) &&
+            graph.kids.playing?.playable(songId) != false && graph.kids.visiting?.playable(songId) != false
 
     /** A kid may only add approved songs, a few at a time and in turns, and take back their own. */
     private fun applyKids(op: ShareOp, m: Member): String? {
@@ -924,7 +1005,10 @@ class ShareSession(
         val ops = mutableListOf<NumberedOp>()
         var seq = 0L
         var last: Room? = null
-        var heardAt = SystemClock.elapsedRealtime()
+        /** Not counting while this phone's asleep. */
+        var heardAt = SystemClock.uptimeMillis()
+        /** Plays this one has logged. */
+        val logged = mutableSetOf<String>()
         /** Their list wasn't there, last time. */
         var gone = false
         /** The last [Refusal] this one's been told of. */
@@ -961,9 +1045,11 @@ class ShareSession(
         }
         g.gone = false
         if (!m.ok) { leave(); say(R.string.share_removed, g.user); return }
+        logPlays(g, room)
+        if (room.movedTo != null) { moved(g); return }
         if (room == g.last) return
         reach(g, room)
-        if (room.beat != g.last?.beat || room.state != g.last?.state) g.heardAt = SystemClock.elapsedRealtime()
+        if (room.beat != g.last?.beat || room.state != g.last?.state) g.heardAt = SystemClock.uptimeMillis()
         g.last = room
         g.ops.removeAll { it.n <= m.ack }
         m.no?.takeIf { it.n > g.toldNo }?.let { no ->
@@ -982,6 +1068,17 @@ class ShareSession(
         // While this device's own change is on its way, what it shows is newer.
         if (g.ops.isEmpty() && PlayerPrefs.shuffle(context) != s.shuffle) { PlayerPrefs.setShuffle(context, s.shuffle); graph.player.syncShuffle(s.shuffle) }
         share._joined.value = Sharing.Joined(g.user, room.people.filterNot { ShareRules.same(it, m.user) }, g.limited)
+    }
+
+    /** The music's on its way to another device: there as soon as its room is. */
+    private fun moved(g: Guest) {
+        g.room = null
+        g.last = null
+        g.heardAt = SystemClock.uptimeMillis()
+        scope.launch {
+            repeat(MOVE_TRIES) { if (guest !== g || g.last != null) return@launch; news.trySend(Unit); delay(1_000) }
+            if (guest === g && g.last == null) { leave(); say(R.string.share_ended, g.user) }
+        }
     }
 
     /** As `KidRules.song`: what plays may not be something a kid's allowed the name or cover of. */
@@ -1052,6 +1149,8 @@ class ShareSession(
         private const val GONE_MS = 6_000L
         private const val ASK_MS = 2 * 60_000L
         private const val ACK_MS = 15_000L
+        private const val MOVING_MS = 10_000L
+        private const val MOVE_TRIES = 15
         private const val MAX_AGE_MS = 10 * 60_000L
     }
 }

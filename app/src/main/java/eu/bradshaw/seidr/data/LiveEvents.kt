@@ -105,7 +105,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
     private suspend fun run() {
         var backoff = 5_000L
         while (scope.isActive) {
-            val server = graph.settings.server.value ?: return
+            val server = graph.login ?: return
             // No point hammering a server we can't reach; wait until we're back online.
             graph.status.online.first { it }
             val started = System.currentTimeMillis()

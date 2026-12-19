@@ -6,10 +6,17 @@ them, not how.
 
 ## 1.17.2
 
-- Anyone on your Wi-Fi can now play on a TV running Seiðr, even while someone's signed in on it. When they finish, the TV goes back to whoever was using it. To change it, or turn it on for a phone, go to Settings → Let anyone play here.
+- Anyone on your Wi-Fi can now play on a TV running Seiðr, even while someone's signed in on it. When they finish, the TV asks who's listening. To change it, or turn it on for a phone, go to Settings → Let anyone play here.
+- Music you send to another device now plays there on its own: your phone can sleep, run out of battery or leave the house, and the music carries on and still counts as your plays. Open Seiðr again and you're back in control. To stop it, pause it, or disconnect on the device that's playing.
+- You can change the queue on the device that's playing, as well as from your phone. Five minutes after the last song, it asks who's listening.
+- Everyone listening together now gets the play counted, not just whoever's queue it is.
+- Joining someone's queue is now for people near each other: on the same Wi-Fi, or close enough for Bluetooth. Listening now still shows what everyone's playing, wherever they are.
+- If others are in your queue when you move the music to another device, they come with it. You can let people in from your phone or on the device that's playing.
+- Every device needs this version to play on each other.
 - No more comparing codes to play on someone else's device. You're only asked if the device isn't the one you used before. Signing a device in still shows a code, since that leaves your password on it.
 - On a TV, Now Playing keeps the screen on while music plays. Left alone for a minute, the controls fade and the picture moves now and then, so nothing burns in. Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
 - Fixed: someone playing on a TV that isn't signed in as them showed as not listening, so you couldn't ask to join their queue.
+- Fixed: on a TV, music sent from another device just as Seiðr was opening played without showing Now Playing.
 - Fixed: after switching account, Play on could miss devices until you reopened Seiðr.
 
 ## 1.17.1

@@ -45,6 +45,12 @@ class Graph(val app: Application) {
      */
     val guest = kotlinx.coroutines.flow.MutableStateFlow<eu.bradshaw.seidr.connect.GuestLogin?>(null)
 
+    /** Whose music this device plays: the login in use, or the one that came with what another device sent. */
+    val login: eu.bradshaw.seidr.data.ServerConfig? get() = settings.server.value ?: guest.value?.config
+
+    /** Playing what another device sent (see `ConnectProtocol.kt`). */
+    val receiving: Boolean get() = settings.server.value == null && guest.value != null
+
     /** Whose preferences apply: the signed-in user, else the guest one. Lowercased username. */
     val user: kotlinx.coroutines.flow.StateFlow<String?> =
         kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> (s ?: g?.config)?.username?.trim()?.lowercase() }

@@ -6,6 +6,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.api.Song
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import java.util.concurrent.atomic.AtomicLong
 
@@ -14,13 +16,15 @@ import java.util.concurrent.atomic.AtomicLong
  * be queued twice); [user] marks tracks the user added ("Next in queue") as
  * opposed to ones from the playing context.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class QueueEntry(
     val key: String,
     val songId: String,
     val title: String,
-    val artist: String,
-    val album: String,
+    // Not every sender has them for every song; always sent, as a receiver may not expect them missing.
+    @EncodeDefault val artist: String = "",
+    @EncodeDefault val album: String = "",
     val albumId: String? = null,
     val artistId: String? = null,
     val coverArt: String? = null,

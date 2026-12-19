@@ -86,7 +86,7 @@ fun TogetherDialog(onDismiss: () -> Unit) {
     )
 }
 
-/** People on the server playing something this device could join, wherever they are; with no signal, whoever's near. */
+/** People near enough to join: playing on this Wi-Fi, or in Bluetooth range. */
 @Composable
 private fun Joinable() {
     val graph = LocalActions.current.graph
@@ -99,7 +99,8 @@ private fun Joinable() {
         onPauseOrDispose { share.look(false, hard = true) }
     }
     val near by share.near.collectAsStateWithLifecycle()
-    val listed = remember(lists) { share.everyone(lists.orEmpty()) }
+    val around by graph.connect.around.collectAsStateWithLifecycle()
+    val listed = remember(lists, around, near) { share.everyone(lists.orEmpty()).filter { s -> s.deviceId in around || near.any { it.deviceId == s.deviceId } } }
     val people = listed + near.filter { n -> listed.none { it.deviceId == n.deviceId } }
     val shown = people + listOfNotNull(asking).filter { a -> people.none { it.deviceId == a.deviceId } }
     if (shown.isEmpty()) Text(stringResource(R.string.share_nobody), color = MaterialTheme.colorScheme.onSurfaceVariant)

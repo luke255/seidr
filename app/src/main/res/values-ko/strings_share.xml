@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">지금은 여기까지예요. 내가 추가한 곡이 하나 재생될 때까지 기다려 주세요</string>
     <string name="share_kid_already">이미 대기열에 있는 곡입니다</string>
     <string name="share_title">함께 듣기</string>
-    <string name="share_nobody">지금은 함께 들을 사람이 없습니다. 이 서버에서 다른 사람이 음악을 재생하면 여기에 표시됩니다.</string>
+    <string name="share_nobody">지금은 함께 들을 사람이 없습니다. 이 서버에서 다른 사람이 가까이에서 음악을 재생하면 여기에 표시됩니다.</string>
     <string name="share_no_signal">%1$s 님의 휴대전화에 신호가 없어 그 기기에 다운로드된 노래만 재생할 수 있습니다</string>
-    <string name="share_near_permission">신호가 없을 때 가까이 있는 사람을 찾으려면 Seiðr에 근처 기기 권한이 필요해요.</string>
-    <string name="share_near_off">신호가 없을 때 가까이 있는 사람을 찾으려면 블루투스를 켜세요.</string>
+    <string name="share_near_permission">같은 Wi-Fi에 있지 않을 때 가까이 있는 사람을 찾으려면 Seiðr에 근처 기기 권한이 필요해요.</string>
+    <string name="share_near_off">같은 Wi-Fi에 있지 않을 때 가까이 있는 사람을 찾으려면 블루투스를 켜세요.</string>
 </resources>

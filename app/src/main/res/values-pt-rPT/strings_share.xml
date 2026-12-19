@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">Já chega por agora: espera que toque uma das tuas</string>
     <string name="share_kid_already">Essa música já está na fila</string>
     <string name="share_title">Ouvir em conjunto</string>
-    <string name="share_nobody">De momento não há ninguém a quem te juntares. Quando outra pessoa neste servidor ouvir música, aparece aqui.</string>
+    <string name="share_nobody">De momento não há ninguém a quem te juntares. Quando outra pessoa neste servidor ouvir música perto de ti, aparece aqui.</string>
     <string name="share_no_signal">O telemóvel de %1$s está sem rede, por isso só podem tocar as músicas transferidas nele</string>
-    <string name="share_near_permission">O Seiðr precisa da autorização de dispositivos próximos para encontrar quem está perto quando não há rede.</string>
-    <string name="share_near_off">Liga o Bluetooth para encontrar quem está perto quando não há rede.</string>
+    <string name="share_near_permission">O Seiðr precisa da autorização de dispositivos próximos para encontrar quem está perto quando não estão na mesma rede Wi-Fi.</string>
+    <string name="share_near_off">Liga o Bluetooth para encontrar quem está perto quando não estão na mesma rede Wi-Fi.</string>
 </resources>

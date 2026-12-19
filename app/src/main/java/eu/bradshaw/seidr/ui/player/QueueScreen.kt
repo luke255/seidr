@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.ui.player
 import androidx.compose.ui.res.stringResource
 import eu.bradshaw.seidr.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -73,34 +74,25 @@ import eu.bradshaw.seidr.ui.components.reorderable
  * which can also remove it (the way to do that with a remote).
  */
 @Composable
-fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Boolean = false) {
+fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     val actions = LocalActions.current
     val player = actions.player
     val ui by player.ui.collectAsStateWithLifecycle()
-    // Clean mode: a grown-up's, for what plays here or on a Cast device (its queue is
-    // this one's), or on the Seiðr device this one controls (that one's own).
+    // Clean mode: a grown-up's, for what this device plays or sends to another.
     val kids = actions.graph.kids
-    val connect = actions.graph.connect
     val cleanHere by kids.clean.collectAsStateWithLifecycle()
     val cleanRules by kids.cleanRules.collectAsStateWithLifecycle()
-    val remote by connect.active.collectAsStateWithLifecycle()
     val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
     val me by actions.graph.settings.server.collectAsStateWithLifecycle()
     val limited = joined?.limited == true
-    val remoteClean by connect.remoteClean.collectAsStateWithLifecycle()
-    val here = remote == null || remote?.cast == true
-    val cleanAvailable = !readOnly && joined == null && !kids.isKid && (here || remoteClean != null)
-    val clean = if (here) cleanHere else remoteClean?.on == true
-    val cleanApproved = if (here) cleanRules?.lists?.approved?.size else remoteClean?.approved
+    val cleanAvailable = me != null && joined == null && !kids.isKid
+    val clean = cleanHere
+    val cleanApproved = cleanRules?.lists?.approved?.size
     val cleanFailed = stringResource(R.string.clean_lists_failed)
     var cleanBusy by remember { mutableStateOf(false) }
     val setClean: (Boolean) -> Unit = { on ->
         when {
             cleanBusy -> {}
-            !here -> actions.launch {
-                cleanBusy = true
-                try { connect.setRemoteClean(on)?.let(actions::toast) } finally { cleanBusy = false }
-            }
             !on -> kids.cleanOff()
             else -> actions.launch {
                 cleanBusy = true
@@ -155,7 +147,7 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose) { Icon(Icons.Filled.KeyboardArrowDown, stringResource(R.string.common_close)) }
             Text(stringResource(R.string.queue_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (!readOnly && !limited) {
+            if (!limited) {
                 if (cleanAvailable) CleanButton(clean, cleanBusy) { setClean(!clean) }
                 ShuffleButton(ui.shuffle, onToggle = player::toggleShuffle, onReshuffle = player::reshuffle)
                 RepeatButton(ui.repeat, onClick = player::cycleRepeat)
@@ -163,16 +155,15 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier, readOnly: Bo
         }
         if (cleanAvailable && clean) CleanBanner(cleanApproved, onTurnOff = { setClean(false) })
         val sharing by actions.graph.settings.shareListening.collectAsStateWithLifecycle()
-        if (!readOnly && me?.let { !it.isKid && !it.guest } == true && !sharing) PrivateBanner(onTurnOff = { actions.graph.settings.setShareListening(true) })
+        if (me?.let { !it.isKid && !it.guest } == true && !sharing) PrivateBanner(onTurnOff = { actions.graph.settings.setShareListening(true) })
         val cur = ui.current
         if (cur == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.queue_empty)) }
             return@Column
         }
-        if (readOnly || limited) {
-            // Signed out, playing for someone else: their queue to look at, not to change.
-            // A kid in someone's queue is the same, but for the songs they added.
-            val undo = { e: QueueEntry -> if (limited && ShareRules.same(e.by, me?.username)) ({ player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }) else null }
+        if (limited) {
+            // A kid in someone's queue: theirs to look at, not to change, but for the songs they added.
+            val undo = { e: QueueEntry -> if (ShareRules.same(e.by, me?.username)) ({ player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }) else null }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 val earlier = ui.queue.take(ui.index)
                 if (earlier.isNotEmpty()) {
@@ -265,6 +256,9 @@ private fun QueueRow(
     modifier: Modifier = Modifier, handle: Modifier? = null, lifted: Boolean = false, past: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
+    // Playing what someone's phone sent: the queue's here to change, but not the rest of their music.
+    val me by LocalActions.current.graph.settings.server.collectAsStateWithLifecycle()
+    val bare = me == null
     // The handle sits beside the clickable part rather than inside it, so a remote can reach it.
     Row(
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(end = 8.dp),
@@ -272,7 +266,7 @@ private fun QueueRow(
     ) {
       Row(
         Modifier.weight(1f)
-            .then(if (onClick == null) Modifier.focusable() else Modifier.combinedClickable(onLongClickLabel = stringResource(R.string.common_more), onLongClick = { menu = true }, onClick = onClick))
+            .then(if (onClick == null) Modifier.focusable() else if (bare) Modifier.clickable(onClick = onClick) else Modifier.combinedClickable(onLongClickLabel = stringResource(R.string.common_more), onLongClick = { menu = true }, onClick = onClick))
             .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)
             .alpha(if (past) 0.5f else 1f),
         verticalAlignment = Alignment.CenterVertically,
@@ -287,9 +281,9 @@ private fun QueueRow(
       }
         // Shared queues: who added it.
         if (e.by != null) UserAvatar(LocalActions.current.graph, e.by, Modifier.padding(horizontal = 6.dp).size(24.dp))
-        if (onClick == null && onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Filled.RemoveCircleOutline, stringResource(R.string.queue_remove)) }
+        if ((onClick == null || bare) && onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Filled.RemoveCircleOutline, stringResource(R.string.queue_remove)) }
         if (handle != null) LiftHandle(lifted, handle)
-        if (onClick != null) Box {
+        if (onClick != null && !bare) Box {
             TrackMenu(
                 e.asSong(), expanded = menu, onDismiss = { menu = false },
                 extra = listOfNotNull(onRemove?.let { MenuAction(stringResource(R.string.queue_remove), Icons.Filled.RemoveCircleOutline, onClick = it) }),

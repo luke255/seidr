@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.connect.Peer
@@ -235,6 +236,13 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
     val playlists by actions.graph.browse.playlists.collectAsStateWithLifecycle()
     fun go(route: Route) { onDismiss(); actions.open(route) }
+    // Only someone near can be joined.
+    val around by actions.graph.connect.around.collectAsStateWithLifecycle()
+    val near by actions.graph.share.near.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(Unit) {
+        actions.graph.share.look(true, hard = true)
+        onPauseOrDispose { actions.graph.share.look(false, hard = true) }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         // Opened by holding select on a card.
@@ -248,7 +256,7 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
                     ListenerDetails(l, now, playlists.orEmpty().find { it.id == l.playlistId }?.name, ::go)
                     val share = actions.graph.share
                     val joined by share.joined.collectAsStateWithLifecycle()
-                    if (joined == null) share.someone(l)?.let { s -> AskToJoin(s) }
+                    if (joined == null) share.someone(l)?.takeIf { s -> s.deviceId in around || near.any { it.deviceId == s.deviceId } }?.let { s -> AskToJoin(s) }
                 }
             }
         },

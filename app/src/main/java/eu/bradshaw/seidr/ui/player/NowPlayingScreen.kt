@@ -237,7 +237,6 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     // Private listening: a kid always shares, and the guest account never does.
     val sharing by actions.graph.settings.shareListening.collectAsStateWithLifecycle()
     val canPrivate = signedIn?.let { !it.isKid && !it.guest } == true
-    val remoteClean by actions.graph.connect.remoteClean.collectAsStateWithLifecycle()
     var devicesOpen by remember { mutableStateOf(false) }
     if (devicesOpen) DevicesDialog(onDismiss = { devicesOpen = false })
     // Listening with other people, which isn't about where it plays.
@@ -257,7 +256,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
 
     // Only where there's someone to listen with.
     val others by actions.graph.share.othersHere.collectAsStateWithLifecycle(false)
-    val withOthers = !asGuest && (company.isNotEmpty() || (others && actions.graph.share.allowed))
+    val withOthers = company.isNotEmpty() || (!asGuest && others && actions.graph.share.allowed)
     val togetherButton: @Composable () -> Unit = {
         IconButton(onClick = { togetherOpen = true }) {
             Icon(Icons.Filled.Group, together, tint = if (company.isNotEmpty()) MaterialTheme.colorScheme.primary else LocalContentColor.current)
@@ -293,7 +292,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 Text(stringResource(R.string.player_playing_from), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(ui.contextName ?: stringResource(R.string.player_queue), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val cleanPill = signedIn?.isKid == false && joined == null && (if (remote == null || remote?.cast == true) cleanHere else remoteClean?.on == true)
+                val cleanPill = signedIn?.isKid == false && joined == null && cleanHere
                 val privatePill = canPrivate && !sharing
                 if (cleanPill || privatePill) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (cleanPill) CleanPill(onClick = onQueue)
@@ -332,7 +331,8 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.player_nothing_playing))
-                        devicesButton()
+                        // Nothing to play on another device; only someone else's queue to join.
+                        if (asGuest) devicesButton()
                         if (withOthers) TextButton(onClick = { togetherOpen = true }) {
                             Icon(Icons.Filled.Group, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))

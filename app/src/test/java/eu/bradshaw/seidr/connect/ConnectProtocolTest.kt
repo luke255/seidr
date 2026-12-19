@@ -103,7 +103,7 @@ class ConnectProtocolTest {
     @Test
     fun opsSurviveTheTrip() {
         val key = ConnectKeys.account("luke", "pw")
-        val ops = listOf(RemoteOp.Seek(2, 0, 9), RemoteOp.Release(Peer("a", "A", listOf("10.0.0.2"), 4000)), RemoteOp.TakeOver, RemoteOp.Volume(5), RemoteOp.Volume(5, step = -1), RemoteOp.Clean(true))
+        val ops = listOf(RemoteOp.Seek(2, 0, 9), RemoteOp.Release("tv"), RemoteOp.Release(), RemoteOp.Private(true), RemoteOp.Answer("visit", true), RemoteOp.LetGo(), RemoteOp.Volume(5), RemoteOp.Volume(5, step = -1))
         val got = mutableListOf<RemoteOp>()
         pair(key, key, host = { ch -> repeat(ops.size) { got += (ch.receive() as ConnectMessage.Op).op } },
             controller = { ch -> ops.forEachIndexed { i, op -> ch.send(ConnectMessage.Op(i + 1L, op)) } })
@@ -125,13 +125,22 @@ class ConnectProtocolTest {
     }
 
     @Test
-    fun anOlderHostsStateOffersNoCleanSwitch() {
-        // Up to 1.10.1 the state had no clean mode: the controller must not show a switch.
-        val old = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(
+    fun aSenderThatSaysLittleIsUnderstood() {
+        // As the retro PC's bridge and Home Assistant write them: no more than they need.
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val guest = json.decodeFromString(ConnectMessage.serializer(), """{"type":"guest","url":"u","username":"ha","password":"p","session":"s","kidOf":"luke","once":true,"open":true}""") as ConnectMessage.Guest
+        assertTrue(guest.once && guest.open && !guest.resume && !guest.private)
+        assertEquals(RemoteOp.Release(), json.decodeFromString(RemoteOp.serializer(), """{"type":"release","to":null}"""))
+        val state = json.decodeFromString(
             ConnectMessage.serializer(),
-            """{"type":"state","ack":0,"version":1,"index":0,"positionMs":0,"playWhenReady":false,"playbackState":1,"repeat":0,"shuffle":false}""",
+            """{"type":"state","ack":0,"version":1,"index":0,"positionMs":0,"playWhenReady":false,"playbackState":1,"repeat":0,"shuffle":false,"session":"s"}""",
         ) as ConnectMessage.State
-        assertEquals(null, old.clean)
+        assertTrue(state.members.isEmpty() && state.requests.isEmpty())
+        assertEquals(RemoteOp.Seek(0, 9_000), json.decodeFromString(RemoteOp.serializer(), """{"type":"seek","index":0,"positionMs":9000}"""))
+        // A song with no album tag; and one sent on from here always says so.
+        val bare = json.decodeFromString(eu.bradshaw.seidr.playback.QueueEntry.serializer(), """{"key":"a|1","songId":"a","title":"A"}""")
+        assertEquals("", bare.album)
+        assertTrue("\"album\":\"\"" in json.encodeToString(eu.bradshaw.seidr.playback.QueueEntry.serializer(), bare))
     }
 
     // --- Guests (signed-out hosts) ---------------------------------------------------
@@ -163,7 +172,7 @@ class ConnectProtocolTest {
             val ch = ConnectChannel.dialGuest(sock)
             ch.send(ConnectMessage.Hello("fold", "Fold", verify = true))
             val hello = ch.receive() as ConnectMessage.Hello
-            ch.send(ConnectMessage.Guest("https://m.example", "luke", "pw", "neutral"))
+            ch.send(ConnectMessage.Guest("https://m.example", "luke", "pw", "visit", theme = "neutral"))
             Triple(ch.guest!!.code, ch.guest!!.hostKey, hello.name)
         })
         val (hostCode, verify, guest) = hostSide!!
@@ -272,16 +281,5 @@ class ConnectProtocolTest {
         val a = ByteArray(91) { 1 }; val b = ByteArray(91) { 2 }; val n1 = ByteArray(16) { 3 }; val n2 = ByteArray(16) { 4 }
         assertEquals(ConnectKeys.code(a, b, n1, n2), ConnectKeys.code(a, b, n1, n2))
         assertNotEquals(ConnectKeys.code(a, b, n1, n2), ConnectKeys.code(b, a, n1, n2))
-    }
-
-    @Test
-    fun onlyThisAccountsDevicesReportWhatTheyPlay() {
-        val tv = Peer("tv", "TV", listOf("10.0.0.9"), 1, Peer.KIND_TV)
-        assertTrue(tv.reports)
-        // A guest host plays with a login it can't write as, and the others aren't Seiðr with a login at all.
-        assertFalse(tv.copy(guest = true).reports)
-        assertFalse(tv.copy(guest = true, inUse = true).reports)
-        assertFalse(tv.copy(open = true).reports)
-        assertFalse(tv.copy(cast = true).reports)
     }
 }

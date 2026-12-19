@@ -19,9 +19,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Tells others what this device plays (Listening now), from whichever player
- * the session drives: this device's own, or a Cast device (or a Seiðr playing as
- * its guest, `Peer.reports`) it plays through. While it controls another of this
- * account's devices, that one reports itself and this one reports stopped. Changes are batched: a skip is a burst of events.
+ * the session drives: this device's own, or a Cast device it plays through. While its
+ * music plays on another Seiðr, that one reports and this one reports stopped. Changes are batched: a skip is a burst of events.
  */
 class ListeningReporter(
     private val context: Context,

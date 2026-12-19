@@ -167,6 +167,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         inForeground = true
+        if (nowPlayingDue) {
+            nowPlayingDue = false
+            if (graph.accounts.playback?.playing == true) nav.requestNowPlaying = true
+        }
         Updater.check(this)
     }
 
@@ -194,17 +198,21 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent?.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
-            graph.player.playFromSearch(intent.getStringExtra(android.app.SearchManager.QUERY).orEmpty())
+            // Playing what another device sent, with that person's login: nothing's picked here.
+            if (graph.guest.value == null) graph.player.playFromSearch(intent.getStringExtra(android.app.SearchManager.QUERY).orEmpty())
             return
         }
         when (intent?.getStringExtra("open")) {
             "downloads" -> nav.open(Tab.LIBRARY, Route.Downloads)
-            "nowplaying" -> nav.requestNowPlaying = true
+            "nowplaying" -> { nowPlayingDue = false; nav.requestNowPlaying = true }
         }
     }
 
     companion object {
         /** Resumed: an update offer or install confirmation can show now (Updater, UpdateReceiver). */
         @Volatile var inForeground = false
+
+        /** Music came from another device, and Now Playing hasn't been shown for it yet (`ConnectSession.showOnTv`). */
+        @Volatile var nowPlayingDue = false
     }
 }

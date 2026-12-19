@@ -393,11 +393,6 @@ class Settings(context: Context) {
         _keepAwake.value = value
     }
 
-    /** Whoever was in use when a Connect guest took over, to go back to. Kept, as a guest can outlast the process. */
-    var interrupted: String?
-        get() = device.getString("interrupted", null)
-        set(value) { device.edit().putString("interrupted", value).apply() }
-
     private fun readPlaylistsSort() = PlaylistSort.of(prefs.getString(own("playlists_sort"), null), PlaylistSort.RECENT)
     private fun readAlbumSort() = AlbumSort.of(prefs.getString(own("album_sort"), null))
     private fun readArtistSort() = ArtistSort.of(prefs.getString(own("artist_sort"), null))

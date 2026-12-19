@@ -127,7 +127,7 @@ class PlaybackService : MediaLibraryService() {
         listening = ListeningReporter(this, graph, scope) { cars.isNotEmpty() }
         listening.start()
         listening.follow(fading)
-        connect = eu.bradshaw.seidr.connect.ConnectSession(this, graph, fading, ::setSessionPlayer)
+        connect = eu.bradshaw.seidr.connect.ConnectSession(this, graph, fading, ::setSessionPlayer, ::blocked)
         connect.start()
         share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
         share.start()
@@ -209,19 +209,24 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /** Songs kept out of the queue: in Bad: Songs, or (a kid's login, or clean mode) not approved. */
-    private fun blocked(songId: String): Boolean =
-        songId in graph.bad.skipped.value || graph.kids.playing?.playable(songId) == false
+    private fun blocked(songId: String): Boolean = !receiving && (
+        songId in graph.bad.skipped.value || graph.kids.playing?.playable(songId) == false)
 
-    private fun anyBlocked() = graph.bad.skipped.value.isNotEmpty() || graph.kids.playing != null
+    /** Playing what another device sent, which has checked it. */
+    private val receiving get() = graph.receiving
+
+    private fun anyBlocked() = !receiving && (graph.bad.skipped.value.isNotEmpty() || graph.kids.playing != null)
 
     /** Queue entries whose song is blocked, out of the player until it isn't. */
     private var hidden: List<HiddenEntry> = emptyList()
 
     /**
-     * The queue that plays here: this device's own, or a Cast device's (its queue
-     * stays here). Never a Connect remote's: that device hides its own.
+     * The queue this device answers for: its own, or the one it sent to play elsewhere.
+     * Not one it has joined.
      */
-    private fun queuePlayer(): Player = session.player as? eu.bradshaw.seidr.cast.CastPlayer ?: player
+    private fun queuePlayer(): Player = sentTo() ?: player
+
+    private fun sentTo(): Player? = session.player.takeIf { it is eu.bradshaw.seidr.cast.CastPlayer || (it as? eu.bradshaw.seidr.connect.RemotePlayer)?.peer != null }
 
     private fun timelineKeys(q: Player = queuePlayer()) = (0 until q.mediaItemCount).map { q.getMediaItemAt(it).mediaId }
 
@@ -414,6 +419,8 @@ class PlaybackService : MediaLibraryService() {
             scrobbled = true
             val songId = songIdOf(item.mediaId)
             val at = startedAt
+            // Everyone in the queue gets it too: their own devices see to that.
+            share.counted(item.mediaId, at)
             // Playing for a guest: their login is only here while they are, so no retries later.
             val keep = graph.settings.server.value != null
             scope.launch(Dispatchers.IO) { NowPlaying.scrobble(graph, songId, at, keepForLater = keep) }
@@ -473,19 +480,17 @@ class PlaybackService : MediaLibraryService() {
         if (old !== fading) old.release()
         share.follow(p)
         updateLikeButton()
-        // Controlling another of this account's devices, that one tells others; through anything else
-        // (a Cast device, a TV playing as a guest) nobody would, so this one does.
+        // A Seiðr it's sent to tells others what it plays; a Cast device can't, so this one does.
         val cast = p as? eu.bradshaw.seidr.cast.CastPlayer
-        val via = cast?.peer ?: (p as? eu.bradshaw.seidr.connect.RemotePlayer)?.peer?.takeIf { !it.reports }
-        listening.follow(if (p === fading || via != null) p else null, via)
+        listening.follow(if (p === fading || cast != null) p else null, cast?.peer)
         // A Cast queue is this device's to keep clean (it may have come from another device).
         if (cast != null && anyBlocked()) scope.launch { hideBadSongs() }
     }
 
     private val remoteListener = object : Player.Listener {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
-            // As for this device's own queue (see [listener]); a Connect remote hides its own.
-            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && session.player is eu.bradshaw.seidr.cast.CastPlayer && anyBlocked()) {
+            // As for this device's own queue (see [listener]).
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && sentTo() != null && anyBlocked()) {
                 scope.launch { hideBadSongs() }
             }
         }
@@ -634,6 +639,8 @@ class PlaybackService : MediaLibraryService() {
             val single = mediaItems.singleOrNull()
             val query = single?.requestMetadata?.searchQuery
             val browseId = single?.mediaId?.takeIf { id -> listOf("play/", "shuffle/", LibraryTree.PL, LibraryTree.AL).any(id::startsWith) }
+            // Another device's music, with that person's login: nothing's picked here.
+            if (receiving && (query != null || browseId != null)) return Futures.immediateFailedFuture(UnsupportedOperationException("playing for someone else"))
             if (query == null && browseId == null) {
                 return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
             }

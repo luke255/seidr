@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">Riittää toistaiseksi: odota, että jokin omistasi on soinut</string>
     <string name="share_kid_already">Kappale on jo jonossa</string>
     <string name="share_title">Kuuntele yhdessä</string>
-    <string name="share_nobody">Juuri nyt ei ole ketään, jonka seuraan liittyä. Kun joku muu tällä palvelimella toistaa musiikkia, hän näkyy täällä.</string>
+    <string name="share_nobody">Juuri nyt ei ole ketään, jonka seuraan liittyä. Kun joku muu tällä palvelimella toistaa musiikkia lähelläsi, hän näkyy täällä.</string>
     <string name="share_no_signal">Käyttäjän %1$s puhelimella ei ole verkkoa, joten vain siihen ladatut kappaleet voivat soida</string>
-    <string name="share_near_permission">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” löytääkseen lähellä olevat ihmiset ilman verkkoa.</string>
-    <string name="share_near_off">Laita Bluetooth päälle, niin löydät lähellä olevat ihmiset ilman verkkoa.</string>
+    <string name="share_near_permission">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” löytääkseen lähellä olevat ihmiset, kun ette ole samassa Wi-Fi-verkossa.</string>
+    <string name="share_near_off">Laita Bluetooth päälle, niin löydät lähellä olevat ihmiset, kun ette ole samassa Wi-Fi-verkossa.</string>
 </resources>

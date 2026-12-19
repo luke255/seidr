@@ -70,10 +70,11 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Android TV**, with every screen built for the remote.
 - **Foldables and tablets**, with two panes side by side.
 - **Play on another device.** Pick a phone or TV on the same Wi-Fi and control
-  it from this one.
-- **Share a queue** (Navidrome). Ask to join what someone's playing and pick
-  the songs together, wherever you both are. Kids can add a few of their own.
-  With no signal, phones near each other do it over Bluetooth.
+  it from this one. It plays on its own from then on, so your phone can sleep
+  or leave.
+- **Share a queue** (Navidrome). Ask to join what someone nearby is playing and
+  pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.
+  Kids can add a few of their own, and everyone gets the play counted.
 - **Sign in from another device.** Already signed in on one device? Sign the
   next one in from Settings, checking a code on both screens. No typing
   passwords on a TV.

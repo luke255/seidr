@@ -23,8 +23,8 @@
     <string name="share_kid_too_many">Поки що досить: зачекай, доки зіграє одна з твоїх пісень</string>
     <string name="share_kid_already">Ця пісня вже в черзі</string>
     <string name="share_title">Слухати разом</string>
-    <string name="share_nobody">Зараз немає до кого приєднатися. Коли хтось інший на цьому сервері ввімкне музику, він з\'явиться тут.</string>
+    <string name="share_nobody">Зараз немає до кого приєднатися. Коли хтось інший на цьому сервері ввімкне музику поруч із тобою, він з\'явиться тут.</string>
     <string name="share_no_signal">Телефон користувача %1$s не має мережі, тож на ньому грають лише завантажені пісні</string>
-    <string name="share_near_permission">Щоб знаходити людей поруч, коли немає мережі, Seiðr потрібен дозвіл «Пристрої поблизу».</string>
-    <string name="share_near_off">Увімкни Bluetooth, щоб знаходити людей поруч, коли немає мережі.</string>
+    <string name="share_near_permission">Щоб знаходити людей поруч, коли ви не в одній мережі Wi-Fi, Seiðr потрібен дозвіл «Пристрої поблизу».</string>
+    <string name="share_near_off">Увімкни Bluetooth, щоб знаходити людей поруч, коли ви не в одній мережі Wi-Fi.</string>
 </resources>

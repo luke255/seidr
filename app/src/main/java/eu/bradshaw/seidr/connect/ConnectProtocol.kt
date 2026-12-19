@@ -32,39 +32,40 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /*
- * Seiðr Connect: one device plays, others on the same Wi-Fi control it.
+ * Seiðr Connect: music sent from one device to play on another on the same Wi-Fi.
  *
- * Every device that's signed in runs a small server (ConnectSession) and
- * advertises it over mDNS. Only devices signed in as the same user can talk:
- * the account key is derived from the username and password, each connection
- * derives its own session key from it and two fresh nonces, and every frame is
- * AES-GCM sealed with direction and sequence in the AAD. A device on another
- * account (or a stale password) fails on its first frame.
+ * **The device making the sound runs the session**: it holds the queue, logs the
+ * plays, says what's playing (Listening now) and takes whoever joins, all with the
+ * sender's login. It only plays: **whoever sends a song checks it's allowed** (kids'
+ * rules, clean mode). Its own buttons act at once, and its next State says so.
  *
- *   controller → host   nonce, then Hello
- *   host → controller   nonce, then Hello and its State
- *   controller → host   Op(seq, …)            player commands, in order
- *   host → controller   State(ack = seq, …)   after every change, and every few seconds
- *   host → controller   Moved(to)             playback went to another device; follow it
- *   host → controller   Ended(reason)         this link is over (taken over, disconnected); don't retry
+ * The sender may go at any time (a phone asleep in a pocket): nothing stops, and it
+ * picks the session up again when it's back ([ConnectMessage.Guest.resume]). A session
+ * ends when the sender releases it, someone else's takes over, someone here ends it,
+ * or a while after its queue does.
  *
- * A device that's signed out advertises too, as a guest, so anyone signed in
- * can play on it or sign it in; so does one asking who's listening, or that anyone may
- * play on (`Settings.anyonePlays`; `u=1` while someone's using it, so it can't be signed in),
- * which its own account's devices still reach as theirs (both tags, `a` and `g`). With no account key in common, the channel's
- * key comes from an ECDH exchange instead ([ConnectChannel.dialGuest]): the
- * host's key is long-term. To play there, a controller takes it on trust the first time
- * and remembers it; both screens show a six-digit code to compare only if it
- * has changed since, and always for a sign-in, which leaves the password there.
- * The controller then sends either Guest (play here, with this login, held in
- * memory only) or SignIn (save this login; SignedIn says how it went).
+ *   sender → receiver   Hello, then Guest (this login, this session), or SignIn
+ *   receiver → sender   Hello, then State
+ *   sender → receiver   Op(seq, …)            player commands, in order
+ *   receiver → sender   State(ack = seq, …)   after every change, and every few seconds
+ *   receiver → sender   Ended(reason)         this session is over; don't retry
  *
- * An open device ([Peer.open], `o=1`: the retro PC's bridge) is like a Cast
- * speaker: anyone signed in can play on it, no code, and no login is sent (it
- * streams with its own). Its channel uses [ConnectKeys.OPEN], which is public:
- * framing, not secrecy. The Hello says who's playing and whether it's a kid's
- * login, so the device keeps to their rules.
+ * Every device runs a small server (ConnectSession) and advertises it over mDNS. Each
+ * connection has its own key, and every frame is AES-GCM sealed with direction and
+ * sequence in the AAD. The key comes from one of two handshakes:
  *
+ * - Between one person's devices: the account key, from the username and password
+ *   (the advert's `a` is a tag of it), and two fresh nonces. A device on another
+ *   account (or a stale password) fails on its first frame.
+ * - With any other that takes guests (`g=1`: signed out, asking who's listening, or one
+ *   that anyone may play on, `Settings.anyonePlays`): an ECDH exchange
+ *   ([ConnectChannel.dialGuest]). The receiver's key is long-term: a sender takes it on
+ *   trust the first time and remembers it; both screens show a six-digit code to compare
+ *   only if it has changed since, and always for a sign-in, which leaves the password
+ *   there. `u=1` while someone's using it: it can be played on, but not signed in.
+ *
+ * Anything that speaks this is a device like any other (the retro PC's bridge, say).
+
  * Two things that go through the server also go straight over while both ends are
  * on the same Wi-Fi, which is quicker; the server's copy is still what counts if not.
  *
@@ -78,7 +79,7 @@ import javax.crypto.spec.SecretKeySpec
  *   someone's in, the line carries notes as above.
  */
 
-/** A device on the network, as discovery found it (or as a [ConnectMessage.Moved] names it). */
+/** A device on the network, as discovery found it (or as this one last knew it). */
 @Serializable
 data class Peer(
     val id: String,
@@ -89,19 +90,11 @@ data class Peer(
     val kind: String = KIND_PHONE,
     /** Signed out: anyone can play on it, or sign it in. */
     val guest: Boolean = false,
-    /** A Cast device, not a Seiðr: [eu.bradshaw.seidr.cast.CastPlayer] plays there. Never sent to other devices. */
+    /** A Cast device, not a Seiðr: [eu.bradshaw.seidr.cast.CastPlayer] plays there, and can't do any of the rest, so this device does it. */
     val cast: Boolean = false,
-    /** Open to anyone signed in, with no login sent (see the top of this file). */
-    val open: Boolean = false,
     /** A [guest] that someone's signed in on and using: it can be played on, but not signed in. */
     val inUse: Boolean = false,
 ) {
-    /**
-     * Tells others what it plays (Listening now), as it plays under this account's login.
-     * Anything else can't, so whoever controls it does, and is who to ask to join.
-     */
-    val reports: Boolean get() = !cast && !guest && !open
-
     companion object {
         const val KIND_PHONE = "phone"
         const val KIND_TV = "tv"
@@ -139,9 +132,9 @@ sealed interface RemoteOp {
     @Serializable @SerialName("remove")
     data class Remove(val from: Int, val to: Int) : RemoteOp
 
-    /** [command] is the Player.COMMAND_SEEK_* that asked, so next/previous keep their own rules (and fades). */
+    /** [command] is the Player.COMMAND_SEEK_* that asked, so next/previous keep their own rules (and fades); none means exactly there. */
     @Serializable @SerialName("seek")
-    data class Seek(val index: Int, val positionMs: Long, val command: Int) : RemoteOp
+    data class Seek(val index: Int, val positionMs: Long, val command: Int = 0) : RemoteOp
 
     @Serializable @SerialName("play")
     data class Play(val play: Boolean) : RemoteOp
@@ -168,25 +161,23 @@ sealed interface RemoteOp {
     data class Volume(val volume: Int, val step: Int = 0) : RemoteOp
 
     /**
-     * The host's own clean mode (see `Kids.clean`), with its own login's lists.
-     * Sent only to a host whose state has [ConnectMessage.State.clean].
-     */
-    @Serializable @SerialName("clean")
-    data class Clean(val on: Boolean) : RemoteOp
-
-    /**
-     * Become the playing device, keeping your own state. Sent to a device that
-     * is itself controlling another: it takes that device's playback over.
-     */
-    @Serializable @SerialName("takeover")
-    data object TakeOver : RemoteOp
-
-    /**
-     * Playback is leaving you for [to]: pause, and send your other controllers
-     * there. The ack's State is the final one, which the sender carries over.
+     * The sender's done: stop, and forget the session. The ack's State is the final one, which the
+     * sender carries on from. [to]: the device it carries on at, which whoever's in the queue follows.
      */
     @Serializable @SerialName("release")
-    data class Release(val to: Peer?) : RemoteOp
+    data class Release(val to: String? = null) : RemoteOp
+
+    /** Listening privately, or not any more ([ConnectMessage.Guest.private]). */
+    @Serializable @SerialName("private")
+    data class Private(val on: Boolean) : RemoteOp
+
+    /** Lets in, or turns away, someone who's asked to join ([ConnectMessage.State.requests]). */
+    @Serializable @SerialName("answer")
+    data class Answer(val session: String, val letIn: Boolean) : RemoteOp
+
+    /** Takes someone who joined out of the queue; null: everyone. */
+    @Serializable @SerialName("letgo")
+    data class LetGo(val session: String? = null) : RemoteOp
 }
 
 @Serializable
@@ -194,7 +185,6 @@ sealed interface ConnectMessage {
     /**
      * [verify]: (controller → guest host) show the code: it's a sign-in, or this host's key isn't the one it had.
      * Senders always state [version]; one that's missing came from a peer that never did ([UNSTATED_VERSION]).
-     * [user] and [kidOf]: (controller → open host only) whose music it is, and whether that's a kid's login.
      */
     @Serializable @SerialName("hello")
     data class Hello(
@@ -202,8 +192,6 @@ sealed interface ConnectMessage {
         val name: String,
         val version: Int = UNSTATED_VERSION,
         val verify: Boolean = false,
-        val user: String? = null,
-        val kidOf: String? = null,
         /** Not here to control anything: only to say something to another of the same person's devices. */
         val visit: Boolean = false,
     ) : ConnectMessage
@@ -228,11 +216,29 @@ sealed interface ConnectMessage {
     data class Here(val user: String, val id: String, val name: String, val kind: String, val places: List<String>) : ConnectMessage
 
     /**
-     * Controller → guest host: play here for this login. Kept in memory only; [theme] is the sender's colour.
-     * [kidOf]: it's a kid's login (see `ServerConfig.kidOf`); only sent to hosts of [KIDS_VERSION] or later.
+     * Sender → receiver: play here for this login. Kept in memory only; [theme] is the sender's colour.
+     * [session] names this visit, made by the sender. With [resume] it's coming back to it: if
+     * it isn't the one running, nothing's touched and the answer is [Ended].
      */
     @Serializable @SerialName("guest")
-    data class Guest(val url: String, val username: String, val password: String, val theme: String? = null, val kidOf: String? = null) : ConnectMessage
+    data class Guest(
+        val url: String,
+        val username: String,
+        val password: String,
+        val session: String,
+        val resume: Boolean = false,
+        val theme: String? = null,
+        /** It's a kid's login (see `ServerConfig.kidOf`): whose Approved list its songs keep to, for whoever joins. */
+        val kidOf: String? = null,
+        /** Listening privately: nobody's told what plays. It still counts as a play. */
+        val private: Boolean = false,
+        /** Over as soon as its queue is (Home Assistant's). */
+        val once: Boolean = false,
+        /** Anyone near may join without being asked about (Home Assistant's: there's nobody to ask). */
+        val open: Boolean = false,
+        /** Who's in the queue already, where it's coming from. */
+        val members: List<eu.bradshaw.seidr.share.Member> = emptyList(),
+    ) : ConnectMessage
 
     /** Controller → guest host: sign in with this login ([kidOf] as for [Guest]; [guestAccount]: it's the shared, read-only one). */
     @Serializable @SerialName("signin")
@@ -274,22 +280,18 @@ sealed interface ConnectMessage {
          * receiver), and [volume] may be a stand-in for a level it can't read ([HostVolume]).
          */
         val volumeSteps: Boolean = false,
-        /** Set when the host is itself only a remote for another device (by id). */
-        val remoteOf: String? = null,
-        /**
-         * The host's clean mode; null when it can't take [RemoteOp.Clean] (older,
-         * playing with a kid's login or none, or not the one playing).
-         */
-        val clean: Boolean? = null,
-        /** While [clean]: how many songs its Approved list has (null: not known yet). */
-        val cleanApproved: Int? = null,
+        /** The session this is ([Guest.session]). */
+        val session: String? = null,
+        /** Who's joined the queue, and who's asking to: the sender may answer too. */
+        val members: List<eu.bradshaw.seidr.share.Member> = emptyList(),
+        val requests: List<eu.bradshaw.seidr.share.Sharing.Request> = emptyList(),
     ) : ConnectMessage
-
-    @Serializable @SerialName("moved")
-    data class Moved(val to: Peer?) : ConnectMessage
 }
 
-const val PROTOCOL_VERSION = 4
+const val PROTOCOL_VERSION = 5
+
+/** The first version whose devices run the session themselves. Nothing older can be played on. */
+const val SESSION_VERSION = 5
 
 /**
  * A hello without a version. Up to 1.9.3 the version was left out whenever it
@@ -338,9 +340,6 @@ object ConnectKeys {
      */
     fun loginId(username: String, password: String): ByteArray =
         sha256("seidr-login\u0000${username.trim().lowercase()}\u0000$password".toByteArray())
-
-    /** The channel key for open devices ([Peer.open]). Public: it keeps the framing, not secrets. */
-    val OPEN: ByteArray get() = sha256("seidr-connect/open".toByteArray())
 
     /** ~0.3 s on a phone, ~5 s on a slow TV: callers derive once per login and keep it. */
     private const val ACCOUNT_ITERATIONS = 600_000

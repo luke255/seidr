@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
@@ -33,17 +34,16 @@ import kotlin.math.abs
  * Opting out also stops the server's own now-playing reports.
  */
 class Listening(private val graph: Graph) {
-    /** This device shares: signed in, and a kid or not opted out. */
+    /** This device shares: signed in, and a kid or not opted out; or playing for someone who does. */
     val sharing: StateFlow<Boolean> =
-        combine(graph.settings.shareListening, graph.settings.server) { on, s -> s != null && !s.guest && (s.isKid || on) }
+        combine(graph.settings.shareListening, graph.settings.server, graph.guest) { on, s, g -> if (s == null) g != null && !g.private else !s.guest && (s.isKid || on) }
             .stateIn(graph.scope, SharingStarted.Eagerly, false)
 
     /**
      * Whether to tell the server what's playing now (Navidrome's list, and any
-     * scrobbling service it forwards to). A guest's plays keep doing so: it's
-     * their login, not this device's owner's.
+     * scrobbling service it forwards to).
      */
-    fun reportsNowPlaying(): Boolean = graph.settings.server.value == null || sharing.value
+    fun reportsNowPlaying(): Boolean = sharing.value
 
     private val serverNow = MutableStateFlow<List<NowPlayingEntry>>(emptyList())
     private val tick = MutableStateFlow(0L)
@@ -122,10 +122,10 @@ class Listening(private val graph: Graph) {
         }
         // Opted out (or signed out): take this device off the list.
         graph.scope.launch {
-            graph.settings.shareListening.drop(1).collect { on -> if (!on) withdraw() }
+            sharing.drop(1).collect { on -> if (!on) withdraw() }
         }
         graph.scope.launch {
-            graph.settings.server.drop(1).collect { writeLock.withLock { statusId = null; sent = null; wanted = null } }
+            combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect { writeLock.withLock { statusId = null; sent = null; wanted = null } }
         }
     }
 
@@ -137,7 +137,7 @@ class Listening(private val graph: Graph) {
         writeLock.withLock {
             val was = sent
             if (unchanged(was, status)) return
-            val login = graph.settings.server.value ?: return
+            val login = graph.login ?: return
             // Nothing played yet (a queue restored at start, say) is no reason to make a list.
             val create = status.state != DeviceStatus.STOP || sent != null
             if (write(login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) }) {
@@ -157,7 +157,7 @@ class Listening(private val graph: Graph) {
      * and ignores that this one stopped while another plays.
      */
     private suspend fun announce(songId: String, status: DeviceStatus) {
-        val login = graph.settings.server.value ?: return
+        val login = graph.login ?: return
         val state = when (status.state) { DeviceStatus.PLAY -> "playing"; DeviceStatus.PAUSE -> "paused"; else -> "stopped" }
         if (login.url !in silent) try {
             graph.client.strict.reportPlayback(songId, status.position.coerceAtLeast(0), state).ok()
@@ -183,7 +183,7 @@ class Listening(private val graph: Graph) {
     /** Removes this device from the list; the list goes once no device is on it. */
     private suspend fun withdraw() = writeLock.withLock {
         wanted = null
-        val login = graph.settings.server.value ?: return@withLock
+        val login = graph.login ?: return@withLock
         if (write(login.username, create = false, removeIfEmpty = true) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, null, now) }) sent = null
     }
 
@@ -235,7 +235,7 @@ class Listening(private val graph: Graph) {
      * Sent as that account, however soon the next one is in use.
      */
     fun leave() {
-        val login = graph.settings.server.value ?: return
+        val login = graph.login ?: return
         if (!sharing.value || sent == null) return
         val api = graph.client.strictFor(login)
         graph.scope.launch {

@@ -370,6 +370,7 @@ class CastPlayer(
         if (durMs <= 0 || playedMs < minOf(durMs / 2, 240_000L)) return
         scrobbled = true
         val at = startedAt
+        graph.share.session?.counted(e.key, at)
         graph.scope.launch(Dispatchers.IO) { NowPlaying.scrobble(graph, e.songId, at) }
     }
 
