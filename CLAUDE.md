@@ -189,7 +189,8 @@ and "Rules that must hold" before changing sync or playback.
   events don't reload screens. Private listening (Now Playing's ⋮, and a car
   button beside clean mode's; a pill and queue banner like clean mode's) opts out: it also stops the now-playing scrobble, lets go
   of everyone in a shared queue and refuses requests. Plays still scrobble. A kid's login always shares (no switch); a guest's
-  never does. Kids see only listeners on songs they're approved for.
+  never does. Kids see everyone, with an unapproved
+  song dimmed and only what they'd see of it elsewhere (`KidRules.heard`).
 - **`data/Stock`**: Anthems, Hot and Rediscover, worked out from the user's own
   plays (rules in `StockRules`, pure, tested). `StockSource` reads Navidrome's native
   `/api/song` and `/api/scrobble`, strictly: no play log means no Hot, and a list it
@@ -437,8 +438,8 @@ and "Rules that must hold" before changing sync or playback.
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.
   - `ui/player/ScreenRest`: while Now Playing keeps the screen on (`Settings.keepAwake`, per
-    device, on for TVs), two minutes alone fades its controls (not the song's name and progress), dims, and moves
-    the picture each minute, against burn-in. The first press only wakes it. Keep a screen on with
+    device, on for TVs), two minutes alone fades its controls (not the song's name and progress) and dims, and
+    against burn-in the cover and song swap sides every 5 minutes (lyrics wait for a break, `Lyrics.quietAt`, or the next song; stacked, the picture moves a little each minute). The first press only wakes it. Keep a screen on with
     `Modifier.keepAwake`, never `View.keepScreenOn` (they'd undo each other).
   - Navigation is our own `Navigator` (a back stack per tab; each `Entry` owns
     a `ViewModelStore`), not navigation-compose.

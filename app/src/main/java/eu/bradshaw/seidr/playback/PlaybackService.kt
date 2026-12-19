@@ -142,7 +142,7 @@ class PlaybackService : MediaLibraryService() {
         scope.launch { graph.settings.shareListening.collectLatest { updateLikeButton() } }
         scope.launch {
             kotlinx.coroutines.flow.combine(graph.bad.skipped, graph.kids.rules, graph.kids.cleanRules) { _, _, _ -> }
-                .collect { restoreFixedSongs(); hideBadSongs() }
+                .collect { listsChanged = true; tidy() }
         }
         scope.launch { graph.sleep.mode.collectLatest(::sleep) }
         scope.launch { graph.loudness.on.collect { applyGain() } }
@@ -230,6 +230,17 @@ class PlaybackService : MediaLibraryService() {
 
     private fun timelineKeys(q: Player = queuePlayer()) = (0 until q.mediaItemCount).map { q.getMediaItemAt(it).mediaId }
 
+    /** What's blocked has changed since [restoreFixedSongs] last ran. */
+    private var listsChanged = false
+
+    /** Keeps what's blocked out of the queue. Another device's, once it's caught up: until then, the one here may be out of date. */
+    private fun tidy() {
+        val remote = queuePlayer() as? eu.bradshaw.seidr.connect.RemotePlayer
+        if (remote?.behind == true) { remote.caughtUp = { scope.launch { tidy() } }; return }
+        if (listsChanged) { listsChanged = false; restoreFixedSongs() }
+        hideBadSongs()
+    }
+
     /**
      * Takes songs in Bad: Songs out of the queue, wherever they came from (the
      * app, Android Auto, a restored queue), and keeps them in [hidden].
@@ -240,13 +251,22 @@ class PlaybackService : MediaLibraryService() {
         val q = queuePlayer()
         val plan = HiddenQueue.hide(timelineKeys(q), ::blocked)
         if (plan.isEmpty()) return
-        hidden = (hidden + plan.map { (i, prev, next) -> HiddenEntry(q.getMediaItemAt(i).toEntry(), prev, next) })
+        hidden = HiddenQueue.add(hidden, plan.map { (i, prev, next) -> HiddenEntry(q.getMediaItemAt(i).toEntry(), prev, next) })
             .takeLast(MAX_HIDDEN)
         val current = q.currentMediaItemIndex
-        // From the end, so earlier indexes stay put; the current item goes last.
-        for ((i, _, _) in plan.asReversed()) if (i != current) q.removeMediaItem(i)
-        if (plan.any { it.first == current }) q.removeMediaItem(q.currentMediaItemIndex)
+        val out = plan.mapTo(HashSet()) { it.first }
+        // The current item goes last.
+        rewrite(q, (0 until q.mediaItemCount).filter { it !in out || it == current }.map(q::getMediaItemAt))
+        if (current in out) q.removeMediaItem(q.currentMediaItemIndex)
         saveQueue()
+    }
+
+    /** Makes [q]'s queue [items], in as few changes as it takes. What's playing is in both, and carries on. */
+    private fun rewrite(q: Player, items: List<MediaItem>) {
+        for (e in HiddenQueue.edits(timelineKeys(q), items.map { it.mediaId }, q.currentMediaItem?.mediaId)) {
+            if (e.from < e.to) q.removeMediaItems(e.from, e.to)
+            if (e.newFrom < e.newTo) q.addMediaItems(e.from, items.subList(e.newFrom, e.newTo))
+        }
     }
 
     /**
@@ -261,8 +281,10 @@ class PlaybackService : MediaLibraryService() {
         val q = queuePlayer()
         val r = HiddenQueue.restore(timelineKeys(q), hidden, ::blocked)
         hidden = r.hidden
-        // Ascending, so each insert lands at its final index.
-        r.keys.forEachIndexed { i, key -> r.restored[key]?.let { q.addMediaItem(i, it.toMediaItem(graph)) } }
+        if (r.restored.isNotEmpty()) {
+            val here = (0 until q.mediaItemCount).map(q::getMediaItemAt).associateBy { it.mediaId }
+            rewrite(q, r.keys.map { here[it] ?: r.restored.getValue(it).toMediaItem(graph) })
+        }
         saveQueue()
     }
 
@@ -334,7 +356,7 @@ class PlaybackService : MediaLibraryService() {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
                 // Posted: changing the timeline from inside its own callback confuses other listeners.
-                if (anyBlocked()) scope.launch { hideBadSongs() }
+                if (anyBlocked() || listsChanged) scope.launch { tidy() }
                 publicArt?.let { scope.launch { it.fill() } }
                 applyGain()
                 saveQueue()
@@ -483,15 +505,15 @@ class PlaybackService : MediaLibraryService() {
         // A Seiðr it's sent to tells others what it plays; a Cast device can't, so this one does.
         val cast = p as? eu.bradshaw.seidr.cast.CastPlayer
         listening.follow(if (p === fading || cast != null) p else null, cast?.peer)
-        // A Cast queue is this device's to keep clean (it may have come from another device).
-        if (cast != null && anyBlocked()) scope.launch { hideBadSongs() }
+        // This device's to keep clean, wherever it plays: it may have come from another one, or a change was waiting on the last player.
+        if (anyBlocked() || listsChanged) scope.launch { tidy() }
     }
 
     private val remoteListener = object : Player.Listener {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             // As for this device's own queue (see [listener]).
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && sentTo() != null && anyBlocked()) {
-                scope.launch { hideBadSongs() }
+                scope.launch { tidy() }
             }
         }
 

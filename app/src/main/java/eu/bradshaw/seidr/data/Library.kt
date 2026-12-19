@@ -284,8 +284,9 @@ class Library(
     suspend fun album(id: String): Album = (api.getAlbum(id).ok().album ?: error("No album")).let(::forKid)
     suspend fun artist(id: String): Artist = (api.getArtist(id).ok().artist ?: error("No artist"))
         .let { a -> kid?.let { it.artist(a) ?: error("No artist") } ?: a }
-    suspend fun song(id: String): Song? = runCatching { api.getSong(id).ok().song }.getOrNull()
-        ?.let { s -> kid.let { k -> if (k == null) s else k.song(s) } }
+    suspend fun song(id: String): Song? = anySong(id)?.let { s -> kid.let { k -> if (k == null) s else k.song(s) } }
+    /** As the server has it: for a kid, what's shown of it has to go through `KidRules.heard`. */
+    suspend fun anySong(id: String): Song? = runCatching { api.getSong(id).ok().song }.getOrNull()
 
     suspend fun artists(refresh: Boolean = false): List<Artist> {
         val e = epoch()

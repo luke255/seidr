@@ -69,6 +69,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -314,7 +315,6 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             .keepAwake(awake)
             .then(rest.screen)
             .then(background)
-            .then(rest.picture)
             .safeDrawingPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -343,6 +343,12 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
         // Lyrics take the artwork's place while they're open.
         val lyrics = rememberLyrics(cur)
         var showLyrics by rememberSaveable { mutableStateOf(false) }
+        val reading = remember(lyrics, showLyrics, cur.duration) {
+            (lyrics as? LyricsState.Ready)?.takeIf { showLyrics }?.lyrics?.withBreaks(cur.duration * 1000L)
+        }
+        SideEffect {
+            rest.reading(cur.key) { reading?.quietAt(player.positionMs + actions.graph.lyricsOffsets.get(cur.songId), ScreenRest.QUIET_MS) != false }
+        }
         val artwork: @Composable (Modifier) -> Unit = { m ->
             Box(m) {
                 if (showLyrics) {
@@ -470,8 +476,9 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                 // As tall as the window allows, but leaving the controls at least ~45%. A fixed
                 // size: fillMaxHeight + aspectRatio overflows its width cap on a squarish window
                 // (the Fold's inner screen), running the cover under the controls.
-                artwork(Modifier.size(artSide))
-                Column(Modifier.weight(1f).widthIn(max = 480.dp).fillMaxHeight()) {
+                // Both can be on the other side (ScreenRest): the padding and the gap are 24 dp each.
+                artwork(Modifier.then(rest.artwork(by = this@BoxWithConstraints.maxWidth - 48.dp - artSide)).size(artSide))
+                Column(Modifier.weight(1f).widthIn(max = 480.dp).fillMaxHeight().then(rest.song(by = artSide + 24.dp))) {
                     header()
                     Spacer(Modifier.weight(1f))
                     controls()
@@ -480,7 +487,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             }
         } else {
             Column(
-                Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 24.dp),
+                Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth().then(rest.picture).padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 header()

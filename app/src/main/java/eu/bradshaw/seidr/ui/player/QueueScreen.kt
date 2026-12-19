@@ -165,14 +165,15 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
             // A kid in someone's queue: theirs to look at, not to change, but for the songs they added.
             val undo = { e: QueueEntry -> if (ShareRules.same(e.by, me?.username)) ({ player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }) else null }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                val earlier = ui.queue.take(ui.index)
+                val seen = HashSet<String>()
+                val earlier = ui.queue.take(ui.index).filter { seen.add(it.key) }
                 if (earlier.isNotEmpty()) {
                     item(key = "h:earlier") { Header(stringResource(R.string.queue_earlier)) }
                     items(earlier, key = { it.key }) { e -> QueueRow(e, playing = false, past = true, onClick = null, onRemove = null, handle = null) }
                 }
                 item(key = "h:now") { Header(stringResource(R.string.queue_now_playing)) }
                 item(key = "now") { QueueRow(cur, playing = true, onClick = null, onRemove = null, handle = null, modifier = Modifier.primaryFocus()) }
-                val next = ui.queue.drop(ui.index + 1)
+                val next = ui.queue.drop(ui.index + 1).filter { seen.add(it.key) }
                 if (next.isNotEmpty()) {
                     item(key = "h:next") { Header(stringResource(R.string.queue_next)) }
                     items(next, key = { it.key }) { e -> QueueRow(e, playing = false, onClick = null, onRemove = undo(e), handle = null) }
@@ -180,9 +181,11 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
             }
             return@Column
         }
-        val earlier = local.take(ui.index)
-        val user = local.filter { it.key in userKeys }
-        val after = local.drop(ui.index + 1).filter { it.key !in userKeys }
+        // The list crashes if a key's there twice, and another device's queue may have one.
+        val seen = HashSet<String>()
+        val earlier = local.take(ui.index).filter { seen.add(it.key) }
+        val user = local.filter { it.key in userKeys && seen.add(it.key) }
+        val after = local.drop(ui.index + 1).filter { it.key !in userKeys && seen.add(it.key) }
 
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (earlier.isNotEmpty()) {

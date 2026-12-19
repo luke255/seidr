@@ -170,13 +170,18 @@ class ConnectSession(
             val sharing = graph.share.session
             val company = graph.share.members.value
             val next = (openLink(target, UUID.randomUUID().toString(), members = company, onError = onError) as? Opened.Yes)?.link ?: return
+            // Nobody's sent to a device that can't be joined: they'd wait for a queue that never comes.
+            val to = target.id.takeIf { next.player.state?.members != null }
             // Whether it was playing is read first: letting go pauses it.
             val from = when {
-                curCast != null -> { sharing?.moveTo(target.id); endCast(curCast, back = false) }
-                cur != null -> letGo(cur, target.id)
-                else -> { sharing?.moveTo(target.id); localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED) }
+                curCast != null -> { sharing?.moveTo(to); endCast(curCast, back = false) }
+                cur != null -> letGo(cur, to)
+                else -> { sharing?.moveTo(to); localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED) }
             }
-            from?.let(next::send)
+            // Its queue's empty until it has this one. Shown before then, there'd be nothing playing for a
+            // moment, and whatever was focused in Now Playing would go.
+            if (local.playWhenReady) local.pause()
+            from?.let { next.request(it) }
             use(next)
         } finally {
             busy = false
@@ -292,7 +297,7 @@ class ConnectSession(
         setSessionPlayer(next.player)
         connect._active.value = next.peer
         connect.casting = Connect.Casting(next.peer, next.session, graph.settings.active.value?.id.orEmpty())
-        next.player.state?.let { graph.share.session?.mirror(it.members, it.requests) }
+        next.player.state?.let { graph.share.session?.mirror(it.members.orEmpty(), it.requests) }
         if (old?.session == next.session) old.unsent.forEach(next::send)
         old?.takeIf { it !== next }?.close()
     }
@@ -772,7 +777,7 @@ class ConnectSession(
             heardAt = SystemClock.elapsedRealtime()
             when (msg) {
                 is ConnectMessage.State -> {
-                    if (link === this) graph.share.session?.mirror(msg.members, msg.requests)
+                    if (link === this) graph.share.session?.mirror(msg.members.orEmpty(), msg.requests)
                     player.update(msg)
                     first.complete(msg)
                     if (link === this && msg.ack >= shuffleSeq) setShuffleFlag(msg.shuffle)

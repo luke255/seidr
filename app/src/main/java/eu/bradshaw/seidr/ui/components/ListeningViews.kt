@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -70,6 +72,7 @@ import eu.bradshaw.seidr.data.Listener
 import eu.bradshaw.seidr.data.ListeningRules
 import eu.bradshaw.seidr.data.Output
 import eu.bradshaw.seidr.data.api.Playlist
+import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.share.Sharing
 import eu.bradshaw.seidr.ui.CardArtShape
 import eu.bradshaw.seidr.ui.CardPadding
@@ -114,6 +117,16 @@ fun ListeningBars(playing: Boolean, modifier: Modifier = Modifier, height: Dp = 
 
 private val STILL_BARS = listOf(0.5f, 0.8f, 0.35f)
 
+/** Someone's listening to a song this kid may not play: greyed out, as it is in a list ([TrackRow]). Who it is isn't. */
+private fun Modifier.dimIfLocked(s: Song?): Modifier = if (s?.locked == true) alpha(0.38f) else this
+
+@Composable
+private fun LockedMark(s: Song?) {
+    if (s?.locked != true) return
+    Spacer(Modifier.width(4.dp))
+    Icon(Icons.Filled.Lock, stringResource(R.string.common_not_approved_yet), Modifier.size(14.dp))
+}
+
 /** "Sam", "Sam and Alex", "Sam +2": each person once, however many devices they're on. */
 @Composable
 fun listenerNames(listeners: List<Listener>): String = peopleNames(listeners.flatMap { listOf(it.user) + it.with }.distinctBy { it.lowercase() })
@@ -151,7 +164,7 @@ fun ListeningCard(card: ListeningRules.Card, from: Playlist?, onHold: () -> Unit
             .padding(CardPadding),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            Cover(l.song?.coverArt, Modifier.matchParentSize().clip(CardArtShape))
+            Cover(l.song?.coverArt, Modifier.matchParentSize().clip(CardArtShape).dimIfLocked(l.song))
             if (from != null) {
                 val corner = RoundedCornerShape(6.dp)
                 PlaylistCover(from.id, from.coverArt, Modifier.align(Alignment.BottomEnd).padding(6.dp).size(44.dp)
@@ -165,8 +178,11 @@ fun ListeningCard(card: ListeningRules.Card, from: Playlist?, onHold: () -> Unit
         Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
             val small = MaterialTheme.typography.bodySmall
             val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(l.song?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-            Text(l.song?.artistLine.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = small, color = quiet)
+            Row(Modifier.dimIfLocked(l.song), verticalAlignment = Alignment.CenterVertically) {
+                Text(l.song?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f, fill = false))
+                LockedMark(l.song)
+            }
+            Text(l.song?.artistLine.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = small, color = quiet, modifier = Modifier.dimIfLocked(l.song))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ListeningBars(!l.paused)
                 Spacer(Modifier.width(6.dp))
@@ -205,7 +221,7 @@ fun ListeningStrip(listeners: List<Listener>) {
                 first.song?.let { s ->
                     Text(listOf(s.title, s.artistLine).filter { it.isNotBlank() }.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.dimIfLocked(s))
                 }
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -312,10 +328,13 @@ private fun ListenerDetails(l: Listener, now: Long, playlistName: String?, go: (
         }
         if (s != null) {
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Cover(s.coverArt, Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)), size = 120)
+                Cover(s.coverArt, Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)).dimIfLocked(s), size = 120)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.dimIfLocked(s), verticalAlignment = Alignment.CenterVertically) {
+                        Text(s.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        LockedMark(s)
+                    }
                     val artistId = s.artistId ?: s.artists.singleOrNull()?.id
                     LinkLine(s.artistLine, Icons.Filled.Person, artistId?.let { { go(Route.Artist(it)) } })
                     LinkLine(s.album.orEmpty(), Icons.Filled.Album, s.albumId?.let { { go(Route.Album(it)) } })

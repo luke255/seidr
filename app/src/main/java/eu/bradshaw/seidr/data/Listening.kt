@@ -89,11 +89,11 @@ class Listening(private val graph: Graph) {
     private suspend fun build(lists: List<eu.bradshaw.seidr.data.api.Playlist>, server: List<NowPlayingEntry>): List<Listener> {
         val login = graph.settings.server.value ?: return emptyList()
         if (!graph.status.online.value) return emptyList()
-        // A kid (or an admin browsing as one) sees only what they may play.
+        // A kid (or an admin browsing as one) sees everyone, but of a song they may not play only what they'd see elsewhere.
         val kid = graph.browseKids.current
         return ListeningRules.listeners(login.username, lists, server, System.currentTimeMillis(), graph.connect.deviceId).mapNotNull { l ->
-            if (kid != null && !kid.playable(l.songId)) return@mapNotNull null
-            l.copy(song = l.song ?: song(l.songId) ?: return@mapNotNull null)
+            val song = l.song ?: song(l.songId) ?: return@mapNotNull null
+            l.copy(song = if (kid == null) song else kid.heard(song))
         }
     }
 
@@ -101,9 +101,10 @@ class Listening(private val graph: Graph) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Song>?) = size > 200
     }
 
+    /** Not filtered for a kid: [build] does that, with the rules as they are by then. */
     private suspend fun song(id: String): Song? {
         synchronized(songs) { songs[id] }?.let { return it }
-        return graph.library.song(id)?.also { s -> synchronized(songs) { songs[id] = s } }
+        return graph.library.anySong(id)?.also { s -> synchronized(songs) { songs[id] = s } }
     }
 
     // --- This device's status ---------------------------------------------------

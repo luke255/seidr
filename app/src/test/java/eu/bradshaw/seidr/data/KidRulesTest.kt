@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.data
 
 import eu.bradshaw.seidr.data.api.Album
 import eu.bradshaw.seidr.data.api.Artist
+import eu.bradshaw.seidr.data.api.ArtistRef
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.SearchResult
 import eu.bradshaw.seidr.data.api.Song
@@ -48,6 +49,20 @@ class KidRulesTest {
     @Test fun `songs on no list don't show at all`() {
         assertNull(rules.song(song("x")))
         assertFalse(rules.playable("x"))
+    }
+
+    @Test fun `a song someone's listening to shows, but says nothing it shouldn't`() {
+        assertEquals(song("ok"), rules.heard(song("ok")))
+        assertEquals(rules.song(song("t")), rules.heard(song("t")))
+        // On no list, and everything about it unknown to the kid.
+        val x = rules.heard(song("x").copy(album = "Rude", artist = "Ruder", displayArtist = "Ruder", artists = listOf(ArtistRef("ar-x", "Ruder"))))
+        assertEquals(Song("x", KidRules.HIDDEN_TITLE, locked = true), x)
+        // By an artist, on an album, that they see elsewhere.
+        val known = rules.heard(song("y", "al-1", "ar-1").copy(album = "Album", artist = "Artist"))
+        assertEquals(listOf("Album", "al-1", "Artist", "ar-1"), listOf(known.album, known.albumId, known.artist, known.artistId))
+        assertTrue(known.locked)
+        assertNull(known.coverArt)
+        assertEquals(KidRules.HIDDEN_TITLE, KidRules(KidLists()).heard(song("ok")).title)
     }
 
     @Test fun `no lists means nothing shows or plays`() {

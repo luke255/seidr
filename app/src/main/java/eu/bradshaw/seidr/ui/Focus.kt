@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -90,7 +91,10 @@ fun Modifier.overlayFocus(active: Boolean, primary: FocusRequester? = null): Mod
     val input = LocalInputModeManager.current
     val trap by rememberUpdatedState(active)
     val inside = remember { booleanArrayOf(false) }
-    LaunchedEffect(active) {
+    // Focus got out without an arrow key: what had it went (the song did, say), and Compose gave it
+    // to the first thing it found, on the hidden screen.
+    var escapes by remember { mutableIntStateOf(0) }
+    LaunchedEffect(active, escapes) {
         if (!active || !input.keys) return@LaunchedEffect
         if (primary != null) repeat(20) {
             if (runCatching { primary.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
@@ -99,7 +103,10 @@ fun Modifier.overlayFocus(active: Boolean, primary: FocusRequester? = null): Mod
         requester.focusWhenReady { inside[0] }
     }
     return this
-        .onFocusChanged { inside[0] = it.hasFocus }
+        .onFocusChanged {
+            if (inside[0] && !it.hasFocus && trap) escapes++
+            inside[0] = it.hasFocus
+        }
         .focusRequester(requester)
         .focusProperties {
             onExit = {

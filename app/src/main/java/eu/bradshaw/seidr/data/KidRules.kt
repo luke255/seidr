@@ -84,6 +84,16 @@ class KidRules(val lists: KidLists) {
         )
     }
 
+    /**
+     * A song someone else is listening to. It always shows, as that's about them, but one on no list says
+     * nothing of itself: only its artist and album, and those only if the kid sees them elsewhere.
+     */
+    fun heard(s: Song): Song = song(s) ?: Song(
+        s.id, HIDDEN_TITLE, duration = s.duration, locked = true,
+        album = s.album.takeIf { s.albumId in albums }, albumId = s.albumId.takeIf { it in albums },
+        artist = s.artist.takeIf { s.artistId in artists }, artistId = s.artistId.takeIf { it in artists },
+    )
+
     fun songs(list: List<Song>): List<Song> = list.mapNotNull(::song)
 
     /** Null if no song on it shows. Its own songs (when fetched with them) are filtered too. */

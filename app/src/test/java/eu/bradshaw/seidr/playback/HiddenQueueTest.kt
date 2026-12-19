@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.playback
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HiddenQueueTest {
@@ -66,5 +67,45 @@ class HiddenQueueTest {
         val (left, hidden) = hide(listOf("x"), setOf("x"))
         assertEquals(keys("x"), HiddenQueue.restore(left, hidden, emptySet()).keys)
         assertEquals(keys("p"), HiddenQueue.restore(keys("p"), hidden, emptySet()).keys)
+    }
+
+    @Test fun anEntryThatCameBackWhileHiddenIsRestoredOnce() {
+        val songs = listOf("a", "x", "b", "y", "c")
+        val (left, hidden) = hide(songs, setOf("x", "y"))
+        // The whole queue's put back behind its back, and hidden again.
+        val twice = HiddenQueue.add(hidden, hide(songs, setOf("x", "y")).second)
+        assertEquals(2, twice.size)
+        assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(left, twice, emptySet()).keys)
+        // Or it's still there as they're restored; and a list saved by an older version.
+        assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(keys("a", "x", "b", "y", "c"), hidden, emptySet()).keys)
+        assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(left, hidden + hidden, emptySet()).keys)
+    }
+
+    /** As PlaybackService does: out, then in, at the same place. */
+    private fun run(old: List<String>, new: List<String>, current: String?): List<String> {
+        val q = old.toMutableList()
+        val edits = HiddenQueue.edits(old, new, current)
+        assertTrue(edits.size <= 3)
+        val next = old.drop(old.indexOf(current) + 1).firstOrNull { it in new }.takeIf { current != null }
+        for (e in edits) {
+            assertTrue(q.subList(e.from, e.to).none { it == current || it == next })
+            q.subList(e.from, e.to).clear()
+            q.addAll(e.from, new.subList(e.newFrom, e.newTo))
+        }
+        return q
+    }
+
+    @Test fun anyNumberOfSongsTakesThreeEdits() {
+        val random = java.util.Random(7)
+        repeat(500) {
+            val all = (0 until random.nextInt(60)).map { "s$it|0" }
+            val some = all.filter { random.nextInt(3) > 0 }
+            val current = some.takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)] }
+            assertEquals(some, run(all, some, current))
+            assertEquals(all, run(some, all, current))
+        }
+        assertEquals(emptyList<HiddenQueue.Edit>(), HiddenQueue.edits(keys("a", "b"), keys("a", "b"), "a|0"))
+        // What's next stays as it is, already loaded, when only something later changes.
+        assertEquals(listOf(HiddenQueue.Edit(3, 4, 3, 3)), HiddenQueue.edits(keys("a", "b", "c", "x", "d"), keys("a", "b", "c", "d"), "b|0"))
     }
 }

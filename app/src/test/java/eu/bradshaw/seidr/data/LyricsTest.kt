@@ -71,6 +71,22 @@ class LyricsTest {
         assertEquals(listOf(1_000L, 4_400L), l.withBreaks(durationMs = 60_000).lines.map { it.startMs })
     }
 
+    @Test fun quietOnlyInABreakWithTimeLeft() {
+        // An intro to 6 s, "short" to 9.5 s, music to 26 s, "last" to 30 s, and 20 s of outro.
+        val l = timed(6_000L to "short", 26_000L to "last").withBreaks(50_000)
+        assertTrue(l.quietAt(0, 3_000))
+        assertFalse(l.quietAt(4_000, 3_000))
+        assertFalse(l.quietAt(7_000, 3_000))
+        assertTrue(l.quietAt(10_000, 3_000))
+        assertTrue(l.quietAt(23_000, 3_000))
+        assertFalse(l.quietAt(23_001, 3_000))
+        assertFalse(l.quietAt(27_000, 3_000))
+        assertTrue(l.quietAt(40_000, 3_000))
+        // Too short an intro for a ♪.
+        assertTrue(timed(4_000L to "one").quietAt(500, 3_000))
+        assertFalse(Lyrics.from(listOf(plain))!!.quietAt(0, 0))
+    }
+
     @Test fun unsyncedIsUntouched() {
         val l = Lyrics.from(listOf(plain))!!
         assertTrue(l.withBreaks(60_000) === l)

@@ -60,11 +60,19 @@ class QueueStore(context: Context, owner: String) {
     }
 
     fun load(): SavedQueue? {
-        val q = runCatching { json.decodeFromString<SavedQueue>(file.readText()) }.getOrNull() ?: return null
+        val q = runCatching { json.decodeFromString<SavedQueue>(file.readText()) }.getOrNull()?.once() ?: return null
         val p = runCatching { posFile.readLines() }.getOrNull()?.takeIf { it.size == 3 } ?: return q
         val index = p[0].toIntOrNull() ?: return q
         val pos = p[2].toLongOrNull() ?: return q
         return if (q.entries.getOrNull(index)?.key == p[1]) q.copy(index = index, positionMs = pos) else q
+    }
+
+    /** Up to 1.17.2's betas, an entry could be in the queue twice. */
+    private fun SavedQueue.once(): SavedQueue {
+        val kept = entries.distinctBy { it.key }
+        if (kept.size == entries.size) return this
+        val current = entries.getOrNull(index)?.key
+        return copy(entries = kept, index = kept.indexOfFirst { it.key == current }.coerceAtLeast(0))
     }
 
     fun clear() { file.delete(); posFile.delete() }

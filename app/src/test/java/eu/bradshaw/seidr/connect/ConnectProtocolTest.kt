@@ -125,6 +125,22 @@ class ConnectProtocolTest {
     }
 
     @Test
+    fun nobodyInTheQueueIsntTheSameAsNoJoining() {
+        val key = ConnectKeys.account("luke", "pw")
+        val got = mutableListOf<ConnectMessage>()
+        val state = ConnectMessage.State(ack = 0, version = 1, index = 0, positionMs = 0, playWhenReady = false, playbackState = 1, repeat = 0, shuffle = false)
+        pair(key, key, host = { ch ->
+            ch.receive()
+            ch.send(state.copy(members = emptyList()))
+            ch.send(state)
+        }, controller = { ch ->
+            ch.send(ConnectMessage.Hello("fold", "Fold"))
+            repeat(2) { got += ch.receive() }
+        })
+        assertEquals(listOf(emptyList<eu.bradshaw.seidr.share.Member>(), null), got.map { (it as ConnectMessage.State).members })
+    }
+
+    @Test
     fun aSenderThatSaysLittleIsUnderstood() {
         // As the retro PC's bridge and Home Assistant write them: no more than they need.
         val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
@@ -135,7 +151,7 @@ class ConnectProtocolTest {
             ConnectMessage.serializer(),
             """{"type":"state","ack":0,"version":1,"index":0,"positionMs":0,"playWhenReady":false,"playbackState":1,"repeat":0,"shuffle":false,"session":"s"}""",
         ) as ConnectMessage.State
-        assertTrue(state.members.isEmpty() && state.requests.isEmpty())
+        assertTrue(state.members == null && state.requests.isEmpty())
         assertEquals(RemoteOp.Seek(0, 9_000), json.decodeFromString(RemoteOp.serializer(), """{"type":"seek","index":0,"positionMs":9000}"""))
         // A song with no album tag; and one sent on from here always says so.
         val bare = json.decodeFromString(eu.bradshaw.seidr.playback.QueueEntry.serializer(), """{"key":"a|1","songId":"a","title":"A"}""")

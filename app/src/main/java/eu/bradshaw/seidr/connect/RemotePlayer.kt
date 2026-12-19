@@ -59,6 +59,16 @@ class RemotePlayer(
         return if (s.durationMs > 0) pos.coerceAtMost(s.durationMs) else pos
     }
 
+    /** The last op sent. */
+    private var asked = 0L
+    /**
+     * The other device hasn't done everything asked of it yet. The queue here may then be an old one
+     * (an op is only waited for so long), and nothing should be worked out from it.
+     */
+    val behind: Boolean get() = asked > (last?.ack ?: 0)
+    /** Called once, when it's no longer [behind]. */
+    var caughtUp: (() -> Unit)? = null
+
     fun update(s: ConnectMessage.State) {
         s.queue?.let { q ->
             queue = q
@@ -77,6 +87,7 @@ class RemotePlayer(
         waiting.removeAll(done)
         invalidateState()
         done.forEach { it.second.set(Unit) }
+        if (!behind) caughtUp?.let { caughtUp = null; it() }
     }
 
     /** The link is gone: nothing more will be acked. */
@@ -114,6 +125,7 @@ class RemotePlayer(
 
     private fun op(o: RemoteOp): ListenableFuture<*> {
         val seq = send(o) ?: return Futures.immediateVoidFuture()
+        asked = seq
         val f = SettableFuture.create<Unit>()
         waiting += seq to f
         // A lost ack mustn't freeze the state for good.

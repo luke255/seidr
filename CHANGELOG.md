@@ -16,11 +16,14 @@ them, not how.
 - Now Playing, and album and playlist pages, take their colours from the cover with the Neutral colour too.
 - Every device needs this version to play on each other.
 - No more comparing codes to play on someone else's device. You're only asked if the device isn't the one you used before. Signing a device in still shows a code, since that leaves your password on it.
-- On a TV, Now Playing keeps the screen on while music plays. Left alone for two minutes, the buttons fade, leaving the cover, the song and how far it's got, and the picture moves now and then so nothing burns in. Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
+- On a TV, Now Playing keeps the screen on while music plays. Left alone for two minutes, the buttons fade, leaving the cover, the song and how far it's got, and the two swap sides now and then so nothing burns in (lyrics wait for an instrumental). Any button brings them back. To change it, or turn it on for a phone, go to Settings → Keep the screen on.
 - Fixed: someone playing on a TV that isn't signed in as them showed as not listening, so you couldn't ask to join their queue.
 - Fixed: on a TV, music sent from another device just as Seiðr was opening played without showing Now Playing.
 - Fixed: a TV listed itself under Play on, as something to cast to.
 - Fixed: after switching account, Play on could miss devices until you reopened Seiðr.
+- Kids now see everyone in Listening now, even when the song isn't approved for them: it's greyed out, its title and cover hidden unless they're approved, and they can still ask to join.
+- Fixed: turning clean mode on or off with a long queue could freeze Seiðr for several seconds, or close it.
+- Fixed: on a TV, sending music to another device left the remote with nothing to select in Now Playing.
 
 ## 1.17.1
 

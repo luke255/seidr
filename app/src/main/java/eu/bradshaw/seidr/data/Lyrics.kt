@@ -63,6 +63,15 @@ data class Lyrics(val lines: List<Line>, val synced: Boolean) {
         return if (out == lines) this else Lyrics(out, synced = true)
     }
 
+    /** Whether there's nothing to sing (or read) at [positionMs], nor for [forMs] after it. Never known of unsynced lyrics. For lyrics [withBreaks]. */
+    fun quietAt(positionMs: Long, forMs: Long): Boolean {
+        if (!synced) return false
+        val i = lineAt(positionMs)
+        if (i >= 0 && lines[i].text.isNotBlank()) return false
+        val next = lines.getOrNull(i + 1)?.startMs ?: return true
+        return next - positionMs >= forMs
+    }
+
     companion object {
         /** An intro shorter than this goes without a ♪. */
         const val MIN_INTRO_MS = 5_000L

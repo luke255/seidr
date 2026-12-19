@@ -239,7 +239,7 @@ fun HomeScreen() {
                     item(key = "h:listening") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SectionHeader(stringResource(R.string.home_listening), Modifier.weight(1f))
-                            // A kid may join someone whose song they can't see here, so this is the way in for everyone.
+                            // Someone near may not be on a card (they listen privately, say), so this is the way in for everyone.
                             if (joinable) IconButton(onClick = { together = true }, modifier = Modifier.padding(top = 12.dp, end = 8.dp)) {
                                 Icon(Icons.Filled.GroupAdd, stringResource(R.string.share_title), tint = MaterialTheme.colorScheme.primary)
                             }

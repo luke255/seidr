@@ -282,8 +282,8 @@ sealed interface ConnectMessage {
         val volumeSteps: Boolean = false,
         /** The session this is ([Guest.session]). */
         val session: String? = null,
-        /** Who's joined the queue, and who's asking to: the sender may answer too. */
-        val members: List<eu.bradshaw.seidr.share.Member> = emptyList(),
+        /** Who's joined the queue, and who's asking to: the sender may answer too. No [members] at all: it can't be joined. */
+        val members: List<eu.bradshaw.seidr.share.Member>? = null,
         val requests: List<eu.bradshaw.seidr.share.Sharing.Request> = emptyList(),
     ) : ConnectMessage
 }
