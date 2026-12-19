@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$s\'s phone has no signal, so only songs downloaded on it can play</string>
     <string name="share_near_permission">Seiðr needs the Nearby devices permission to find people close by when you\'re not on the same Wi-Fi.</string>
     <string name="share_near_off">Turn on Bluetooth to find people close by when you\'re not on the same Wi-Fi.</string>
+    <string name="own_ask_title">Where should it play?</string>
+    <string name="own_ask_text">Your music is on %1$s.</string>
+    <string name="own_ask_here">Play here</string>
+    <string name="own_ask_there">Play on %1$s</string>
+    <string name="own_earlier">Play this device\'s last queue</string>
+    <string name="own_no_answer">%1$s isn\'t answering, so it\'s playing here</string>
 </resources>

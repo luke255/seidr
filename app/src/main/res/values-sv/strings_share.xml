@@ -27,4 +27,10 @@
     <string name="share_no_signal">Telefonen som tillhör %1$s har ingen täckning, så bara låtar som är nedladdade på den kan spelas</string>
     <string name="share_near_permission">Seiðr behöver behörigheten Enheter i närheten för att hitta personer nära dig när ni inte är på samma Wi-Fi.</string>
     <string name="share_near_off">Slå på Bluetooth för att hitta personer nära dig när ni inte är på samma Wi-Fi.</string>
+    <string name="own_ask_title">Var ska det spelas?</string>
+    <string name="own_ask_text">Din musik är på %1$s.</string>
+    <string name="own_ask_here">Spela här</string>
+    <string name="own_ask_there">Spela på %1$s</string>
+    <string name="own_earlier">Spela den här enhetens senaste kö</string>
+    <string name="own_no_answer">%1$s svarar inte, så det spelas här</string>
 </resources>

@@ -27,4 +27,10 @@
     <string name="share_no_signal">Käyttäjän %1$s puhelimella ei ole verkkoa, joten vain siihen ladatut kappaleet voivat soida</string>
     <string name="share_near_permission">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” löytääkseen lähellä olevat ihmiset, kun ette ole samassa Wi-Fi-verkossa.</string>
     <string name="share_near_off">Laita Bluetooth päälle, niin löydät lähellä olevat ihmiset, kun ette ole samassa Wi-Fi-verkossa.</string>
+    <string name="own_ask_title">Missä toistetaan?</string>
+    <string name="own_ask_text">Musiikkisi on laitteella %1$s.</string>
+    <string name="own_ask_here">Toista täällä</string>
+    <string name="own_ask_there">Toista laitteella %1$s</string>
+    <string name="own_earlier">Toista tämän laitteen edellinen jono</string>
+    <string name="own_no_answer">%1$s ei vastaa, joten toistetaan täällä</string>
 </resources>

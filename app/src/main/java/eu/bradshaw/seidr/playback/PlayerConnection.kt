@@ -152,6 +152,8 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             }
             return
         }
+        // The music's on another of this person's devices: is this for there, or here?
+        if (graph.own.asksFirst { playContext(songs, start, name, shuffle, playlistId, playlistArt) }) return
         // In someone's queue it's their device that plays, and knows what it can.
         val online = graph.status.online.value || graph.share.joined.value != null
         var all = songs.mapIndexed { i, s -> s.toEntry(user = false, ctxIndex = i, ctxName = name, ctxPlaylist = playlistId, ctxArt = playlistArt) }
@@ -316,6 +318,11 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             // The host does it: this device sees only part of their queue.
             setShuffleFlag(on)
             graph.share.session?.op(ShareOp.Shuffle(on))
+            return@control
+        }
+        if (graph.own.following.value) {
+            setShuffleFlag(on)
+            graph.own.session?.op(ShareOp.Shuffle(on))
             return@control
         }
         val before = _ui.value

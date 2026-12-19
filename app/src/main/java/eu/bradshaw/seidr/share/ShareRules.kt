@@ -225,22 +225,22 @@ object ShareRules {
     }
 
     /** The part of [queue] guests see, and where [index] is in it. */
-    fun window(queue: List<QueueEntry>, index: Int): Pair<List<QueueEntry>, Int> {
+    fun window(queue: List<QueueEntry>, index: Int, before: Int = BEFORE, after: Int = AFTER): Pair<List<QueueEntry>, Int> {
         if (queue.isEmpty()) return queue to 0
         val i = index.coerceIn(queue.indices)
-        val from = (i - BEFORE).coerceAtLeast(0)
-        return queue.subList(from, (i + AFTER + 1).coerceAtMost(queue.size)) to i - from
+        val from = (i - before).coerceAtLeast(0)
+        return queue.subList(from, (i + after + 1).coerceAtMost(queue.size)) to i - from
     }
 
     /**
      * What a remote player asked for ([RemoteOp], by place in [queue], the one it
-     * shows), by key. Null: nothing to send. [current] is the index playing.
+     * shows), by key. Null: nothing to send. [current] is the index playing, [most] how many songs go at once.
      */
-    fun byKey(op: RemoteOp, queue: List<QueueEntry>, current: Int): ShareOp? {
+    fun byKey(op: RemoteOp, queue: List<QueueEntry>, current: Int, most: Int = MAX_SET): ShareOp? {
         fun key(i: Int) = queue.getOrNull(i)?.key
         return when (op) {
-            is RemoteOp.SetQueue -> op.entries.drop(op.index).take(MAX_SET).takeIf { it.isNotEmpty() }?.let { ShareOp.Set(it, op.positionMs, op.shuffle) }
-            is RemoteOp.Add -> ShareOp.Add(key(op.index.coerceAtMost(queue.size) - 1), op.entries.take(MAX_SET))
+            is RemoteOp.SetQueue -> op.entries.drop(op.index).take(most).takeIf { it.isNotEmpty() }?.let { ShareOp.Set(it, op.positionMs, op.shuffle) }
+            is RemoteOp.Add -> ShareOp.Add(key(op.index.coerceAtMost(queue.size) - 1), op.entries.take(most))
             is RemoteOp.Move -> {
                 val keys = (op.from until op.to).mapNotNull(::key)
                 val rest = queue.filter { it.key !in keys }

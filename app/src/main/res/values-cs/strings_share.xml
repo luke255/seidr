@@ -27,4 +27,10 @@
     <string name="share_no_signal">Telefon uživatele %1$s nemá signál, takže můžou hrát jen skladby v něm stažené</string>
     <string name="share_near_permission">Seiðr potřebuje oprávnění „Zařízení v okolí“, aby našel lidi poblízku, když nejste na stejné Wi-Fi.</string>
     <string name="share_near_off">Zapni Bluetooth, abys našel lidi poblízku, když nejste na stejné Wi-Fi.</string>
+    <string name="own_ask_title">Kde se má hrát?</string>
+    <string name="own_ask_text">Vaše hudba je na zařízení %1$s.</string>
+    <string name="own_ask_here">Přehrát zde</string>
+    <string name="own_ask_there">Přehrát na zařízení %1$s</string>
+    <string name="own_earlier">Přehrát poslední frontu tohoto zařízení</string>
+    <string name="own_no_answer">%1$s neodpovídá, takže se hraje zde</string>
 </resources>

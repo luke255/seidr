@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Download
@@ -173,6 +174,12 @@ fun SettingsScreen() {
                 CardDivider()
                 ToggleItem(Icons.Outlined.Layers, stringResource(R.string.settings_plays_in_background), stringResource(R.string.settings_plays_in_background_hint),
                     graph.settings.playsInBackground.collectAsStateWithLifecycle().value) { graph.settings.setPlaysInBackground(it) }
+                // The guest account is whoever's visiting, on as many devices as there are visitors.
+                if (!guest) {
+                    CardDivider()
+                    ToggleItem(Icons.Filled.Sync, stringResource(R.string.settings_one_queue), stringResource(R.string.settings_one_queue_hint),
+                        graph.settings.oneQueue.collectAsStateWithLifecycle().value) { graph.settings.setOneQueue(it) }
+                }
                 // Whose device it is isn't a kid's to say.
                 if (!kid) {
                     CardDivider()

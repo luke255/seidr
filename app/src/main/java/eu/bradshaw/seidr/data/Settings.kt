@@ -393,6 +393,15 @@ class Settings(context: Context) {
         _keepAwake.value = value
     }
 
+    private val _oneQueue = MutableStateFlow(device.getBoolean("one_queue", true))
+    /** This device shares one queue with this person's others (`share/OwnRules`). Off: it keeps its own. */
+    val oneQueue: StateFlow<Boolean> = _oneQueue.asStateFlow()
+
+    fun setOneQueue(value: Boolean) {
+        device.edit().putBoolean("one_queue", value).apply()
+        _oneQueue.value = value
+    }
+
     private val _playsInBackground = MutableStateFlow(device.getBoolean("plays_in_background", true))
     /** Music on this device carries on once Seiðr isn't on screen. Off: it stops there (`Accounts.left`). */
     val playsInBackground: StateFlow<Boolean> = _playsInBackground.asStateFlow()

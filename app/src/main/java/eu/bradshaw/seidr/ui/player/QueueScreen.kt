@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -156,9 +157,17 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
         if (cleanAvailable && clean) CleanBanner(cleanApproved, onTurnOff = { setClean(false) })
         val sharing by actions.graph.settings.shareListening.collectAsStateWithLifecycle()
         if (me?.let { !it.isKid && !it.guest } == true && !sharing) PrivateBanner(onTurnOff = { actions.graph.settings.setShareListening(true) })
+        val hasEarlier by actions.graph.own.earlier.collectAsStateWithLifecycle()
+        // Of this device's own, from before it took up another one's.
+        val lastQueue: (@Composable () -> Unit)? = if (!hasEarlier || me == null || joined != null) null else {
+            { TextButton(onClick = actions.graph.own::playEarlier, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) { Text(stringResource(R.string.own_earlier)) } }
+        }
         val cur = ui.current
         if (cur == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(stringResource(R.string.queue_empty)) }
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.queue_empty))
+                lastQueue?.invoke()
+            }
             return@Column
         }
         if (limited) {
@@ -230,6 +239,7 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            lastQueue?.let { item(key = "last") { it() } }
         }
     }
 }

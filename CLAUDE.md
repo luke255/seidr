@@ -246,6 +246,19 @@ and "Rules that must hold" before changing sync or playback.
     out, and `Member.no` tells the guest why. In someone's queue a guest's own lists aren't
     greyed out offline: what plays is the host's business.
   - `LiveEvents` stays open off screen while a queue is shared or could be joined.
+- **`share/Own*`** (one queue per person; rules in `OwnRules`, pure, tested): each device
+  writes one private `Seidr: Queue` list (told from shared queues' by its comment's prefix,
+  so older versions hide it too): a `Hold` (it answers for the queue: 500 songs around the
+  current one, and when it was `chosen`) or an `OwnAsk` (it shows another's, with numbered
+  `ShareOp`s). Every device comes to the same answer from the same notes (`decide`): playing
+  beats paused, then the last to have play pressed; the rest stop and take their notes away.
+  - `OwnSession` (in `PlaybackService`) follows with a `RemotePlayer`, only while someone's
+    looking, and shows it as `Connect.active`. Paused over 10 min, or past its song's end and
+    silent, a queue is copied instead. In the car it's always copied, so play is for the car.
+  - Music sent over Connect is the receiver's to answer for (`OWN_VERSION`+; its sender does
+    it for anything older, and for Cast). `ConnectSession.moving` holds `evaluate` off meanwhile.
+  - Never the guest account's, nor an `open` session's (Home Assistant's). Off per device:
+    `Settings.oneQueue`. Anything that starts new music goes through `Own.asksFirst`.
 - **`data/Wrapped`** (a year in music; rules in `WrappedRules`, pure, tested):
   playlists an outside tool makes, named `Seidr: Wrapped! <year> (<user>)` with
   stats as JSON in the comment (format in `README.md`, "Wrapped! playlists").

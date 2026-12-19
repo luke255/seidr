@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">在播放畫面播放音樂時生效。一段時間沒有操作，控制項會淡出，畫面會不時移動，以防烙印。</string>
     <string name="settings_plays_in_background">背景播放</string>
     <string name="settings_plays_in_background_hint">關閉後，當你離開 Seiðr 時，此裝置上的音樂會停止；返回時可能會詢問是誰在聽。</string>
+    <string name="settings_one_queue">所有裝置共用一個佇列</string>
+    <string name="settings_one_queue_hint">在另一部裝置上開啟 Seiðr，就會顯示你正在播放的內容，並可直接控制。在此播放會停止其他裝置上的音樂。關閉後，此裝置使用自己的佇列。</string>
     <string name="settings_anyone_plays">允許任何人在此播放</string>
     <string name="settings_anyone_plays_hint">同一個 Wi-Fi 下的任何人都可以用 Seiðr 在此裝置上播放，即使你已登入。你的播放佇列會保留到對方結束後。</string>
 </resources>

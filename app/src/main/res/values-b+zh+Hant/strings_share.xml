@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$s 的手機沒有訊號，只能播放已下載到該手機的歌曲</string>
     <string name="share_near_permission">Seiðr 需要「鄰近裝置」權限，才能在你們不在同一個 Wi-Fi 時找到附近的人。</string>
     <string name="share_near_off">開啟藍牙，即可在你們不在同一個 Wi-Fi 時找到附近的人。</string>
+    <string name="own_ask_title">要在哪裡播放？</string>
+    <string name="own_ask_text">你的音樂正在 %1$s 上。</string>
+    <string name="own_ask_here">在此播放</string>
+    <string name="own_ask_there">在 %1$s 上播放</string>
+    <string name="own_earlier">播放此裝置上次的佇列</string>
+    <string name="own_no_answer">%1$s 沒有回應，改為在此播放</string>
 </resources>

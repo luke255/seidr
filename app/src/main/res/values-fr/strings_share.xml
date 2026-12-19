@@ -27,4 +27,10 @@
     <string name="share_no_signal">Le téléphone de %1$s n\'a pas de réseau : seuls les titres téléchargés dessus peuvent être lus</string>
     <string name="share_near_permission">Seiðr a besoin de l\'autorisation Appareils à proximité pour trouver les personnes proches quand vous n\'êtes pas sur le même Wi-Fi.</string>
     <string name="share_near_off">Activez le Bluetooth pour trouver les personnes proches quand vous n\'êtes pas sur le même Wi-Fi.</string>
+    <string name="own_ask_title">Où lire la musique ?</string>
+    <string name="own_ask_text">Votre musique est sur %1$s.</string>
+    <string name="own_ask_here">Lire ici</string>
+    <string name="own_ask_there">Lire sur %1$s</string>
+    <string name="own_earlier">Lire la dernière file d\'attente de cet appareil</string>
+    <string name="own_no_answer">%1$s ne répond pas, la lecture se fait donc ici</string>
 </resources>

@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$sさんのスマートフォンは圏外のため、ダウンロード済みの曲だけ再生できます</string>
     <string name="share_near_permission">同じWi-Fiにいないときに近くの人を見つけるには、Seiðrに「付近のデバイス」の権限が必要です。</string>
     <string name="share_near_off">同じWi-Fiにいないときに近くの人を見つけるには、Bluetoothをオンにしてください。</string>
+    <string name="own_ask_title">どこで再生しますか？</string>
+    <string name="own_ask_text">音楽は%1$sにあります。</string>
+    <string name="own_ask_here">ここで再生</string>
+    <string name="own_ask_there">%1$sで再生</string>
+    <string name="own_earlier">このデバイスの前回のキューを再生</string>
+    <string name="own_no_answer">%1$sが応答しないため、ここで再生しています</string>
 </resources>

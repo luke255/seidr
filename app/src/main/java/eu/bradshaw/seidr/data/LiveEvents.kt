@@ -38,7 +38,8 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
     private val http = graph.baseHttp.newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
 
     private var pollJob: Job? = null
-    private var kept = false
+    private val keepers = mutableSetOf<Any>()
+    private val kept get() = keepers.isNotEmpty()
 
     /** The stream is open, so news arrives at once. */
     @Volatile var connected = false
@@ -57,11 +58,12 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         if (!kept) hangUp()
     }
 
-    /** Listens off screen too, while a queue is shared or could be asked to be (see `share`). */
-    @Synchronized fun keep(on: Boolean) {
-        if (kept == on) return
-        kept = on
-        if (on) listen() else if (pollJob?.isActive != true) hangUp()
+    /** Listens off screen too, while anything needs it: a queue that's shared or could be asked to be, or one another device may control (`share`). */
+    @Synchronized fun keep(who: Any, on: Boolean) {
+        val was = kept
+        if (on) keepers += who else keepers -= who
+        if (kept == was) return
+        if (kept) listen() else if (pollJob?.isActive != true) hangUp()
     }
 
     private fun listen() { if (job?.isActive != true) job = scope.launch { run() } }
@@ -98,7 +100,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
 
     /** Sign-out: forget the session token too. */
     fun reset() {
-        synchronized(this) { stop(); hangUp(); kept = false }
+        synchronized(this) { keepers.clear(); stop(); hangUp() }
         graph.navidrome.forget()
     }
 
@@ -201,7 +203,9 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
     private fun news() {
         val listening = graph.listening.refreshSoon()
         val sharing = graph.share.nudged()
-        if (!listening && !sharing) look()
+        // Any of them fetches the listing, which is all the next one wants of it.
+        val own = !listening && !sharing && graph.own.nudged()
+        if (!listening && !sharing && !own) look()
     }
 
     private var looking: Job? = null

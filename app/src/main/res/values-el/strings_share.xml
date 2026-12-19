@@ -27,4 +27,10 @@
     <string name="share_no_signal">Το τηλέφωνο του χρήστη %1$s δεν έχει σήμα, οπότε παίζουν μόνο τα τραγούδια που έχουν ληφθεί σε αυτό</string>
     <string name="share_near_permission">Το Seiðr χρειάζεται την άδεια «Κοντινές συσκευές» για να βρίσκει όσους είναι κοντά όταν δεν είστε στο ίδιο Wi-Fi.</string>
     <string name="share_near_off">Ενεργοποίησε το Bluetooth για να βρίσκεις όσους είναι κοντά όταν δεν είστε στο ίδιο Wi-Fi.</string>
+    <string name="own_ask_title">Πού να παίξει;</string>
+    <string name="own_ask_text">Η μουσική σου είναι στη συσκευή %1$s.</string>
+    <string name="own_ask_here">Αναπαραγωγή εδώ</string>
+    <string name="own_ask_there">Αναπαραγωγή στη συσκευή %1$s</string>
+    <string name="own_earlier">Αναπαραγωγή της τελευταίας ουράς αυτής της συσκευής</string>
+    <string name="own_no_answer">Η συσκευή %1$s δεν απαντά, οπότε παίζει εδώ</string>
 </resources>

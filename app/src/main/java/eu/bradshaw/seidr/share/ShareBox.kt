@@ -9,21 +9,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
-/** This device's list on the server: the one thing it writes to while a queue is shared. Made when needed, and gone afterwards. */
-internal class ShareBox(private val api: SubsonicApi) {
+/**
+ * This device's list on the server: the one thing it writes to while a queue is shared. Made when needed, and gone afterwards.
+ * Not [public]: only for this person's other devices (`OwnRules`). [id]: it's there already.
+ */
+internal class ShareBox(private val api: SubsonicApi, private val public: Boolean = true, private var id: String? = null) {
     private val lock = Mutex()
-    private var id: String? = null
+    val list: String? get() = id
     private var closed = false
 
     /** [news]: worth telling everyone, not just a sign of life. */
-    suspend fun put(note: ShareNote, news: Boolean) = lock.withLock {
+    suspend fun put(note: ShareNote, news: Boolean) = put(ShareRules.encode(note), news)
+
+    suspend fun put(comment: String, news: Boolean) = lock.withLock {
         if (closed) return@withLock
-        val comment = ShareRules.encode(note)
         for (attempt in 0..1) {
             val list = id ?: api.createPlaylist(ShareRules.NAME, emptyList()).ok().playlist?.id ?: throw IOException("no id")
             id = list
             try {
-                api.updatePlaylist(list, public = true, comment = comment).ok()
+                api.updatePlaylist(list, public = public, comment = comment).ok()
                 if (news) HiddenLists.ring(api, list)
                 return@withLock
             } catch (e: SubsonicException) {

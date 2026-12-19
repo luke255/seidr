@@ -64,6 +64,8 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var connect: eu.bradshaw.seidr.connect.ConnectSession
     /** Shared queues: others in this device's, or this device in someone else's. */
     private lateinit var share: eu.bradshaw.seidr.share.ShareSession
+    /** One queue per person: their other devices follow this one, or it follows them. */
+    private lateinit var own: eu.bradshaw.seidr.share.OwnSession
     private lateinit var tree: LibraryTree
     /** Where the queue is kept for the account it belongs to; null while it's nobody's (a guest's, which isn't kept). */
     private var queueStore: QueueStore? = null
@@ -131,10 +133,13 @@ class PlaybackService : MediaLibraryService() {
         connect.start()
         share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
         share.start()
+        own = eu.bradshaw.seidr.share.OwnSession(this, graph, fading, connect, share, { session.player }, ::setSessionPlayer, { cars.isNotEmpty() }, ::blocked)
 
         if (isTv(this)) publicArt = PublicArt(graph, scope, player)
         player.addListener(listener)
         restoreQueue()
+        // With its queue back, which it answers for from now on.
+        own.start()
         graph.accounts.playback = handover
         updateLikeButton()
         scope.launch { graph.library.starredSongs.collectLatest { updateLikeButton() } }
@@ -155,6 +160,7 @@ class PlaybackService : MediaLibraryService() {
         override fun hush() { if (player.playWhenReady) player.pause() }
 
         override fun park() {
+            own.leaveAccount()
             share.leaveAccount()
             connect.leaveAccount()
             player.pause()
@@ -178,6 +184,7 @@ class PlaybackService : MediaLibraryService() {
             restoreQueue()
             updateLikeButton()
             share.sweep()
+            own.arrive()
         }
     }
 
@@ -310,6 +317,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         saveQueue(now = true)
         if (graph.accounts.playback === handover) graph.accounts.playback = null
+        own.close()
         share.close()
         listening.stop()
         connect.close()
@@ -503,6 +511,7 @@ class PlaybackService : MediaLibraryService() {
         session.player = p
         if (old !== fading) old.release()
         share.follow(p)
+        if (::own.isInitialized) own.follow(p)
         updateLikeButton()
         // A Seiðr it's sent to tells others what it plays; a Cast device can't, so this one does.
         val cast = p as? eu.bradshaw.seidr.cast.CastPlayer
@@ -625,7 +634,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
-            if (isCar(controller) && cars.add(controller)) { updateLikeButton(); listening.changed() }
+            if (isCar(controller) && cars.add(controller)) { updateLikeButton(); listening.changed(); own.arrivedInCar() }
         }
 
         override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {

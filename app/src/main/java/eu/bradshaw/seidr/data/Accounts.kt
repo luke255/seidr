@@ -293,6 +293,7 @@ class Accounts(private val graph: Graph) {
         graph.lyricsOffsets.clear(p.id)
         graph.connect.forget(p.config)
         QueueStore(graph.app, p.key).clear()
+        QueueStore(graph.app, "${p.key}-earlier").clear()
         graph.scope.launch {
             graph.forgetResponses(p)
             graph.logins.letGo()

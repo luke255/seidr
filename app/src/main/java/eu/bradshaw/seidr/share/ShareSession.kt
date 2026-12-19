@@ -86,7 +86,9 @@ class ShareSession(
     /** Whose queue plays here. The guest account doesn't share. */
     private val login get() = graph.login?.takeIf { !it.guest }
     /** This device's queue plays here, or on a speaker that can't look after it; not on another Seiðr. */
-    private val runsHere get() = connect.active.value?.cast != false
+    private val runsHere get() = connect.active.value?.cast != false && graph.own.session?.isFollowing != true
+    /** In someone else's queue, or on the way in. */
+    internal val inAnothers get() = guest != null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val announcer by lazy { Announcer(context) }
     private val near = Nearby(context, scope)
@@ -135,7 +137,7 @@ class ShareSession(
         leave()
         stopAsking()
         requests(emptyList())
-        graph.live.keep(false)
+        graph.live.keep(this, false)
         share.session = null
         follow(null)
         scope.cancel()
@@ -154,7 +156,7 @@ class ShareSession(
         cleaned = false
         requests(emptyList())
         missing.clear()
-        graph.live.keep(false)
+        graph.live.keep(this, false)
     }
 
     // --- The server ------------------------------------------------------------------
@@ -535,7 +537,7 @@ class ShareSession(
         val busy = hosting || asking != null || guest != null
         if (playing) playedAt = now
         wanted = busy || findable
-        graph.live.keep(busy || (findable && cheap()))
+        graph.live.keep(this, busy || (findable && cheap()))
         val every = when {
             busy -> if (graph.live.connected) CALM_MS else BUSY_MS
             findable && !graph.live.connected -> IDLE_MS
@@ -558,7 +560,7 @@ class ShareSession(
     }
 
     /** Listening costs little: on Wi-Fi, or plugged in (as in most cars). Otherwise it looks now and then. */
-    private fun cheap() = inCar() || context.getSystemService(BatteryManager::class.java).isCharging ||
+    internal fun cheap() = inCar() || context.getSystemService(BatteryManager::class.java).isCharging ||
         !context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
 
     private fun say(id: Int, vararg args: Any) = connect.tell(connect.str(id, *args))
@@ -801,7 +803,7 @@ class ShareSession(
     }
 
     /** The volume where the music is. */
-    private fun volume(): VolumeRules.Shown = player().let { p ->
+    internal fun volume(): VolumeRules.Shown = player().let { p ->
         if (p === home) connectSession.volume.shown()
         else VolumeRules.Shown(p.deviceVolume, p.deviceInfo.maxVolume, stepsOnly = !p.isCommandAvailable(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS))
     }
@@ -865,18 +867,22 @@ class ShareSession(
         }
     }
 
-    private fun carryOut(op: ShareOp, m: Member) {
+    /** For another of this person's own devices (`OwnSession`), which last saw the volume at [told]. */
+    internal fun carryOutOwn(op: ShareOp, told: Int?) = carryOut(op, null, OwnRules.MAX_SET, told)
+
+    /** [m]: who asked; null for whoever's queue it is. */
+    private fun carryOut(op: ShareOp, m: Member?, most: Int = ShareRules.MAX_SET, told: Int? = sent?.room?.state?.volume) {
         val p = player()
         val current = p.currentMediaItemIndex
         fun find(key: String) = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == key }
-        fun mark(e: QueueEntry) = if (e.user) e.copy(by = m.user) else e
+        fun mark(e: QueueEntry) = if (e.user && m != null) e.copy(by = m.user) else e
         when (op) {
             is ShareOp.Set -> {
                 if (op.entries.isEmpty()) return
                 op.shuffle?.let(::shuffleFlag)
                 // What they'd left in "Next in queue" keeps the name of whoever put it there.
                 val names = queueOf(p).associate { it.key to it.by }
-                p.setMediaItems(op.entries.take(ShareRules.MAX_SET).map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }, 0, op.positionMs)
+                p.setMediaItems(op.entries.take(most).map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }, 0, op.positionMs)
                 p.prepare()
             }
             is ShareOp.Add -> {
@@ -908,7 +914,7 @@ class ShareSession(
             is ShareOp.Volume -> {
                 val v = volume()
                 when {
-                    p === home -> connectSession.volume.set(op.volume, op.step, told = sent?.room?.state?.volume ?: v.level)
+                    p === home -> connectSession.volume.set(op.volume, op.step, told = told ?: v.level)
                     !v.stepsOnly -> p.setDeviceVolume(op.volume.coerceIn(0, v.max), 0)
                     op.step > 0 -> p.increaseDeviceVolume(0)
                     op.step < 0 -> p.decreaseDeviceVolume(0)
@@ -1021,6 +1027,7 @@ class ShareSession(
 
     private fun enter(a: Asking, owner: String, list: String?, room: Room) {
         val limited = settings.server.value?.isKid == true || room.members.find { it.session == a.ask.session }?.kid == true
+        graph.own.session?.step(aside = true)
         val g = Guest(owner, list, a.ask, limited, RemotePlayer(graph, ::send, if (limited) RemotePlayer.LOOKING else null, ACK_MS))
         guest = g
         asking = null

@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$s adlı kişinin telefonu çekmiyor, bu yüzden yalnızca ona indirilmiş şarkılar çalabilir</string>
     <string name="share_near_permission">Seiðr’in aynı Wi-Fi ağında değilken yakındaki kişileri bulabilmesi için Yakındaki cihazlar izni gerekiyor.</string>
     <string name="share_near_off">Aynı Wi-Fi ağında değilken yakındaki kişileri bulmak için Bluetooth’u aç.</string>
+    <string name="own_ask_title">Nerede çalsın?</string>
+    <string name="own_ask_text">Müziğin %1$s cihazında.</string>
+    <string name="own_ask_here">Burada çal</string>
+    <string name="own_ask_there">%1$s cihazında çal</string>
+    <string name="own_earlier">Bu cihazın son kuyruğunu çal</string>
+    <string name="own_no_answer">%1$s yanıt vermiyor, bu yüzden burada çalıyor</string>
 </resources>

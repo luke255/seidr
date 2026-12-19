@@ -334,10 +334,10 @@ class Connect(
     /**
      * Says [message] to this person's other devices on the Wi-Fi, as far as they're
      * known (only while the app's on screen) and listening. Whatever it's about has
-     * another way to get there.
+     * another way to get there. [to]: only that one, by id.
      */
-    internal fun tellMine(message: ConnectMessage) {
-        for (peer in devices.value.filter { !it.guest && !it.cast }) main.launch(Dispatchers.IO) {
+    internal fun tellMine(message: ConnectMessage, to: String? = null) {
+        for (peer in devices.value.filter { !it.guest && !it.cast && (to == null || it.id == to) }) main.launch(Dispatchers.IO) {
             try {
                 val d = dial(peer, ask = false, visit = true) ?: return@launch
                 try { d.ch.send(message) } finally { d.ch.close() }

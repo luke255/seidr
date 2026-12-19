@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">Nella schermata di riproduzione, mentre c\'è musica. Se non tocchi nulla, i comandi svaniscono e l\'immagine si sposta ogni tanto, così nulla resta impresso sullo schermo.</string>
     <string name="settings_plays_in_background">Riproduci in background</string>
     <string name="settings_plays_in_background_hint">Se è disattivato, la musica su questo dispositivo si ferma quando esci da Seiðr, e al ritorno può chiedere chi ascolta.</string>
+    <string name="settings_one_queue">Un\'unica coda su tutti i tuoi dispositivi</string>
+    <string name="settings_one_queue_hint">Apri Seiðr su un altro dispositivo e vedrai cosa stai già ascoltando, pronto da controllare. Se riproduci qui, la tua musica si ferma altrove. Se è disattivato, questo dispositivo ha una coda propria.</string>
     <string name="settings_anyone_plays">Consenti a chiunque di riprodurre qui</string>
     <string name="settings_anyone_plays_hint">Chiunque sulla tua rete Wi-Fi può riprodurre su questo dispositivo da Seiðr, anche mentre hai effettuato l\'accesso. La tua coda resta salvata per quando ha finito.</string>
 </resources>

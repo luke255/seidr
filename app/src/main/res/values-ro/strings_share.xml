@@ -27,4 +27,10 @@
     <string name="share_no_signal">Telefonul lui %1$s nu are semnal, așa că pot fi redate doar melodiile descărcate pe el</string>
     <string name="share_near_permission">Seiðr are nevoie de permisiunea Dispozitive din apropiere ca să găsească persoanele din apropiere când nu sunteți în aceeași rețea Wi-Fi.</string>
     <string name="share_near_off">Activează Bluetooth ca să găsești persoanele din apropiere când nu sunteți în aceeași rețea Wi-Fi.</string>
+    <string name="own_ask_title">Unde să se redea?</string>
+    <string name="own_ask_text">Muzica ta este pe %1$s.</string>
+    <string name="own_ask_here">Redă aici</string>
+    <string name="own_ask_there">Redă pe %1$s</string>
+    <string name="own_earlier">Redă ultima coadă a acestui dispozitiv</string>
+    <string name="own_no_answer">%1$s nu răspunde, așa că se redă aici</string>
 </resources>

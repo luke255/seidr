@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$s telefonján nincs térerő, ezért csak a rajta letöltött dalok játszhatók le</string>
     <string name="share_near_permission">A Seiðrnek szüksége van a Közeli eszközök engedélyre, hogy akkor is megtalálja a közelben lévőket, ha nem ugyanazon a Wi-Fi-n vagytok.</string>
     <string name="share_near_off">Kapcsold be a Bluetooth-t, hogy akkor is megtaláld a közelben lévőket, ha nem ugyanazon a Wi-Fi-n vagytok.</string>
+    <string name="own_ask_title">Hol szóljon?</string>
+    <string name="own_ask_text">A zenéd itt van: %1$s.</string>
+    <string name="own_ask_here">Lejátszás itt</string>
+    <string name="own_ask_there">Lejátszás itt: %1$s</string>
+    <string name="own_earlier">Az eszköz legutóbbi várólistájának lejátszása</string>
+    <string name="own_no_answer">%1$s nem válaszol, ezért itt szól</string>
 </resources>

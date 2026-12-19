@@ -27,4 +27,10 @@
     <string name="share_no_signal">O telemóvel de %1$s está sem rede, por isso só podem tocar as músicas transferidas nele</string>
     <string name="share_near_permission">O Seiðr precisa da autorização de dispositivos próximos para encontrar quem está perto quando não estão na mesma rede Wi-Fi.</string>
     <string name="share_near_off">Liga o Bluetooth para encontrar quem está perto quando não estão na mesma rede Wi-Fi.</string>
+    <string name="own_ask_title">Onde deve tocar?</string>
+    <string name="own_ask_text">A sua música está em %1$s.</string>
+    <string name="own_ask_here">Reproduzir aqui</string>
+    <string name="own_ask_there">Reproduzir em %1$s</string>
+    <string name="own_earlier">Reproduzir a última fila deste dispositivo</string>
+    <string name="own_no_answer">%1$s não responde, por isso está a tocar aqui</string>
 </resources>

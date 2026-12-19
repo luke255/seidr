@@ -27,4 +27,10 @@
     <string name="share_no_signal">%1$ss telefon har intet signal, så kun sange, der er downloadet på den, kan afspilles</string>
     <string name="share_near_permission">Seiðr skal have tilladelsen Enheder i nærheden for at finde folk tæt på, når I ikke er på samme Wi-Fi.</string>
     <string name="share_near_off">Slå Bluetooth til for at finde folk tæt på, når I ikke er på samme Wi-Fi.</string>
+    <string name="own_ask_title">Hvor skal det afspilles?</string>
+    <string name="own_ask_text">Din musik er på %1$s.</string>
+    <string name="own_ask_here">Afspil her</string>
+    <string name="own_ask_there">Afspil på %1$s</string>
+    <string name="own_earlier">Afspil denne enheds seneste kø</string>
+    <string name="own_no_answer">%1$s svarer ikke, så der afspilles her</string>
 </resources>

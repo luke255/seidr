@@ -27,4 +27,10 @@
     <string name="share_no_signal">У телефона пользователя %1$s нет сети, поэтому на нём играют только скачанные песни</string>
     <string name="share_near_permission">Чтобы находить людей рядом, когда вы не в одной сети Wi-Fi, Seiðr нужно разрешение «Устройства поблизости».</string>
     <string name="share_near_off">Включите Bluetooth, чтобы находить людей рядом, когда вы не в одной сети Wi-Fi.</string>
+    <string name="own_ask_title">Где воспроизвести?</string>
+    <string name="own_ask_text">Ваша музыка на устройстве %1$s.</string>
+    <string name="own_ask_here">Воспроизвести здесь</string>
+    <string name="own_ask_there">Воспроизвести на %1$s</string>
+    <string name="own_earlier">Воспроизвести последнюю очередь этого устройства</string>
+    <string name="own_no_answer">%1$s не отвечает, поэтому музыка играет здесь</string>
 </resources>

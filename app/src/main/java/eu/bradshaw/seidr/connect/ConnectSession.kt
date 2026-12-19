@@ -72,6 +72,26 @@ class ConnectSession(
     private var cast: eu.bradshaw.seidr.cast.CastPlayer? = null
     private var busy = false
 
+    /** The music's on its way from one device to another. */
+    internal val moving get() = busy
+    /** It plays on another device, which tells this person's others so itself. */
+    internal val sentOn get() = link?.let { it.version >= OWN_VERSION } == true
+
+    /**
+     * Stops controlling the device the music was sent to, which carries on (see `share/OwnSession`).
+     * Its queue's here too then, paused. False while it's still being moved.
+     */
+    internal fun letGoQuietly(): Boolean {
+        val l = link ?: return true
+        if (busy) return false
+        val state = l.player.state
+        val queue = l.player.queue
+        val at = l.player.positionNow()
+        dropLink(l)
+        if (state != null && queue.isNotEmpty()) adopt(state.copy(positionMs = at), queue, play = false)
+        return true
+    }
+
     fun start() {
         local.addListener(hostListener)
         volume.listen(::scheduleBroadcast)
@@ -153,6 +173,9 @@ class ConnectSession(
     suspend fun playOn(target: Peer?, onError: ((String) -> Boolean)? = null) {
         if (busy) return
         graph.share.session?.playsHere()
+        // Another of this person's devices has the queue, and this one shows it: it comes from there.
+        val own = graph.own.session?.takeIf { it.isFollowing }
+        if (own != null && target?.id == connect.active.value?.id) return
         busy = true
         try {
             val cur = link
@@ -160,15 +183,17 @@ class ConnectSession(
             if (target == null) {
                 if (cur != null) bringBack(cur)
                 if (curCast != null) endCast(curCast)?.let { adopt(it) }
+                if (own?.take() == true) playLocal()
+                graph.own.session?.chose()
                 return
             }
             if ((cur?.peer ?: curCast?.peer)?.id == target.id) return
             // Nothing to send: the screens don't offer it.
-            if (cur == null && curCast == null && local.mediaItemCount == 0) return
+            if (cur == null && curCast == null && own == null && local.mediaItemCount == 0) return
             connect._connecting.value = target.id
-            if (target.cast) { castOn(target, onError); return }
+            if (target.cast) { castOn(target, own, onError); return }
             val sharing = graph.share.session
-            val company = graph.share.members.value
+            val company = own?.members ?: graph.share.members.value
             val next = (openLink(target, UUID.randomUUID().toString(), members = company, onError = onError) as? Opened.Yes)?.link ?: return
             // Nobody's sent to a device that can't be joined: they'd wait for a queue that never comes.
             val to = target.id.takeIf { next.player.state?.members != null }
@@ -176,6 +201,7 @@ class ConnectSession(
             val from = when {
                 curCast != null -> { sharing?.moveTo(to); endCast(curCast, back = false) }
                 cur != null -> letGo(cur, to)
+                own != null -> { val on = own.take(company = false) == true; localState(play = on) }
                 else -> { sharing?.moveTo(to); localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED) }
             }
             // Its queue's empty until it has this one. Shown before then, there'd be nothing playing for a
@@ -205,6 +231,8 @@ class ConnectSession(
         val h = letGo(cur, connect.deviceId.takeIf { members.isNotEmpty() })
         dropLink(cur)
         h?.let { adopt(if (play) it else it.copy(play = false)) }
+        // It may have been paused there, and that device takes a moment to forget it.
+        if (play) graph.own.session?.chose()
         graph.share.session?.adopt(members)
     }
 
@@ -230,7 +258,7 @@ class ConnectSession(
     // --- Cast devices ---------------------------------------------------------------
 
     /** Moves playback to a Cast device, from wherever it is now. */
-    private suspend fun castOn(target: Peer, onError: ((String) -> Boolean)?) {
+    private suspend fun castOn(target: Peer, own: eu.bradshaw.seidr.share.OwnSession?, onError: ((String) -> Boolean)?) {
         val next = eu.bradshaw.seidr.cast.CastPlayer(graph, target, ::castGone)
         next.connect()?.let { message ->
             if (onError?.invoke(message) != true) connect.tell(message)
@@ -238,10 +266,11 @@ class ConnectSession(
         }
         val l = link
         val c = cast
-        val members = if (l != null) graph.share.members.value else emptyList()
+        val members = if (l != null) graph.share.members.value else own?.members.orEmpty()
         val from: RemoteOp.SetQueue? = when {
             c != null -> endCast(c, back = false)
             l != null -> letGo(l, connect.deviceId.takeIf { members.isNotEmpty() }).also { link = null; connect.casting = null; l.close(); graph.share.session?.mirror(emptyList(), emptyList()) }
+            own != null -> { val on = own.take(company = false) == true; localState(play = on) }
             local.mediaItemCount > 0 -> localState(play = local.playWhenReady && local.playbackState != Player.STATE_ENDED)
             else -> null
         }
@@ -250,6 +279,7 @@ class ConnectSession(
         setSessionPlayer(next)
         connect._active.value = target
         next.start(from)
+        graph.own.session?.chose()
         graph.share.session?.adopt(members)
     }
 
@@ -361,7 +391,11 @@ class ConnectSession(
             val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
             ch.send(ConnectMessage.Hello(connect.deviceId, connect.name, version = PROTOCOL_VERSION))
             if (hello.visit && ch.guest == null) {
-                (ch.receive() as? ConnectMessage.Synced)?.let { graph.settingsSync.heardDirectly(it.lists) }
+                when (val said = ch.receive()) {
+                    is ConnectMessage.Synced -> graph.settingsSync.heardDirectly(said.lists)
+                    is ConnectMessage.Own -> withContext(Dispatchers.Main) { graph.own.session?.heardDirectly(said.note) }
+                    else -> {}
+                }
                 return
             }
             // Not one of this account's devices: show the code if they're to compare it, then they say what they want.
@@ -485,6 +519,7 @@ class ConnectSession(
                 op.repeat?.let { local.repeatMode = it }
                 op.shuffle?.let(::setShuffleFlag)
                 local.prepare()
+                graph.own.session?.chose()
                 when (op.play) { true -> playLocal(); false -> local.pause(); null -> {} }
                 showOnTv()
             }
@@ -559,6 +594,7 @@ class ConnectSession(
         if (graph.guest.value == null) return
         ending?.cancel()
         ending = null
+        graph.own.session?.guestLeaves()
         graph.share.session?.leave()
         clients.toList().forEach { c ->
             c.post(ConnectMessage.Ended(reason.orEmpty()))
@@ -692,7 +728,7 @@ class ConnectSession(
                 eu.bradshaw.seidr.ui.theme.portableTheme(graph.settings.theme.value, context), config.kidOf, private = !graph.listening.sharing.value, members = members)) }.isSuccess
         }
         if (!sent) { d.ch.close(); return fail(connect.str(R.string.connect_lost_connection, peer.name)) }
-        val l = Link(peer, session, d.ch, d.socket)
+        val l = Link(peer, session, d.ch, d.socket, d.hello.version)
         l.start()
         val first = withTimeoutOrNull(FIRST_STATE_TIMEOUT_MS) { l.first.await() }
         l.over?.let { l.close(); if (!resume) fail(it); return Opened.Over(it) }
@@ -701,7 +737,7 @@ class ConnectSession(
     }
 
     /** The connection to a device this one controls. */
-    private inner class Link(val peer: Peer, val session: String, private val ch: ConnectChannel, private val socket: Socket) {
+    private inner class Link(val peer: Peer, val session: String, private val ch: ConnectChannel, private val socket: Socket, val version: Int) {
         val player = RemotePlayer(graph, ::send, peer = peer)
         /** Null: it was [over] before it began. */
         val first = CompletableDeferred<ConnectMessage.State?>()

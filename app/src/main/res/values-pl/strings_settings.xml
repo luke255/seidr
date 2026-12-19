@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">Na ekranie odtwarzania, gdy gra muzyka. Gdy niczego nie dotykasz, przyciski znikają, a obraz co jakiś czas się przesuwa, żeby nic się nie wypaliło.</string>
     <string name="settings_plays_in_background">Odtwarzaj w tle</string>
     <string name="settings_plays_in_background_hint">Gdy to wyłączysz, muzyka na tym urządzeniu zatrzyma się po wyjściu z Seiðr, a po powrocie może pojawić się pytanie, kto słucha.</string>
+    <string name="settings_one_queue">Jedna kolejka na wszystkich urządzeniach</string>
+    <string name="settings_one_queue_hint">Otwórz Seiðr na innym urządzeniu, a zobaczysz, co już odtwarzasz, i możesz tym sterować. Odtwarzanie tutaj zatrzymuje muzykę gdzie indziej. Po wyłączeniu to urządzenie ma własną kolejkę.</string>
     <string name="settings_anyone_plays">Pozwól każdemu odtwarzać tutaj</string>
     <string name="settings_anyone_plays_hint">Każdy w Twojej sieci Wi-Fi może odtwarzać na tym urządzeniu z Seiðr, nawet gdy korzystasz z niego na swoim koncie. Twoja kolejka poczeka, aż skończy.</string>
 </resources>

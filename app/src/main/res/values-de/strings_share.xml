@@ -27,4 +27,10 @@
     <string name="share_no_signal">Das Handy von %1$s hat kein Netz, deshalb laufen dort nur heruntergeladene Songs</string>
     <string name="share_near_permission">Seiðr braucht die Berechtigung „Geräte in der Nähe“, um Leute in deiner Nähe zu finden, wenn ihr nicht im selben WLAN seid.</string>
     <string name="share_near_off">Schalte Bluetooth ein, um Leute in deiner Nähe zu finden, wenn ihr nicht im selben WLAN seid.</string>
+    <string name="own_ask_title">Wo soll es laufen?</string>
+    <string name="own_ask_text">Deine Musik ist auf %1$s.</string>
+    <string name="own_ask_here">Hier abspielen</string>
+    <string name="own_ask_there">Auf %1$s abspielen</string>
+    <string name="own_earlier">Letzte Warteschlange dieses Geräts abspielen</string>
+    <string name="own_no_answer">%1$s antwortet nicht, daher läuft es hier</string>
 </resources>

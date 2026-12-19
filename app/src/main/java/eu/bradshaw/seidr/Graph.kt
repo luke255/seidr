@@ -297,6 +297,9 @@ class Graph(val app: Application) {
     /** Shared queues: joining someone's, and others joining this device's. */
     val share by lazy { eu.bradshaw.seidr.share.Sharing(this) }
 
+    /** One queue per person: following their other device, and being followed. */
+    val own by lazy { eu.bradshaw.seidr.share.Own(this) }
+
     /** Seiðr Connect: other devices on this account, and which one is playing. */
     val connect by lazy { eu.bradshaw.seidr.connect.Connect(app, settings) { player.connect() } }
 

@@ -27,4 +27,10 @@
     <string name="share_no_signal">El teléfono de %1$s no tiene señal, así que solo se pueden reproducir las canciones descargadas en él</string>
     <string name="share_near_permission">Seiðr necesita el permiso de dispositivos cercanos para encontrar a quien esté cerca cuando no están en la misma red Wi-Fi.</string>
     <string name="share_near_off">Activa el Bluetooth para encontrar a quien esté cerca cuando no están en la misma red Wi-Fi.</string>
+    <string name="own_ask_title">¿Dónde quieres que suene?</string>
+    <string name="own_ask_text">Tu música está en %1$s.</string>
+    <string name="own_ask_here">Reproducir aquí</string>
+    <string name="own_ask_there">Reproducir en %1$s</string>
+    <string name="own_earlier">Reproducir la última cola de este dispositivo</string>
+    <string name="own_no_answer">%1$s no responde, así que suena aquí</string>
 </resources>

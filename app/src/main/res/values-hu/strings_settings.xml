@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">A lejátszási képernyőn, amíg szól a zene. Ha nem nyúlsz hozzá, a vezérlők elhalványulnak, a kép pedig időnként arrébb mozdul, hogy semmi ne égjen be.</string>
     <string name="settings_plays_in_background">Lejátszás a háttérben</string>
     <string name="settings_plays_in_background_hint">Ha ki van kapcsolva, a zene ezen az eszközön leáll, amikor kilépsz a Seiðrből, és visszatéréskor megkérdezheti, ki hallgatja.</string>
+    <string name="settings_one_queue">Egy várólista minden eszközödön</string>
+    <string name="settings_one_queue_hint">Nyisd meg a Seiðrt egy másik eszközön, és azt mutatja, amit már hallgatsz, vezérlésre készen. Ha itt játszol le, máshol leáll a zenéd. Kikapcsolva ennek az eszköznek saját várólistája van.</string>
     <string name="settings_anyone_plays">Bárki lejátszhat itt</string>
     <string name="settings_anyone_plays_hint">A Wi-Fi-n bárki lejátszhat ezen az eszközön a Seiðrből, akkor is, ha be vagy jelentkezve. A saját várólistád megmarad, amíg végez.</string>
 </resources>

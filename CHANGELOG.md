@@ -4,6 +4,16 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.19.0
+
+- One queue across your devices. Open Seiðr on another device, and it shows what you're already playing, wherever that is, ready to control. The music stays where it is: to move it, use Play on, then This device.
+- Press play somewhere else and the music stops where it was. If two devices were playing while one had no signal, the one you pressed play on last carries on.
+- Pick something new while your music's on another device, and Seiðr asks where to play it.
+- Paused for more than ten minutes? The next device you open has your queue, at the place you left off.
+- In the car, play always means in the car, even if your music's on the TV at home.
+- A device that takes up another's queue keeps its own: to go back to it, open the queue and choose Play this device's last queue, at the end.
+- To give a device a queue of its own, turn off Settings → One queue on all your devices. Every device needs this version to join in.
+
 ## 1.18.0
 
 - Anyone on your Wi-Fi can now play on a TV running Seiðr, even while someone's signed in on it. When they finish, the TV asks who's listening. To change it, or turn it on for a phone, go to Settings → Let anyone play here.

@@ -27,4 +27,10 @@
     <string name="share_no_signal">Telefon użytkownika %1$s nie ma zasięgu, więc można odtwarzać tylko utwory pobrane na nim</string>
     <string name="share_near_permission">Seiðr potrzebuje uprawnienia „Urządzenia w pobliżu”, aby znaleźć osoby w pobliżu, gdy nie jesteście w tej samej sieci Wi-Fi.</string>
     <string name="share_near_off">Włącz Bluetooth, aby znaleźć osoby w pobliżu, gdy nie jesteście w tej samej sieci Wi-Fi.</string>
+    <string name="own_ask_title">Gdzie odtworzyć?</string>
+    <string name="own_ask_text">Twoja muzyka jest na urządzeniu %1$s.</string>
+    <string name="own_ask_here">Odtwórz tutaj</string>
+    <string name="own_ask_there">Odtwórz na urządzeniu %1$s</string>
+    <string name="own_earlier">Odtwórz ostatnią kolejkę tego urządzenia</string>
+    <string name="own_no_answer">%1$s nie odpowiada, więc odtwarzanie jest tutaj</string>
 </resources>

@@ -200,6 +200,10 @@ sealed interface ConnectMessage {
     @Serializable @SerialName("synced")
     data class Synced(val lists: Map<String, String>) : ConnectMessage
 
+    /** On a [Hello.visit]: what this person's other device is playing, or wants this one to (`share/OwnRules`). */
+    @Serializable @SerialName("own")
+    data class Own(val note: eu.bradshaw.seidr.share.OwnNote) : ConnectMessage
+
     /** Between a shared queue's devices: what the sender's list on the server says, or will. */
     @Serializable @SerialName("shared")
     data class Shared(val note: eu.bradshaw.seidr.share.ShareNote) : ConnectMessage
@@ -288,7 +292,10 @@ sealed interface ConnectMessage {
     ) : ConnectMessage
 }
 
-const val PROTOCOL_VERSION = 5
+const val PROTOCOL_VERSION = 6
+
+/** The first version that tells this person's other devices what it plays (`share/OwnRules`). What plays on an older one, its sender tells them. */
+const val OWN_VERSION = 6
 
 /** The first version whose devices run the session themselves. Nothing older can be played on. */
 const val SESSION_VERSION = 5

@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">Sur l\'écran de lecture, tant que la musique joue. Sans action de votre part, les commandes s\'effacent et l\'image se déplace de temps en temps pour ne pas marquer l\'écran.</string>
     <string name="settings_plays_in_background">Lire en arrière-plan</string>
     <string name="settings_plays_in_background_hint">Si cette option est désactivée, la musique de cet appareil s\'arrête quand vous quittez Seiðr, et il peut demander qui écoute à votre retour.</string>
+    <string name="settings_one_queue">Une seule file d\'attente sur tous vos appareils</string>
+    <string name="settings_one_queue_hint">Ouvrez Seiðr sur un autre appareil : il affiche ce que vous écoutez déjà, prêt à être contrôlé. Lire ici arrête votre musique ailleurs. Désactivé, cet appareil garde sa propre file d\'attente.</string>
     <string name="settings_anyone_plays">Laisser tout le monde lire ici</string>
     <string name="settings_anyone_plays_hint">Toute personne sur votre Wi-Fi peut lancer la lecture sur cet appareil depuis Seiðr, même quand votre compte y est connecté. Votre file d\'attente est conservée pour la suite.</string>
 </resources>

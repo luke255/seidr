@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">På afspilningsskærmen, mens der spiller musik. Rører du ikke noget, toner knapperne ud, og billedet flytter sig af og til, så intet brænder fast.</string>
     <string name="settings_plays_in_background">Afspil i baggrunden</string>
     <string name="settings_plays_in_background_hint">Når det er slået fra, stopper musikken på denne enhed, når du forlader Seiðr, og den kan spørge, hvem der lytter, når du kommer tilbage.</string>
+    <string name="settings_one_queue">Én kø på alle dine enheder</string>
+    <string name="settings_one_queue_hint">Åbn Seiðr på en anden enhed, så viser den det, du allerede afspiller, klar til at styre. Afspilning her stopper din musik andre steder. Slå det fra, så har denne enhed sin egen kø.</string>
     <string name="settings_anyone_plays">Lad alle afspille her</string>
     <string name="settings_anyone_plays_hint">Alle på dit Wi-Fi kan afspille på denne enhed fra Seiðr, også mens du er logget ind. Din egen kø gemmes, til de er færdige.</string>
 </resources>

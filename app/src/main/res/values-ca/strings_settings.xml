@@ -197,6 +197,8 @@
     <string name="settings_keep_awake_hint">A la pantalla de reproducció, mentre sona música. Si no toques res, els controls s\'esvaeixen i la imatge es mou de tant en tant perquè res no quedi marcat a la pantalla.</string>
     <string name="settings_plays_in_background">Reprodueix en segon pla</string>
     <string name="settings_plays_in_background_hint">Si ho desactives, la música d\'aquest dispositiu s\'atura quan surts de Seiðr, i en tornar pot preguntar qui escolta.</string>
+    <string name="settings_one_queue">Una sola cua a tots els teus dispositius</string>
+    <string name="settings_one_queue_hint">Obre Seiðr en un altre dispositiu i hi veuràs el que ja estàs reproduint, a punt per controlar-ho. Si reprodueixes aquí, la teva música s\'atura als altres. Si ho desactives, aquest dispositiu té la seva pròpia cua.</string>
     <string name="settings_anyone_plays">Permet que qualsevol reprodueixi aquí</string>
     <string name="settings_anyone_plays_hint">Qualsevol persona de la teva Wi-Fi pot reproduir en aquest dispositiu des de Seiðr, encara que tinguis la sessió iniciada. La teva cua es guarda per a quan acabi.</string>
 </resources>

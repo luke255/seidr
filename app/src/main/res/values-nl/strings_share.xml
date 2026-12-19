@@ -27,4 +27,10 @@
     <string name="share_no_signal">De telefoon van %1$s heeft geen bereik, dus alleen nummers die daarop gedownload zijn kunnen spelen</string>
     <string name="share_near_permission">Seiðr heeft de toestemming Apparaten in de buurt nodig om mensen in de buurt te vinden als jullie niet op dezelfde wifi zitten.</string>
     <string name="share_near_off">Zet bluetooth aan om mensen in de buurt te vinden als jullie niet op dezelfde wifi zitten.</string>
+    <string name="own_ask_title">Waar moet het spelen?</string>
+    <string name="own_ask_text">Je muziek staat op %1$s.</string>
+    <string name="own_ask_here">Hier afspelen</string>
+    <string name="own_ask_there">Afspelen op %1$s</string>
+    <string name="own_earlier">Laatste wachtrij van dit apparaat afspelen</string>
+    <string name="own_no_answer">%1$s reageert niet, dus het speelt hier</string>
 </resources>

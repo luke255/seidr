@@ -27,4 +27,10 @@
     <string name="share_no_signal">El telèfon de %1$s no té cobertura, així que només hi poden sonar les cançons que s\'hi han baixat</string>
     <string name="share_near_permission">Seiðr necessita el permís de dispositius propers per trobar qui és a prop quan no sou a la mateixa Wi-Fi.</string>
     <string name="share_near_off">Activa el Bluetooth per trobar qui és a prop quan no sou a la mateixa Wi-Fi.</string>
+    <string name="own_ask_title">On vols que soni?</string>
+    <string name="own_ask_text">La teva música és a %1$s.</string>
+    <string name="own_ask_here">Reprodueix aquí</string>
+    <string name="own_ask_there">Reprodueix a %1$s</string>
+    <string name="own_earlier">Reprodueix l\'última cua d\'aquest dispositiu</string>
+    <string name="own_no_answer">%1$s no respon, així que sona aquí</string>
 </resources>
