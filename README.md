@@ -72,6 +72,9 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Play on another device.** Pick a phone or TV on the same Wi-Fi and control
   it from this one. It plays on its own from then on, so your phone can sleep
   or leave.
+- **One queue across your devices.** Open Seiðr on another device and it shows
+  what you're already playing, ready to control or move there, at home or away.
+  Prefer a separate queue on a device? There's a switch for it in Settings.
 - **Share a queue** (Navidrome). Ask to join what someone nearby is playing and
   pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.
   Kids can add a few of their own, and everyone gets the play counted.
@@ -269,7 +272,8 @@ checked the code on both screens. A device you play on keeps it in memory
 only, until you disconnect.
 Every account you add is kept on your device the same way, kids' and the
 guest's included. A profile picture is kept on your server, as the picture of a
-private playlist called `Seidr: Profile`.
+private playlist called `Seidr: Profile`, and the queue your devices share in
+private playlists called `Seidr: Queue`.
 
 ## How it's made
 
