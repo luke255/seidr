@@ -219,6 +219,24 @@ class ArtPaletteTest {
         assertTrue(c.washChroma < c.accentChroma)
     }
 
+    @Test fun twoMutedColoursUseBoth() {
+        // Wicked: pale pink blossom on an olive-to-green sky, with skin tones and grey cloud.
+        val pink = 0xFFB5787C; val olive = 0xFF5C5A2E; val green = 0xFF3E5A32
+        val skin = 0xFFC09A80; val cloud = 0xFF6A6866
+        val c = extractArtColours(art(110 to pink, 260 to olive, 230 to green, 150 to skin, 250 to cloud))!!
+        assertTrue(hueDistance(c.accentHue, hueOf(pink)) < 5)
+        assertTrue(hueDistance(c.washHue, hueOf(green)) < 5)
+        // Only Revolutions: of two other colours about as big, the softer one, even if it's a shade smaller.
+        val red = 0xFFA8383A; val violet = 0xFF4E4A80
+        val flags = extractArtColours(art(83 to red, 82 to violet, 180 to green, 655 to 0xFFD8D8D8))!!
+        assertTrue(hueDistance(flags.accentHue, hueOf(violet)) < 5)
+        // Too little pink, or a vivid cover: as before.
+        val less = extractArtColours(art(40 to pink, 260 to olive, 230 to green, 470 to cloud))!!
+        assertTrue(hueDistance(less.accentHue, hueOf(pink)) > 60)
+        val vivid = extractArtColours(art(110 to pink, 640 to 0xFF1E8A2E, 250 to cloud))!!
+        assertTrue(hueDistance(vivid.accentHue, hueOf(pink)) > 60)
+    }
+
     @Test fun redArtGetsRedNotSalmon() {
         // Red peaks near tone 53. Over a dark wash it may go that deep; over the lightest it stays at 65.
         fun tone(hue: Double, washTone: Double, splash: Boolean = false) =

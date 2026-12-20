@@ -153,6 +153,31 @@ private val SKIN_NEIGHBOURS = 10.0..110.0
 private const val MIN_NOT_SKIN = 0.10
 private const val MIN_NOT_SKIN_PART = 0.3
 
+// Muted pair: two soft colours, neither vivid enough for the rules above, so both picks
+// are the same one (Wicked's pale pink blossom and green sky, both olive). The accent takes
+// the other colour, its more vivid part, and the background leans away from it, to green
+// rather than the olive between. Tuned on 1116 covers: 30 change, approved (Footloose,
+// Purple Rain, Bluey…).
+/** Degrees apart within which the two picks are the same colour. */
+private const val PAIR_SAME = 25.0
+/** Only for an accent duller than this: a vivid one is the art's own. */
+private const val PAIR_MAX_CHROMA = 35.0
+/** How far in hue the other colour must be, how much of the art it must cover, and its mean chroma. */
+private const val PAIR_FAR = 75.0
+private const val MIN_PAIR_SHARE = 0.06
+private const val PAIR_CHROMA = 22.0
+/**
+ * The biggest other colour wins, but of two about as big, the softer: this much share per
+ * unit of chroma. Only Revolutions goes periwinkle, like its sky, not red.
+ */
+private const val PAIR_SOFTER = 0.0002
+/** How vivid a pixel must be for the accent, and degrees either side of its hue. */
+private const val PAIR_VIVID = 25.0
+private const val PAIR_SPREAD = 15.0
+/** The background may lean this far in hue, to a colour at least this big (share of the biggest). */
+private const val PAIR_LEAN = 30.0
+private const val PAIR_LEAN_SIZE = 0.75
+
 /**
  * Picks [ArtColours] from ARGB pixels of the cover at 112px, or null for
  * monochrome art, which goes grey. [finePixels] (the cover at 224px) is only
@@ -164,7 +189,7 @@ fun extractArtColours(pixels: IntArray, finePixels: IntArray? = null, width: Int
     // No lower than the page's background, which the wash fades down into.
     val washTone = (art.ls.sum() / art.n * 0.45).coerceIn(PAGE_TONE, 32.0)
     return splash(art.cs, art.hs, art.n, washTone)
-        ?: dominant(art.ls, art.cs, art.hs, art.edge, art.n, washTone)
+        ?: dominant(art.ls, art.cs, art.hs, art.edge, art.n, washTone)?.let { mutedPair(art, it) ?: it }
         ?: (finePixels?.let { Lch.of(it, width * 2) } ?: art).let { monoSplash(it.cs, it.hs, it.n, washTone) }
 }
 
@@ -362,6 +387,38 @@ private fun dominant(
         washHue = means[wash].hue,
         washChroma = means[wash].chroma,
         washTone = washTone,
+    )
+}
+
+/** [first] with the art's other soft colour as its accent, when both its picks are the same muted one; or null. */
+private fun mutedPair(art: Lch, first: ArtColours): ArtColours? {
+    if (hueDistance(first.washHue, first.accentHue) >= PAIR_SAME || first.accentChroma >= PAIR_MAX_CHROMA) return null
+    val cs = art.cs; val hs = art.hs; val n = art.n
+    val pop = IntArray(BUCKETS)
+    val means = Array(BUCKETS) { HueMean() }
+    for (i in 0 until n) {
+        if (cs[i] < GREY_CHROMA || isSkin(art.ls[i], cs[i], hs[i])) continue
+        val b = bucket(hs[i])
+        pop[b]++
+        means[b].add(cs[i], hs[i])
+    }
+    fun share(b: Int) = pop.excited(b).toDouble() / n
+    val big = (0 until BUCKETS).filter { pop[it] >= n * MIN_ACCENT_SHARE }
+    val other = big.filter {
+        hueDistance(means[it].hue, first.washHue) >= PAIR_FAR && share(it) >= MIN_PAIR_SHARE && means[it].chroma >= PAIR_CHROMA
+    }.maxByOrNull { share(it) - means[it].chroma * PAIR_SOFTER } ?: return null
+
+    val vivid = HueMean()
+    for (i in 0 until n) if (cs[i] >= PAIR_VIVID && hueDistance(hs[i], means[other].hue) <= PAIR_SPREAD) vivid.add(cs[i], hs[i])
+    val accent = vivid.takeIf { it.count >= n * MIN_ACCENT_SHARE } ?: means[other]
+    val ground = big.filter {
+        hueDistance(means[it].hue, first.washHue) <= PAIR_LEAN && share(it) >= big.maxOf(::share) * PAIR_LEAN_SIZE
+    }.maxByOrNull { hueDistance(means[it].hue, accent.hue) }?.let { means[it] }
+    return first.copy(
+        accentHue = accent.hue,
+        accentChroma = accent.chroma,
+        washHue = ground?.hue ?: first.washHue,
+        washChroma = ground?.chroma ?: first.washChroma,
     )
 }
 

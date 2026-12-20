@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.19.1
+
+- Covers in two soft colours now use both, rather than one muddy one: the Wicked soundtrack is pink on green, Footloose pink on blue, Purple Rain rose on blue.
+
 ## 1.19.0
 
 - One queue across your devices. Open Seiðr on another device, and it shows what you're already playing, wherever that is, ready to control. The music stays where it is: to move it, use Play on, then This device.
