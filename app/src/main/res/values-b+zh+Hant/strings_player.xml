@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">已移除 %1$s 的下載內容</string>
     <string name="common_not_approved_yet">尚未核准</string>
 
-    <string name="common_read_only_kid">以兒童的視角瀏覽時為唯讀</string>
     <string name="common_cant_reach_server">無法連線到伺服器</string>
     <string name="common_loved">已加入最愛</string>
     <string name="common_unloved">已移出最愛</string>

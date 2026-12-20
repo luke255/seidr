@@ -56,10 +56,6 @@
     <string name="account_check_failed">Kan het account van %1$s niet controleren</string>
     <string name="account_kid_is_admin">%1$s is beheerder op de server. Kinderen hebben een account nodig dat dat niet is.</string>
     <string name="account_not_grownup">Niet aangemeld als volwassene</string>
-    <string name="account_own_check_failed">Kan je account niet controleren op de server</string>
-    <string name="account_admin_only">Alleen serverbeheerders kunnen als kind meekijken</string>
-    <string name="account_view_failed">Kan de weergave van %1$s niet openen: %2$s</string>
-    <string name="account_someone_else">Intussen is iemand anders aangemeld</string>
 
     <string name="kids_signed_in_as_kid">Aangemeld als kind</string>
     <string name="kids_setup_failed">Kan de playlists voor kinderen niet instellen: %1$s</string>

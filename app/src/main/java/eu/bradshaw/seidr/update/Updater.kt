@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.update
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
@@ -11,10 +12,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.FileProvider
 import eu.bradshaw.seidr.BuildConfig
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.MainActivity
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.ui.isTv
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
 import java.io.File
@@ -34,6 +37,11 @@ import java.util.concurrent.Executors
  * to PackageInstaller, so Play Protect's scan never appears unannounced. The
  * system may ask once more (see UpdateReceiver) and checks the signature
  * matches the installed app.
+ *
+ * On a TV the system's own installer does it instead ([hand]): an update there
+ * takes a while, with Seiðr gone and not opening, and that installer fills the
+ * screen with how it's going, then Done and Open. It can't take the profile, so
+ * Android compiles the new version the next time the TV's in standby.
  *
  * Automatic checks can be turned off in Settings (`Settings.autoUpdate`);
  * Settings → Check for updates always works.
@@ -142,15 +150,17 @@ object Updater {
                 Log.w(TAG, "refresh: update check failed: $e")
                 null
             }
-            val installing = update != null && try {
+            val installing = update != null && (isTv(app) || try {
                 install(app, update)
                 true
             } catch (e: Exception) {
                 Log.w(TAG, "refresh: install failed: $e")
                 false
-            }
+            })
             main.post {
                 refreshing = false
+                // Only from the front may it open another screen: otherwise it's offered next time.
+                if (update != null && isTv(app)) { if (MainActivity.inForeground) hand(app, update) else ready = update }
                 done(if (installing) update?.versionName else null)
             }
         }
@@ -170,11 +180,11 @@ object Updater {
         Log.i(TAG, "update available: $versionName ($code)")
 
         // Required: a version.json without a checksum is refused, not trusted.
-        val apk = File(context.cacheDir, "update.apk")
+        val apk = File(folder(context).apply { mkdirs() }, "update.apk")
         download(versionUrl.resolve(info.getString("apk")), apk, info.optString("sha256"))
         // Nice to have: it only makes the new version quick from the start.
-        val profile = info.optString("profile").takeIf { it.isNotEmpty() }?.let { url ->
-            val file = File(context.cacheDir, "update.dm")
+        val profile = info.optString("profile").takeIf { it.isNotEmpty() && !isTv(context) }?.let { url ->
+            val file = File(folder(context), "update.dm")
             try {
                 file.also { download(versionUrl.resolve(url), it, info.optString("profileSha256")) }
             } catch (e: IOException) {
@@ -197,6 +207,16 @@ object Updater {
     } catch (e: Exception) {
         Log.w(TAG, "couldn't list releases, so no betas this time: $e")
         null
+    }
+
+    /** Where a download waits to be installed: the only part of the cache the system's installer can be shown. */
+    private fun folder(context: Context) = File(context.cacheDir, "update")
+
+    /** An update has landed: what it was installed from can go. */
+    fun tidy(context: Context) {
+        folder(context).deleteRecursively()
+        // Where it was kept up to 1.18.
+        for (name in listOf("update.apk", "update.dm")) File(context.cacheDir, name).delete()
     }
 
     /** Saves [from] as [to], or throws and leaves nothing if it isn't exactly what [sha256] says. */
@@ -228,6 +248,7 @@ object Updater {
             .setPositiveButton(R.string.update_install) { _, _ ->
                 ready = null
                 val app = activity.applicationContext
+                if (isTv(app)) return@setPositiveButton hand(app, update)
                 executor.execute {
                     try {
                         install(app, update)
@@ -255,6 +276,20 @@ object Updater {
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener { if (ready === update && !activity.isFinishing) offer(activity, update) }
             .show()
+    }
+
+    /** Opens the system's installer on [update] (a TV). It asks once more, then shows the rest. Main thread. */
+    private fun hand(context: Context, update: Ready) {
+        val apk = FileProvider.getUriForFile(context, "${context.packageName}.files", update.apk)
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, context.packageName)
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "no installer here, so it goes without: $e")
+            executor.execute { runCatching { install(context, update) }.onFailure { Log.w(TAG, "install failed: $it") } }
+        }
     }
 
     private fun install(context: Context, update: Ready) {

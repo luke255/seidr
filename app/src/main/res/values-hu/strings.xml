@@ -56,10 +56,6 @@
     <string name="account_check_failed">Nem sikerült ellenőrizni %1$s fiókját</string>
     <string name="account_kid_is_admin">%1$s rendszergazda a szerveren. Gyerekfiók nem lehet rendszergazda.</string>
     <string name="account_not_grownup">Nem felnőttként vagy bejelentkezve</string>
-    <string name="account_own_check_failed">Nem sikerült ellenőrizni a fiókodat a szerveren</string>
-    <string name="account_admin_only">Csak a szerver rendszergazdái nézhetik gyerekként</string>
-    <string name="account_view_failed">Nem sikerült megnyitni %1$s nézetét: %2$s</string>
-    <string name="account_someone_else">Közben valaki más jelentkezett be</string>
 
     <string name="kids_signed_in_as_kid">Gyerekként vagy bejelentkezve</string>
     <string name="kids_setup_failed">Nem sikerült létrehozni a gyerekek lejátszási listáit: %1$s</string>

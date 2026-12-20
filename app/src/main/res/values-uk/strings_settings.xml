@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Системний (шпалери)</string>
     <string name="settings_theme_neutral">Нейтральний</string>
 
-    <string name="kids_view_as_description">Переглянути як %1$s</string>
     <string name="kids_remove_description">Вилучити %1$s</string>
     <string name="kids_add">Додати дитячий обліковий запис</string>
     <string name="kids_how">Як працюють дитячі облікові записи</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">показано сірим, лише назва</string>
     <string name="kids_help_safe_art">показано сірим, з обкладинкою</string>
     <string name="kids_help_hidden">Усе інше від дитини сховано. Цих плейлистів немає у вашій бібліотеці, тож редагуйте їх у вебплеєрі Navidrome чи в іншому застосунку.</string>
-    <string name="kids_help_eye">Кнопка з оком показує Seiðr таким, яким його бачить дитина, нічого не змінюючи.</string>
     <string name="kids_got_it">Зрозуміло</string>
-    <string name="kids_view_as_title">Переглянути як %1$s?</string>
-    <string name="kids_view_as_message">Ви бачитимете лише те, що показують пристрої користувача %1$s. Змінювати тут нічого не можна: ви залишаєтеся у своєму обліковому записі, а пісні, які ви тут увімкнете, зарахуються вам, а не користувачу %1$s. Повернутися можна через банер на Головній чи в Налаштуваннях.</string>
-    <string name="kids_view_as_button">Переглянути як %1$s</string>
-    <string name="kids_viewing_as">Перегляд як %1$s</string>
-    <string name="kids_back_to">Назад до %1$s</string>
     <string name="kids_own_account">Це ваш власний обліковий запис</string>
     <string name="kids_add_message">Дані для входу дитини в Navidrome на %1$s.</string>
     <string name="kids_username">Ім’я користувача</string>

@@ -183,7 +183,7 @@ fun SmartRulesScreen(id: String?, initialName: String) {
                 val newId = graph.smart.create(name, vm.criteria.toJson())
                 vm.saving = false
                 if (newId == null) return@launch actions.toast(createFailed)
-                runCatching { graph.browse.refreshPlaylists() }
+                runCatching { graph.library.refreshPlaylists() }
                 actions.nav.pop()
                 actions.open(Route.Playlist(newId))
                 actions.toast(graph.app.getString(R.string.smart_created, name))

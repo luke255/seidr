@@ -23,11 +23,11 @@ fun StarButton(star: Star) {
     val actions = LocalActions.current
     val graph = actions.graph
     if (graph.readOnly) return
-    val stars by graph.browse.stars.collectAsStateWithLifecycle()
+    val stars by graph.library.stars.collectAsStateWithLifecycle()
     val on = stars.any { it.id == star.id }
     val unreachable = stringResource(R.string.common_cant_reach_server)
     IconButton(onClick = {
-        actions.launch { if (!graph.browse.setStarred(star, !on)) actions.toast(unreachable) }
+        actions.launch { if (!graph.library.setStarred(star, !on)) actions.toast(unreachable) }
     }) {
         Icon(
             if (on) Icons.Filled.Star else Icons.Filled.StarBorder,

@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Letöltések eltávolítva: %1$s</string>
     <string name="common_not_approved_yet">Még nincs jóváhagyva</string>
 
-    <string name="common_read_only_kid">Gyerekként nézve csak olvasható</string>
     <string name="common_cant_reach_server">A szerver nem érhető el</string>
     <string name="common_loved">A Kedvencekhez adva</string>
     <string name="common_unloved">Kivéve a Kedvencekből</string>

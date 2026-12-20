@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Downloads für %1$s entfernt</string>
     <string name="common_not_approved_yet">Noch nicht freigegeben</string>
 
-    <string name="common_read_only_kid">In der Ansicht als Kind schreibgeschützt</string>
     <string name="common_cant_reach_server">Server nicht erreichbar</string>
     <string name="common_loved">Zu Lieblingssongs hinzugefügt</string>
     <string name="common_unloved">Aus Lieblingssongs entfernt</string>

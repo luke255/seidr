@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Rendszer (háttérkép)</string>
     <string name="settings_theme_neutral">Semleges</string>
 
-    <string name="kids_view_as_description">Megtekintés %1$s nevében</string>
     <string name="kids_remove_description">Eltávolítás: %1$s</string>
     <string name="kids_add">Gyerekfiók hozzáadása</string>
     <string name="kids_how">Hogyan működnek a gyerekfiókok</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">kiszürkítve látszik, csak a címmel</string>
     <string name="kids_help_safe_art">kiszürkítve látszik, a borítóval együtt</string>
     <string name="kids_help_hidden">Minden más rejtve marad előle. Ezek a lejátszási listák nem jelennek meg a könyvtáradban, ezért a Navidrome webes lejátszójában vagy egy másik alkalmazásban szerkeszd őket.</string>
-    <string name="kids_help_eye">A szem gombbal úgy láthatod a Seiðrt, ahogy az a gyerek látja, és közben semmi sem változik.</string>
     <string name="kids_got_it">Értem</string>
-    <string name="kids_view_as_title">Megtekinted %1$s nevében?</string>
-    <string name="kids_view_as_message">Csak azt látod, amit %1$s eszközei mutatnak. Csak olvasható: te maradsz bejelentkezve, és amit itt lejátszol, az a te lejátszásodnak számít, nem annak, akit nézel (%1$s). A Kezdőlapon vagy a Beállításokban lévő sávról léphetsz vissza.</string>
-    <string name="kids_view_as_button">Megtekintés %1$s nevében</string>
-    <string name="kids_viewing_as">Megtekintés %1$s nevében</string>
-    <string name="kids_back_to">Vissza: %1$s</string>
     <string name="kids_own_account">Ez a saját fiókod</string>
     <string name="kids_add_message">A Navidrome-bejelentkezési adatai ezen a szerveren: %1$s.</string>
     <string name="kids_username">Felhasználónév</string>

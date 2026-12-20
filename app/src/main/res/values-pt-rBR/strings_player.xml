@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Downloads de %1$s removidos</string>
     <string name="common_not_approved_yet">Ainda não aprovada</string>
 
-    <string name="common_read_only_kid">Somente leitura enquanto você vê como criança</string>
     <string name="common_cant_reach_server">Não foi possível acessar o servidor</string>
     <string name="common_loved">Adicionada às Curtidas</string>
     <string name="common_unloved">Removida das Curtidas</string>

@@ -56,10 +56,6 @@
     <string name="account_check_failed">Kunne ikke tjekke kontoen %1$s</string>
     <string name="account_kid_is_admin">%1$s er administrator på serveren. En børnekonto må ikke være administrator.</string>
     <string name="account_not_grownup">Ikke logget ind som voksen</string>
-    <string name="account_own_check_failed">Kunne ikke tjekke din konto på serveren</string>
-    <string name="account_admin_only">Kun serverens administratorer kan se som et barn</string>
-    <string name="account_view_failed">Kunne ikke åbne visningen for %1$s: %2$s</string>
-    <string name="account_someone_else">En anden har logget ind i mellemtiden</string>
 
     <string name="kids_signed_in_as_kid">Logget ind som barn</string>
     <string name="kids_setup_failed">Kunne ikke oprette børnenes playlister: %1$s</string>

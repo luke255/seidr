@@ -58,10 +58,6 @@
     <string name="account_check_failed">No s\'ha pogut comprovar el compte de %1$s</string>
     <string name="account_kid_is_admin">%1$s és administrador del servidor. Un compte infantil no pot ser-ho.</string>
     <string name="account_not_grownup">No has iniciat la sessió amb un compte d\'adult</string>
-    <string name="account_own_check_failed">No s\'ha pogut comprovar el teu compte al servidor</string>
-    <string name="account_admin_only">Només els administradors del servidor poden veure-ho com un infant</string>
-    <string name="account_view_failed">No s\'ha pogut obrir la vista de %1$s: %2$s</string>
-    <string name="account_someone_else">Mentrestant, una altra persona ha iniciat la sessió</string>
 
     <string name="kids_signed_in_as_kid">Sessió iniciada amb un compte infantil</string>
     <string name="kids_setup_failed">No s\'han pogut preparar les llistes dels infants: %1$s</string>

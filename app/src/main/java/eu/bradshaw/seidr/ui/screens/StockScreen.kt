@@ -80,8 +80,8 @@ val Stock.source: OfflineSource
 @Composable
 fun rememberStock(): Map<Stock, List<String>?> {
     val graph = LocalActions.current.graph
-    val starred by graph.browse.starredSongs.collectAsStateWithLifecycle()
-    val played by graph.browse.stock.collectAsStateWithLifecycle()
+    val starred by graph.library.starredSongs.collectAsStateWithLifecycle()
+    val played by graph.library.stock.collectAsStateWithLifecycle()
     if (graph.guestAccount) return emptyMap()
     // Null until the starred list has loaded.
     return remember(starred, played) { mapOf(Stock.LOVED to starred.toList().ifEmpty { null }) + played.mapValues { (_, songs) -> songs.map { it.id } } }
@@ -100,14 +100,14 @@ class StockVm(private val graph: Graph, private val stock: Stock) : ViewModel() 
 
     init {
         // Worked out from several fetches, so show the last one meanwhile.
-        if (stock != Stock.LOVED) graph.browse.stock.value[stock]?.let { state = Load.Ready(it) }
+        if (stock != Stock.LOVED) graph.library.stock.value[stock]?.let { state = Load.Ready(it) }
         load(quiet = state is Load.Ready)
         // Opening it is a sync trigger, as for playlists.
         if (stock.sourceId in graph.downloads.sources.value) graph.sync.request(setOf(stock.sourceId))
         // Loves made elsewhere add rows; un-loves just hide (below) until the next load.
         if (stock == Stock.LOVED) viewModelScope.launch {
-            var known = graph.browse.starredSongs.value
-            graph.browse.starredSongs.collect { now -> if (!known.containsAll(now)) load(quiet = true); known = now }
+            var known = graph.library.starredSongs.value
+            graph.library.starredSongs.collect { now -> if (!known.containsAll(now)) load(quiet = true); known = now }
         }
         reloadOnChanges(graph) { load(quiet = true) }
     }
@@ -118,7 +118,7 @@ class StockVm(private val graph: Graph, private val stock: Stock) : ViewModel() 
     fun load(quiet: Boolean = false) {
         loading?.cancel()
         loading = viewModelScope.launch {
-            state = state.reloaded(runCatching { if (stock == Stock.LOVED) graph.browse.starredSongsList() else graph.browse.stockSongs(stock) }, quiet)
+            state = state.reloaded(runCatching { if (stock == Stock.LOVED) graph.library.starredSongsList() else graph.library.stockSongs(stock) }, quiet)
         }
     }
 }
@@ -129,7 +129,7 @@ fun StockScreen(stock: Stock) {
     val actions = LocalActions.current
     val graph = actions.graph
     val vm = viewModel(key = "stock:${stock.key}") { StockVm(graph, stock) }
-    val starred by graph.browse.starredSongs.collectAsStateWithLifecycle()
+    val starred by graph.library.starredSongs.collectAsStateWithLifecycle()
     val ui by graph.player.ui.collectAsStateWithLifecycle()
     LoadContent(vm.state, vm::load) { all ->
         // Hide songs un-loved since the list loaded.

@@ -74,11 +74,6 @@
     <string name="account_check_failed">Couldn\'t check %1$s\'s account</string>
     <string name="account_kid_is_admin">%1$s is an admin on the server. A kid\'s account can\'t be an admin.</string>
     <string name="account_not_grownup">Not signed in as a grown-up</string>
-    <string name="account_own_check_failed">Couldn\'t check your account on the server</string>
-    <string name="account_admin_only">Only server admins can view as a kid</string>
-    <string name="account_view_failed">Couldn\'t open %1$s\'s view: %2$s</string>
-    <!-- While an action was running, this device switched to another account, so the action stopped. -->
-    <string name="account_someone_else">This device was signed in as someone else in the meantime</string>
 
     <!-- Kids (non-UI text). -->
     <string name="kids_signed_in_as_kid">Signed in as a kid</string>

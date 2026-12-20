@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Systémová (tapeta)</string>
     <string name="settings_theme_neutral">Neutrální</string>
 
-    <string name="kids_view_as_description">Zobrazit jako %1$s</string>
     <string name="kids_remove_description">Odebrat %1$s</string>
     <string name="kids_add">Přidat dětský účet</string>
     <string name="kids_how">Jak fungují dětské účty</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">zobrazené šedě, jen název</string>
     <string name="kids_help_safe_art">zobrazené šedě, s obalem</string>
     <string name="kids_help_hidden">Všechno ostatní je před dítětem skryté. Tyhle playlisty ve tvé knihovně nejsou, takže je upravuj ve webovém přehrávači Navidrome nebo v jiné aplikaci.</string>
-    <string name="kids_help_eye">Tlačítko s okem ukáže Seiðr tak, jak ho vidí dítě, a nic přitom nezmění.</string>
     <string name="kids_got_it">Rozumím</string>
-    <string name="kids_view_as_title">Zobrazit jako %1$s?</string>
-    <string name="kids_view_as_message">Uvidíš jen to, co ukazují zařízení uživatele %1$s. Je to jen pro čtení: tvoje přihlášení zůstává a skladby, které tu pustíš, se počítají jako tvoje přehrání, ne uživatele %1$s. Zpátky se dostaneš přes banner na obrazovce „Domů“ nebo v Nastavení.</string>
-    <string name="kids_view_as_button">Zobrazit jako %1$s</string>
-    <string name="kids_viewing_as">Zobrazeno jako %1$s</string>
-    <string name="kids_back_to">Zpět na: %1$s</string>
     <string name="kids_own_account">To je tvůj vlastní účet</string>
     <string name="kids_add_message">Přihlašovací údaje dítěte do Navidrome na %1$s.</string>
     <string name="kids_username">Uživatelské jméno</string>

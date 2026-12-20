@@ -98,7 +98,7 @@ fun WrappedPageBackdrop(modifier: Modifier) {
 /** A playlist's cover in a list: the moving one for the user's own Wrapped!s, else its picture. */
 @Composable
 fun PlaylistCover(id: String, coverArt: String?, modifier: Modifier, size: Int = 300) {
-    val wrapped by LocalActions.current.graph.browse.wrapped.collectAsStateWithLifecycle()
+    val wrapped by LocalActions.current.graph.library.wrapped.collectAsStateWithLifecycle()
     val year = wrapped.find { it.id == id }?.year
     if (year != null) WrappedCover(year, modifier) else Cover(coverArt, modifier, size = size)
 }

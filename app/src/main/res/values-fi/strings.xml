@@ -56,10 +56,6 @@
     <string name="account_check_failed">Käyttäjän %1$s tiliä ei voitu tarkistaa</string>
     <string name="account_kid_is_admin">%1$s on palvelimen ylläpitäjä. Lapsen tili ei voi olla ylläpitäjä.</string>
     <string name="account_not_grownup">Et ole kirjautunut aikuisena</string>
-    <string name="account_own_check_failed">Tiliäsi ei voitu tarkistaa palvelimelta</string>
-    <string name="account_admin_only">Vain palvelimen ylläpitäjät voivat katsoa lapsen näkymää</string>
-    <string name="account_view_failed">Käyttäjän %1$s näkymää ei voitu avata: %2$s</string>
-    <string name="account_someone_else">Joku muu ehti kirjautua sisään sillä välin</string>
 
     <string name="kids_signed_in_as_kid">Kirjauduttu lapsena</string>
     <string name="kids_setup_failed">Lasten soittolistojen luominen epäonnistui: %1$s</string>

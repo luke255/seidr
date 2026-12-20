@@ -152,7 +152,7 @@ fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, ba
     val context = LocalContext.current
     val tv = LocalIsTv.current
     val songs = show.playlist.entry
-    val stats = remember(show) { WrappedRules.statsFor(show.wrapped, songs, graph.browseKids.current) }
+    val stats = remember(show) { WrappedRules.statsFor(show.wrapped, songs, graph.kids.current) }
     val pages = remember(stats) { WrappedRules.pages(stats) }
     var at by remember(show) { mutableIntStateOf(0) }
     val page = pages[at.coerceIn(pages.indices)]
@@ -351,7 +351,7 @@ private const val STILL = 60f
 
 @Composable
 private fun rememberArts(stats: WrappedStats, playlist: Playlist): Arts {
-    val library = LocalActions.current.graph.browse
+    val library = LocalActions.current.graph.library
     var arts by remember(stats) {
         val album = stats.topAlbums.firstOrNull()
         mutableStateOf(Arts(emptyMap(), playlist.entry.firstOrNull { album?.id != null && it.albumId == album.id }?.coverArt))

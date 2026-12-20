@@ -55,7 +55,6 @@
     <string name="settings_theme_system">System (Hintergrundbild)</string>
     <string name="settings_theme_neutral">Neutral</string>
 
-    <string name="kids_view_as_description">Als %1$s ansehen</string>
     <string name="kids_remove_description">%1$s entfernen</string>
     <string name="kids_add">Kinderkonto hinzufügen</string>
     <string name="kids_how">So funktionieren Kinderkonten</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">ausgegraut angezeigt, nur mit Namen</string>
     <string name="kids_help_safe_art">ausgegraut angezeigt, mit Cover</string>
     <string name="kids_help_hidden">Alles andere bleibt für das Kind verborgen. Diese Playlists erscheinen nicht in deiner Bibliothek, bearbeite sie also im Web-Player von Navidrome oder in einer anderen App.</string>
-    <string name="kids_help_eye">Die Augen-Schaltfläche zeigt Seiðr so, wie das Kind es sieht, ohne etwas zu ändern.</string>
     <string name="kids_got_it">Verstanden</string>
-    <string name="kids_view_as_title">Als %1$s ansehen?</string>
-    <string name="kids_view_as_message">Stöbere nur in dem, was die Geräte von %1$s zeigen. Die Ansicht ist schreibgeschützt: Du bleibst angemeldet, und was du hier abspielst, zählt für dich, nicht für %1$s. Über das Banner auf Start oder in den Einstellungen kommst du zurück.</string>
-    <string name="kids_view_as_button">Als %1$s ansehen</string>
-    <string name="kids_viewing_as">Ansicht als %1$s</string>
-    <string name="kids_back_to">Zurück zu %1$s</string>
     <string name="kids_own_account">Das ist dein eigenes Konto</string>
     <string name="kids_add_message">Die Navidrome-Anmeldedaten des Kindes auf %1$s.</string>
     <string name="kids_username">Benutzername</string>

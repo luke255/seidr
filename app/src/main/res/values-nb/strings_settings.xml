@@ -55,7 +55,6 @@
     <string name="settings_theme_system">System (bakgrunnsbilde)</string>
     <string name="settings_theme_neutral">Nøytral</string>
 
-    <string name="kids_view_as_description">Vis som %1$s</string>
     <string name="kids_remove_description">Fjern %1$s</string>
     <string name="kids_add">Legg til en barnekonto</string>
     <string name="kids_how">Slik fungerer barnekontoer</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">vises nedtonet, bare navnet</string>
     <string name="kids_help_safe_art">vises nedtonet, med omslaget</string>
     <string name="kids_help_hidden">Alt annet er skjult for barnet. Disse spillelistene vises ikke i biblioteket ditt, så rediger dem i Navidromes nettspiller eller i en annen app.</string>
-    <string name="kids_help_eye">Øyeknappen viser Seiðr slik barnet ser det, uten å endre noe.</string>
     <string name="kids_got_it">Skjønner</string>
-    <string name="kids_view_as_title">Vise som %1$s?</string>
-    <string name="kids_view_as_message">Bla gjennom bare det som vises på enheter som er logget inn som %1$s. Det er skrivebeskyttet: du forblir innlogget, og låter du spiller her, teller som dine avspillinger, ikke avspillingene til %1$s. Gå tilbake fra banneret på Hjem eller i Innstillinger.</string>
-    <string name="kids_view_as_button">Vis som %1$s</string>
-    <string name="kids_viewing_as">Viser som %1$s</string>
-    <string name="kids_back_to">Tilbake til %1$s</string>
     <string name="kids_own_account">Det er din egen konto</string>
     <string name="kids_add_message">Barnets Navidrome-innlogging på %1$s.</string>
     <string name="kids_username">Brukernavn</string>

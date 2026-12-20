@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">S\'han tret les baixades de %1$s</string>
     <string name="common_not_approved_yet">Encara no aprovada</string>
 
-    <string name="common_read_only_kid">Només de lectura mentre ho veus com un infant</string>
     <string name="common_cant_reach_server">No s\'ha pogut connectar amb el servidor</string>
     <string name="common_loved">Afegida a Preferides</string>
     <string name="common_unloved">Treta de Preferides</string>

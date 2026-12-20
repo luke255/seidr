@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Usunięto pobrane pliki: %1$s</string>
     <string name="common_not_approved_yet">Jeszcze niezatwierdzony</string>
 
-    <string name="common_read_only_kid">Widok dziecka jest tylko do odczytu</string>
     <string name="common_cant_reach_server">Nie udało się połączyć z serwerem</string>
     <string name="common_loved">Dodano do ulubionych</string>
     <string name="common_unloved">Usunięto z ulubionych</string>

@@ -56,10 +56,6 @@
     <string name="account_check_failed">Kunde inte kontrollera kontot %1$s</string>
     <string name="account_kid_is_admin">%1$s är administratör på servern. Ett barnkonto får inte vara administratör.</string>
     <string name="account_not_grownup">Inte inloggad som vuxen</string>
-    <string name="account_own_check_failed">Kunde inte kontrollera ditt konto på servern</string>
-    <string name="account_admin_only">Bara administratörer på servern kan visa som ett barn</string>
-    <string name="account_view_failed">Kunde inte öppna vyn för %1$s: %2$s</string>
-    <string name="account_someone_else">Någon annan har loggat in under tiden</string>
 
     <string name="kids_signed_in_as_kid">Inloggad som barn</string>
     <string name="kids_setup_failed">Kunde inte skapa barnens spellistor: %1$s</string>

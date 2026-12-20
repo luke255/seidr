@@ -56,10 +56,6 @@
     <string name="account_check_failed">Das Konto von %1$s konnte nicht geprüft werden</string>
     <string name="account_kid_is_admin">%1$s ist Admin auf dem Server. Kinder brauchen ein Konto ohne Adminrechte.</string>
     <string name="account_not_grownup">Nicht mit einem Erwachsenenkonto angemeldet</string>
-    <string name="account_own_check_failed">Dein Konto konnte auf dem Server nicht geprüft werden</string>
-    <string name="account_admin_only">Nur Server-Admins können die Ansicht eines Kindes öffnen</string>
-    <string name="account_view_failed">Die Ansicht von %1$s konnte nicht geöffnet werden: %2$s</string>
-    <string name="account_someone_else">Inzwischen ist jemand anderes angemeldet</string>
 
     <string name="kids_signed_in_as_kid">Als Kind angemeldet</string>
     <string name="kids_setup_failed">Die Kinder-Playlists konnten nicht eingerichtet werden: %1$s</string>

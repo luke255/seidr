@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Завантажені файли вилучено: %1$s</string>
     <string name="common_not_approved_yet">Ще не схвалено</string>
 
-    <string name="common_read_only_kid">У режимі «як дитина» нічого не можна змінювати</string>
     <string name="common_cant_reach_server">Не вдалося зв’язатися із сервером</string>
     <string name="common_loved">Додано до вподобаних</string>
     <string name="common_unloved">Прибрано з вподобаних</string>

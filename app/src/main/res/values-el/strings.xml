@@ -56,10 +56,6 @@
     <string name="account_check_failed">Δεν ήταν δυνατός ο έλεγχος του λογαριασμού %1$s</string>
     <string name="account_kid_is_admin">Ο λογαριασμός %1$s είναι διαχειριστής στον διακομιστή. Ένας παιδικός λογαριασμός δεν μπορεί να είναι διαχειριστής.</string>
     <string name="account_not_grownup">Δεν έχεις συνδεθεί ως ενήλικας</string>
-    <string name="account_own_check_failed">Δεν ήταν δυνατός ο έλεγχος του λογαριασμού σου στον διακομιστή</string>
-    <string name="account_admin_only">Μόνο οι διαχειριστές του διακομιστή μπορούν να δουν την προβολή παιδιού</string>
-    <string name="account_view_failed">Δεν άνοιξε η προβολή του λογαριασμού %1$s: %2$s</string>
-    <string name="account_someone_else">Στο μεταξύ συνδέθηκε κάποιος άλλος</string>
 
     <string name="kids_signed_in_as_kid">Έχεις συνδεθεί με παιδικό λογαριασμό</string>
     <string name="kids_setup_failed">Δεν δημιουργήθηκαν οι playlist για τα παιδιά: %1$s</string>

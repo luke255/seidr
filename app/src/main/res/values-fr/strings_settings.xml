@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Système (fond d\'écran)</string>
     <string name="settings_theme_neutral">Neutre</string>
 
-    <string name="kids_view_as_description">Voir en tant que %1$s</string>
     <string name="kids_remove_description">Retirer %1$s</string>
     <string name="kids_add">Ajouter un compte enfant</string>
     <string name="kids_how">Comment fonctionnent les comptes enfant</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">affichés en grisé, nom seulement</string>
     <string name="kids_help_safe_art">affichés en grisé, avec la pochette</string>
     <string name="kids_help_hidden">Tout le reste lui est caché. Ces playlists n\'apparaissent pas dans votre bibliothèque : modifiez-les donc dans le lecteur web de Navidrome ou dans une autre appli.</string>
-    <string name="kids_help_eye">Le bouton en forme d\'œil montre Seiðr tel que cet enfant le voit, sans rien modifier.</string>
     <string name="kids_got_it">Compris</string>
-    <string name="kids_view_as_title">Voir en tant que %1$s ?</string>
-    <string name="kids_view_as_message">Parcourez uniquement ce que montrent les appareils de %1$s. C\'est en lecture seule : vous restez connecté, et les titres que vous écoutez ici comptent comme vos écoutes, pas celles de %1$s. Revenez en arrière depuis le bandeau de l\'Accueil ou des Paramètres.</string>
-    <string name="kids_view_as_button">Voir en tant que %1$s</string>
-    <string name="kids_viewing_as">Vue en tant que %1$s</string>
-    <string name="kids_back_to">Revenir à %1$s</string>
     <string name="kids_own_account">C\'est votre propre compte</string>
     <string name="kids_add_message">Ses identifiants Navidrome sur %1$s.</string>
     <string name="kids_username">Nom d\'utilisateur</string>

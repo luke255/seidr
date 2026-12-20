@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Sistem (duvar kâğıdı)</string>
     <string name="settings_theme_neutral">Nötr</string>
 
-    <string name="kids_view_as_description">%1$s olarak görüntüle</string>
     <string name="kids_remove_description">Kaldır: %1$s</string>
     <string name="kids_add">Çocuk hesabı ekle</string>
     <string name="kids_how">Çocuk hesapları nasıl çalışır</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">soluk görünür, yalnızca adıyla</string>
     <string name="kids_help_safe_art">soluk görünür, kapağıyla birlikte</string>
     <string name="kids_help_hidden">Geri kalan her şey ondan gizlenir. Bu çalma listeleri kitaplığında görünmez; onları Navidrome’un web oynatıcısında veya başka bir uygulamada düzenle.</string>
-    <string name="kids_help_eye">Göz düğmesi, hiçbir şeyi değiştirmeden Seiðr’i o çocuğun gördüğü gibi gösterir.</string>
     <string name="kids_got_it">Anladım</string>
-    <string name="kids_view_as_title">%1$s olarak görüntülensin mi?</string>
-    <string name="kids_view_as_message">Yalnızca %1$s kullanıcısının cihazlarında görünenlere göz atarsın. Salt okunurdur: oturumun açık kalır ve burada çaldığın şarkılar ona (%1$s) değil, sana yazılır. Ana sayfa veya Ayarlar’daki şeritten geri dönebilirsin.</string>
-    <string name="kids_view_as_button">%1$s olarak görüntüle</string>
-    <string name="kids_viewing_as">%1$s olarak görüntüleniyor</string>
-    <string name="kids_back_to">Geri dön: %1$s</string>
     <string name="kids_own_account">Bu senin kendi hesabın</string>
     <string name="kids_add_message">Çocuğun şu sunucudaki Navidrome giriş bilgileri: %1$s.</string>
     <string name="kids_username">Kullanıcı adı</string>

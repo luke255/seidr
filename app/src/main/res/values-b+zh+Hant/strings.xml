@@ -54,10 +54,6 @@
     <string name="account_check_failed">無法檢查 %1$s 的帳號</string>
     <string name="account_kid_is_admin">%1$s 是伺服器管理員。兒童帳號不能是管理員。</string>
     <string name="account_not_grownup">目前不是以家長身分登入</string>
-    <string name="account_own_check_failed">無法在伺服器上檢查你的帳號</string>
-    <string name="account_admin_only">只有伺服器管理員才能以兒童的視角瀏覽</string>
-    <string name="account_view_failed">無法開啟 %1$s 的視角：%2$s</string>
-    <string name="account_someone_else">在此期間已登入其他帳號</string>
 
     <string name="kids_signed_in_as_kid">已以兒童身分登入</string>
     <string name="kids_setup_failed">無法設定兒童播放清單：%1$s</string>

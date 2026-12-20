@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Σύστημα (ταπετσαρία)</string>
     <string name="settings_theme_neutral">Ουδέτερο</string>
 
-    <string name="kids_view_as_description">Προβολή ως %1$s</string>
     <string name="kids_remove_description">Αφαίρεση %1$s</string>
     <string name="kids_add">Προσθήκη παιδικού λογαριασμού</string>
     <string name="kids_how">Πώς λειτουργούν οι παιδικοί λογαριασμοί</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">εμφανίζονται γκρι, μόνο με το όνομα</string>
     <string name="kids_help_safe_art">εμφανίζονται γκρι, μαζί με το εξώφυλλο</string>
     <string name="kids_help_hidden">Όλα τα άλλα μένουν κρυφά από το παιδί. Αυτές οι playlist δεν εμφανίζονται στη βιβλιοθήκη σου, οπότε επεξεργάσου τες από το web player του Navidrome ή από άλλη εφαρμογή.</string>
-    <string name="kids_help_eye">Το κουμπί με το μάτι δείχνει το Seiðr όπως το βλέπει εκείνο το παιδί, χωρίς να αλλάζει τίποτα.</string>
     <string name="kids_got_it">Κατάλαβα</string>
-    <string name="kids_view_as_title">Προβολή ως %1$s;</string>
-    <string name="kids_view_as_message">Περιηγείσαι μόνο σε όσα δείχνουν οι συσκευές του λογαριασμού %1$s. Είναι μόνο για ανάγνωση: η σύνδεσή σου παραμένει, και τα τραγούδια που παίζεις εδώ μετρούν ως δικές σου ακροάσεις, όχι του λογαριασμού %1$s. Επιστρέφεις από τη λωρίδα στην Αρχική ή στις Ρυθμίσεις.</string>
-    <string name="kids_view_as_button">Προβολή ως %1$s</string>
-    <string name="kids_viewing_as">Προβολή ως %1$s</string>
-    <string name="kids_back_to">Πίσω σε %1$s</string>
     <string name="kids_own_account">Αυτός είναι ο δικός σου λογαριασμός</string>
     <string name="kids_add_message">Τα στοιχεία σύνδεσης του παιδιού στο Navidrome, στον διακομιστή %1$s.</string>
     <string name="kids_username">Όνομα χρήστη</string>

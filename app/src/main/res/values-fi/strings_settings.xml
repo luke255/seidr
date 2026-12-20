@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Järjestelmä (taustakuva)</string>
     <string name="settings_theme_neutral">Neutraali</string>
 
-    <string name="kids_view_as_description">Katso käyttäjänä %1$s</string>
     <string name="kids_remove_description">Poista %1$s</string>
     <string name="kids_add">Lisää lapsen tili</string>
     <string name="kids_how">Näin lasten tilit toimivat</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">näytetään harmaana, vain nimi</string>
     <string name="kids_help_safe_art">näytetään harmaana, kansikuvan kanssa</string>
     <string name="kids_help_hidden">Kaikki muu on lapselta piilossa. Nämä soittolistat eivät näy kirjastossasi, joten muokkaa niitä Navidromen verkkosoittimessa tai toisessa sovelluksessa.</string>
-    <string name="kids_help_eye">Silmäpainike näyttää Seiðrin sellaisena kuin lapsi sen näkee, muuttamatta mitään.</string>
     <string name="kids_got_it">Selvä</string>
-    <string name="kids_view_as_title">Katsotaanko käyttäjänä %1$s?</string>
-    <string name="kids_view_as_message">Selaa vain sitä, mikä näkyy laitteilla, joilla on kirjauduttu käyttäjänä %1$s. Mitään ei voi muokata: pysyt itse kirjautuneena, ja täällä toistamasi kappaleet lasketaan sinun kuunteluiksesi, ei käyttäjän %1$s kuunteluiksi. Pääset takaisin Koti- tai Asetukset-näkymän palkista.</string>
-    <string name="kids_view_as_button">Katso käyttäjänä %1$s</string>
-    <string name="kids_viewing_as">Katsot käyttäjänä %1$s</string>
-    <string name="kids_back_to">Palaa käyttäjäksi %1$s</string>
     <string name="kids_own_account">Tämä on oma tilisi</string>
     <string name="kids_add_message">Lapsen Navidrome-tunnukset palvelimella %1$s.</string>
     <string name="kids_username">Käyttäjätunnus</string>

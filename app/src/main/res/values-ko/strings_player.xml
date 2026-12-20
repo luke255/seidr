@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">%1$s의 다운로드를 삭제했어요</string>
     <string name="common_not_approved_yet">아직 허용되지 않음</string>
 
-    <string name="common_read_only_kid">어린이 화면으로 보는 중에는 읽기 전용이에요</string>
     <string name="common_cant_reach_server">서버에 연결할 수 없어요</string>
     <string name="common_loved">좋아요 표시했어요</string>
     <string name="common_unloved">좋아요를 취소했어요</string>

@@ -126,7 +126,7 @@ fun topSongs(songs: List<Song>, by: String? = null, shows: (id: String) -> Boole
 /** [topSongs] for a collection's card, by the rules of whoever's library is on screen. */
 @Composable
 fun rememberTopSongs(songs: List<Song>, by: String? = null): List<TopSong> {
-    val kid = LocalActions.current.graph.browseKids.current
+    val kid = LocalActions.current.graph.kids.current
     return remember(songs, by, kid) { topSongs(songs, by) { kid?.showTitle(it) != false } }
 }
 

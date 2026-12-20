@@ -55,7 +55,6 @@
     <string name="settings_theme_system">システム（壁紙）</string>
     <string name="settings_theme_neutral">ニュートラル</string>
 
-    <string name="kids_view_as_description">%1$sの画面を表示</string>
     <string name="kids_remove_description">%1$sを削除</string>
     <string name="kids_add">子ども用アカウントを追加</string>
     <string name="kids_how">子ども用アカウントのしくみ</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">グレーで表示（曲名のみ）</string>
     <string name="kids_help_safe_art">グレーで表示（アートワーク付き）</string>
     <string name="kids_help_hidden">それ以外はすべて、お子さまには表示されません。これらのプレイリストはあなたのライブラリには出てこないので、NavidromeのWebプレーヤーやほかのアプリで編集してください。</string>
-    <string name="kids_help_eye">目のボタンを押すと、何も変更せずに、そのお子さまから見たSeiðrを確認できます。</string>
     <string name="kids_got_it">OK</string>
-    <string name="kids_view_as_title">%1$sの画面を表示しますか？</string>
-    <string name="kids_view_as_message">%1$sのデバイスに表示されるものだけを見て回れます。読み取り専用で、あなたはサインインしたままです。ここで再生した曲は、%1$sではなくあなたの再生として記録されます。元に戻るには、ホームまたは設定のバナーを使います。</string>
-    <string name="kids_view_as_button">%1$sの画面を表示</string>
-    <string name="kids_viewing_as">%1$sの画面を表示中</string>
-    <string name="kids_back_to">%1$sに戻る</string>
     <string name="kids_own_account">それはあなた自身のアカウントです</string>
     <string name="kids_add_message">%1$sでのお子さまのNavidromeログイン情報です。</string>
     <string name="kids_username">ユーザー名</string>

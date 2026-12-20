@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Downloads voor %1$s verwijderd</string>
     <string name="common_not_approved_yet">Nog niet goedgekeurd</string>
 
-    <string name="common_read_only_kid">Alleen-lezen terwijl je als kind kijkt</string>
     <string name="common_cant_reach_server">Kan de server niet bereiken</string>
     <string name="common_loved">Toegevoegd aan Favorieten</string>
     <string name="common_unloved">Verwijderd uit Favorieten</string>

@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Descărcările pentru %1$s au fost șterse</string>
     <string name="common_not_approved_yet">Încă neaprobată</string>
 
-    <string name="common_read_only_kid">Doar citire cât privești ca un copil</string>
     <string name="common_cant_reach_server">Serverul nu a putut fi contactat</string>
     <string name="common_loved">Adăugat la Favorite</string>
     <string name="common_unloved">Scos din Favorite</string>

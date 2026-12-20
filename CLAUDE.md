@@ -167,10 +167,6 @@ and "Rules that must hold" before changing sync or playback.
   approved tracks, from lists checked strictly that pass (the lists are
   megabytes, so they're refetched only when `changed`/songCount move). Kid logins travel
   in `SignIn`/`Guest` (`kidOf`), sent only to hosts of `KIDS_VERSION`+.
-  Admins can browse as a kid (`KidView`): a read-only lens with the kid's
-  own client, `Kids` and `Library`, which only browsing screens read
-  (`Graph.browse`/`browseKids`/`browseLogin`; `readOnly` hides every edit).
-  Sync, playback, scrobbles and Connect stay on the admin's login.
   Clean mode (`Kids.clean`, per device; queue shield, car button; on by itself while a
   kid's in this device's shared queue, `cleanForKids`) is a
   grown-up's own Approved list applied to this device's playback only
@@ -378,6 +374,9 @@ and "Rules that must hold" before changing sync or playback.
   comes the profile (`.dm`, from `src/main/baseline-prof.txt` and the libraries' own):
   without one Android leaves a sideloaded app uncompiled until it's idle and charging,
   which a slow TV feels badly. A missing or bad one never stops an update.
+  On a TV the system's installer does it (`hand`): it shows progress, then Done and Open,
+  where a session of ours leaves nothing on screen. It takes no `.dm`, so the new version
+  is only compiled the next time the TV's in standby.
   Check for updates installs straight away. Builds without the release
   keystore (debug, forks) have an empty `UPDATE_URL` and never self-update.
   Betas are GitHub prereleases (never "latest"): with Settings → Beta versions
@@ -451,8 +450,8 @@ and "Rules that must hold" before changing sync or playback.
     real library, so check changes against many covers, not one. A new
     scheme recomposes everything under it, so `SchemeFade` steps the theme
     and draws the wash per frame; never animate the scheme itself.
-  - `ui/player/ScreenRest`: while Now Playing keeps the screen on (`Settings.keepAwake`, per
-    device, on for TVs), two minutes alone fades its controls (not the song's name and progress, which move to the middle) and dims, and
+  - `ui/player/ScreenRest`: with `Settings.keepAwake` (per device, on for TVs) Now Playing
+    keeps the screen on while music plays. Playing or paused, two minutes alone fades its controls (not the song's name and progress, which move to the middle) and dims, and
     against burn-in the cover and song swap sides every 5 minutes (lyrics wait for a break, `Lyrics.quietAt`, or the next song; stacked, the picture moves a little each minute). The first press only wakes it. Keep a screen on with
     `Modifier.keepAwake`, never `View.keepScreenOn` (they'd undo each other).
   - Navigation is our own `Navigator` (a back stack per tab; each `Entry` owns

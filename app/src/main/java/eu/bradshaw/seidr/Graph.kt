@@ -25,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import okhttp3.OkHttpClient
@@ -123,24 +122,11 @@ class Graph(val app: Application) {
         scope.launch { smart.listed(list, settings.server.value?.username) }
     }
 
-    /** While an admin browses as one of their kids (see `KidView`); null otherwise. */
-    val kidView = kotlinx.coroutines.flow.MutableStateFlow<eu.bradshaw.seidr.data.KidView?>(null)
-    /** What the browsing screens read: the viewed kid's library, else [library]. */
-    val browse: Library get() = kidView.value?.library ?: library
-    /** The kid rules the browsing screens apply: the viewed kid's, else [kids]. */
-    val browseKids: eu.bradshaw.seidr.data.Kids get() = kidView.value?.kids ?: kids
-    /** Whose screens these are: the viewed kid's login, else the signed-in one. */
-    val browseLogin: kotlinx.coroutines.flow.StateFlow<eu.bradshaw.seidr.data.ServerConfig?> =
-        kotlinx.coroutines.flow.combine(settings.server, kidView) { s, v -> v?.config ?: s }
-            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.server.value)
-    /** The guest account is in use (or an admin is browsing as it). */
-    val guestAccount: Boolean get() = (kidView.value?.config ?: settings.server.value)?.guest == true
-    /** Browsing as a kid, or the guest account: the screens offer nothing that writes. */
-    val readOnly: Boolean get() = kidView.value != null || guestAccount
-    /** What to say when [readOnly] gets in the way. */
-    val readOnlyWhy: Int get() = if (kidView.value != null) R.string.common_read_only_kid else R.string.common_read_only_guest
+    /** The guest account is in use. */
+    val guestAccount: Boolean get() = settings.server.value?.guest == true
+    /** The guest account's: the screens offer nothing that writes. */
+    val readOnly: Boolean get() = guestAccount
 
-    fun stopKidView() { kidView.getAndUpdate { null }?.close() }
     val db = AppDatabase.build(app) { settings.active.value?.id.orEmpty() }
 
     /** The account in use's id, for everything kept per account; "" for nobody. */
@@ -232,7 +218,6 @@ class Graph(val app: Application) {
     fun changed(change: Change) {
         if (change == Change.MUSIC) {
             library.forgetMusic()
-            kidView.value?.library?.forgetMusic()
             // Tags may have changed (say, ReplayGain added): sample the library again.
             loudness.refresh(soon = true)
         }
@@ -252,8 +237,6 @@ class Graph(val app: Application) {
         // New kid rules (an approval, say) change what every screen shows. Unchanged
         // lists keep the same rules object, so this fires only on a real change.
         scope.launch { kids.rules.drop(1).distinctUntilChanged { a, b -> a === b }.collect { _changes.tryEmit(Change.KIDS) } }
-        // Signed out or in as someone else: whatever kid view was open was theirs.
-        scope.launch { settings.server.drop(1).collect { stopKidView() } }
         sync = SyncCoordinator(app, logins, db.offline(), companions, settings, scope, beforeSync = {
             lyricsOffsets.sync()
         }, afterSync = {
@@ -266,12 +249,11 @@ class Graph(val app: Application) {
             settings.active.value?.let { accounts.refresh(it) }
         })
         // Every playlist change, wherever it came from (an edit here, a live event, a
-        // listing that moved): the kid view's screens reload too, and a downloaded
-        // one syncs. Changes come in bursts (an event, then the listing), so batch them.
+        // listing that moved): a downloaded one syncs. Changes come in bursts (an event,
+        // then the listing), so batch them.
         scope.launch {
             val due = mutableSetOf<String>()
             library.playlistEdited.collect { id ->
-                kidView.value?.library?.notifyPlaylistEdited(id)
                 val source = PlaylistEditor.sourceId(id)
                 if (source !in downloads.sources.value) return@collect
                 val first = synchronized(due) { due.isEmpty().also { due += source } }

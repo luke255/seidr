@@ -149,7 +149,6 @@ class Accounts(private val graph: Graph) {
 
     private fun leave() {
         playback?.park()
-        graph.stopKidView()
         graph.live.reset()
         if (settings.active.value != null) graph.listening.leave()
         graph.library.clear()

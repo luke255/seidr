@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Systeem (achtergrond)</string>
     <string name="settings_theme_neutral">Neutraal</string>
 
-    <string name="kids_view_as_description">Bekijken als %1$s</string>
     <string name="kids_remove_description">%1$s verwijderen</string>
     <string name="kids_add">Kinderaccount toevoegen</string>
     <string name="kids_how">Zo werken kinderaccounts</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">grijs weergegeven, alleen de naam</string>
     <string name="kids_help_safe_art">grijs weergegeven, met de hoes</string>
     <string name="kids_help_hidden">Al het andere blijft voor je kind verborgen. Deze playlists staan niet in je bibliotheek, dus bewerk ze in de webspeler van Navidrome of in een andere app.</string>
-    <string name="kids_help_eye">De oogknop laat Seiðr zien zoals dat kind het ziet, zonder iets te veranderen.</string>
     <string name="kids_got_it">Begrepen</string>
-    <string name="kids_view_as_title">Bekijken als %1$s?</string>
-    <string name="kids_view_as_message">Blader met alleen wat de apparaten van %1$s laten zien. Het is alleen-lezen: je blijft aangemeld, en nummers die je hier afspeelt tellen voor jou, niet voor %1$s. Ga terug via de balk op Home of in Instellingen.</string>
-    <string name="kids_view_as_button">Bekijken als %1$s</string>
-    <string name="kids_viewing_as">Je kijkt als %1$s</string>
-    <string name="kids_back_to">Terug naar %1$s</string>
     <string name="kids_own_account">Dat is je eigen account</string>
     <string name="kids_add_message">De Navidrome-inloggegevens van je kind op %1$s.</string>
     <string name="kids_username">Gebruikersnaam</string>

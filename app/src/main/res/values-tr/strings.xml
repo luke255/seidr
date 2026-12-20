@@ -56,10 +56,6 @@
     <string name="account_check_failed">%1$s adlı hesap kontrol edilemedi</string>
     <string name="account_kid_is_admin">%1$s sunucuda yönetici. Bir çocuk hesabı yönetici olamaz.</string>
     <string name="account_not_grownup">Yetişkin olarak oturum açılmamış</string>
-    <string name="account_own_check_failed">Sunucudaki hesabın kontrol edilemedi</string>
-    <string name="account_admin_only">Yalnızca sunucu yöneticileri çocuk gözüyle görüntüleyebilir</string>
-    <string name="account_view_failed">%1$s görünümü açılamadı: %2$s</string>
-    <string name="account_someone_else">Bu arada başka biri oturum açtı</string>
 
     <string name="kids_signed_in_as_kid">Çocuk olarak oturum açıldı</string>
     <string name="kids_setup_failed">Çocuklar için çalma listeleri oluşturulamadı: %1$s</string>

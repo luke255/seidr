@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Sistema (fons de pantalla)</string>
     <string name="settings_theme_neutral">Neutre</string>
 
-    <string name="kids_view_as_description">Mostra com a %1$s</string>
     <string name="kids_remove_description">Treu %1$s</string>
     <string name="kids_add">Afegeix un compte infantil</string>
     <string name="kids_how">Com funcionen els comptes infantils</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">es mostren en gris, només el nom</string>
     <string name="kids_help_safe_art">es mostren en gris, amb la portada</string>
     <string name="kids_help_hidden">Tota la resta li queda amagada. Aquestes llistes no surten a la teva biblioteca; edita-les al reproductor web de Navidrome o en una altra aplicació.</string>
-    <string name="kids_help_eye">El botó de l\'ull mostra Seiðr tal com el veu aquell infant, sense canviar res.</string>
     <string name="kids_got_it">Entesos</string>
-    <string name="kids_view_as_title">Vols veure-ho com a %1$s?</string>
-    <string name="kids_view_as_message">Navega només amb el que mostren els dispositius de %1$s. És només de lectura: continues amb la teva sessió, i les cançons que posis aquí compten com a reproduccions teves, no de %1$s. Torna enrere des de l\'avís d\'Inici o de Configuració.</string>
-    <string name="kids_view_as_button">Mostra com a %1$s</string>
-    <string name="kids_viewing_as">Ho veus com a %1$s</string>
-    <string name="kids_back_to">Torna a %1$s</string>
     <string name="kids_own_account">Aquest és el teu propi compte</string>
     <string name="kids_add_message">Les seves credencials de Navidrome a %1$s.</string>
     <string name="kids_username">Nom d\'usuari</string>

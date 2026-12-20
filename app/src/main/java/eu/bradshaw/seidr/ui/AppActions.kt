@@ -75,10 +75,10 @@ class AppActions(
     }
 
     fun toggleLike(songId: String) {
-        if (graph.readOnly) return toast(graph.app.getString(graph.readOnlyWhy))
+        if (graph.readOnly) return toast(graph.app.getString(R.string.common_read_only_guest))
         scope.launch {
-            val now = songId !in graph.browse.starredSongs.value
-            if (!graph.browse.setSongStarred(songId, now)) toast(graph.app.getString(R.string.common_cant_reach_server))
+            val now = songId !in graph.library.starredSongs.value
+            if (!graph.library.setSongStarred(songId, now)) toast(graph.app.getString(R.string.common_cant_reach_server))
             else {
                 toast(graph.app.getString(if (now) R.string.common_loved else R.string.common_unloved))
                 graph.lovedChanged()
@@ -88,7 +88,7 @@ class AppActions(
 
     /** Reports [songId] to a "Bad: " playlist, or takes the report back. */
     fun reportBad(kind: BadKind, songId: String) {
-        if (graph.readOnly) return toast(graph.app.getString(graph.readOnlyWhy))
+        if (graph.readOnly) return toast(graph.app.getString(R.string.common_read_only_guest))
         scope.launch { toast(graph.bad.toggle(kind, songId)) }
     }
 

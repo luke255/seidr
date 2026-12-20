@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Nedladdningarna för %1$s har tagits bort</string>
     <string name="common_not_approved_yet">Inte godkänd än</string>
 
-    <string name="common_read_only_kid">Skrivskyddat när du visar som ett barn</string>
     <string name="common_cant_reach_server">Kunde inte nå servern</string>
     <string name="common_loved">Gillad</string>
     <string name="common_unloved">Gillas inte längre</string>

@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Sistem (imagine de fundal)</string>
     <string name="settings_theme_neutral">Neutru</string>
 
-    <string name="kids_view_as_description">Vezi ca %1$s</string>
     <string name="kids_remove_description">Elimină %1$s</string>
     <string name="kids_add">Adaugă un cont de copil</string>
     <string name="kids_how">Cum funcționează conturile de copil</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">apar estompate, doar cu numele</string>
     <string name="kids_help_safe_art">apar estompate, cu tot cu copertă</string>
     <string name="kids_help_hidden">Orice altceva îi rămâne ascuns. Aceste playlisturi nu apar în biblioteca ta, așa că editează-le în playerul web Navidrome sau în altă aplicație.</string>
-    <string name="kids_help_eye">Butonul cu ochi îți arată Seiðr așa cum îl vede copilul respectiv, fără să schimbe nimic.</string>
     <string name="kids_got_it">Am înțeles</string>
-    <string name="kids_view_as_title">Vezi ca %1$s?</string>
-    <string name="kids_view_as_message">Răsfoiești doar ce arată dispozitivele lui %1$s. E doar pentru citire: rămâi autentificat cu contul tău, iar melodiile pe care le redai aici se numără la ascultările tale, nu la ale lui %1$s. Te întorci din banda de pe Acasă sau din Setări.</string>
-    <string name="kids_view_as_button">Vezi ca %1$s</string>
-    <string name="kids_viewing_as">Vezi ca %1$s</string>
-    <string name="kids_back_to">Înapoi la %1$s</string>
     <string name="kids_own_account">Acesta e chiar contul tău</string>
     <string name="kids_add_message">Datele de autentificare Navidrome ale copilului, de pe %1$s.</string>
     <string name="kids_username">Nume de utilizator</string>

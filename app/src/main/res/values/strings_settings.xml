@@ -76,8 +76,6 @@
 
     <!-- Settings: kids' accounts (grown-ups only) -->
     <!-- %1$s is the kid\'s username -->
-    <string name="kids_view_as_description">View as %1$s</string>
-    <!-- %1$s is the kid\'s username -->
     <string name="kids_remove_description">Remove %1$s</string>
     <string name="kids_add">Add a kid\'s account</string>
     <string name="kids_how">How kids\' accounts work</string>
@@ -98,18 +96,7 @@
     <string name="kids_help_safe_titles">shown greyed out, name only</string>
     <string name="kids_help_safe_art">shown greyed out, with the cover</string>
     <string name="kids_help_hidden">Everything else is hidden from them. These playlists stay out of your library, so edit them in Navidrome\'s web player or another app.</string>
-    <string name="kids_help_eye">The eye button shows Seiðr as that kid sees it, without changing anything.</string>
     <string name="kids_got_it">Got it</string>
-    <!-- %1$s is the kid\'s username -->
-    <string name="kids_view_as_title">View as %1$s?</string>
-    <!-- %1$s is the kid\'s username -->
-    <string name="kids_view_as_message">Browse with just what %1$s\'s devices show. It\'s read-only: you stay signed in, and songs you play here count as your plays, not %1$s\'s. Go back from the banner on Home or Settings.</string>
-    <!-- Button; %1$s is the kid\'s username -->
-    <string name="kids_view_as_button">View as %1$s</string>
-    <!-- Banner while browsing as a kid; %1$s is the kid\'s username -->
-    <string name="kids_viewing_as">Viewing as %1$s</string>
-    <!-- Banner button; %1$s is the grown-up\'s own username -->
-    <string name="kids_back_to">Back to %1$s</string>
     <string name="kids_own_account">That\'s your own account</string>
     <!-- %1$s is the server address -->
     <string name="kids_add_message">Their Navidrome login on %1$s.</string>

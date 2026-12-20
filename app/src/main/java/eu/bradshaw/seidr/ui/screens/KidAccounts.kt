@@ -2,15 +2,12 @@ package eu.bradshaw.seidr.ui.screens
 
 import eu.bradshaw.seidr.R
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,11 +18,9 @@ import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +34,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -50,7 +43,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.data.Account
@@ -63,7 +55,6 @@ import eu.bradshaw.seidr.ui.components.ToggleItem
 import eu.bradshaw.seidr.ui.components.CardGroup
 import eu.bradshaw.seidr.ui.components.CardItem
 import eu.bradshaw.seidr.ui.components.CardLabel
-import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.selectToEdit
 import kotlinx.coroutines.launch
 
@@ -80,16 +71,14 @@ fun KidAccountsSection() {
     // Adding a kid (false) or the guest (true); null: not adding.
     var adding by remember { mutableStateOf<Boolean?>(null) }
     var removing by remember { mutableStateOf<KidLogin?>(null) }
-    var viewing by remember { mutableStateOf<KidLogin?>(null) }
     var help by remember { mutableStateOf(false) }
-    // View as: admins only, asked of the server each time (offline, it doesn't show).
+    // Admins can have a kid's account made, rather than needing one.
     val admin by produceState(false, own) { value = own?.let { Account.isAdmin(graph, it) } == true }
 
     CardLabel(stringResource(R.string.accounts_kids_and_guests))
     CardGroup {
         kids.forEach { kid ->
             CardItem(if (kid.guest) Icons.Outlined.PersonOutline else Icons.Outlined.ChildCare, kid.name, if (kid.guest) stringResource(R.string.accounts_guest_summary) else null, trailing = {
-                if (admin) IconButton(onClick = { viewing = kid }) { Icon(Icons.Outlined.Visibility, stringResource(R.string.kids_view_as_description, kid.name)) }
                 IconButton(onClick = { removing = kid }) { Icon(Icons.Outlined.Close, stringResource(R.string.kids_remove_description, kid.name)) }
             })
             CardDivider()
@@ -114,9 +103,8 @@ fun KidAccountsSection() {
         }
     }
 
-    if (help) KidsHelpDialog(admin, onDone = { help = false })
+    if (help) KidsHelpDialog(onDone = { help = false })
     adding?.let { guest -> AddKidDialog(guest, admin, onDone = { adding = null }) }
-    viewing?.let { kid -> ViewAsDialog(kid, onDone = { viewing = null }) }
     removing?.let { kid ->
         AlertDialog(
             onDismissRequest = { removing = null },
@@ -129,7 +117,7 @@ fun KidAccountsSection() {
 }
 
 @Composable
-private fun KidsHelpDialog(admin: Boolean, onDone: () -> Unit) {
+private fun KidsHelpDialog(onDone: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     AlertDialog(
         onDismissRequest = onDone,
@@ -150,65 +138,10 @@ private fun KidsHelpDialog(admin: Boolean, onDone: () -> Unit) {
                 }
                 Text(stringResource(R.string.kids_help_hidden), color = muted)
                 Text(stringResource(R.string.kids_filter_warning, stringResource(R.string.settings_sign_in_device)), color = MaterialTheme.colorScheme.tertiary)
-                if (admin) Text(stringResource(R.string.kids_help_eye), color = muted)
             }
         },
         confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.kids_got_it)) } },
     )
-}
-
-@Composable
-private fun ViewAsDialog(kid: KidLogin, onDone: () -> Unit) {
-    val actions = LocalActions.current
-    val scope = rememberCoroutineScope()
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    AlertDialog(
-        onDismissRequest = { if (!busy) onDone() },
-        title = { Text(stringResource(R.string.kids_view_as_title, kid.name)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.kids_view_as_message, kid.name))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = {
-                busy = true; error = null
-                scope.launch {
-                    error = Account.viewAs(actions.graph, kid)
-                    busy = false
-                    if (error == null) onDone()
-                }
-            }) {
-                if (busy) CircularProgressIndicator(Modifier.padding(2.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.kids_view_as_button, kid.name))
-            }
-        },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDone) { Text(stringResource(R.string.kids_cancel)) } },
-    )
-}
-
-/** While an admin browses as a kid (see `KidView`): who, and the way back. */
-@Composable
-fun ViewingAsBanner(modifier: Modifier = Modifier) {
-    val graph = LocalActions.current.graph
-    val kid = graph.kidView.collectAsStateWithLifecycle().value?.config ?: return
-    val own = graph.settings.server.collectAsStateWithLifecycle().value ?: return
-    val name = graph.settings.kidLogins.collectAsStateWithLifecycle().value.find { it.username == kid.username }?.name ?: kid.username
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)).background(cs.tertiaryContainer)
-            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.Visibility, null, tint = cs.onTertiaryContainer)
-        Text(stringResource(R.string.kids_viewing_as, name), color = cs.onTertiaryContainer, style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
-        FilledTonalButton(onClick = { graph.stopKidView() }, modifier = Modifier.focusRing(CircleShape)) {
-            Text(stringResource(R.string.kids_back_to, graph.settings.active.collectAsStateWithLifecycle().value?.name ?: own.username), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
 }
 
 @Composable

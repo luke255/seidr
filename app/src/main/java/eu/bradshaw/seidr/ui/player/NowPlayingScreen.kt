@@ -7,6 +7,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -166,6 +167,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import eu.bradshaw.seidr.ui.isSelect
 import eu.bradshaw.seidr.ui.focusRing
@@ -268,7 +270,8 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
     // showPause rather than isPlaying, so buffering between tracks doesn't let the screen go off.
     val keepAwake by actions.graph.settings.keepAwake.collectAsStateWithLifecycle()
     val awake = keepAwake && onTop && cur != null && ui.showPause
-    val rest = rememberScreenRest(awake)
+    // Paused too, when only the system's own timeout (and screensaver) ends it.
+    val rest = rememberScreenRest(keepAwake && onTop && cur != null)
     // Registered as it starts resting, so it's ahead of the one that closes this.
     if (rest.resting) BackHandler { rest.touch() }
 
@@ -347,7 +350,7 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
             (lyrics as? LyricsState.Ready)?.takeIf { showLyrics }?.lyrics?.withBreaks(cur.duration * 1000L)
         }
         SideEffect {
-            rest.reading(cur.key) { reading?.quietAt(player.positionMs + actions.graph.lyricsOffsets.get(cur.songId), ScreenRest.QUIET_MS) != false }
+            rest.reading(cur.key) { !ui.showPause || reading?.quietAt(player.positionMs + actions.graph.lyricsOffsets.get(cur.songId), ScreenRest.QUIET_MS) != false }
         }
         val artwork: @Composable (Modifier) -> Unit = { m ->
             Box(m) {
@@ -359,7 +362,8 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     ArtworkPager(justBack, Modifier.fillMaxSize()) { cover ->
                         // aspectRatio without a fixed width shrinks to fit the height on short screens.
                         Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
-                            Cover(cover, Modifier.aspectRatio(1f), size = 900)
+                            // A tap plays or pauses, for a finger only: a remote has the button, and needs no stop here.
+                            Cover(cover, Modifier.aspectRatio(1f).pointerInput(player) { detectTapGestures { player.playPause() } }, size = 900)
                         }
                     }
                 }

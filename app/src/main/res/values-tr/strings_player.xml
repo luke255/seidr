@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">İndirmeler kaldırıldı: %1$s</string>
     <string name="common_not_approved_yet">Henüz onaylanmadı</string>
 
-    <string name="common_read_only_kid">Çocuk gözüyle bakarken salt okunur</string>
     <string name="common_cant_reach_server">Sunucuya ulaşılamadı</string>
     <string name="common_loved">Beğenilenlere eklendi</string>
     <string name="common_unloved">Beğenilenlerden çıkarıldı</string>

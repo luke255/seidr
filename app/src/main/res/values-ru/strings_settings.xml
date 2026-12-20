@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Системный (обои)</string>
     <string name="settings_theme_neutral">Нейтральный</string>
 
-    <string name="kids_view_as_description">Смотреть как %1$s</string>
     <string name="kids_remove_description">Удалить %1$s</string>
     <string name="kids_add">Добавить детский аккаунт</string>
     <string name="kids_how">Как устроены детские аккаунты</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">видны серым, только название</string>
     <string name="kids_help_safe_art">видны серым, с обложкой</string>
     <string name="kids_help_hidden">Всё остальное от ребёнка скрыто. Этих плейлистов нет в вашей медиатеке, так что редактируйте их в веб-плеере Navidrome или в другом приложении.</string>
-    <string name="kids_help_eye">Кнопка с глазом показывает Seiðr таким, каким его видит ребёнок, ничего не меняя.</string>
     <string name="kids_got_it">Понятно</string>
-    <string name="kids_view_as_title">Смотреть как %1$s?</string>
-    <string name="kids_view_as_message">Вы увидите только то, что показывают устройства пользователя %1$s. Менять здесь ничего нельзя: вы остаётесь в своём аккаунте, а треки, которые вы здесь включите, засчитаются вам, а не пользователю %1$s. Вернуться можно через баннер на Главной или в Настройках.</string>
-    <string name="kids_view_as_button">Смотреть как %1$s</string>
-    <string name="kids_viewing_as">Просмотр как %1$s</string>
-    <string name="kids_back_to">Назад к %1$s</string>
     <string name="kids_own_account">Это ваш собственный аккаунт</string>
     <string name="kids_add_message">Данные для входа ребёнка в Navidrome на %1$s.</string>
     <string name="kids_username">Имя пользователя</string>

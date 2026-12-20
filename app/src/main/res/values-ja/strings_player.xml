@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">%1$sのダウンロードを削除しました</string>
     <string name="common_not_approved_yet">まだ許可されていません</string>
 
-    <string name="common_read_only_kid">子どもの画面を表示中は読み取り専用です</string>
     <string name="common_cant_reach_server">サーバーに接続できませんでした</string>
     <string name="common_loved">お気に入りに追加しました</string>
     <string name="common_unloved">お気に入りから削除しました</string>

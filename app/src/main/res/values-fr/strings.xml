@@ -58,10 +58,6 @@
     <string name="account_check_failed">Impossible de vérifier le compte de %1$s</string>
     <string name="account_kid_is_admin">%1$s est admin sur le serveur. Il faut aux enfants un compte qui ne l\'est pas.</string>
     <string name="account_not_grownup">Vous n\'êtes pas connecté avec un compte adulte</string>
-    <string name="account_own_check_failed">Impossible de vérifier votre compte sur le serveur</string>
-    <string name="account_admin_only">Seuls les admins du serveur peuvent voir en tant qu\'enfant</string>
-    <string name="account_view_failed">Impossible d\'ouvrir la vue de %1$s : %2$s</string>
-    <string name="account_someone_else">Entre-temps, quelqu\'un d\'autre s\'est connecté</string>
 
     <string name="kids_signed_in_as_kid">Connecté avec un compte enfant</string>
     <string name="kids_setup_failed">Impossible de créer les playlists des enfants : %1$s</string>

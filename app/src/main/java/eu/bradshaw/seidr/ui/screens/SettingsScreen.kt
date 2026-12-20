@@ -135,7 +135,6 @@ fun SettingsScreen() {
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
         Column(Modifier.verticalScroll(scroll)) {
-            ViewingAsBanner()
             AccountCard(onSignOut = { signOut = true })
             AccountsSection()
 
@@ -211,9 +210,6 @@ fun SettingsScreen() {
             // Kids don't keep other kids' logins, or report problems.
             if (!kid) KidAccountsSection()
 
-            // The version line at the foot can't take focus, so a remote would never
-            // scroll to it: reaching the last controls scrolls to the very end.
-            Column(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
             // Only admins get other people's private playlists, so only they see this.
             val othersOn by graph.settings.othersPrivatePlaylists.collectAsStateWithLifecycle()
             val anyOthers = graph.library.allPlaylists.collectAsStateWithLifecycle().value.orEmpty().any(graph.library::isOthersPrivate)
@@ -316,11 +312,14 @@ fun SettingsScreen() {
                 CardItem(Icons.Outlined.Description, stringResource(R.string.settings_licences), stringResource(R.string.settings_licences_hint),
                     trailing = { Chevron() }) { actions.open(Route.Licences) }
                 CardDivider()
-                CardItem(Icons.Outlined.BugReport, stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_hint),
-                    trailing = { Chevron() }) { actions.open(Route.Log) }
-                CardDivider()
-                CardItem(Icons.Outlined.Info, stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME), stringResource(R.string.settings_build, BuildConfig.VERSION_CODE))
-            }
+                // The version line at the foot can't take focus, so a remote would never
+                // scroll to it: reaching the last row that can scrolls to the very end.
+                Column(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
+                    CardItem(Icons.Outlined.BugReport, stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_hint),
+                        trailing = { Chevron() }) { actions.open(Route.Log) }
+                    CardDivider()
+                    CardItem(Icons.Outlined.Info, stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME), stringResource(R.string.settings_build, BuildConfig.VERSION_CODE))
+                }
             }
             Spacer(Modifier.height(24.dp + LocalBottomChrome.current))
         }

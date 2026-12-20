@@ -151,7 +151,7 @@ fun pluralSongs(n: Int): String = AppText.res?.getQuantityString(R.plurals.commo
 /** Signed in as a kid: how many of [songs] they can play ("3 approved"); otherwise null. */
 @androidx.compose.runtime.Composable
 fun approvedCount(songs: List<eu.bradshaw.seidr.data.api.Song>): String? {
-    val kid = eu.bradshaw.seidr.ui.LocalActions.current.graph.browseKids.rules.collectAsStateWithLifecycle().value ?: return null
+    val kid = eu.bradshaw.seidr.ui.LocalActions.current.graph.kids.rules.collectAsStateWithLifecycle().value ?: return null
     val n = songs.count { !it.locked && kid.playable(it.id) }
     return pluralStringResource(R.plurals.common_approved_count, n, n)
 }

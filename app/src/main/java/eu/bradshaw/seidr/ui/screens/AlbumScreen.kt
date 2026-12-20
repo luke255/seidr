@@ -69,7 +69,7 @@ class AlbumVm(private val graph: Graph, val id: String) : ViewModel() {
     fun load(quiet: Boolean = false) {
         loading?.cancel()
         loading = viewModelScope.launch {
-            state = state.reloaded(runCatching { graph.browse.album(id) }, quiet)
+            state = state.reloaded(runCatching { graph.library.album(id) }, quiet)
         }
     }
 }

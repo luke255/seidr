@@ -60,10 +60,6 @@
     <string name="account_check_failed">Не удалось проверить аккаунт %1$s</string>
     <string name="account_kid_is_admin">%1$s — администратор сервера. Детский аккаунт не может быть администратором.</string>
     <string name="account_not_grownup">Это не аккаунт взрослого</string>
-    <string name="account_own_check_failed">Не удалось проверить ваш аккаунт на сервере</string>
-    <string name="account_admin_only">Смотреть как ребёнок могут только администраторы сервера</string>
-    <string name="account_view_failed">Не удалось открыть просмотр как %1$s: %2$s</string>
-    <string name="account_someone_else">Тем временем вошёл кто-то другой</string>
 
     <string name="kids_signed_in_as_kid">Выполнен вход как ребёнок</string>
     <string name="kids_setup_failed">Не удалось настроить детские плейлисты: %1$s</string>

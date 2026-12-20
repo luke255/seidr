@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Systemowy (tapeta)</string>
     <string name="settings_theme_neutral">Neutralny</string>
 
-    <string name="kids_view_as_description">Zobacz jako %1$s</string>
     <string name="kids_remove_description">Usuń %1$s</string>
     <string name="kids_add">Dodaj konto dziecka</string>
     <string name="kids_how">Jak działają konta dzieci</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">widoczne na szaro, sama nazwa</string>
     <string name="kids_help_safe_art">widoczne na szaro, z okładką</string>
     <string name="kids_help_hidden">Wszystko inne jest przed dzieckiem ukryte. Tych playlist nie ma w Twojej bibliotece, więc edytuj je w odtwarzaczu internetowym Navidrome albo w innej aplikacji.</string>
-    <string name="kids_help_eye">Przycisk z okiem pokazuje Seiðr tak, jak widzi go dziecko, niczego nie zmieniając.</string>
     <string name="kids_got_it">Rozumiem</string>
-    <string name="kids_view_as_title">Zobaczyć jako %1$s?</string>
-    <string name="kids_view_as_message">Przeglądasz tylko to, co pokazują urządzenia użytkownika %1$s. To widok tylko do odczytu: Twoje logowanie się nie zmienia, a utwory odtwarzane tutaj liczą się jako Twoje odtworzenia, nie użytkownika %1$s. Wrócisz przez baner na ekranie „Główna” albo w Ustawieniach.</string>
-    <string name="kids_view_as_button">Zobacz jako %1$s</string>
-    <string name="kids_viewing_as">Widok jako %1$s</string>
-    <string name="kids_back_to">Wróć do: %1$s</string>
     <string name="kids_own_account">To Twoje własne konto</string>
     <string name="kids_add_message">Dane logowania dziecka do Navidrome na %1$s.</string>
     <string name="kids_username">Nazwa użytkownika</string>

@@ -54,10 +54,6 @@
     <string name="account_check_failed">%1$sのアカウントを確認できませんでした</string>
     <string name="account_kid_is_admin">%1$sはサーバーの管理者です。管理者を子ども用アカウントにすることはできません。</string>
     <string name="account_not_grownup">保護者としてサインインしていません</string>
-    <string name="account_own_check_failed">サーバーであなたのアカウントを確認できませんでした</string>
-    <string name="account_admin_only">子どもの画面を表示できるのはサーバーの管理者だけです</string>
-    <string name="account_view_failed">%1$sの画面を開けませんでした：%2$s</string>
-    <string name="account_someone_else">その間に別のアカウントでサインインされました</string>
 
     <string name="kids_signed_in_as_kid">子どもとしてサインインしました</string>
     <string name="kids_setup_failed">子ども用プレイリストを設定できませんでした：%1$s</string>

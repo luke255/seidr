@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Fjernet nedlastinger for %1$s</string>
     <string name="common_not_approved_yet">Ikke godkjent ennå</string>
 
-    <string name="common_read_only_kid">Skrivebeskyttet mens du viser som et barn</string>
     <string name="common_cant_reach_server">Fikk ikke kontakt med serveren</string>
     <string name="common_loved">Lagt til i favoritter</string>
     <string name="common_unloved">Fjernet fra favoritter</string>

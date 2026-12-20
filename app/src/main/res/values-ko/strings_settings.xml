@@ -55,7 +55,6 @@
     <string name="settings_theme_system">시스템(배경화면)</string>
     <string name="settings_theme_neutral">뉴트럴</string>
 
-    <string name="kids_view_as_description">%1$s 화면으로 보기</string>
     <string name="kids_remove_description">%1$s 삭제</string>
     <string name="kids_add">어린이 계정 추가</string>
     <string name="kids_how">어린이 계정 이용 방법</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">회색으로 표시, 제목만</string>
     <string name="kids_help_safe_art">회색으로 표시, 앨범 아트 포함</string>
     <string name="kids_help_hidden">그 밖의 곡은 모두 아이에게 보이지 않아요. 이 플레이리스트들은 내 보관함에 표시되지 않으니 Navidrome 웹 플레이어나 다른 앱에서 수정하세요.</string>
-    <string name="kids_help_eye">눈 모양 버튼을 누르면 아무것도 바꾸지 않고 그 아이에게 보이는 Seiðr 화면을 볼 수 있어요.</string>
     <string name="kids_got_it">확인</string>
-    <string name="kids_view_as_title">%1$s 화면으로 볼까요?</string>
-    <string name="kids_view_as_message">%1$s 계정의 기기에 표시되는 것만 둘러볼 수 있어요. 읽기 전용이고, 내 계정은 로그인된 상태로 유지돼요. 여기서 재생한 곡은 %1$s 계정이 아닌 내 재생 기록으로 남아요. 홈이나 설정의 배너에서 돌아갈 수 있어요.</string>
-    <string name="kids_view_as_button">%1$s 화면으로 보기</string>
-    <string name="kids_viewing_as">%1$s 화면으로 보는 중</string>
-    <string name="kids_back_to">%1$s 계정으로 돌아가기</string>
     <string name="kids_own_account">본인 계정이에요</string>
     <string name="kids_add_message">%1$s 서버에 있는 아이의 Navidrome 로그인 정보예요.</string>
     <string name="kids_username">사용자 이름</string>

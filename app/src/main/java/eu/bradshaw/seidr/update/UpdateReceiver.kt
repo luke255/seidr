@@ -8,12 +8,15 @@ import android.util.Log
 import eu.bradshaw.seidr.MainActivity
 import eu.bradshaw.seidr.sync.Notifications
 
-/** PackageInstaller's verdicts on a self-update, plus clearing a stale "update ready" once it has landed. */
+/** PackageInstaller's verdicts on a self-update, plus clearing up once one has landed. */
 class UpdateReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_MY_PACKAGE_REPLACED -> Notifications.clearUpdate(context)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                Notifications.clearUpdate(context)
+                Updater.tidy(context)
+            }
             Updater.ACTION_INSTALL_STATUS -> onStatus(context, intent)
         }
     }

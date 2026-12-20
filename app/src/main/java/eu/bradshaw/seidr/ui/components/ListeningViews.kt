@@ -250,7 +250,7 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     val actions = LocalActions.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
-    val playlists by actions.graph.browse.playlists.collectAsStateWithLifecycle()
+    val playlists by actions.graph.library.playlists.collectAsStateWithLifecycle()
     fun go(route: Route) { onDismiss(); actions.open(route) }
     // Only someone near can be joined.
     val around by actions.graph.connect.around.collectAsStateWithLifecycle()

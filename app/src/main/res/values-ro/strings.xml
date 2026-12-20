@@ -58,10 +58,6 @@
     <string name="account_check_failed">Nu s-a putut verifica contul %1$s</string>
     <string name="account_kid_is_admin">%1$s este administrator pe server. Un cont de copil nu poate fi administrator.</string>
     <string name="account_not_grownup">Nu ești autentificat ca adult</string>
-    <string name="account_own_check_failed">Nu s-a putut verifica contul tău pe server</string>
-    <string name="account_admin_only">Doar administratorii serverului pot vedea aplicația ca un copil</string>
-    <string name="account_view_failed">Nu s-a putut deschide vizualizarea pentru %1$s: %2$s</string>
-    <string name="account_someone_else">Între timp s-a autentificat altcineva</string>
 
     <string name="kids_signed_in_as_kid">Autentificat cu un cont de copil</string>
     <string name="kids_setup_failed">Nu s-au putut crea playlisturile pentru copii: %1$s</string>

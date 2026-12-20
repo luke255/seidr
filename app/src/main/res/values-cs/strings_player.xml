@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Stažené soubory odebrány: %1$s</string>
     <string name="common_not_approved_yet">Zatím neschváleno</string>
 
-    <string name="common_read_only_kid">Zobrazení jako dítě je jen pro čtení</string>
     <string name="common_cant_reach_server">Nepodařilo se připojit k serveru</string>
     <string name="common_loved">Přidáno do oblíbených</string>
     <string name="common_unloved">Odebráno z oblíbených</string>

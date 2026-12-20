@@ -64,12 +64,8 @@ class MainActivity : ComponentActivity() {
                 graph.clientCert.requested.collect { if (it) graph.clientCert.choose(this@MainActivity, unprompted = true) }
             }
         }
-        // Browsing as a kid starts or ends: every tab back to its root, so no screen
-        // keeps what it loaded from the other library. Not on recreation (unfolding).
-        lifecycleScope.launch {
-            graph.kidView.collect { if (nav.kidView !== it) { nav.kidView = it; nav.reset() } }
-        }
-        // The same when someone else takes over.
+        // Someone else takes over: every tab back to its root, so no screen keeps what
+        // it loaded from the other library. Not on recreation (unfolding).
         lifecycleScope.launch {
             graph.settings.active.collect { p -> if (nav.account != p?.id) { if (nav.account != null) nav.reset(); nav.account = p?.id } }
         }
@@ -90,9 +86,7 @@ class MainActivity : ComponentActivity() {
                     } else if (active == null) {
                         SignedOutScreen(graph, nav)
                     } else {
-                        // Browsing as a kid starts or ends: every screen comes back fresh, reading the other library.
-                        val view by graph.kidView.collectAsStateWithLifecycle()
-                        androidx.compose.runtime.key(view, active?.id) { MainScreen(graph, nav) }
+                        androidx.compose.runtime.key(active?.id) { MainScreen(graph, nav) }
                         // Anyone may play here while it's in use too (Settings.anyonePlays), and may have a code to compare.
                         GuestDialogs(graph.connect)
                         FirstRunPrompts()

@@ -154,13 +154,13 @@ class LibraryVm(private val graph: Graph) : ViewModel() {
         loading = viewModelScope.launch {
             refreshing = refresh && !quiet
             launch {
-                playlistsError = try { graph.browse.refreshPlaylists(); null } catch (e: Exception) { e.message ?: "Error" }
+                playlistsError = try { graph.library.refreshPlaylists(); null } catch (e: Exception) { e.message ?: "Error" }
             }
             // A live update that fails keeps what's showing.
             launch {
-                artists = try { Load.Ready(graph.browse.artists(refresh)) } catch (e: Exception) { if (quiet) artists else Load.Error(e.message ?: "Error") }
+                artists = try { Load.Ready(graph.library.artists(refresh)) } catch (e: Exception) { if (quiet) artists else Load.Error(e.message ?: "Error") }
             }
-            albums = try { Load.Ready(graph.browse.allAlbums(refresh)) } catch (e: Exception) { if (quiet) albums else Load.Error(e.message ?: "Error") }
+            albums = try { Load.Ready(graph.library.allAlbums(refresh)) } catch (e: Exception) { if (quiet) albums else Load.Error(e.message ?: "Error") }
             refreshing = false
         }
     }
@@ -239,19 +239,19 @@ fun LibraryScreen() {
     val grid by graph.settings.libraryGrid.collectAsStateWithLifecycle()
     val withShared by graph.settings.libraryShared.collectAsStateWithLifecycle()
 
-    val playlists by graph.browse.playlists.collectAsStateWithLifecycle()
+    val playlists by graph.library.playlists.collectAsStateWithLifecycle()
     // Shared swaps your playlists for other people's. With none to show, the pill hides,
     // so a remembered "on" mustn't leave the list empty.
     // The guest has none of their own: shared ones are the list, with nothing to swap.
     val guest = graph.guestAccount
-    val anyOthers = !guest && playlists.orEmpty().any(graph.browse::isOthers)
+    val anyOthers = !guest && playlists.orEmpty().any(graph.library::isOthers)
     val othersOnly = withShared && anyOthers
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val downloads by graph.downloads.all.collectAsStateWithLifecycle()
-    val playlistSongs by graph.browse.playlistSongs.collectAsStateWithLifecycle()
-    val server by graph.browseLogin.collectAsStateWithLifecycle()
+    val playlistSongs by graph.library.playlistSongs.collectAsStateWithLifecycle()
+    val server by graph.settings.server.collectAsStateWithLifecycle()
     val stock = rememberStock()
-    val lastLoved by graph.browse.lastLoved.collectAsStateWithLifecycle()
+    val lastLoved by graph.library.lastLoved.collectAsStateWithLifecycle()
     // A playlist counts as downloaded if it's a download source, or every track is on the phone anyway.
     val offlinePlaylists = remember(sources, downloads, playlistSongs) {
         val done = downloads.filterValues { it.state == DownloadState.DONE }.keys
@@ -336,7 +336,7 @@ fun LibraryScreen() {
                         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     } else {
                         val shown = list.filter {
-                            graph.browse.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
+                            graph.library.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
                         }
                         // The built-in ones are yours, so they go with your playlists.
                         val built = if (othersOnly) emptyList() else stock.keys.filter { (!downloadedOnly || it in offlineStock) && matches(it.title) }
@@ -424,7 +424,7 @@ fun LibraryScreen() {
                         val id = graph.editor.create(name.trim(), emptyList())
                         if (id == null) actions.toast(createFailed)
                         else {
-                            runCatching { graph.browse.refreshPlaylists() }
+                            runCatching { graph.library.refreshPlaylists() }
                             actions.open(Route.Playlist(id))
                         }
                     }

@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Скачанные файлы удалены: %1$s</string>
     <string name="common_not_approved_yet">Пока не одобрено</string>
 
-    <string name="common_read_only_kid">В режиме «как ребёнок» ничего нельзя менять</string>
     <string name="common_cant_reach_server">Не удалось связаться с сервером</string>
     <string name="common_loved">Добавлено в любимое</string>
     <string name="common_unloved">Убрано из любимого</string>

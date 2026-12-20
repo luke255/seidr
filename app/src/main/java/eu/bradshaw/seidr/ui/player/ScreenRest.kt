@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Looks after a screen Now Playing keeps on (`Settings.keepAwake`), so nothing burns
- * in: left alone for two minutes, the controls (the same pixels, song after song) fade
+ * in, playing or paused (when the screensaver may come on as well): left alone for two minutes, the controls (the same pixels, song after song) fade
  * out and the rest dims. Side by side, the song moves to the middle of the height they leave
  * ([middle]) and both draw in a little; the artwork and the song then swap sides every few
  * minutes ([artwork], [song]), and stay as they are when it's woken. Lyrics are being read, so
@@ -86,14 +86,14 @@ internal class ScreenRest {
     }
 
     @Composable
-    internal fun Run(awake: Boolean) {
+    internal fun Run(on: Boolean) {
         // A dialog or menu has the keys, and they'd be seen to do nothing here.
         val focused = LocalWindowInfo.current.isWindowFocused
-        LaunchedEffect(awake, focused) {
+        LaunchedEffect(on, focused) {
             resting = false
             // Woken (or stopped) halfway through a swap.
             if (shown.value < 1f) shown.animateTo(1f, tween(WAKE_MS))
-            if (awake && focused) snapshotFlow { touches }.collectLatest {
+            if (on && focused) snapshotFlow { touches }.collectLatest {
                 if (shown.value < 1f) shown.animateTo(1f, tween(WAKE_MS))
                 delay(AFTER_MS)
                 resting = true
@@ -205,9 +205,9 @@ internal class ScreenRest {
     }
 }
 
-/** [awake]: music's playing and the screen's to stay on for it. */
+/** [on]: Now Playing is showing, and left alone it should rest. */
 @Composable
-internal fun rememberScreenRest(awake: Boolean): ScreenRest = remember { ScreenRest() }.also { it.Run(awake) }
+internal fun rememberScreenRest(on: Boolean): ScreenRest = remember { ScreenRest() }.also { it.Run(on) }
 
 /** Keeps the screen on while [on]. Counted, so two of these don't undo each other as `View.keepScreenOn` would. */
 internal fun Modifier.keepAwake(on: Boolean) = if (on) keepScreenOn() else this

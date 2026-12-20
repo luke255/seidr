@@ -44,13 +44,13 @@ class Library(
     private val scope: CoroutineScope,
     /** Navidrome's own API for the same login, which alone knows starred playlists; null for none. */
     private val navidrome: NavidromeApi? = null,
-    /** This device's stars on the built-in playlists; null for a kid view's, which can't star. */
+    /** This device's stars on the built-in playlists. */
     private val stockStars: StockStars? = null,
     private val stockSource: StockSource? = null,
     /** The signed-in login, whose plays make the built-in playlists. */
     private val login: () -> ServerConfig? = { null },
 ) {
-    /** The main library's safety net, told of every full fetch and listing; null for a kid view's. */
+    /** The safety net, told of every full fetch and listing. */
     var history: PlaylistHistory? = null
     /** Whose history a fetch starting now is for. */
     var historyOwner: () -> String = { "" }

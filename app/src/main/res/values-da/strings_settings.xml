@@ -55,7 +55,6 @@
     <string name="settings_theme_system">System (baggrund)</string>
     <string name="settings_theme_neutral">Neutral</string>
 
-    <string name="kids_view_as_description">Se som %1$s</string>
     <string name="kids_remove_description">Fjern %1$s</string>
     <string name="kids_add">Tilføj en børnekonto</string>
     <string name="kids_how">Sådan fungerer børnekonti</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">vises nedtonet, kun med navn</string>
     <string name="kids_help_safe_art">vises nedtonet, med cover</string>
     <string name="kids_help_hidden">Alt andet er skjult for barnet. Disse playlister vises ikke i dit bibliotek, så rediger dem i Navidromes webafspiller eller i en anden app.</string>
-    <string name="kids_help_eye">Øjeknappen viser Seiðr, som barnet ser det, uden at ændre noget.</string>
     <string name="kids_got_it">Forstået</string>
-    <string name="kids_view_as_title">Se som %1$s?</string>
-    <string name="kids_view_as_message">Gennemse kun det, der vises på enheder, som er logget ind som %1$s. Det er skrivebeskyttet: du forbliver logget ind, og sange, du afspiller her, tæller som dine afspilninger, ikke som afspilninger for %1$s. Gå tilbage via banneret på Hjem eller i Indstillinger.</string>
-    <string name="kids_view_as_button">Se som %1$s</string>
-    <string name="kids_viewing_as">Ser som %1$s</string>
-    <string name="kids_back_to">Tilbage til %1$s</string>
     <string name="kids_own_account">Det er din egen konto</string>
     <string name="kids_add_message">Barnets Navidrome-login på %1$s.</string>
     <string name="kids_username">Brugernavn</string>

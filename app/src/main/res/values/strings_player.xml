@@ -35,7 +35,6 @@
     <string name="common_not_approved_yet">Not approved yet</string>
 
     <!-- Toasts from AppActions. -->
-    <string name="common_read_only_kid">Read-only while viewing as a kid</string>
     <string name="common_cant_reach_server">Couldn\'t reach the server</string>
     <string name="common_loved">Loved</string>
     <string name="common_unloved">Unloved</string>

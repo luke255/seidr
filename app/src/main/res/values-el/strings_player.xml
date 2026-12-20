@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Οι λήψεις αφαιρέθηκαν: %1$s</string>
     <string name="common_not_approved_yet">Δεν έχει εγκριθεί ακόμα</string>
 
-    <string name="common_read_only_kid">Μόνο ανάγνωση στην προβολή παιδιού</string>
     <string name="common_cant_reach_server">Δεν υπήρξε πρόσβαση στον διακομιστή</string>
     <string name="common_loved">Προστέθηκε στα Αγαπημένα</string>
     <string name="common_unloved">Αφαιρέθηκε από τα Αγαπημένα</string>

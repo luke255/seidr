@@ -60,10 +60,6 @@
     <string name="account_check_failed">Nepodařilo se ověřit účet %1$s</string>
     <string name="account_kid_is_admin">%1$s je na serveru správce. Dětský účet nemůže být správcovský.</string>
     <string name="account_not_grownup">Tohle není účet dospělého</string>
-    <string name="account_own_check_failed">Nepodařilo se ověřit tvůj účet na serveru</string>
-    <string name="account_admin_only">Zobrazení jako dítě můžou používat jen správci serveru</string>
-    <string name="account_view_failed">Nepodařilo se otevřít zobrazení účtu %1$s: %2$s</string>
-    <string name="account_someone_else">Mezitím se přihlásil někdo jiný</string>
 
     <string name="kids_signed_in_as_kid">Přihlášeno jako dítě</string>
     <string name="kids_setup_failed">Nepodařilo se připravit dětské playlisty: %1$s</string>

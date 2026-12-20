@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Sistema (sfondo)</string>
     <string name="settings_theme_neutral">Neutro</string>
 
-    <string name="kids_view_as_description">Vedi come %1$s</string>
     <string name="kids_remove_description">Rimuovi %1$s</string>
     <string name="kids_add">Aggiungi un account bambino</string>
     <string name="kids_how">Come funzionano gli account bambino</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">mostrati in grigio, solo il nome</string>
     <string name="kids_help_safe_art">mostrati in grigio, con la copertina</string>
     <string name="kids_help_hidden">Tutto il resto gli resta nascosto. Queste playlist non compaiono nella tua libreria, quindi modificale nel player web di Navidrome o in un\'altra app.</string>
-    <string name="kids_help_eye">Il pulsante con l\'occhio mostra Seiðr come lo vede quel bambino, senza cambiare nulla.</string>
     <string name="kids_got_it">Ho capito</string>
-    <string name="kids_view_as_title">Vedere come %1$s?</string>
-    <string name="kids_view_as_message">Sfoglia solo ciò che mostrano i dispositivi di %1$s. È in sola lettura: il tuo accesso resta attivo, e i brani che riproduci qui contano come ascolti tuoi, non di %1$s. Torna indietro dal banner nella Home o nelle Impostazioni.</string>
-    <string name="kids_view_as_button">Vedi come %1$s</string>
-    <string name="kids_viewing_as">Stai vedendo come %1$s</string>
-    <string name="kids_back_to">Torna a %1$s</string>
     <string name="kids_own_account">Quello è il tuo account</string>
     <string name="kids_add_message">Le sue credenziali Navidrome su %1$s.</string>
     <string name="kids_username">Nome utente</string>

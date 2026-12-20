@@ -116,14 +116,14 @@ class HomeVm(private val graph: Graph) : ViewModel() {
         loading = viewModelScope.launch {
             if (!quiet) refreshing = true
             val old = data
-            fun list(type: String, size: Int = SHELF) = async { runCatching { graph.browse.albumList(type, size) }.getOrNull() }
+            fun list(type: String, size: Int = SHELF) = async { runCatching { graph.library.albumList(type, size) }.getOrNull() }
             // Artists' plays are their albums' (as Library's Most played sorts them), so
             // fetch well past the albums shelf: enough to rank everyone who's been played.
             val newest = list("newest"); val frequent = list("frequent", 500)
-            val artists = async { runCatching { graph.browse.artists() }.getOrNull() }
-            launch { runCatching { graph.browse.refreshPlaylists() } }
-            launch { graph.browse.refreshStarred() }
-            launch { graph.browse.refreshStock() }
+            val artists = async { runCatching { graph.library.artists() }.getOrNull() }
+            launch { runCatching { graph.library.refreshPlaylists() } }
+            launch { graph.library.refreshStarred() }
+            launch { graph.library.refreshStock() }
             val played = frequent.await()
             val topArtists = played?.let { p ->
                 val plays = ArtistSort.plays(p)
@@ -145,18 +145,18 @@ fun HomeScreen() {
     val actions = LocalActions.current
     val graph = actions.graph
     val vm = viewModel(key = "home") { HomeVm(graph) }
-    val playlists by graph.browse.playlists.collectAsStateWithLifecycle()
+    val playlists by graph.library.playlists.collectAsStateWithLifecycle()
     val online by graph.status.online.collectAsStateWithLifecycle()
     val lastPlayed by graph.playlistPlays.lastPlayed.collectAsStateWithLifecycle()
-    val server by graph.browseLogin.collectAsStateWithLifecycle()
-    val kid by graph.browseKids.rules.collectAsStateWithLifecycle()
+    val server by graph.settings.server.collectAsStateWithLifecycle()
+    val kid by graph.kids.rules.collectAsStateWithLifecycle()
     val stock = rememberStock()
-    val lastLoved by graph.browse.lastLoved.collectAsStateWithLifecycle()
-    val stars by graph.browse.stars.collectAsStateWithLifecycle()
+    val lastLoved by graph.library.lastLoved.collectAsStateWithLifecycle()
+    val stars by graph.library.stars.collectAsStateWithLifecycle()
     val newest = stringResource(R.string.home_new)
     val mostPlayed = stringResource(R.string.library_tab_albums)
     val mostPlayedArtists = stringResource(R.string.library_tab_artists)
-    val wrapped by graph.browse.wrapped.collectAsStateWithLifecycle()
+    val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
     val wrappedSeen by graph.wrappedSeen.years.collectAsStateWithLifecycle()
     val settings = graph.settings
     val listeners = rememberListeners()
@@ -182,7 +182,6 @@ fun HomeScreen() {
                 // above it. Playlists usually load after the album shelves, so
                 // without a fixed first item they'd land above the top, out of view.
                 item(key = "top") { Spacer(Modifier.fillMaxWidth().height(1.dp)) }
-                item(key = "viewing-as") { ViewingAsBanner() }
                 if (!online) item {
                     Text(
                         if (LocalIsTv.current) stringResource(R.string.home_offline_tv)
@@ -208,7 +207,7 @@ fun HomeScreen() {
                 // The user's own, then (on a shelf of their own) everyone else's.
                 // The guest has none of their own (nor the built-in ones): theirs is everyone else's.
                 val guest = graph.guestAccount
-                val (others, own) = playlists.orEmpty().partition(graph.browse::isOthers)
+                val (others, own) = playlists.orEmpty().partition(graph.library::isOthers)
                 val shared = if (guest) emptyList() else others
                 val pls = if (guest) others else own
                 if (playlists != null && (!guest || pls.isNotEmpty())) {

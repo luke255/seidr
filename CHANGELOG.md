@@ -13,6 +13,11 @@ them, not how.
 - In the car, play always means in the car, even if your music's on the TV at home.
 - A device that takes up another's queue keeps its own: to go back to it, open the queue and choose Play this device's last queue, at the end.
 - To give a device a queue of its own, turn off Settings → One queue on all your devices. Every device needs this version to join in.
+- Tap the artwork in Now Playing to play or pause.
+- On a TV, updates now show how they're going, and end with Done and Open, rather than Seiðr just disappearing.
+- On a TV, a paused Now Playing now rests like a playing one: after two minutes the buttons fade and it dims, until the TV's own screensaver comes on.
+- View as a kid is gone. Kids are on the Who's listening screen: choose one there to see just what they see. What you play then counts as theirs.
+- Fixed: on a TV, the first items in the last part of Settings were off the screen.
 
 ## 1.18.0
 

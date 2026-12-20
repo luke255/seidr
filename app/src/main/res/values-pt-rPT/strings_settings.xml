@@ -55,7 +55,6 @@
     <string name="settings_theme_system">Sistema (imagem de fundo)</string>
     <string name="settings_theme_neutral">Neutro</string>
 
-    <string name="kids_view_as_description">Ver como %1$s</string>
     <string name="kids_remove_description">Remover %1$s</string>
     <string name="kids_add">Adicionar uma conta de criança</string>
     <string name="kids_how">Como funcionam as contas de criança</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">aparecem a cinzento, só com o nome</string>
     <string name="kids_help_safe_art">aparecem a cinzento, com a capa</string>
     <string name="kids_help_hidden">Tudo o resto fica oculto para ela. Estas playlists não aparecem na tua biblioteca, por isso edita-as no leitor web do Navidrome ou noutra aplicação.</string>
-    <string name="kids_help_eye">O botão do olho mostra o Seiðr como essa criança o vê, sem alterar nada.</string>
     <string name="kids_got_it">Percebi</string>
-    <string name="kids_view_as_title">Ver como %1$s?</string>
-    <string name="kids_view_as_message">Navega só com o que os dispositivos de %1$s mostram. É só de leitura: manténs a tua sessão, e as músicas que puseres a tocar aqui contam como reproduções tuas, não de %1$s. Volta atrás a partir da faixa no Início ou nas Definições.</string>
-    <string name="kids_view_as_button">Ver como %1$s</string>
-    <string name="kids_viewing_as">A ver como %1$s</string>
-    <string name="kids_back_to">Voltar a %1$s</string>
     <string name="kids_own_account">Essa é a tua própria conta</string>
     <string name="kids_add_message">Os dados de acesso da criança ao Navidrome em %1$s.</string>
     <string name="kids_username">Nome de utilizador</string>

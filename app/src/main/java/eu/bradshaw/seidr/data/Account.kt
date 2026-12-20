@@ -8,7 +8,6 @@ import eu.bradshaw.seidr.data.api.ResponseStore
 import eu.bradshaw.seidr.data.api.SubsonicClient
 import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.getAndUpdate
 import java.io.File
 
 /** Checking logins before they're used: from the login form, or from another device over Connect. `Accounts` signs them in. */
@@ -93,31 +92,6 @@ object Account {
             if (e is CancellationException) throw e
             null
         }
-
-    /**
-     * Opens a read-only [KidView] of [kid] for an admin: checks the admin role
-     * and the kid's login, and fetches their lists first so screens open on
-     * the kid's view, not an empty one. Returns an error message, or null.
-     */
-    suspend fun viewAs(graph: Graph, kid: KidLogin): String? {
-        val own = graph.settings.server.value?.takeIf { !it.isKid } ?: return graph.app.getString(R.string.account_not_grownup)
-        when (isAdmin(graph, own)) {
-            null -> return graph.app.getString(R.string.account_own_check_failed)
-            false -> return graph.app.getString(R.string.account_admin_only)
-            true -> {}
-        }
-        val view = KidView(ServerConfig(own.url, kid.username, kid.password, kidOf = own.username, guest = kid.guest), graph)
-        try {
-            view.kids.refresh()
-        } catch (e: Exception) {
-            view.close()
-            if (e is CancellationException) throw e
-            return graph.app.getString(R.string.account_view_failed, kid.username, e.message ?: e.javaClass.simpleName)
-        }
-        if (graph.settings.server.value != own) { view.close(); return graph.app.getString(R.string.account_someone_else) }
-        graph.kidView.getAndUpdate { view }?.close()
-        return null
-    }
 
     fun needsLanPermission(context: Context): Boolean =
         android.os.Build.VERSION.SDK_INT >= 37 &&

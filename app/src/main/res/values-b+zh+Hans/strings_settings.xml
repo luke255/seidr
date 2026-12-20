@@ -55,7 +55,6 @@
     <string name="settings_theme_system">系统（壁纸）</string>
     <string name="settings_theme_neutral">中性</string>
 
-    <string name="kids_view_as_description">以 %1$s 的视角浏览</string>
     <string name="kids_remove_description">移除 %1$s</string>
     <string name="kids_add">添加儿童账号</string>
     <string name="kids_how">儿童账号如何使用</string>
@@ -72,13 +71,7 @@
     <string name="kids_help_safe_titles">显示为灰色，仅显示歌名</string>
     <string name="kids_help_safe_art">显示为灰色，并显示封面</string>
     <string name="kids_help_hidden">其他内容对孩子全部隐藏。这些歌单不会出现在你的音乐库中，请在 Navidrome 的网页播放器或其他应用中编辑。</string>
-    <string name="kids_help_eye">点按眼睛按钮，可以查看这个孩子看到的 Seiðr，不会更改任何内容。</string>
     <string name="kids_got_it">知道了</string>
-    <string name="kids_view_as_title">以 %1$s 的视角浏览？</string>
-    <string name="kids_view_as_message">只浏览 %1$s 的设备上显示的内容。此模式为只读：你仍保持登录，在这里播放的歌曲会计入你的播放记录，而不是 %1$s 的。可通过首页或设置中的横幅返回。</string>
-    <string name="kids_view_as_button">以 %1$s 的视角浏览</string>
-    <string name="kids_viewing_as">正在以 %1$s 的视角浏览</string>
-    <string name="kids_back_to">返回 %1$s</string>
     <string name="kids_own_account">这是你自己的账号</string>
     <string name="kids_add_message">孩子在 %1$s 上的 Navidrome 登录信息。</string>
     <string name="kids_username">用户名</string>

@@ -150,7 +150,7 @@ private fun VersionRow(version: PlaylistVersion, title: String, detail: String, 
                     if (id == null) actions.toast(failed)
                     else {
                         onSaved(id)
-                        runCatching { graph.browse.refreshPlaylists() }
+                        runCatching { graph.library.refreshPlaylists() }
                         actions.toast(copied)
                         actions.open(Route.Playlist(id))
                     }

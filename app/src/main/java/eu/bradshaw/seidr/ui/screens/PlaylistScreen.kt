@@ -122,7 +122,7 @@ class PlaylistVm(private val graph: Graph, val id: String) : ViewModel() {
         load()
         // Changes made anywhere (here, another app, another device) must show here.
         viewModelScope.launch {
-            graph.browse.playlistEdited.collect { if (it == id) load(quiet = true) }
+            graph.library.playlistEdited.collect { if (it == id) load(quiet = true) }
         }
         // A scan can change its songs' details (and a smart playlist's songs).
         reloadOnChanges(graph) { load(quiet = true) }
@@ -139,7 +139,7 @@ class PlaylistVm(private val graph: Graph, val id: String) : ViewModel() {
         loading?.cancel()
         loading = viewModelScope.launch {
             if (state !is Load.Ready) state = Load.Loading
-            state = state.reloaded(runCatching { graph.browse.playlist(id) }, quiet)
+            state = state.reloaded(runCatching { graph.library.playlist(id) }, quiet)
         }
     }
 }
@@ -159,12 +159,12 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val actions = LocalActions.current
     val graph = actions.graph
     val ui by graph.player.ui.collectAsStateWithLifecycle()
-    val server by graph.browseLogin.collectAsStateWithLifecycle()
-    val canStarPlaylists by graph.browse.canStarPlaylists.collectAsStateWithLifecycle()
+    val server by graph.settings.server.collectAsStateWithLifecycle()
+    val canStarPlaylists by graph.library.canStarPlaylists.collectAsStateWithLifecycle()
     val me = server?.username
     val mine = playlist.ownedBy(me)
     // A Wrapped! is its maker's: nothing about it changes here, but a copy can be kept.
-    val wrappeds by graph.browse.wrapped.collectAsStateWithLifecycle()
+    val wrappeds by graph.library.wrapped.collectAsStateWithLifecycle()
     val wrapped = wrappeds.find { it.id == playlist.id }
     val editable = !graph.readOnly && !playlist.readonly && mine && wrapped == null
     // Navidrome marks smart playlists read-only: their songs are the rules', which the owner edits.
@@ -345,7 +345,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         actions.launch {
                             actions.report(graph.editor.setShared(playlist.id, share), if (share) sharedNow else unsharedNow)
                             vm.load()
-                            runCatching { graph.browse.refreshPlaylists() }
+                            runCatching { graph.library.refreshPlaylists() }
                         }
                     })
             }
@@ -378,7 +378,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                             val id = graph.editor.copy(playlist.id, wrapped?.name)
                             if (id == null) actions.toast(copyFailed)
                             else {
-                                runCatching { graph.browse.refreshPlaylists() }
+                                runCatching { graph.library.refreshPlaylists() }
                                 actions.toast(copied)
                                 actions.open(Route.Playlist(id))
                             }
@@ -443,7 +443,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     actions.launch {
                         actions.report(graph.editor.rename(playlist.id, name.trim()), renamed)
                         vm.load()
-                        runCatching { graph.browse.refreshPlaylists() }
+                        runCatching { graph.library.refreshPlaylists() }
                     }
                 }) { Text(stringResource(R.string.playlist_save)) }
             },
@@ -474,14 +474,14 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                             if (id == null) actions.toast(restoreFailed)
                             else {
                                 graph.history.restored(playlist.id, id)
-                                runCatching { graph.browse.refreshPlaylists() }
+                                runCatching { graph.library.refreshPlaylists() }
                                 actions.toast(restored)
                                 actions.open(Route.Playlist(id))
                             }
                         }
                         if (r == eu.bradshaw.seidr.sync.EditResult.Applied) {
                             graph.history.deleted(playlist.id)
-                            runCatching { graph.browse.refreshPlaylists() }
+                            runCatching { graph.library.refreshPlaylists() }
                             actions.nav.pop()
                         }
                     }

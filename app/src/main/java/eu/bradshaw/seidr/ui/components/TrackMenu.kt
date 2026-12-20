@@ -62,7 +62,7 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
     if (expanded) opened[0] = true
     if (!opened[0]) return
     val actions = LocalActions.current
-    val starred by actions.graph.browse.starredSongs.collectAsStateWithLifecycle()
+    val starred by actions.graph.library.starredSongs.collectAsStateWithLifecycle()
     val liked = song.id in starred
     val isTv = LocalIsTv.current
     val badOn by actions.graph.bad.enabled.collectAsStateWithLifecycle()
@@ -108,15 +108,15 @@ fun AddToPlaylistDialog() {
     AlreadyAddedDialog()
     val songs = actions.addToPlaylist ?: return
     val graph = actions.graph
-    val playlists by graph.browse.playlists.collectAsStateWithLifecycle()
-    val wrapped by graph.browse.wrapped.collectAsStateWithLifecycle()
+    val playlists by graph.library.playlists.collectAsStateWithLifecycle()
+    val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
     val me = server?.username
     val createFailed = stringResource(R.string.menu_create_failed)
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     val created = stringResource(R.string.menu_created, name.trim())
-    LaunchedEffect(Unit) { runCatching { graph.browse.refreshPlaylists() } }
+    LaunchedEffect(Unit) { runCatching { graph.library.refreshPlaylists() } }
     val dismiss = { actions.addToPlaylist = null }
 
     if (creating) {
@@ -132,7 +132,7 @@ fun AddToPlaylistDialog() {
                         if (id == null) actions.toast(createFailed)
                         else {
                             actions.toast(created)
-                            runCatching { graph.browse.refreshPlaylists() }
+                            runCatching { graph.library.refreshPlaylists() }
                         }
                     }
                 }) { Text(stringResource(R.string.menu_create)) }

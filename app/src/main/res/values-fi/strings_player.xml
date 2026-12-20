@@ -26,7 +26,6 @@
     <string name="common_downloads_removed">Lataukset poistettu: %1$s</string>
     <string name="common_not_approved_yet">Ei vielä hyväksytty</string>
 
-    <string name="common_read_only_kid">Lapsen näkymässä ei voi muokata</string>
     <string name="common_cant_reach_server">Palvelimeen ei saatu yhteyttä</string>
     <string name="common_loved">Tykätty</string>
     <string name="common_unloved">Tykkäys poistettu</string>
