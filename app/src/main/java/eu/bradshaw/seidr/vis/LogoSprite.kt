@@ -23,8 +23,8 @@ import kotlin.math.sqrt
  *
  * [draw]'s luke255 swaps it for luke255's logo, whoever made this: three overlapping
  * circles of red, green and blue light, each following its own part of the
- * music ([LogoMotion]), still in the middle, in their own colours, so drawn over the preset
- * and solid, or it would tint them.
+ * music ([LogoMotion]), still in the middle, in their own colours, so drawn over the preset (which
+ * shows through a little, and tints them a little).
  *
  * GL thread only. [create] in each new context, then [draw] straight after
  * projectM's frame, into the same framebuffer.
@@ -284,6 +284,7 @@ uniform float shade;     // how much of the gradient
 uniform float pixel;     // one pixel, in the logo's units
 uniform float opacity;
 out vec4 frag;
+const float COVER = 0.85; // how much of the preset it hides
 void main() {
     vec2 p = (uv * 2.0 - 1.0) * ${LogoMotion.REACH};
     vec3 light = vec3(0.0);
@@ -306,7 +307,7 @@ void main() {
     float t = min(length(p / vec2(381.7, 361.6)), 1.0);
     float a = 0.404 * t * shade;
     light = light * (1.0 - a) + (1.0 - t) * a * shape;
-    frag = vec4(light * (1.0 - line), max(shape, line)) * opacity;
+    frag = vec4(light * (1.0 - line), max(shape, line) * COVER) * opacity;
 }"""
     }
 }
