@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.19.2
+
+- Double tap the visualiser for the next preset. A single tap still plays or pauses, a moment later than before.
+
 ## 1.19.1
 
 - Covers in two soft colours now use both, rather than one muddy one: the Wicked soundtrack is pink on green, Footloose pink on blue, Purple Rain rose on blue.

@@ -195,8 +195,8 @@ fun Graph.playlistPicture(): String? = playlistPicture(
 
 /**
  * Everything over the visualiser: the track card (bottom left); the [page]
- * showing, if any ([VisPage]); a passing [message]; a play/pause or skip
- * [pulse]; and the touch gestures (see [VisualiserActivity]). With [preview]
+ * showing, if any ([VisPage]); a passing [message]; a play/pause, skip or
+ * next preset [pulse]; and the touch gestures (see [VisualiserActivity]). With [preview]
  * (a preset's path), just its name. On a headset, whose hand tracking has no
  * Back, a close button shows with any page (and in a preview).
  */
@@ -217,6 +217,7 @@ fun VisOverlay(
     pulse: Pulse?,
     onPlayPause: () -> Unit,
     onSkip: (next: Boolean) -> Unit,
+    onNextPreset: () -> Unit,
     onClose: () -> Unit,
 ) {
     val theme by graph.theme.collectAsStateWithLifecycle()
@@ -246,11 +247,13 @@ fun VisOverlay(
             val edgeR = maxOf(WindowInsets.systemGestures.getRight(density, dir).toFloat(), minEdge)
             Box(
                 Modifier.fillMaxSize()
-                    // A tap plays/pauses; a hold is the activity's to decide.
+                    // A tap plays/pauses (once it's too late to be the first of two); a double
+                    // tap is the next preset; a hold is the activity's to decide.
                     .pointerInput(preview, page) {
                         if (preview != null) return@pointerInput
                         detectTapGestures(
                             onTap = { onPlayPause() },
+                            onDoubleTap = { onNextPreset() },
                             onLongPress = { onHold() },
                             onPress = { tryAwaitRelease(); onRelease() },
                         )
@@ -334,9 +337,11 @@ fun VisOverlay(
                         LaunchedEffect(message) { delay(3_500); onMessageShown() }
                     }
                 }
-                // Over everything, pages included. Not a skip's on the track page: the cover's slide says it.
+                // Over everything, pages included. Not a skip's on the track page: the cover's slide
+                // says it. Nor a next preset's on the preset's, whose name it would cover.
                 val skip = pulse?.kind == Pulse.Kind.NEXT || pulse?.kind == Pulse.Kind.PREVIOUS
-                if (pulse != null && !(skip && page == VisPage.TRACK)) PulseSign(pulse, Modifier.align(Alignment.Center))
+                val said = (skip && page == VisPage.TRACK) || (pulse?.kind == Pulse.Kind.PRESET && page == VisPage.PRESET)
+                if (pulse != null && !said) PulseSign(pulse, Modifier.align(Alignment.Center))
             }
         }
     }
@@ -588,7 +593,7 @@ private fun PresetBar(prefs: VisPrefs, path: String, onHide: () -> Unit, onStep:
     }
 }
 
-/** The sign that flashes up in the middle on a play/pause or a skip, so the gesture shows. */
+/** The sign that flashes up in the middle on a play/pause, a skip or a double tap, so the gesture shows. */
 @Composable
 private fun PulseSign(pulse: Pulse, modifier: Modifier) {
     var shown by remember(pulse) { mutableStateOf(true) }
@@ -600,6 +605,8 @@ private fun PulseSign(pulse: Pulse, modifier: Modifier) {
                 Pulse.Kind.PAUSE -> Icons.Filled.Pause
                 Pulse.Kind.NEXT -> Icons.Filled.SkipNext
                 Pulse.Kind.PREVIOUS -> Icons.Filled.SkipPrevious
+                // The preset page's own arrow, so it isn't taken for a skip.
+                Pulse.Kind.PRESET -> Icons.AutoMirrored.Filled.NavigateNext
             }
             Icon(icon, null, Modifier.size(52.dp), tint = Color.White)
         }

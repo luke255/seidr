@@ -395,7 +395,8 @@ and "Rules that must hold" before changing sync or playback.
     panels are 72 Hz).
   - `VisOverlay` (Compose, over the GL surface; no frame cost): track card;
     playback by gesture (tap/select plays/pauses, sideways skips, each with
-    a passing sign, pages up or not). Up/down turn through `VisPage`s
+    a passing sign, pages up or not); a double tap is the next preset (touch
+    only). Up/down turn through `VisPage`s
     (preset flag, back/forward and heart; track, with Now Playing's
     `ArtworkPager`; the playing playlist's own picture, only while there is
     one (`QueueEntry.ctxPlaylist`, with `ctxArt` carrying the picture for a

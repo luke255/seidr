@@ -46,7 +46,9 @@ import javax.microedition.khronos.opengles.GL10
  * Over it, [VisOverlay]: the playing track in a corner. Playback is all
  * gestures, each confirmed by a passing sign, with or without a page up: a
  * tap (select on a remote) plays/pauses, sideways swipes (left/right) skip
- * tracks. Swipes up and down (the D-pad's too) turn through the [VisPage]s:
+ * tracks. A double tap cuts to the next preset (touch only: a remote has the
+ * preset's page, and waiting for a second press would slow its play/pause).
+ * Swipes up and down (the D-pad's too) turn through the [VisPage]s:
  * the preset's name with a flag (hides it for good), a heart (loved presets
  * come up about one time in ten) and back/forward through presets, the
  * track (its cover sliding on a skip, like Now Playing's), lyrics, the queue
@@ -74,7 +76,7 @@ class VisualiserActivity : ComponentActivity() {
     private var message by mutableStateOf<String?>(null)
     /** The preset on screen, for the overlay's heart and flag. */
     private var preset by mutableStateOf<String?>(null)
-    /** The last play/pause, for the overlay's passing sign. */
+    /** The last play/pause, skip or next preset, for the overlay's passing sign. */
     private var pulse by mutableStateOf<Pulse?>(null)
     private val closePage = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = showPage(null)
@@ -148,6 +150,7 @@ class VisualiserActivity : ComponentActivity() {
                     pulse = pulse,
                     onPlayPause = ::playPause,
                     onSkip = ::skip,
+                    onNextPreset = ::nextPreset,
                     onClose = ::finish,
                 )
             }
@@ -280,6 +283,12 @@ class VisualiserActivity : ComponentActivity() {
         flash(if (next) Pulse.Kind.NEXT else Pulse.Kind.PREVIOUS)
     }
 
+    /** On to the next preset (a double tap), with a passing sign. */
+    private fun nextPreset() {
+        stepPreset(forward = true)
+        flash(Pulse.Kind.PRESET)
+    }
+
     private fun flash(kind: Pulse.Kind) {
         val p = Pulse(kind)
         pulse = p
@@ -388,7 +397,7 @@ class VisualiserActivity : ComponentActivity() {
     }
 }
 
-/** A play/pause or skip just done: [kind] says which sign to flash. Distinct each time, so a repeat still shows. */
+/** A play/pause, skip or next preset just done: [kind] says which sign to flash. Distinct each time, so a repeat still shows. */
 class Pulse(val kind: Kind) {
-    enum class Kind { PLAY, PAUSE, NEXT, PREVIOUS }
+    enum class Kind { PLAY, PAUSE, NEXT, PREVIOUS, PRESET }
 }
