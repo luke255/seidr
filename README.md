@@ -72,12 +72,16 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Play on another device.** Pick a phone or TV on the same Wi-Fi and control
   it from this one. It plays on its own from then on, so your phone can sleep
   or leave.
+- **Google Cast speakers, groups and TVs** too, without Google Play services.
+  Your phone sends them the music, so it has to stay on the Wi-Fi.
 - **One queue across your devices.** Open Seiðr on another device and it shows
   what you're already playing, ready to control or move there, at home or away.
   Prefer a separate queue on a device? There's a switch for it in Settings.
 - **Share a queue** (Navidrome). Ask to join what someone nearby is playing and
   pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.
   Kids can add a few of their own, and everyone gets the play counted.
+- **Listening now** (Navidrome) shows what others on your server are playing.
+  Private listening keeps yours to yourself.
 - **Sign in from another device.** Already signed in on one device? Sign the
   next one in from Settings, checking a code on both screens. No typing
   passwords on a TV.
@@ -118,6 +122,9 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
   need it. With it, they could use Navidrome's web player or another app,
   which don't filter anything.
 
+- **Clean mode** plays only what you've approved for the kids on your own
+  device, for when they're in the car. It comes on by itself when a kid joins
+  your queue.
 - **A guest account for visitors.** Settings → Kids and guests can create one,
   with a random password nobody needs to know. Guests hear what you've approved
   for kids and the playlists people share, and can't change anything.
@@ -137,6 +144,9 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 ### Also
 
 - **Colour themes:** Material You, a neutral dark look, or one of 16 colours.
+- **Your settings follow you** to your other devices (Navidrome).
+- **Share a song, album or playlist as a picture**, in its cover's colours.
+- **Client certificates**, for servers behind a proxy that asks for one.
 - **Report problems** (optional): flag a song with a bad file, wrong art or
   broken lyrics, and it's added to a `Bad: Songs`, `Bad: Art` or `Bad: Lyrics`
   playlist on your server for whoever looks after it to fix.
@@ -262,14 +272,18 @@ Seiðr has no analytics, tracking, ads or accounts of its own. It talks to:
 - **your server**, for everything to do with your music;
 - **GitHub**, to check for a new release (you can turn this off), and once
   to download the visualiser's presets from projectM's repositories;
-- **other devices running Seiðr** on your local network, when you sign one in
-  or play on one.
+- **other devices running Seiðr**, on your local network to share your queue,
+  play on one or sign one in, and over Bluetooth to share a queue with someone
+  nearby;
+- **Google Cast speakers and TVs** on your local network, to list them and when
+  you play on one. They get the music from your phone, never your login.
 
 Your password stays on the device, encrypted at rest with a key held in
 Android's Keystore. It isn't sent anywhere except your server, and to another
-device you choose to sign in or play on, encrypted with a key agreed when you
-checked the code on both screens. A device you play on keeps it in memory
-only, until you disconnect.
+device you choose to sign in or play on, encrypted with a key the two agree.
+Signing a device in has you check a code on both screens; playing on one only
+does if it isn't the device you used before. A device you play on keeps it in
+memory only, until you disconnect.
 Every account you add is kept on your device the same way, kids' and the
 guest's included. A profile picture is kept on your server, as the picture of a
 private playlist called `Seidr: Profile`, and the queue your devices share in

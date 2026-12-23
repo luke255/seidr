@@ -48,6 +48,8 @@
     "Playlist editing, including offline",
     "Android Auto, Android TV, foldables and Meta Quest",
     "Play on and sign in other devices on the same Wi-Fi",
+    "Google Cast without Google Play services",
+    "One queue across your devices, and queues shared with people nearby",
     "Synced lyrics",
     "ReplayGain and gapless playback",
     "MilkDrop visualiser",
@@ -121,6 +123,7 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <li><strong>Original quality.</strong> Downloads are your files as they are on the server (usually FLAC), and anything downloaded plays from the phone, even online. To save mobile data, other songs can stream at a lower bitrate.</li>
 <li><strong>Edit playlists anywhere.</strong> Create, rename, add, remove, reorder and delete. Changes made offline are sent when you're back.</li>
 <li><strong>Smart playlists</strong> (Navidrome): make them and edit their rules, in groups that match all or any, with a sort and a limit. Every change can be undone.</li>
+<li><strong>Playlists from your own plays</strong> (Navidrome): Anthems, Hot and Rediscover keep themselves up to date, and download like any other.</li>
 <li><strong>Changes show up straight away</strong>, even ones made on another device.</li>
 </ul>
 
@@ -138,6 +141,10 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <li><strong>Android TV</strong>, with every screen built for the remote.</li>
 <li><strong>Foldables and tablets</strong>, with two panes side by side.</li>
 <li><strong>Play on another device</strong> on the same Wi-Fi and control it from this one, or sign a new device in by checking a code on both screens. No typing passwords on a TV.</li>
+<li><strong>Google Cast speakers, groups and TVs</strong> too, without Google Play services.</li>
+<li><strong>One queue across your devices.</strong> Open Seiðr on another one and it shows what you're already playing, ready to control or move there, at home or away.</li>
+<li><strong>Share a queue</strong> (Navidrome) with someone nearby and pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.</li>
+<li><strong>Listening now</strong> (Navidrome) shows what others on your server are playing. Private listening keeps yours to yourself.</li>
 </ul>
 
 <h3>MilkDrop visualiser</h3>
@@ -150,6 +157,7 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <ul>
 <li>Give each child their own Navidrome login and choose what they can see and hear with three playlists on your account. Everything else stays out of sight, and their downloads follow your choices.</li>
 <li>It fails safe: until a kid's device has your lists, nothing plays.</li>
+<li>Clean mode plays only what you've approved on your own device, for when the kids are in the car.</li>
 <li>Add a guest account for visitors: they hear what you've approved and the playlists people share, and can't change anything.</li>
 </ul>
 
@@ -163,6 +171,9 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <h3>Also</h3>
 <ul>
 <li>Material You colours, a neutral dark look, or one of 16 colours.</li>
+<li><strong>A year in music</strong> (optional): if something on your server makes <a href="https://github.com/luke255/seidr#wrapped-playlists">Wrapped! playlists</a>, Seiðr tells each one as a story.</li>
+<li>Share a song, album or playlist as a picture, in its cover's colours.</li>
+<li>Client certificates, for servers behind a proxy that asks for one.</li>
 <li>In 26 languages: English, Catalan, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Finnish, French, German, Greek, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese (Brazil and Portugal), Romanian, Russian, Spanish (Spain and Latin America), Swedish, Turkish and Ukrainian.</li>
 <li>Updates itself from GitHub Releases, with what's new. Obtainium works too.</li>
 </ul>
@@ -179,7 +190,7 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <p>No. Everything comes from your server. You can add accounts from different servers and switch between them, but each is its own library. Seiðr does a few things really well rather than everything.</p>
 
 <h3>What does it collect?</h3>
-<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to check for updates (you can turn that off) and to fetch the visualiser's presets, and to other Seiðr devices on your network when you ask it to.</p>
+<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to check for updates (you can turn that off) and to fetch the visualiser's presets, and to your other Seiðr devices, Cast speakers and people nearby you share a queue with, on your network or over Bluetooth.</p>
 
 <h3>Who makes it?</h3>
 <p>Seiðr is written by Claude (Anthropic's AI model) in Claude Code. It's designed, directed and tested by <a href="https://bradshaw.eu/">Luke Bradshaw</a> on real devices (a Galaxy Fold, an Android TV, a Meta Quest 3 and Android Auto) against a real library. The rules that protect your downloads are covered by unit tests. The source is on <a href="https://github.com/luke255/seidr">GitHub</a>, and questions and ideas are welcome in <a href="https://github.com/luke255/seidr/discussions">Discussions</a>.</p>

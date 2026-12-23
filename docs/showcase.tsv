@@ -1,0 +1,50 @@
+# What Seiðr shows off, and where. scripts/showcase-check.py reads it, and
+# scripts/release.sh won't release a version until it says it's reviewed for it.
+#
+# Adding or changing a feature? In the same commit: add or update its row and
+# the text it names. Then, before a release, go down the version's changelog,
+# check each item has what it needs here, run scripts/showcase.sh (are the
+# pictures still true?) and set the line below.
+#
+# Tab-separated. README and Website hold a phrase that must be in that page, or
+# "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without
+# their extensions, or "-". A row with nowhere at all needs its reason in Notes.
+#
+# Reviewed for: 1.19.1
+#
+# Feature	README	Website	Pictures	Notes
+Downloads that follow the server	Downloads stay in step with your server	Downloads stay in step with your server	collections	
+Original files, or less on mobile data	Original quality	Original quality	-	
+Playlist editing, offline too	Edit playlists anywhere	Edit playlists anywhere	collections	
+Smart playlists	Smart playlists	Smart playlists	-	
+Anthems, Hot and Rediscover	Playlists from your own plays	Playlists from your own plays	-	
+Home and Library	-	-	02-home 04-library browse	The pictures say it
+Colours from the album art	Colours from the album art	Colours from the album art	01-now-playing-cyan now-playing collections	
+Lyrics	Lyrics that scroll smoothly	Synced lyrics that scroll smoothly	lyrics	
+Song menu	-	-	06-song-menu now-playing	The pictures say it
+ReplayGain and sleep timer	Even out volume	ReplayGain volume levelling	-	
+Queue and shuffle	A proper queue	Next in queue	queue	
+Android Auto	Android Auto	Android Auto	-	
+Android TV	Android TV	Android TV	-	
+Foldables and tablets	Foldables and tablets	Foldables and tablets	hero-foldable hero-foldable-now-playing	These two aren't on either page yet
+Play on another device	Play on another device	Play on another device	05-play-on now-playing	
+Google Cast	Google Cast speakers	Google Cast speakers	05-play-on now-playing	
+One queue across your devices	One queue across your devices	One queue across your devices	-	
+Share a queue	Share a queue	Share a queue	-	
+Listening now and private listening	Listening now	Listening now	-	
+Sign in from another device	Sign in from another device	sign a new device in	-	
+Play on a device that isn't signed in	Play on a device that isn't signed in	-	-	Too fine for the website
+MilkDrop visualiser	MilkDrop visualiser	MilkDrop visualiser	03-visualiser visualiser	
+Kids' accounts	Kids' accounts	Kids' accounts	settings	
+Clean mode	Clean mode	Clean mode	-	
+Guest account	A guest account for visitors	guest account for visitors	-	
+Several accounts, pictures and locks	Who's listening?	Several accounts	-	
+Colour themes	Colour themes	Material You colours	settings	
+Settings follow you	Your settings follow you	-	-	Too fine for the website
+Share as picture	as a picture	as a picture	-	
+Client certificates	Client certificates	Client certificates	-	
+Report problems	Report problems	-	-	Only for whoever looks after a server
+Wrapped!	A year in music	A year in music	wrapped	
+Beta versions	-	-	-	For people already using it: the changelog and Settings say enough
+Now Playing at rest on a TV	-	-	-	A detail of Android TV
+Let anyone play here, Play in the background	-	-	-	Settings people find when they need them

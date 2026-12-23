@@ -2,7 +2,8 @@
 # Publishes the version in gradle.properties as a GitHub release:
 #   1. checks the tree is clean, on main, the version is newer than every
 #      release so far (beta or not: installs never go down), and CHANGELOG.md's
-#      top section is this version, with entries;
+#      top section is this version, with entries, and docs/showcase.tsv (what
+#      the README, website and pictures show) has been reviewed for it;
 #   2. runs the unit tests and lint (what CI runs), then builds the signed APK
 #      its profile (.dm: what Android compiles at install) and version.json
 #      (./gradlew :app:dist);
@@ -42,6 +43,9 @@ top=$(sed -n 's/^## //p' CHANGELOG.md | head -n1)
 [[ $top == "$base" ]] || die "CHANGELOG.md's top section is '$top', not $base: write this version's notes first"
 notes=$(awk -v v="## $base" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
 grep -q '^- ' <<<"$notes" || die "CHANGELOG.md's $base section has no entries"
+
+# The README, website and pictures have been looked at for this version too.
+scripts/showcase-check.py "$base" || die "the README, website or pictures need a look first (docs/showcase.tsv)"
 
 api() {
     curl -sS --fail-with-body -H "Authorization: Bearer $token" -H "Accept: application/vnd.github+json" \
