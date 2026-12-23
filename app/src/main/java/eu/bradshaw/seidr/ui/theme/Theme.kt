@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.ui.theme
 
 import eu.bradshaw.seidr.R
 import android.content.Context
+import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.material.ripple.RippleAlpha
@@ -55,7 +56,10 @@ enum class ThemeChoice(@androidx.annotation.StringRes val labelRes: Int, val hue
     }
 }
 
-private val FallbackHue = ThemeChoice.RED.hue!!
+/** Android 12 brought colours from the wallpaper. Before, [ThemeChoice.SYSTEM] is this one. */
+val hasSystemColours: Boolean get() = Build.VERSION.SDK_INT >= 31
+val FallbackChoice = ThemeChoice.RED
+private val FallbackHue = FallbackChoice.hue!!
 
 /**
  * The phone's Material You hues, made vivid. Hues come from the tonal
@@ -72,7 +76,7 @@ private fun systemScheme(context: Context): ColorScheme = runCatching {
         return argbToLch(context.getColor(id))
     }
     val (_, chroma, hue) = lch("system_accent1_500")
-    if (chroma < 8) return@runCatching dynamicDarkColorScheme(context)
+    if (chroma < 8 && Build.VERSION.SDK_INT >= 31) return@runCatching dynamicDarkColorScheme(context)
     vividDarkScheme(hue, secondaryHue = lch("system_accent2_500").third, neutralHue = lch("system_neutral1_500").third, lowestRed = RED_FLOOR)
 }.getOrElse { vividDarkScheme(FallbackHue, lowestRed = RED_FLOOR) }
 
@@ -82,6 +86,7 @@ private fun systemScheme(context: Context): ColorScheme = runCatching {
  */
 fun portableTheme(key: String, context: Context): String {
     if (ThemeChoice.fromKey(key) != ThemeChoice.SYSTEM) return key
+    if (!hasSystemColours) return FallbackChoice.key
     return runCatching {
         val id = context.resources.getIdentifier("system_accent1_500", "color", "android")
         require(id != 0)
@@ -98,9 +103,8 @@ fun colorSchemeForKey(key: String, context: Context): ColorScheme =
 fun colorSchemeFor(choice: ThemeChoice, context: Context): ColorScheme = when (choice) {
     ThemeChoice.SYSTEM -> systemScheme(context)
     // The original look: near-black backgrounds (the classic streaming apps), quiet accents from the system.
-    ThemeChoice.NEUTRAL -> runCatching { dynamicDarkColorScheme(context) }.getOrElse {
-        darkColorScheme(primary = Color(0xFFFFB4A2), secondary = Color(0xFFE7BDB3))
-    }.copy(background = Color(0xFF121212), surface = Color(0xFF121212))
+    ThemeChoice.NEUTRAL -> (runCatching { if (Build.VERSION.SDK_INT >= 31) dynamicDarkColorScheme(context) else null }.getOrNull()
+        ?: darkColorScheme(primary = Color(0xFFFFB4A2), secondary = Color(0xFFE7BDB3))).copy(background = Color(0xFF121212), surface = Color(0xFF121212))
     else -> vividDarkScheme(choice.hue!!, lowestRed = RED_FLOOR)
 }
 

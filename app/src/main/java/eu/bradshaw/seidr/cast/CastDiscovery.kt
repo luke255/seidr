@@ -4,6 +4,8 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.util.Log
 import eu.bradshaw.seidr.connect.Peer
+import eu.bradshaw.seidr.connect.ServiceWatcher
+import eu.bradshaw.seidr.data.addresses
 import java.net.Inet4Address
 import java.util.concurrent.Executor
 
@@ -12,9 +14,9 @@ import java.util.concurrent.Executor
  * TVs. [onChange] gets the full list each time it changes, on [executor].
  * Callers check the Nearby devices permission first, as for Connect.
  */
-class CastDiscovery(private val nsd: NsdManager, private val executor: Executor, private val onChange: (List<Peer>) -> Unit) {
+class CastDiscovery(private val nsd: NsdManager, private val watcher: ServiceWatcher, private val executor: Executor, private val onChange: (List<Peer>) -> Unit) {
     private var listener: NsdManager.DiscoveryListener? = null
-    private val watching = mutableMapOf<String, NsdManager.ServiceInfoCallback>()
+    private val watching = mutableMapOf<String, ServiceWatcher.Watch>()
     private val found = mutableMapOf<String, Peer>()
 
     fun start() {
@@ -46,20 +48,13 @@ class CastDiscovery(private val nsd: NsdManager, private val executor: Executor,
     private fun watch(info: NsdServiceInfo) {
         val name = info.serviceName
         if (name in watching) return
-        val callback = object : NsdManager.ServiceInfoCallback {
-            override fun onServiceInfoCallbackRegistrationFailed(error: Int) { executor.execute { watching.remove(name) } }
-            override fun onServiceUpdated(info: NsdServiceInfo) { executor.execute { resolved(name, info) } }
-            override fun onServiceLost() { executor.execute { found.remove(name); publish() } }
-            override fun onServiceInfoCallbackUnregistered() {}
-        }
-        watching[name] = callback
-        runCatching { nsd.registerServiceInfoCallback(info, executor, callback) }.onFailure { watching.remove(name) }
+        watcher.watch(info, updated = { resolved(name, it) }, lost = { found.remove(name); publish() }, failed = { watching.remove(name) })?.let { watching[name] = it }
     }
 
     private fun resolved(name: String, info: NsdServiceInfo) {
         if (name !in watching) return
         fun attr(k: String) = info.attributes[k]?.decodeToString()
-        val hosts = info.hostAddresses.sortedBy { if (it is Inet4Address) 0 else 1 }
+        val hosts = info.addresses.sortedBy { if (it is Inet4Address) 0 else 1 }
             .mapNotNull { it.hostAddress?.substringBefore('%') }.distinct()
         val id = attr("id")
         val friendly = attr("fn")?.trim()
@@ -69,7 +64,7 @@ class CastDiscovery(private val nsd: NsdManager, private val executor: Executor,
     }
 
     private fun forget(name: String) {
-        watching.remove(name)?.let { runCatching { nsd.unregisterServiceInfoCallback(it) } }
+        watching.remove(name)?.stop()
         found.remove(name)
         publish()
     }

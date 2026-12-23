@@ -2,8 +2,12 @@ package eu.bradshaw.seidr.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.Build
+import android.os.Bundle
 import android.util.Log
+import android.util.SizeF
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
@@ -105,14 +109,27 @@ class Widgets(private val graph: Graph) {
         // None on a TV or a headset.
         val manager: AppWidgetManager = context.getSystemService(AppWidgetManager::class.java) ?: return@coroutineScope
         val widget = NowPlayingWidget.component(context)
-        if (manager.getAppWidgetIds(widget).isEmpty()) return@coroutineScope
-        fun show(art: Pair<Bitmap?, ArtScheme?>) = manager.updateAppWidget(widget, NowPlayingWidget.views(context, state, lookOrDefault(art.second), art.first))
+        val ids = manager.getAppWidgetIds(widget)
+        if (ids.isEmpty()) return@coroutineScope
+        fun views(art: Pair<Bitmap?, ArtScheme?>, size: SizeF?) = NowPlayingWidget.views(context, state, lookOrDefault(art.second), art.first, size)
+        fun show(art: Pair<Bitmap?, ArtScheme?>) {
+            if (Build.VERSION.SDK_INT >= 31) manager.updateAppWidget(widget, views(art, null))
+            else for (id in ids) manager.updateAppWidget(id, views(art, size(manager.getAppWidgetOptions(id))))
+        }
 
         val cover = state.song?.coverArt ?: return@coroutineScope show(null to null)
         val loading = async { bitmap(cover) to loadArtLook(context, cover) }
         // The buttons answer at once even if the cover's slow; it follows.
         withTimeoutOrNull(COVER_WAIT_MS) { loading.await() } ?: show(null to null)
         show(loading.await())
+    }
+
+    /** Upright, a widget is its narrowest and tallest; on its side, the other way about. */
+    private fun size(options: Bundle): SizeF {
+        val upright = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        fun of(key: String) = options.getInt(key).toFloat()
+        return if (upright) SizeF(of(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), of(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
+        else SizeF(of(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), of(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT))
     }
 
     /** The last cover, so pausing doesn't read it again. */

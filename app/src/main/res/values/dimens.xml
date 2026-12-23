@@ -1,0 +1,5 @@
+<resources>
+    <!-- The home screen widget's corners. From Android 12 they're the system's own (values-v31). -->
+    <dimen name="widget_radius">16dp</dimen>
+    <dimen name="widget_inner_radius">8dp</dimen>
+</resources>

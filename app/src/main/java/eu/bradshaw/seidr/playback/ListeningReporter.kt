@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.playback
 import android.content.Context
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
+import eu.bradshaw.seidr.data.musicOutput
 import android.media.AudioManager
 import androidx.media3.common.Player
 import eu.bradshaw.seidr.Graph
@@ -119,11 +120,7 @@ class ListeningReporter(
     private fun output(): Output? {
         through?.let { return Output(it.kind, it.name) }
         if (inCar()) return Output(ListeningRules.OUT_CAR)
-        val attrs = android.media.AudioAttributes.Builder()
-            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build()
-        val device = runCatching { audio.getAudioDevicesForAttributes(attrs).firstOrNull() }.getOrNull() ?: return null
+        val device = audio.musicOutput() ?: return null
         return when (device.type) {
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET ->
                 Output(ListeningRules.OUT_HEADPHONES)

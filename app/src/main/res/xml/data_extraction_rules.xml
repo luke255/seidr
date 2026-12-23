@@ -7,7 +7,8 @@
      server has them), the database (it would say tracks are downloaded that
      aren't), downloaded music and caches. A restore comes back signed out
      with the server and username filled in. New prefs files ARE included:
-     exclude any that's secret or about this device. -->
+     exclude any that's secret or about this device, in backup_rules.xml
+     too (Android 11 and earlier). -->
 <data-extraction-rules>
     <!-- Cloud backup only when it's end-to-end encrypted (a screen lock is set). -->
     <cloud-backup disableIfNoEncryptionCapabilities="true">

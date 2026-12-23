@@ -113,7 +113,7 @@ internal class ScreenRest {
     internal fun key(e: KeyEvent): Boolean {
         val code = e.nativeKeyEvent.keyCode
         // The volume and the media keys do their job without it waking.
-        if (code in VOLUME || android.view.KeyEvent.isMediaSessionKey(code)) return false
+        if (code in VOLUME || code in MEDIA) return false
         if (e.type == KeyEventType.KeyDown) {
             if (touch()) waking = code
             return code == waking
@@ -198,6 +198,13 @@ internal class ScreenRest {
         val SPOTS = listOf(
             Offset(0f, 0f), Offset(1f, -1f), Offset(-1f, 1f), Offset(1f, 0f), Offset(-1f, -1f),
             Offset(1f, 1f), Offset(-1f, 0f), Offset(0f, 1f), Offset(0f, -1f),
+        )
+        /** `KeyEvent.isMediaSessionKey`, which came with Android 12. */
+        private val MEDIA = setOf(
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            android.view.KeyEvent.KEYCODE_MEDIA_STOP, android.view.KeyEvent.KEYCODE_MEDIA_NEXT, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            android.view.KeyEvent.KEYCODE_MEDIA_REWIND, android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, android.view.KeyEvent.KEYCODE_MEDIA_RECORD,
+            android.view.KeyEvent.KEYCODE_HEADSETHOOK,
         )
         private val VOLUME = setOf(
             android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_VOLUME_DOWN, android.view.KeyEvent.KEYCODE_VOLUME_MUTE,

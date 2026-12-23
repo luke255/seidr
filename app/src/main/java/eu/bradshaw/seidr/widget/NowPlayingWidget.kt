@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.os.Build
+import android.os.Bundle
 import android.util.SizeF
 import android.view.Gravity
 import android.view.View
@@ -21,6 +23,11 @@ import eu.bradshaw.seidr.ui.theme.ArtScheme
 /** The home screen widget: what's playing, with the usual buttons. [Widgets] keeps it up to date. */
 class NowPlayingWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Graph.get(context).widgets.redraw()
+
+    /** Resized. Android 12 and later pick from the sizes they've been given. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        if (Build.VERSION.SDK_INT < 31) Graph.get(context).widgets.redraw()
+    }
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -48,8 +55,11 @@ class NowPlayingWidget : AppWidgetProvider() {
 
         fun component(context: Context) = ComponentName(context, NowPlayingWidget::class.java)
 
-        /** One look for each shape it can be resized to; the launcher picks. */
-        fun views(context: Context, state: WidgetState, look: ArtScheme, art: Bitmap?): RemoteViews {
+        /**
+         * One look for each shape it can be resized to; the launcher picks. Before Android 12 it
+         * can't, so it's given the one for [size], in dp.
+         */
+        fun views(context: Context, state: WidgetState, look: ArtScheme, art: Bitmap?, size: SizeF?): RemoteViews {
             fun of(layout: Int) = RemoteViews(context.packageName, layout).apply { fill(context, state, look, art) }
             // Everything's said for each width: resized, the launcher keeps the views it has.
             fun row(text: Boolean, next: Boolean, love: Boolean) = of(R.layout.widget_row).apply {
@@ -59,20 +69,34 @@ class NowPlayingWidget : AppWidgetProvider() {
                 show(R.id.widget_love, love && state.canLove)
                 setInt(android.R.id.background, "setGravity", if (text) Gravity.CENTER_VERTICAL or Gravity.START else Gravity.CENTER)
             }
-            return RemoteViews(mapOf(
-                SizeF(100f, 40f) to row(text = false, next = false, love = false),
-                SizeF(200f, 40f) to row(text = false, next = true, love = false),
-                SizeF(250f, 40f) to row(text = true, next = true, love = false),
-                SizeF(310f, 40f) to row(text = true, next = true, love = true),
-                SizeF(100f, 100f) to of(R.layout.widget_square),
-                SizeF(230f, 100f) to of(R.layout.widget_card),
-            ))
+            val shapes = listOf<Pair<SizeF, () -> RemoteViews>>(
+                SizeF(100f, 40f) to { row(text = false, next = false, love = false) },
+                SizeF(200f, 40f) to { row(text = false, next = true, love = false) },
+                SizeF(250f, 40f) to { row(text = true, next = true, love = false) },
+                SizeF(310f, 40f) to { row(text = true, next = true, love = true) },
+                SizeF(100f, 100f) to { of(R.layout.widget_square) },
+                SizeF(250f, 100f) to { of(R.layout.widget_card) },
+                // The card's cover is as wide as it's tall: taller, it needs more room beside it for the buttons.
+                SizeF(250f, 120f) to { of(R.layout.widget_square) },
+                SizeF(300f, 120f) to { of(R.layout.widget_card) },
+                SizeF(300f, 160f) to { of(R.layout.widget_square) },
+                SizeF(340f, 160f) to { of(R.layout.widget_card) },
+                SizeF(340f, 200f) to { of(R.layout.widget_square) },
+                SizeF(360f, 200f) to { of(R.layout.widget_card) },
+                SizeF(360f, 230f) to { of(R.layout.widget_square) },
+                SizeF(400f, 230f) to { of(R.layout.widget_card) },
+            )
+            if (Build.VERSION.SDK_INT >= 31) return RemoteViews(shapes.associate { (s, make) -> s to make() })
+            // The last that fits: they go from small to big.
+            return (shapes.lastOrNull { (s, _) -> size != null && s.width <= size.width && s.height <= size.height } ?: shapes.first()).second()
         }
 
         private fun RemoteViews.fill(context: Context, state: WidgetState, look: ArtScheme, art: Bitmap?) {
             val song = state.song
             val text = look.scheme.onBackground.toArgb()
-            setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.wash.toArgb()))
+            // A widget's background can't be coloured before Android 12: it stays dark, and play goes without its circle.
+            val coloured = Build.VERSION.SDK_INT >= 31
+            if (coloured) setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.wash.toArgb()))
             setTextViewText(R.id.widget_title, song?.title ?: context.getString(R.string.app_name))
             setTextViewText(R.id.widget_artist, song?.artist ?: context.getString(R.string.player_nothing_playing))
             setTextColor(R.id.widget_title, text)
@@ -81,8 +105,9 @@ class NowPlayingWidget : AppWidgetProvider() {
 
             setImageViewResource(R.id.widget_play, if (state.pause) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
             setContentDescription(R.id.widget_play, context.getString(if (state.pause) R.string.player_pause else R.string.player_play))
-            setColorStateList(R.id.widget_play, "setBackgroundTintList", ColorStateList.valueOf(text))
-            setInt(R.id.widget_play, "setColorFilter", look.wash.toArgb())
+            if (coloured) setColorStateList(R.id.widget_play, "setBackgroundTintList", ColorStateList.valueOf(text))
+            else setInt(R.id.widget_play, "setBackgroundResource", 0)
+            setInt(R.id.widget_play, "setColorFilter", if (coloured) look.wash.toArgb() else text)
             setImageViewResource(R.id.widget_love, if (state.loved) R.drawable.ic_widget_loved else R.drawable.ic_widget_love)
             setContentDescription(R.id.widget_love, context.getString(if (state.loved) R.string.playback_unlove else R.string.playback_love))
             setInt(R.id.widget_love, "setColorFilter", if (state.loved) look.scheme.primary.toArgb() else text)

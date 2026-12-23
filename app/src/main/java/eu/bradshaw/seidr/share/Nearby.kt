@@ -15,6 +15,7 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
 import eu.bradshaw.seidr.connect.ConnectChannel
@@ -68,6 +69,7 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
         if (tag == null || !ready) { if (server != null || advert != null) stopHosting(); return }
         if (accepting?.isActive != true) {
             stopHosting()
+            if (Build.VERSION.SDK_INT < 31) return
             val s = try { adapter!!.listenUsingInsecureL2capChannel() } catch (e: Exception) { Log.i(TAG, "can't listen: $e"); return }
             server = s
             accepting = scope.launch(Dispatchers.IO) {
@@ -80,6 +82,7 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
         }
         if (advertised == tag to eager) return
         stopAdvert()
+        val psm = server?.let { if (Build.VERSION.SDK_INT >= 29) it.psm else null } ?: return
         val callback = object : AdvertiseCallback() {
             override fun onStartSuccess(settings: AdvertiseSettings) { Log.i(TAG, "advertising${if (eager) " eagerly" else ""}") }
             override fun onStartFailure(error: Int) { Log.w(TAG, "advertising failed: $error") }
@@ -91,7 +94,7 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
                 AdvertiseSettings.Builder()
                     .setAdvertiseMode(if (eager) AdvertiseSettings.ADVERTISE_MODE_BALANCED else AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
                     .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM).setConnectable(true).build(),
-                AdvertiseData.Builder().setIncludeDeviceName(false).addServiceData(SERVICE, ShareRules.advert(server!!.psm, tag)).build(),
+                AdvertiseData.Builder().setIncludeDeviceName(false).addServiceData(SERVICE, ShareRules.advert(psm, tag)).build(),
                 callback,
             )
         } catch (e: Exception) {
@@ -140,6 +143,7 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
 
     /** A line to [spot], with [greet]'s handshake done. Null if it can't be reached, or is too slow about it. */
     suspend fun dial(spot: Spot, greet: (BluetoothSocket) -> ConnectChannel): ConnectChannel? = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < 31) return@withContext null
         val line = try { spot.device.createInsecureL2capChannel(spot.psm) } catch (e: Exception) { return@withContext null }
         try {
             inTime(line) { line.connect(); greet(line) }
@@ -158,10 +162,13 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
         private const val FIND_MS = 10_000L
         private const val TIMEOUT_MS = 12_000L
 
-        private val PERMISSIONS = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+        private val PERMISSIONS = if (Build.VERSION.SDK_INT < 31) emptyList() else listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
 
-        /** Not TVs: they stay where the Wi-Fi is. */
-        fun supported(context: Context) = context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE) && !isTv(context)
+        /**
+         * Not TVs: they stay where the Wi-Fi is. Nor before Android 12, which would want to know
+         * where the phone is to look for anyone.
+         */
+        fun supported(context: Context) = Build.VERSION.SDK_INT >= 31 && context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE) && !isTv(context)
 
         fun on(context: Context) = context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
 

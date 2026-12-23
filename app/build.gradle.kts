@@ -43,6 +43,9 @@ val canSign = keystoreFile.isFile
 val demo = providers.gradleProperty("seidr.demo").isPresent
 if (demo) layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build/showcase/app"))
 
+/** Android 9: older TVs never get past it. Lint says what needs a check (`data/OlderAndroid`). */
+val oldestSdk = 28
+
 android {
     lint {
         // Each of these is deliberate; the reason is beside it.
@@ -68,7 +71,7 @@ android {
 
     defaultConfig {
         applicationId = "eu.bradshaw.seidr"
-        minSdk = 34
+        minSdk = oldestSdk
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
@@ -79,7 +82,9 @@ android {
         buildConfigField("String", "RELEASES_URL",
             if (canSign) "\"https://api.github.com/repos/$githubRepo/releases?per_page=30\"" else "\"\"")
         // Phones and 64-bit TVs, plus 32-bit-userspace TVs.
-        ndk { abiFilters += if (demo) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
+        // -Pseidr.abi=x86 is for the Android 9 TV emulator, which can't run ARM apps.
+        val abi = providers.gradleProperty("seidr.abi").orNull
+        ndk { abiFilters += if (abi != null) listOf(abi) else if (demo) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_shared") }
         }
@@ -225,7 +230,7 @@ androidComponents {
             loader.set(variant.artifacts.getBuiltArtifactsLoader())
             applicationId.set(variant.applicationId)
             repo.set(githubRepo)
-            minSdk.set(34)
+            minSdk.set(oldestSdk)
             signed.set(canSign)
             changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
             outDir.set(rootProject.layout.buildDirectory.dir("dist"))

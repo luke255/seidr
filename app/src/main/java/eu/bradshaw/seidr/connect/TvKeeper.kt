@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.sync.Notifications
@@ -35,7 +36,7 @@ class TvKeeper : Service() {
             .setOngoing(true)
             .setSilent(true)
             .build()
-        startForeground(Notifications.READY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        ServiceCompat.startForeground(this, Notifications.READY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         Graph.get(this).player.connect()
     }
 

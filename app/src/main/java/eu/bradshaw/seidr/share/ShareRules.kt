@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.share
 
+import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.connect.RemoteOp
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.QueueEntry
@@ -193,7 +194,7 @@ object ShareRules {
     fun decode(comment: String?): ShareNote? {
         val body = comment?.trim()?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
         return runCatching {
-            val bytes = GZIPInputStream(Base64.getDecoder().decode(body).inputStream()).use { it.readNBytes(MAX_BYTES + 1) }
+            val bytes = GZIPInputStream(Base64.getDecoder().decode(body).inputStream()).use { it.upTo(MAX_BYTES + 1) }
             if (bytes.size > MAX_BYTES) null else json.decodeFromString(ShareNote.serializer(), bytes.decodeToString()).takeIf { it.v == VERSION }
         }.getOrNull()
     }

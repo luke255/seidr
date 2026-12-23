@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- data_extraction_rules.xml for Android 11 and earlier, which don't read it:
+     keep the two the same. To the cloud only when it's end-to-end encrypted,
+     or straight to another phone. -->
+<full-backup-content>
+    <include domain="sharedpref" path="." requireFlags="clientSideEncryption" />
+    <include domain="file" path="queues" requireFlags="clientSideEncryption" />
+    <include domain="file" path="queue.json" requireFlags="clientSideEncryption" />
+    <include domain="file" path="queue-position" requireFlags="clientSideEncryption" />
+    <include domain="sharedpref" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="queues" requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="queue.json" requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="queue-position" requireFlags="deviceToDeviceTransfer" />
+    <exclude domain="sharedpref" path="secrets.xml" />
+    <exclude domain="sharedpref" path="connect.xml" />
+    <exclude domain="sharedpref" path="device.xml" />
+    <exclude domain="sharedpref" path="visualiser.xml" />
+    <exclude domain="sharedpref" path="lyrics_offsets.xml" />
+    <exclude domain="sharedpref" path="lyrics_offsets_dirty.xml" />
+</full-backup-content>

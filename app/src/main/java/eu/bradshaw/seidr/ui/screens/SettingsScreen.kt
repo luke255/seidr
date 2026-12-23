@@ -111,7 +111,9 @@ import eu.bradshaw.seidr.ui.accounts.AccountsSection
 import eu.bradshaw.seidr.ui.accounts.Avatar
 import eu.bradshaw.seidr.ui.accounts.SignOutDialog
 import eu.bradshaw.seidr.ui.focusRing
+import eu.bradshaw.seidr.ui.theme.FallbackChoice
 import eu.bradshaw.seidr.ui.theme.ThemeChoice
+import eu.bradshaw.seidr.ui.theme.hasSystemColours
 import eu.bradshaw.seidr.ui.theme.colorSchemeFor
 import eu.bradshaw.seidr.update.Updater
 import eu.bradshaw.seidr.update.Versions
@@ -438,8 +440,9 @@ private fun NewBadge() {
 }
 
 @Composable
-private fun ThemePicker(selected: ThemeChoice, onSelect: (ThemeChoice) -> Unit) {
+private fun ThemePicker(chosen: ThemeChoice, onSelect: (ThemeChoice) -> Unit) {
     val context = LocalContext.current
+    val selected = if (chosen == ThemeChoice.SYSTEM && !hasSystemColours) FallbackChoice else chosen
     val swatches = remember(context) { ThemeChoice.entries.associateWith { colorSchemeFor(it, context).primary } }
     Column(Modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +461,7 @@ private fun ThemePicker(selected: ThemeChoice, onSelect: (ThemeChoice) -> Unit) 
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            ThemeChoice.entries.forEach { choice ->
+            ThemeChoice.entries.filter { it != ThemeChoice.SYSTEM || hasSystemColours }.forEach { choice ->
                 val isSelected = choice == selected
                 val label = stringResource(choice.labelRes)
                 val fill = if (choice == ThemeChoice.NEUTRAL) Color(0xFF2C2C2C) else swatches.getValue(choice)

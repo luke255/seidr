@@ -1,9 +1,9 @@
 package eu.bradshaw.seidr.connect
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import eu.bradshaw.seidr.data.musicOutput
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -31,14 +31,12 @@ class HostVolume(context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
     private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
     private val rules = VolumeRules(followed = prefs.getBoolean(FOLLOWS, false)) { prefs.edit { putBoolean(FOLLOWS, true) } }
-    private val media = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
 
     private val level get() = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
     private val max get() = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
 
     private fun output(): VolumeRules.Output {
-        val d = runCatching { audio.getAudioDevicesForAttributes(media).firstOrNull() }.getOrNull()
+        val d = audio.musicOutput()
         val link = when (d?.type) {
             AudioDeviceInfo.TYPE_HDMI_ARC, AudioDeviceInfo.TYPE_HDMI_EARC -> VolumeRules.Link.ARC
             AudioDeviceInfo.TYPE_HDMI -> VolumeRules.Link.HDMI

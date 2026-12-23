@@ -110,8 +110,8 @@ class AppActions(
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             // Compose's own durations are 4 or 10 s. Longer if accessibility settings ask for it.
-            val shown = graph.app.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
-                UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS)
+            val shown = if (android.os.Build.VERSION.SDK_INT < 29) UNDO_MS else graph.app.getSystemService(AccessibilityManager::class.java)
+                .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS)
             val r = withTimeoutOrNull(shown.toLong()) {
                 snackbar.showSnackbar(applied, graph.app.getString(R.string.common_undo), duration = SnackbarDuration.Indefinite)
             }

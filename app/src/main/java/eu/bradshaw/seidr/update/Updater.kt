@@ -188,7 +188,8 @@ object Updater {
         val apk = File(folder(context).apply { mkdirs() }, "update.apk")
         download(versionUrl.resolve(info.getString("apk")), apk, info.optString("sha256"))
         // Nice to have: it only makes the new version quick from the start.
-        val profile = info.optString("profile").takeIf { it.isNotEmpty() && !isTv(context) }?.let { url ->
+        // It's in the format Android 12 reads; one before compiles from the APK's own copy, in its own time.
+        val profile = info.optString("profile").takeIf { it.isNotEmpty() && Build.VERSION.SDK_INT >= 31 && !isTv(context) }?.let { url ->
             val file = File(folder(context), "update.dm")
             try {
                 file.also { download(versionUrl.resolve(url), it, info.optString("profileSha256")) }
@@ -306,8 +307,8 @@ object Updater {
             setAppPackageName(context.packageName)
             // Once this app is the installer of record (after its first
             // self-update), the system may skip the confirmation entirely.
-            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-            setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            if (Build.VERSION.SDK_INT >= 33) setPackageSource(PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE)
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->

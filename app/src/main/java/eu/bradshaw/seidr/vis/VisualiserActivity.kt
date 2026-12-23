@@ -1,19 +1,20 @@
 package eu.bradshaw.seidr.vis
 
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.data.drawnAt
 import android.widget.Toast
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.opengl.GLSurfaceView
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.View
 import android.view.WindowManager
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -92,12 +94,14 @@ class VisualiserActivity : ComponentActivity() {
         }
         preview = intent.getStringExtra(EXTRA_PREVIEW)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        window.attributes.layoutInDisplayCutoutMode =
+            if (Build.VERSION.SDK_INT >= 30) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // Phones keep the navigation bar (see-through, drawn over): with it hidden, the
         // first back swipe only reveals it, and only a second goes back. TVs have none.
         val tv = eu.bradshaw.seidr.ui.isTv(this)
-        window.isNavigationBarContrastEnforced = false
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(if (tv) WindowInsetsCompat.Type.systemBars() else WindowInsetsCompat.Type.statusBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -105,6 +109,7 @@ class VisualiserActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, closePage)
         if (preview == null) closeWhenGuestLeaves(graph)
 
+        val display = ContextCompat.getDisplayOrDefault(this)
         if (prefs.forgetPacingBug(display.refreshRate)) Log.i(TAG, "forgot what the tuner learned under the old pacing")
         // MilkDrop presets are tuned for ~60 fps; never aim past the panel either.
         val target = minOf(prefs.targetFps, display.refreshRate)
@@ -125,7 +130,7 @@ class VisualiserActivity : ComponentActivity() {
             holder.addCallback(object : SurfaceHolder.Callback {
                 override fun surfaceCreated(h: SurfaceHolder) {
                     // Lets a 120 Hz panel drop to 60 while this shows.
-                    h.surface.setFrameRate(renderer.targetFps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+                    h.surface.drawnAt(renderer.targetFps)
                 }
                 override fun surfaceChanged(h: SurfaceHolder, format: Int, w: Int, hh: Int) {}
                 override fun surfaceDestroyed(h: SurfaceHolder) {}
@@ -302,9 +307,10 @@ class VisualiserActivity : ComponentActivity() {
 
     /** Renders below the window's size; the display's scaler stretches it back for free. */
     private fun applyScale(scale: Float) = runOnUiThread {
-        val bounds = windowManager.currentWindowMetrics.bounds
+        val (width, height) = if (Build.VERSION.SDK_INT >= 30) windowManager.currentWindowMetrics.bounds.let { it.width() to it.height() }
+        else android.graphics.Point().also { @Suppress("DEPRECATION") windowManager.defaultDisplay.getRealSize(it) }.let { it.x to it.y }
         if (scale >= 1f) view.holder.setSizeFromLayout()
-        else view.holder.setFixedSize((bounds.width() * scale).toInt(), (bounds.height() * scale).toInt())
+        else view.holder.setFixedSize((width * scale).toInt(), (height * scale).toInt())
     }
 
     private var nextFrameNs = 0L
@@ -356,7 +362,7 @@ class VisualiserActivity : ComponentActivity() {
         override fun presetShown(path: String) = runOnUiThread { preset = path }
         override fun retargeted(fps: Float) {
             frameNs = (1e9 / fps).toLong()
-            runOnUiThread { view.holder.surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) }
+            runOnUiThread { view.holder.surface.drawnAt(fps) }
         }
         // Just the pacing: the surface stays at the target, which a halved rate divides evenly.
         override fun pace(fps: Float) { frameNs = (1e9 / fps).toLong() }

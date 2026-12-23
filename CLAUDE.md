@@ -553,7 +553,7 @@ and "Rules that must hold" before changing sync or playback.
 ## Build, test, release
 
 - Versions: AGP 9.4.1 (built-in Kotlin), Kotlin 2.4.21, KSP 2.3.13,
-  compileSdk/targetSdk 37, minSdk 34. Native: NDK 30.0.16248370 and CMake
+  compileSdk/targetSdk 37, minSdk 28 (`oldestSdk`, for older TVs). Native: NDK 30.0.16248370 and CMake
   4.1.2 (in the SDK), ABIs arm64-v8a and armeabi-v7a (some TVs are 32-bit).
   Native builds are incremental (`app/.cxx`); a clean one adds ~25 s.
 - Tests: `./gradlew :app:testDebugUnitTest`. `LiveServerTest` runs against a
@@ -608,6 +608,12 @@ and "Rules that must hold" before changing sync or playback.
 
 ## Gotchas
 
+- Android 9 to 13: what they lack is in `data/OlderAndroid` and `connect/ServiceWatcher` (mDNS
+  there is asked, one at a time, every 15 s, not told). Lint's `NewApi` finds the rest. No
+  Bluetooth sharing or widget colours before 12, and `res/xml/backup_rules.xml` must match
+  `data_extraction_rules.xml` (11 and earlier read only the first, so a secret left out of it
+  would be backed up). Before a release, try it on an Android 9 TV emulator, which is x86:
+  `-Pseidr.abi=x86`.
 - Android 17: a LAN server address (e.g. 192.168.1.20) needs the runtime
   `ACCESS_LOCAL_NETWORK` permission. Login asks for it before the first ping,
   and first run asks too. Tailscale addresses don't need it.

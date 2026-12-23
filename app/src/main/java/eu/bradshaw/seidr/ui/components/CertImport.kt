@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.ClientCert
@@ -72,7 +73,7 @@ private fun read(context: android.content.Context, uri: Uri): Picked {
         if (it.moveToFirst()) it.getString(0) else null
     }
     val bytes = resolver.openInputStream(uri)!!.use { input ->
-        val buf = input.readNBytes(ClientCert.MAX_FILE + 1)
+        val buf = input.upTo(ClientCert.MAX_FILE + 1)
         require(buf.size <= ClientCert.MAX_FILE) { "too big" }
         buf
     }

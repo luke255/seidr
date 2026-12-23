@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.share
 
+import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.data.ListeningRules
 import eu.bradshaw.seidr.data.api.Playlist
@@ -106,7 +107,7 @@ object OwnRules {
         if (!isOne(comment)) return null
         return runCatching {
             val body = comment!!.trim().removePrefix(PREFIX)
-            val bytes = GZIPInputStream(Base64.getDecoder().decode(body).inputStream()).use { it.readNBytes(MAX_BYTES + 1) }
+            val bytes = GZIPInputStream(Base64.getDecoder().decode(body).inputStream()).use { it.upTo(MAX_BYTES + 1) }
             if (bytes.size > MAX_BYTES) null else json.decodeFromString(OwnNote.serializer(), bytes.decodeToString()).takeIf { it.v == VERSION }
         }.getOrNull()
     }

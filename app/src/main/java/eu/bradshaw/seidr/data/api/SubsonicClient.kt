@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.data.api
 
+import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.ServerStatus
 import kotlinx.serialization.json.Json
@@ -246,9 +247,8 @@ class SubsonicClient(
             val url = transcodedUrl(song.id, 128) ?: return@runCatching null
             mediaHttp.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
                 if (!r.isSuccessful) return@use false
-                val head = ByteArray(3)
-                val n = r.body.byteStream().readNBytes(head, 0, 3)
-                n == 3 && (String(head, Charsets.ISO_8859_1) == "ID3" ||
+                val head = r.body.byteStream().upTo(3)
+                head.size == 3 && (String(head, Charsets.ISO_8859_1) == "ID3" ||
                     (head[0].toInt() and 0xFF == 0xFF && head[1].toInt() and 0xE0 == 0xE0))
             }
         }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; null }

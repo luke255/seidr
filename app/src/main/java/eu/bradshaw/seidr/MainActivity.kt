@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
     private fun AskPermissions() {
         androidx.compose.runtime.LaunchedEffect(Unit) {
             val wanted = buildList {
-                add(Manifest.permission.POST_NOTIFICATIONS)
+                if (android.os.Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
                 if (android.os.Build.VERSION.SDK_INT >= 37) add(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
             if (wanted.isNotEmpty()) permissions.launch(wanted.toTypedArray())

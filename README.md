@@ -172,7 +172,10 @@ Seiðr updates itself: when a new release is out it offers to install it,
 with what's new. You can turn the automatic check off in Settings → About.
 If you'd rather use Obtainium, turn that check off so the two don't compete.
 
-**Requirements:** Android 14 or later, and a Navidrome or gonic server. Seiðr
+**Requirements:** Android 9 or later, and a Navidrome or gonic server. On
+Android 11 and earlier, sharing a queue needs the same Wi-Fi (no Bluetooth), and
+the widget doesn't take its cover's colours. On Android 9, a client certificate's
+.p12 has to be in the older format (`openssl pkcs12 -export -legacy`). Seiðr
 is built and tested on Navidrome. It also works with **gonic** (tested with
 0.23: browsing, playback, offline downloads that follow the server, and
 playlist editing), though changes there show up on the next sync rather than

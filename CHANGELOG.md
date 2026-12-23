@@ -7,6 +7,7 @@ them, not how.
 ## 1.20.0
 
 - Wrapped! no longer needs a script. In December, Seiðr makes your year in music itself, from your server's record of what you played. It needs Navidrome 0.59 or later, with a record that covers your whole year. If a script of yours makes them already, nothing changes.
+- Runs on older TVs and phones: Android 9 and later, where it used to need Android 14.
 - No lyrics for a song? Seiðr can look for some online, at lrclib.net. It asks first: just this once, or always (also in Settings → Library).
 - A home screen widget: what's playing, in its cover's colours, with play, skip and love. Resize it from a single row to a big card.
 - Songs you've streamed lately are kept for a while, so skipping back doesn't fetch them again.

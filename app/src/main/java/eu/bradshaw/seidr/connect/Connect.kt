@@ -1,9 +1,11 @@
 package eu.bradshaw.seidr.connect
 
 import android.app.Application
+import eu.bradshaw.seidr.data.addresses
+import eu.bradshaw.seidr.data.apart
+import eu.bradshaw.seidr.data.isNumericAddress
 import eu.bradshaw.seidr.data.nameOrder
 import android.content.Context
-import android.net.InetAddresses
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.util.Log
@@ -426,7 +428,7 @@ class Connect(
      * finds. Sharing one, a switch of account in a house full of speakers took the
      * old advert down and couldn't put the new one up.
      */
-    private val advertiser = app.createAttributionContext(null).getSystemService(NsdManager::class.java)
+    private val advertiser = app.apart().getSystemService(NsdManager::class.java)
     private var registration: NsdManager.RegistrationListener? = null
 
     /**
@@ -508,9 +510,10 @@ class Connect(
 
     private var discovery: NsdManager.DiscoveryListener? = null
     private var castFound = emptyList<Peer>()
-    private val casts = eu.bradshaw.seidr.cast.CastDiscovery(nsd, app.mainExecutor) { castFound = it; publish() }
+    private val watcher = ServiceWatcher(app, nsd)
+    private val casts = eu.bradshaw.seidr.cast.CastDiscovery(nsd, watcher, app.mainExecutor) { castFound = it; publish() }
     /** Per service name: the resolver watching it, and the device it resolved to. */
-    private val watching = mutableMapOf<String, NsdManager.ServiceInfoCallback>()
+    private val watching = mutableMapOf<String, ServiceWatcher.Watch>()
     private val found = mutableMapOf<String, Peer>()
     /** What each last said, to go over again when the account changes. */
     private val infos = mutableMapOf<String, NsdServiceInfo>()
@@ -559,15 +562,9 @@ class Connect(
     private fun watch(info: NsdServiceInfo) {
         val name = info.serviceName
         if (name in watching) return
-        val callback = object : NsdManager.ServiceInfoCallback {
-            override fun onServiceInfoCallbackRegistrationFailed(error: Int) { main.launch { watching.remove(name) } }
-            override fun onServiceUpdated(info: NsdServiceInfo) { main.launch { resolved(name, info) } }
-            override fun onServiceLost() { main.launch { infos.remove(name); found.remove(name); gone(name); publish() } }
-            override fun onServiceInfoCallbackUnregistered() {}
-        }
-        watching[name] = callback
-        runCatching { nsd.registerServiceInfoCallback(info, app.mainExecutor, callback) }
-            .onFailure { watching.remove(name) }
+        watcher.watch(info, updated = { resolved(name, it) }, lost = { infos.remove(name); found.remove(name); gone(name); publish() },
+            failed = { watching.remove(name) })
+            ?.let { watching[name] = it }
     }
 
     private fun resolved(name: String, info: NsdServiceInfo) {
@@ -577,8 +574,8 @@ class Connect(
         fun attr(k: String) = attrs[k]?.decodeToString()
         val id = attr("id")
         val key = accountKey
-        val hosts = (listOfNotNull(attr("h")?.takeIf(InetAddresses::isNumericAddress)) +
-            info.hostAddresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
+        val hosts = (listOfNotNull(attr("h")?.takeIf(::isNumericAddress)) +
+            info.addresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
             nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port, attr("k") ?: Peer.KIND_PHONE).also { ids[name] = id; _around.value = ids.values.toSet() }
         val isMine = key != null && attr("a") == ConnectKeys.tag(key)
@@ -595,7 +592,7 @@ class Connect(
     }
 
     private fun forget(name: String) {
-        watching.remove(name)?.let { runCatching { nsd.unregisterServiceInfoCallback(it) } }
+        watching.remove(name)?.stop()
         infos.remove(name)
         found.remove(name)
         gone(name)
@@ -653,7 +650,7 @@ internal val emulatorLanHost: String? by lazy {
     if (!isEmulator) return@lazy null
     runCatching {
         Runtime.getRuntime().exec(arrayOf("getprop", "debug.emu.lan_host")).inputStream.bufferedReader().use { it.readText() }.trim()
-    }.getOrNull()?.takeIf { it.isNotEmpty() && InetAddresses.isNumericAddress(it) }
+    }.getOrNull()?.takeIf { it.isNotEmpty() && isNumericAddress(it) }
 }
 
 /**
