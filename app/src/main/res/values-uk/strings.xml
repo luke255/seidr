@@ -78,6 +78,15 @@
     <string name="main_battery_text">На деяких телефонах диспетчер батареї зупиняє фонове відтворення й завантаження. Дозволити Seiðr працювати без обмежень? Це можна змінити згодом у налаштуваннях.</string>
     <string name="main_battery_allow">Дозволити</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Дозволити доступ до пристроїв поблизу?</string>
+    <string name="permission_nearby_text">Дозвіл «Пристрої поблизу» потрібен Seiðr, щоб діставатися сервера у вашій домашній мережі та відтворювати на інших ваших пристроях. Зараз Android запитає вас про це.</string>
+    <string name="permission_nearby_idle">Щоб тут можна було ввімкнути музику з іншого пристрою, Seiðr потрібен дозвіл «Пристрої поблизу».</string>
+    <string name="permission_together_title">Дозволити людям поруч приєднуватися?</string>
+    <string name="permission_together_text">Той, хто поруч, може попросити приєднатися до вашої черги: через Bluetooth, якщо ви не в одній мережі Wi-Fi. Для цього й для того, щоб повідомляти вас про такі прохання, Android може зараз запитати про пристрої поблизу та сповіщення.</string>
+    <string name="permission_notifications_title">Показувати сповіщення?</string>
+    <string name="permission_notifications_text">Seiðr може показувати, як іде завантаження, і попереджати, якщо закінчилося місце. Зараз Android запитає вас про це.</string>
+
     <string name="vis_close">Закрити візуалізацію</string>
     <string name="vis_now_playing">Зараз грає</string>
     <string name="vis_next_in_queue">Далі в черзі</string>

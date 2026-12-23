@@ -1,7 +1,5 @@
 package eu.bradshaw.seidr.ui.player
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +40,7 @@ import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.share.Nearby
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.accounts.UserAvatar
+import eu.bradshaw.seidr.ui.components.rememberPermission
 import eu.bradshaw.seidr.ui.components.rememberRefusal
 
 /**
@@ -121,19 +120,14 @@ private fun Joinable() {
 private fun NearHelp() {
     val context = LocalContext.current
     if (!remember { Nearby.supported(context) }) return
-    var missing by remember { mutableStateOf(Nearby.missing(context)) }
     var on by remember { mutableStateOf(true) }
-    // Either may be changed outside the app while this is up.
-    LifecycleResumeEffect(Unit) {
-        missing = Nearby.missing(context)
-        on = Nearby.on(context)
-        onPauseOrDispose {}
-    }
-    val allow = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { missing = Nearby.missing(context); on = Nearby.on(context) }
-    if (missing.isEmpty() && on) return
-    Text(stringResource(if (missing.isNotEmpty()) R.string.share_near_permission else R.string.share_near_off),
+    // It may be changed outside the app while this is up.
+    LifecycleResumeEffect(Unit) { on = Nearby.on(context); onPauseOrDispose {} }
+    val allow = rememberPermission({ Nearby.missing(context) })
+    if (!allow.missing && on) return
+    Text(stringResource(if (allow.missing) R.string.share_near_permission else R.string.share_near_off),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp))
-    if (missing.isNotEmpty()) TextButton(onClick = { allow.launch(missing.toTypedArray()) }) { Text(stringResource(R.string.devices_allow)) }
+    if (allow.missing) TextButton(onClick = allow.ask) { Text(stringResource(R.string.devices_allow)) }
 }
 
 @Composable

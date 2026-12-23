@@ -74,6 +74,15 @@
     <string name="main_battery_text">Joidenkin puhelinten akunhallinta pysäyttää taustatoiston ja lataukset. Saako Seiðr toimia ilman rajoituksia? Voit muuttaa tätä myöhemmin asetuksista.</string>
     <string name="main_battery_allow">Salli</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Sallitaanko lähellä olevat laitteet?</string>
+    <string name="permission_nearby_text">Seiðr käyttää lupaa ”Lähellä olevat laitteet”, jotta se saa yhteyden kotiverkossasi olevaan palvelimeen ja voi toistaa muilla laitteillasi. Android kysyy sitä seuraavaksi.</string>
+    <string name="permission_nearby_idle">Jotta täällä voi toistaa toiselta laitteelta, Seiðr tarvitsee luvan ”Lähellä olevat laitteet”.</string>
+    <string name="permission_together_title">Saavatko lähellä olevat liittyä mukaan?</string>
+    <string name="permission_together_text">Lähellä oleva voi pyytää päästä jonoosi, Bluetoothin kautta, jos hän ei ole samassa Wi-Fi-verkossa. Sitä varten, ja jotta saat tiedon pyynnöistä, Android saattaa seuraavaksi kysyä lähellä olevista laitteista ja ilmoituksista.</string>
+    <string name="permission_notifications_title">Näytetäänkö ilmoitukset?</string>
+    <string name="permission_notifications_text">Seiðr voi näyttää, miten latauksesi etenevät, ja kertoa, jos tila loppuu. Android kysyy lupaa seuraavaksi.</string>
+
     <string name="vis_close">Sulje visualisointi</string>
     <string name="vis_now_playing">Nyt soi</string>
     <string name="vis_next_in_queue">Seuraavaksi jonossa</string>

@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -78,6 +79,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.Demo
+import eu.bradshaw.seidr.data.PermissionAsk
+import eu.bradshaw.seidr.data.Permissions
 import eu.bradshaw.seidr.connect.Connect
 import eu.bradshaw.seidr.ui.AppActions
 import eu.bradshaw.seidr.ui.LocalActions
@@ -123,7 +127,7 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
                 val bg = MaterialTheme.colorScheme.background
                 SwipeStack(top = login, below = false.takeIf { login && !others }, swipe = if (swiping) swipe.value else null,
                     parallax = 0.25f, shape = RectangleShape, page = { Modifier.background(bg) }) { loggingIn ->
-                    if (loggingIn) LoginScreen(graph, onBack = ::back) else Idle(onLogin = { login = true })
+                    if (loggingIn) LoginScreen(graph, onBack = ::back) else Idle(graph, onLogin = { login = true })
                 }
             }
             // Now Playing shows its own, clear of its buttons.
@@ -172,16 +176,20 @@ private val arrows = setOf(Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft
  * wordmark on brand red for art, the device's name for a title, how to play here, and Log in.
  */
 @Composable
-private fun Idle(onLogin: () -> Unit) {
+private fun Idle(graph: Graph, onLogin: () -> Unit) {
     val context = LocalContext.current
     val name = remember { deviceName(context) }
     val cs = MaterialTheme.colorScheme
     // With a remote, focus rests on the screen itself, not Log in: the first
-    // press, OK or any arrow, only moves onto the button. (Left alone, Compose
+    // press, OK or any arrow, only moves onto the first button. (Left alone, Compose
     // would focus Log in, and a kid's first press would open it; and an arrow
     // would do nothing, as the button is inside what has focus, not beside it.)
     val rest = remember { FocusRequester() }
-    val logIn = remember { FocusRequester() }
+    val first = remember { FocusRequester() }
+    // Android 17: nothing can find this device until it's allowed. Not in a dialog over
+    // the screen, since a phone about to log in is told then (LoginScreen).
+    val lan = eu.bradshaw.seidr.ui.components.rememberPermission({ if (Demo.devices == null) Permissions.lan(context) else emptyList() },
+        onAnswer = { graph.settings.setAnswered(PermissionAsk.NEARBY) })
     var resting by remember { mutableStateOf(false) }
     val input = LocalInputModeManager.current
     LaunchedEffect(Unit) { if (input.keys) rest.focusWhenReady() }
@@ -197,12 +205,16 @@ private fun Idle(onLogin: () -> Unit) {
     // apart), so a kid looking for "the button" doesn't land on it.
     val words: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            ReadyPill(Modifier.padding(bottom = 12.dp))
+            if (!lan.missing) ReadyPill(Modifier.padding(bottom = 12.dp))
             Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.login_idle_hint), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
+            Text(stringResource(if (lan.missing) R.string.permission_nearby_idle else R.string.login_idle_hint), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
                 textAlign = TextAlign.Center)
-            OutlinedButton(onClick = onLogin, modifier = Modifier.padding(top = 40.dp).focusRing(CircleShape).focusRequester(logIn)) {
+            if (lan.missing) FilledTonalButton(onClick = lan.ask, modifier = Modifier.padding(top = 16.dp).focusRing(CircleShape).focusRequester(first)) {
+                Text(stringResource(R.string.devices_allow))
+            }
+            OutlinedButton(onClick = onLogin, modifier = Modifier.padding(top = if (lan.missing) 16.dp else 40.dp).focusRing(CircleShape)
+                .then(if (lan.missing) Modifier else Modifier.focusRequester(first))) {
                 Text(stringResource(R.string.login_log_in))
             }
         }
@@ -210,7 +222,7 @@ private fun Idle(onLogin: () -> Unit) {
     BoxWithConstraints(
         Modifier.fillMaxSize()
             .onFocusChanged { resting = it.isFocused }
-            .onKeyEvent { e -> (resting && e.type == KeyEventType.KeyDown && e.key in arrows).also { if (it) logIn.requestFocus() } }
+            .onKeyEvent { e -> (resting && e.type == KeyEventType.KeyDown && e.key in arrows).also { if (it) first.requestFocus() } }
             .focusRequester(rest).focusable()
             .background(Brush.verticalGradient(listOf(cs.primaryContainer.copy(alpha = 0.55f), cs.background)))
             .safeDrawingPadding(),

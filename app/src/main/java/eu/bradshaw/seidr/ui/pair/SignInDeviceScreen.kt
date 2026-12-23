@@ -2,12 +2,9 @@ package eu.bradshaw.seidr.ui.pair
 
 import androidx.compose.ui.res.stringResource
 import eu.bradshaw.seidr.R
-import android.Manifest
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.connect.Connect
 import eu.bradshaw.seidr.connect.Peer
-import eu.bradshaw.seidr.data.Account
+import eu.bradshaw.seidr.data.Permissions
+import eu.bradshaw.seidr.ui.components.rememberPermission
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.BackTopBar
 import eu.bradshaw.seidr.ui.components.CardGroup
@@ -75,11 +73,7 @@ fun SignInDeviceScreen() {
     val kids by actions.graph.settings.kidLogins.collectAsStateWithLifecycle()
     var asKid by remember { mutableStateOf<KidLogin?>(null) }
     val who = asKid?.name ?: me?.name.orEmpty()
-    var lanMissing by remember { mutableStateOf(Account.needsLanPermission(context)) }
-    val lan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        lanMissing = !it
-        if (it) { connect.stopDiscovery(); connect.onLanGranted() }
-    }
+    val lan = rememberPermission({ Permissions.lan(context) })
     val signedOut = devices.filter { it.guest && !it.inUse }
 
     Column(Modifier.fillMaxSize()) {
@@ -139,9 +133,9 @@ fun SignInDeviceScreen() {
                             }
                         }
                     }
-                    if (lanMissing) {
+                    if (lan.missing) {
                         Hint(stringResource(R.string.pair_permission_rationale))
-                        TextButton(onClick = { if (Build.VERSION.SDK_INT >= 37) lan.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }) { Text(stringResource(R.string.devices_allow)) }
+                        TextButton(onClick = lan.ask) { Text(stringResource(R.string.devices_allow)) }
                     } else if (signedOut.isEmpty()) {
                         LinearProgressIndicator(Modifier.widthIn(max = 320.dp).fillMaxWidth().padding(horizontal = 24.dp))
                         Hint(stringResource(R.string.pair_looking))

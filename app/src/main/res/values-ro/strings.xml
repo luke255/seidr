@@ -76,6 +76,15 @@
     <string name="main_battery_text">Pe unele telefoane, gestionarea bateriei oprește redarea și descărcările din fundal. Lași Seiðr să ruleze fără restricții? Poți schimba asta mai târziu din Setări.</string>
     <string name="main_battery_allow">Permite</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Permiți dispozitivele din apropiere?</string>
+    <string name="permission_nearby_text">Seiðr folosește permisiunea Dispozitive din apropiere ca să ajungă la un server din rețeaua ta de acasă și ca să redea pe celelalte dispozitive ale tale. Android te va întreba imediat.</string>
+    <string name="permission_nearby_idle">Ca să se poată reda aici de pe alt dispozitiv, Seiðr are nevoie de permisiunea Dispozitive din apropiere.</string>
+    <string name="permission_together_title">Îi lași pe cei din apropiere să se alăture?</string>
+    <string name="permission_together_text">Cineva din apropiere poate cere acces la coada ta, prin Bluetooth dacă nu e în aceeași rețea Wi-Fi. Pentru asta, și ca să te anunțe când cere cineva, Android te poate întreba imediat despre dispozitivele din apropiere și notificări.</string>
+    <string name="permission_notifications_title">Afișezi notificări?</string>
+    <string name="permission_notifications_text">Seiðr îți poate arăta cum merg descărcările și te poate anunța dacă nu mai e loc. Android te va întreba imediat.</string>
+
     <string name="vis_close">Închide vizualizatorul</string>
     <string name="vis_now_playing">În redare</string>
     <string name="vis_next_in_queue">Urmează în coadă</string>

@@ -2,9 +2,6 @@ package eu.bradshaw.seidr.ui.screens
 
 import eu.bradshaw.seidr.R
 import androidx.compose.ui.res.stringResource
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,7 +62,11 @@ import eu.bradshaw.seidr.data.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eu.bradshaw.seidr.data.Permissions
 import eu.bradshaw.seidr.data.PlainHttp
+import eu.bradshaw.seidr.ui.components.NearbyDialog
+import eu.bradshaw.seidr.ui.components.nearbyDue
+import eu.bradshaw.seidr.ui.components.rememberPermission
 
 /**
  * Server URL, username, password, then a ping to prove it works. Or, from a
@@ -103,11 +104,15 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
         }
     }
 
-    // Android 17 blocks LAN addresses without this; ask before the first ping.
-    val lanPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { connect() }
+    // Android 17 blocks LAN addresses without Nearby devices: explained before the first ping,
+    // and after that there's a button if the server couldn't be reached.
+    var explaining by remember { mutableStateOf(false) }
+    val explain = nearbyDue(graph)
+    val lan = rememberPermission({ Permissions.lan(context) }, onAnswer = { connect() })
+    if (explaining) NearbyDialog(graph) { explaining = false; connect() }
 
     val ready = !busy && url.isNotBlank() && user.isNotBlank() && pass.isNotBlank()
-    val logIn = { if (Account.needsLanPermission(context)) lanPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) else connect() }
+    val logIn = { if (explain) explaining = true else connect() }
     var shown by remember { mutableStateOf(false) } // the password, as typed
 
     exposed?.let { config ->
@@ -149,7 +154,10 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (ready) logIn() else defaultKeyboardAction(ImeAction.Done) }),
                 modifier = field.selectToEdit().semantics { contentType = ContentType.Password })
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+                if (lan.missing && ready && it.endsWith(stringResource(R.string.account_lan_permission))) TextButton(onClick = lan.ask) { Text(stringResource(R.string.devices_allow)) }
+            }
             Button(
                 enabled = ready,
                 onClick = logIn,

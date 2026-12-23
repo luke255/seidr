@@ -74,6 +74,15 @@
     <string name="main_battery_text">Het batterijbeheer van sommige telefoons stopt afspelen en downloaden op de achtergrond. Mag Seiðr onbeperkt draaien? Je kunt dit later wijzigen in Instellingen.</string>
     <string name="main_battery_allow">Toestaan</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Apparaten in de buurt toestaan?</string>
+    <string name="permission_nearby_text">Seiðr gebruikt de toestemming Apparaten in de buurt om een server op je thuisnetwerk te bereiken en om op je andere apparaten af te spelen. Android vraagt het je zo.</string>
+    <string name="permission_nearby_idle">Om hier vanaf een ander apparaat af te spelen, heeft Seiðr de toestemming Apparaten in de buurt nodig.</string>
+    <string name="permission_together_title">Mensen in de buurt laten meedoen?</string>
+    <string name="permission_together_text">Iemand in de buurt kan vragen om mee te doen met je wachtrij, via bluetooth als jullie niet op dezelfde wifi zitten. Daarvoor, en om je te laten weten dat iemand het vraagt, kan Android je zo vragen naar apparaten in de buurt en meldingen.</string>
+    <string name="permission_notifications_title">Meldingen tonen?</string>
+    <string name="permission_notifications_text">Seiðr kan laten zien hoe het met je downloads gaat, en het melden als er geen ruimte meer is. Android vraagt het je zo.</string>
+
     <string name="vis_close">Visualizer sluiten</string>
     <string name="vis_now_playing">Speelt nu</string>
     <string name="vis_next_in_queue">Hierna in de wachtrij</string>

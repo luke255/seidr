@@ -76,6 +76,15 @@
     <string name="main_battery_text">Sur certains téléphones, le gestionnaire de batterie arrête la lecture et les téléchargements en arrière-plan. Laisser Seiðr fonctionner sans restriction ? Vous pourrez changer cela plus tard dans les paramètres.</string>
     <string name="main_battery_allow">Autoriser</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Autoriser les appareils à proximité ?</string>
+    <string name="permission_nearby_text">Seiðr utilise l\'autorisation Appareils à proximité pour joindre un serveur sur votre réseau domestique et pour lire la musique sur vos autres appareils. Android vous posera la question juste après.</string>
+    <string name="permission_nearby_idle">Pour écouter ici depuis un autre appareil, Seiðr a besoin de l\'autorisation Appareils à proximité.</string>
+    <string name="permission_together_title">Laisser des personnes proches se joindre à vous ?</string>
+    <string name="permission_together_text">Une personne proche peut demander à rejoindre votre file d\'attente, en Bluetooth si elle n\'est pas sur votre Wi-Fi. Pour cela, et pour vous prévenir quand on vous le demande, Android peut ensuite vous interroger sur les appareils à proximité et les notifications.</string>
+    <string name="permission_notifications_title">Afficher les notifications ?</string>
+    <string name="permission_notifications_text">Seiðr peut afficher l\'avancement de vos téléchargements et vous prévenir s\'il n\'y a plus de place. Android vous posera la question juste après.</string>
+
     <string name="vis_close">Fermer le visualiseur</string>
     <string name="vis_now_playing">En cours de lecture</string>
     <string name="vis_next_in_queue">À suivre dans la file d\'attente</string>

@@ -78,6 +78,15 @@
     <string name="main_battery_text">Správa baterie v některých telefonech zastavuje přehrávání na pozadí i stahování. Povolit aplikaci Seiðr běžet bez omezení? Později to můžeš změnit v Nastavení.</string>
     <string name="main_battery_allow">Povolit</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Povolit zařízení v okolí?</string>
+    <string name="permission_nearby_text">Seiðr používá oprávnění „Zařízení v okolí“, aby se dostal k serveru ve tvé domácí síti a mohl přehrávat na tvých dalších zařízeních. Android se teď zeptá.</string>
+    <string name="permission_nearby_idle">Aby se tu dalo přehrávat z jiného zařízení, potřebuje Seiðr oprávnění „Zařízení v okolí“.</string>
+    <string name="permission_together_title">Nechat lidi poblízku, ať se přidají?</string>
+    <string name="permission_together_text">Někdo poblízku může požádat o připojení k tvé frontě, a to přes Bluetooth, pokud není na tvé Wi-Fi. Kvůli tomu, a aby ti Seiðr dal vědět, se teď Android může zeptat na zařízení v okolí a oznámení.</string>
+    <string name="permission_notifications_title">Zobrazovat oznámení?</string>
+    <string name="permission_notifications_text">Seiðr může ukazovat, jak pokračuje stahování, a upozornit tě, když dojde místo. Android se teď zeptá.</string>
+
     <string name="vis_close">Zavřít vizualizaci</string>
     <string name="vis_now_playing">Právě hraje</string>
     <string name="vis_next_in_queue">Další ve frontě</string>

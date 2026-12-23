@@ -28,7 +28,7 @@ object Account {
             context.getString(R.string.account_connect_failed, config.url, e.message ?: e.javaClass.simpleName) +
                 (if (e is SubsonicException && e.code in LOGIN_REFUSED && takesApiKeys(probe)) "\n" + context.getString(R.string.account_api_key) else "") +
                 // Not if it answered: it's been reached.
-                if (e !is SubsonicException && needsLanPermission(context)) "\n" + context.getString(R.string.account_lan_permission) else ""
+                if (e !is SubsonicException && Permissions.lan(context).isNotEmpty()) "\n" + context.getString(R.string.account_lan_permission) else ""
         }
     }
 
@@ -109,8 +109,4 @@ object Account {
             if (e is CancellationException) throw e
             null
         }
-
-    fun needsLanPermission(context: Context): Boolean =
-        android.os.Build.VERSION.SDK_INT >= 37 &&
-            context.checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED
 }

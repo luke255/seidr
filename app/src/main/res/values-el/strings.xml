@@ -74,6 +74,15 @@
     <string name="main_battery_text">Σε ορισμένα τηλέφωνα η διαχείριση μπαταρίας σταματά την αναπαραγωγή και τις λήψεις στο παρασκήνιο. Να εκτελείται το Seiðr χωρίς περιορισμούς; Μπορείς να το αλλάξεις αργότερα από τις Ρυθμίσεις.</string>
     <string name="main_battery_allow">Να επιτρέπεται</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Να επιτραπούν οι κοντινές συσκευές;</string>
+    <string name="permission_nearby_text">Το Seiðr χρησιμοποιεί την άδεια «Κοντινές συσκευές» για να φτάσει σε διακομιστή στο οικιακό σου δίκτυο και για να παίζει στις άλλες σου συσκευές. Το Android θα σε ρωτήσει αμέσως μετά.</string>
+    <string name="permission_nearby_idle">Για να παίξει εδώ μουσική από άλλη συσκευή, το Seiðr χρειάζεται την άδεια «Κοντινές συσκευές».</string>
+    <string name="permission_together_title">Να μπορούν να μπουν όσοι είναι κοντά;</string>
+    <string name="permission_together_text">Κάποιος κοντά σου μπορεί να ζητήσει να μπει στην ουρά σου, μέσω Bluetooth αν δεν είστε στο ίδιο Wi-Fi. Γι\' αυτό, και για να σε ειδοποιεί όταν το ζητά κάποιος, το Android ίσως σε ρωτήσει τώρα για τις κοντινές συσκευές και τις ειδοποιήσεις.</string>
+    <string name="permission_notifications_title">Εμφάνιση ειδοποιήσεων;</string>
+    <string name="permission_notifications_text">Το Seiðr μπορεί να δείχνει πώς πάνε οι λήψεις σου και να σε ενημερώνει αν τελειώσει ο χώρος. Το Android θα σε ρωτήσει αμέσως μετά.</string>
+
     <string name="vis_close">Κλείσιμο οπτικοποίησης</string>
     <string name="vis_now_playing">Παίζει τώρα</string>
     <string name="vis_next_in_queue">Επόμενα στην ουρά</string>

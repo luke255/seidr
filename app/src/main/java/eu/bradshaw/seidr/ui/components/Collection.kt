@@ -174,6 +174,7 @@ private fun DownloadMenuItem(source: OfflineSource, close: () -> Unit) {
             close()
             val on = !enabled
             graph.sync.setOffline(source, on)
+            if (on) actions.downloadAsked = true
             if (on && !graph.status.online.value) actions.toast(willDownload)
             if (!on) actions.toast(removedToast)
         },

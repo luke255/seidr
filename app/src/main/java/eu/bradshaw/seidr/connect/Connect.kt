@@ -434,7 +434,7 @@ class Connect(
     /**
      * Android 17 shows a system device picker to apps that use mDNS without
      * "Nearby devices" (ACCESS_LOCAL_NETWORK). Connect waits for the
-     * permission instead (asked on first run), and for a sign-in.
+     * permission instead (`PermissionAsk.NEARBY`), and for a sign-in.
      */
     private fun lanAllowed(): Boolean = android.os.Build.VERSION.SDK_INT < 37 ||
         app.checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) == android.content.pm.PackageManager.PERMISSION_GRANTED

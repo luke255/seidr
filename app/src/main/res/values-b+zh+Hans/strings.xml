@@ -72,6 +72,15 @@
     <string name="main_battery_text">部分手机的电池管理会中止后台播放和下载。允许 Seiðr 不受限制地运行吗？之后可以在设置中更改。</string>
     <string name="main_battery_allow">允许</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">允许访问附近设备？</string>
+    <string name="permission_nearby_text">Seiðr 需要“附近设备”权限来连接家庭网络中的服务器，并在你的其他设备上播放。接下来 Android 会询问你。</string>
+    <string name="permission_nearby_idle">要从其他设备在此处播放，Seiðr 需要“附近设备”权限。</string>
+    <string name="permission_together_title">让附近的人加入？</string>
+    <string name="permission_together_text">附近的人可以请求加入你的播放队列；不在同一 Wi-Fi 时会通过蓝牙。为此，也为了在有人请求时通知你，Android 接下来可能会询问附近设备和通知权限。</string>
+    <string name="permission_notifications_title">显示通知？</string>
+    <string name="permission_notifications_text">Seiðr 可以显示下载进度，并在空间不足时提醒你。接下来 Android 会询问你。</string>
+
     <string name="vis_close">关闭可视化效果</string>
     <string name="vis_now_playing">正在播放</string>
     <string name="vis_next_in_queue">队列中的下一首</string>

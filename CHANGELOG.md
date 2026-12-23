@@ -14,6 +14,7 @@ them, not how.
 - Signing in works with password managers, and can show the password as you type it.
 - Settings → Visualiser can delete the downloaded presets to free up space.
 - Updates no longer download by themselves on mobile data.
+- Seiðr explains why before Android asks for a permission, and asks when it's needed rather than all at once when you first open it. Say no and it won't keep asking.
 - The update prompt has Seiðr's own look, and works properly with a TV remote.
 - Works with LMS (3.79 or later): make an API key in its settings and enter it as your password. If a server wants one, the login screen says so.
 - Fixed: if a phone's secure storage failed for a moment, signing back in could lose the other accounts on it and their downloads.

@@ -74,6 +74,15 @@
     <string name="main_battery_text">Egyes telefonok akkumulátorkezelője leállítja a háttérben futó lejátszást és letöltést. Futhat a Seiðr korlátozás nélkül? Ezt később a Beállításokban módosíthatod.</string>
     <string name="main_battery_allow">Engedélyezés</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Engedélyezed a közeli eszközöket?</string>
+    <string name="permission_nearby_text">A Seiðr a Közeli eszközök engedéllyel éri el az otthoni hálózatodon lévő szervert, és így tud a többi eszközödön lejátszani. Az Android mindjárt rákérdez.</string>
+    <string name="permission_nearby_idle">Ahhoz, hogy itt egy másik eszközről lehessen lejátszani, a Seiðrnek szüksége van a Közeli eszközök engedélyre.</string>
+    <string name="permission_together_title">Csatlakozhatnak a közelben lévők?</string>
+    <string name="permission_together_text">Aki a közelben van, kérheti, hogy csatlakozhasson a sorodhoz, Bluetoothon, ha nem ugyanazon a Wi-Fi-n vagytok. Ehhez, és hogy szólhasson, ha valaki kéri, az Android most rákérdezhet a közeli eszközökre és az értesítésekre.</string>
+    <string name="permission_notifications_title">Megjelenhetnek értesítések?</string>
+    <string name="permission_notifications_text">A Seiðr meg tudja mutatni, hogy állnak a letöltéseid, és szól, ha elfogyott a hely. Az Android mindjárt rákérdez.</string>
+
     <string name="vis_close">Vizualizáció bezárása</string>
     <string name="vis_now_playing">Most szól</string>
     <string name="vis_next_in_queue">Következik a sorban</string>

@@ -78,6 +78,15 @@
     <string name="main_battery_text">Menedżery baterii w niektórych telefonach zatrzymują odtwarzanie w tle i pobieranie. Pozwolić Seiðr działać bez ograniczeń? Możesz to później zmienić w Ustawieniach.</string>
     <string name="main_battery_allow">Zezwól</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Zezwolić na urządzenia w pobliżu?</string>
+    <string name="permission_nearby_text">Seiðr używa uprawnienia „Urządzenia w pobliżu”, aby połączyć się z serwerem w Twojej sieci domowej i odtwarzać na Twoich pozostałych urządzeniach. Za chwilę zapyta o to Android.</string>
+    <string name="permission_nearby_idle">Aby można było odtwarzać tutaj z innego urządzenia, Seiðr potrzebuje uprawnienia „Urządzenia w pobliżu”.</string>
+    <string name="permission_together_title">Pozwolić osobom w pobliżu dołączyć?</string>
+    <string name="permission_together_text">Ktoś w pobliżu może poprosić o dołączenie do twojej kolejki, przez Bluetooth, jeśli nie jest w tej samej sieci Wi-Fi. Dlatego, a także by powiadamiać o takich prośbach, Android może za chwilę zapytać o urządzenia w pobliżu i powiadomienia.</string>
+    <string name="permission_notifications_title">Pokazywać powiadomienia?</string>
+    <string name="permission_notifications_text">Seiðr może pokazywać postęp pobierania i dać znać, gdy zabraknie miejsca. Za chwilę zapyta o to Android.</string>
+
     <string name="vis_close">Zamknij wizualizację</string>
     <string name="vis_now_playing">Teraz odtwarzane</string>
     <string name="vis_next_in_queue">Następne w kolejce</string>

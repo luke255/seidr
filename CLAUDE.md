@@ -608,6 +608,9 @@ and "Rules that must hold" before changing sync or playback.
 
 ## Gotchas
 
+- Never ask for a permission cold: explain first, when it's needed, and by ourselves only once
+  (`data/PermissionAsk`, `ui/components/PermissionDialogs`). Allow buttons use `rememberPermission`;
+  `MainActivity.onResume` starts what a grant allows.
 - LMS takes an API key in the password's place (3.79+), so there's no separate key login.
 - Android 9 to 13: what they lack is in `data/OlderAndroid` and `connect/ServiceWatcher` (mDNS
   there is asked, one at a time, every 15 s, not told). Lint's `NewApi` finds the rest. No
@@ -616,8 +619,8 @@ and "Rules that must hold" before changing sync or playback.
   would be backed up). Before a release, try it on an Android 9 TV emulator, which is x86:
   `-Pseidr.abi=x86`.
 - Android 17: a LAN server address (e.g. 192.168.1.20) needs the runtime
-  `ACCESS_LOCAL_NETWORK` permission. Login asks for it before the first ping,
-  and first run asks too. Tailscale addresses don't need it.
+  `ACCESS_LOCAL_NETWORK` permission. Login asks for it before the first ping, and
+  so do Play on, Sign in a device and the signed-out screen. Tailscale addresses don't need it.
   Without it, any mDNS use pops a system device picker, so Connect neither
   advertises nor discovers until it's granted and someone is signed in
   (`Connect.lanAllowed`, `onLanGranted`).

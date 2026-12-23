@@ -74,6 +74,15 @@
     <string name="main_battery_text">Nogle telefoners batteristyring stopper afspilning og downloads i baggrunden. Vil du lade Seiðr køre uden begrænsninger? Du kan ændre det senere i Indstillinger.</string>
     <string name="main_battery_allow">Tillad</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Tillad enheder i nærheden?</string>
+    <string name="permission_nearby_text">Seiðr bruger tilladelsen Enheder i nærheden til at nå en server på dit hjemmenetværk og til at afspille på dine andre enheder. Android spørger om lidt.</string>
+    <string name="permission_nearby_idle">For at der kan afspilles her fra en anden enhed, skal Seiðr have tilladelsen Enheder i nærheden.</string>
+    <string name="permission_together_title">Må folk i nærheden være med?</string>
+    <string name="permission_together_text">En, der er tæt på, kan bede om at være med i din kø, via Bluetooth hvis I ikke er på samme Wi-Fi. Til det, og for at give dig besked, når nogen spørger, spørger Android måske nu om enheder i nærheden og notifikationer.</string>
+    <string name="permission_notifications_title">Vis notifikationer?</string>
+    <string name="permission_notifications_text">Seiðr kan vise, hvordan det går med dine downloads, og sige til, hvis der ikke er mere plads. Android spørger om lidt.</string>
+
     <string name="vis_close">Luk visualisering</string>
     <string name="vis_now_playing">Spiller nu</string>
     <string name="vis_next_in_queue">Næste i køen</string>

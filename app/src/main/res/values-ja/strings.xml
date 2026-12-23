@@ -72,6 +72,15 @@
     <string name="main_battery_text">機種によっては、バッテリー管理機能がバックグラウンドでの再生やダウンロードを止めてしまいます。Seiðrを制限なしで実行できるようにしますか？あとで設定から変更できます。</string>
     <string name="main_battery_allow">許可</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">付近のデバイスを許可しますか？</string>
+    <string name="permission_nearby_text">ホームネットワーク上のサーバーに接続したり、ほかのデバイスで再生したりするために、Seiðrは「付近のデバイス」の権限を使います。このあとAndroidが確認します。</string>
+    <string name="permission_nearby_idle">別のデバイスからここで再生するには、Seiðrに「付近のデバイス」の権限が必要です。</string>
+    <string name="permission_together_title">近くの人の参加を受け付けますか？</string>
+    <string name="permission_together_text">近くにいる人は、キューへの参加をリクエストできます。同じWi-FiにいないときはBluetoothを使います。そのためと、リクエストをお知らせするために、このあとAndroidが付近のデバイスと通知について確認することがあります。</string>
+    <string name="permission_notifications_title">通知を表示しますか？</string>
+    <string name="permission_notifications_text">Seiðrは、ダウンロードの進み具合を表示し、空き容量がなくなったときにお知らせできます。このあとAndroidが確認します。</string>
+
     <string name="vis_close">ビジュアライザーを閉じる</string>
     <string name="vis_now_playing">再生中</string>
     <string name="vis_next_in_queue">キューの次の曲</string>

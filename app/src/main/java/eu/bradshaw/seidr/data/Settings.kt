@@ -208,6 +208,10 @@ class Settings(context: Context) {
             prefs.edit().remove("battery_prompt_shown").apply()
         }
 
+    /** Whether Seiðr has explained [ask] here and got an answer, so it doesn't bring it up again by itself. Per device, like the permission. */
+    fun answered(ask: PermissionAsk): Boolean = device.getBoolean("answered:${ask.key}", false)
+    fun setAnswered(ask: PermissionAsk) { device.edit().putBoolean("answered:${ask.key}", true).apply() }
+
     /**
      * The server and username of the last login, kept while signed out without
      * a password: after a restore from backup (secrets aren't backed up) or a

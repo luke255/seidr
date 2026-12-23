@@ -74,6 +74,15 @@
     <string name="main_battery_text">Die Akkuverwaltung mancher Handys stoppt Wiedergabe und Downloads im Hintergrund. Darf Seiðr uneingeschränkt laufen? Du kannst das später in den Einstellungen ändern.</string>
     <string name="main_battery_allow">Erlauben</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Geräte in der Nähe erlauben?</string>
+    <string name="permission_nearby_text">Seiðr nutzt die Berechtigung „Geräte in der Nähe“, um einen Server in deinem Heimnetz zu erreichen und auf deinen anderen Geräten abzuspielen. Android fragt dich gleich danach.</string>
+    <string name="permission_nearby_idle">Damit hier von einem anderen Gerät aus abgespielt werden kann, braucht Seiðr die Berechtigung „Geräte in der Nähe“.</string>
+    <string name="permission_together_title">Leute in der Nähe mithören lassen?</string>
+    <string name="permission_together_text">Wer in deiner Nähe ist, kann darum bitten, deiner Warteschlange beizutreten – über Bluetooth, wenn ihr nicht im selben WLAN seid. Dafür, und um dir Anfragen zu melden, fragt Android gleich vielleicht nach Geräten in der Nähe und Benachrichtigungen.</string>
+    <string name="permission_notifications_title">Benachrichtigungen anzeigen?</string>
+    <string name="permission_notifications_text">Seiðr kann anzeigen, wie weit deine Downloads sind, und Bescheid geben, wenn der Speicher voll ist. Android fragt dich gleich danach.</string>
+
     <string name="vis_close">Visualizer schließen</string>
     <string name="vis_now_playing">Läuft gerade</string>
     <string name="vis_next_in_queue">Als Nächstes in der Warteschlange</string>

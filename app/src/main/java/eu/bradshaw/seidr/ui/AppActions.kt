@@ -38,6 +38,8 @@ class AppActions(
     var profileArt by mutableStateOf<String?>(null)
     /** An add waiting on "Already added": the song is in that playlist already. */
     var alreadyAdded by mutableStateOf<PendingAdd?>(null)
+    /** A download was just switched on: the moment to ask about notifications (`NotificationsDialog`), if nobody has. */
+    var downloadAsked by mutableStateOf(false)
     var nowPlayingOpen by mutableStateOf(false)
     var queueOpen by mutableStateOf(false)
     /** Now Playing or the queue is over the screens. */

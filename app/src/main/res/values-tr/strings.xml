@@ -74,6 +74,15 @@
     <string name="main_battery_text">Bazı telefonların pil yöneticileri arka plandaki çalmayı ve indirmeleri durdurur. Seiðr kısıtlama olmadan çalışsın mı? Bunu sonra Ayarlar’dan değiştirebilirsin.</string>
     <string name="main_battery_allow">İzin ver</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Yakındaki cihazlara izin verilsin mi?</string>
+    <string name="permission_nearby_text">Seiðr, Yakındaki cihazlar iznini ev ağındaki bir sunucuya ulaşmak ve diğer cihazlarında çalmak için kullanır. Birazdan Android soracak.</string>
+    <string name="permission_nearby_idle">Başka bir cihazdan burada çalınabilmesi için Seiðr’in Yakındaki cihazlar iznine ihtiyacı var.</string>
+    <string name="permission_together_title">Yakındakiler katılabilsin mi?</string>
+    <string name="permission_together_text">Yakındaki biri sırana katılmak isteyebilir; aynı Wi-Fi ağında değilse Bluetooth üzerinden. Bunun için ve biri istediğinde sana haber vermek için Android birazdan yakındaki cihazları ve bildirimleri sorabilir.</string>
+    <string name="permission_notifications_title">Bildirimler gösterilsin mi?</string>
+    <string name="permission_notifications_text">Seiðr indirmelerinin nasıl gittiğini gösterebilir ve yer kalmadığında haber verebilir. Birazdan Android soracak.</string>
+
     <string name="vis_close">Görselleştiriciyi kapat</string>
     <string name="vis_now_playing">Şimdi çalıyor</string>
     <string name="vis_next_in_queue">Sıradakiler</string>

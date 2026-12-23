@@ -96,6 +96,15 @@
     <string name="main_battery_text">Some phones\' battery managers stop background playback and downloads. Let Seiðr run unrestricted? You can change this later in Settings.</string>
     <string name="main_battery_allow">Allow</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Allow nearby devices?</string>
+    <string name="permission_nearby_text">Seiðr uses the Nearby devices permission to reach a server on your home network, and to play on your other devices. Android asks next.</string>
+    <string name="permission_nearby_idle">To play here from another device, Seiðr needs the Nearby devices permission.</string>
+    <string name="permission_together_title">Let people nearby join in?</string>
+    <string name="permission_together_text">Someone close by can ask to join your queue, over Bluetooth if they\'re not on your Wi-Fi. For that, and to tell you when they ask, Android may ask about nearby devices and notifications next.</string>
+    <string name="permission_notifications_title">Show notifications?</string>
+    <string name="permission_notifications_text">Seiðr can show how your downloads are going, and tell you if there\'s no room left. Android asks next.</string>
+
     <!-- Visualiser (overlay, warning, activities). -->
     <string name="vis_close">Close visualiser</string>
     <string name="vis_now_playing">Now playing</string>

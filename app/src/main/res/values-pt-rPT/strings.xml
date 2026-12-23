@@ -76,6 +76,15 @@
     <string name="main_battery_text">Em alguns telemóveis, o gestor de bateria interrompe a reprodução e as transferências em segundo plano. Deixar o Seiðr funcionar sem restrições? Podes mudar isto mais tarde nas Definições.</string>
     <string name="main_battery_allow">Permitir</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Permitir dispositivos próximos?</string>
+    <string name="permission_nearby_text">O Seiðr usa a autorização de dispositivos próximos para chegar a um servidor na tua rede doméstica e para reproduzir nos teus outros dispositivos. A seguir, o Android pergunta-te.</string>
+    <string name="permission_nearby_idle">Para reproduzir aqui a partir de outro dispositivo, o Seiðr precisa da autorização de dispositivos próximos.</string>
+    <string name="permission_together_title">Deixar quem está perto juntar-se?</string>
+    <string name="permission_together_text">Quem está perto pode pedir para entrar na tua fila, por Bluetooth se não estiver na tua rede Wi-Fi. Para isso, e para te avisar quando alguém pedir, o Android pode perguntar-te a seguir pelos dispositivos próximos e pelas notificações.</string>
+    <string name="permission_notifications_title">Mostrar notificações?</string>
+    <string name="permission_notifications_text">O Seiðr pode mostrar como estão as tuas transferências e avisar-te se não houver mais espaço. A seguir, o Android pergunta-te.</string>
+
     <string name="vis_close">Fechar o visualizador</string>
     <string name="vis_now_playing">A tocar agora</string>
     <string name="vis_next_in_queue">A seguir na fila</string>

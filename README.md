@@ -189,7 +189,8 @@ for it still appear. Other OpenSubsonic servers are untested.
 
 **First run:** enter your server's address, username and password. On
 Android 17, reaching a server on your home network needs the Nearby devices
-permission, which Seiðr asks for. Android Auto only lists apps installed
+permission. Seiðr says why before Android asks, for that and for notifications
+and Bluetooth, and only when they're needed. Android Auto only lists apps installed
 outside the Play Store once "Unknown sources" is on in Android Auto's
 developer settings.
 

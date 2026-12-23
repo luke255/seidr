@@ -2,10 +2,6 @@ package eu.bradshaw.seidr.ui.player
 
 import androidx.compose.ui.res.stringResource
 import eu.bradshaw.seidr.R
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -53,7 +49,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.Demo
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.ui.LocalActions
-import eu.bradshaw.seidr.data.Account.needsLanPermission
+import eu.bradshaw.seidr.data.Permissions
+import eu.bradshaw.seidr.ui.components.rememberPermission
 
 /**
  * Seiðr Connect's device picker: this device, then every other one on the
@@ -71,11 +68,7 @@ fun DevicesDialog(onDismiss: () -> Unit) {
     val active by connect.active.collectAsStateWithLifecycle()
     val connecting by connect.connecting.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var lanMissing by remember { mutableStateOf(Demo.devices == null && needsLanPermission(context)) }
-    val lan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        lanMissing = !it
-        if (it) { connect.stopDiscovery(); connect.onLanGranted() }
-    }
+    val lan = rememberPermission({ if (Demo.devices == null) Permissions.lan(context) else emptyList() })
     // Close once the device the user picked is the one playing. A failure stays
     // open, with the reason on that device's row, so they can try again.
     var asked by remember { mutableStateOf<String?>(null) }
@@ -117,10 +110,10 @@ fun DevicesDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.padding(top = 12.dp))
-                if (lanMissing) {
+                if (lan.missing) {
                     Text(stringResource(R.string.devices_permission_rationale),
                         style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { if (Build.VERSION.SDK_INT >= 37) lan.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }) { Text(stringResource(R.string.devices_allow)) }
+                    TextButton(onClick = lan.ask) { Text(stringResource(R.string.devices_allow)) }
                 } else if (others.isEmpty()) {
                     LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
                     Text(stringResource(R.string.devices_looking),

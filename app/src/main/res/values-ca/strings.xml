@@ -76,6 +76,15 @@
     <string name="main_battery_text">En alguns telèfons, el gestor de bateria atura la reproducció i les baixades en segon pla. Vols deixar que Seiðr funcioni sense restriccions? Ho pots canviar més tard a Configuració.</string>
     <string name="main_battery_allow">Permet</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">Vols permetre els dispositius propers?</string>
+    <string name="permission_nearby_text">Seiðr fa servir el permís de dispositius propers per arribar a un servidor de la teva xarxa domèstica i per reproduir als teus altres dispositius. Tot seguit t\'ho preguntarà Android.</string>
+    <string name="permission_nearby_idle">Per reproduir aquí des d\'un altre dispositiu, Seiðr necessita el permís de dispositius propers.</string>
+    <string name="permission_together_title">Vols deixar que s\'hi uneixi gent propera?</string>
+    <string name="permission_together_text">Algú que sigui a prop pot demanar unir-se a la teva cua, per Bluetooth si no és a la teva Wi-Fi. Per a això, i per avisar-te quan ho demani, pot ser que Android et pregunti tot seguit pels dispositius propers i les notificacions.</string>
+    <string name="permission_notifications_title">Vols mostrar notificacions?</string>
+    <string name="permission_notifications_text">Seiðr pot mostrar com van les baixades i avisar-te si no queda espai. Tot seguit t\'ho preguntarà Android.</string>
+
     <string name="vis_close">Tanca el visualitzador</string>
     <string name="vis_now_playing">Ara sona</string>
     <string name="vis_next_in_queue">A continuació a la cua</string>

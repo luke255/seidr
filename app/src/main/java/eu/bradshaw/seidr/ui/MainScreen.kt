@@ -385,6 +385,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
             SnackbarHost(snackbar)
         }
         AddToPlaylistDialog()
+        eu.bradshaw.seidr.ui.components.NotificationsDialog()
         eu.bradshaw.seidr.ui.components.ShareCardDialog()
         eu.bradshaw.seidr.ui.accounts.ArtAsProfilePicture()
         eu.bradshaw.seidr.ui.components.JoinRequests()

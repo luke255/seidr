@@ -72,6 +72,15 @@
     <string name="main_battery_text">部分手機的電池管理功能會中止背景播放和下載。要允許 Seiðr 不受限制地執行嗎？之後可以在設定中變更。</string>
     <string name="main_battery_allow">允許</string>
 
+    <!-- Why, before Android asks for a permission (PermissionDialogs). "Nearby devices" is what Android calls it. -->
+    <string name="permission_nearby_title">允許存取鄰近裝置？</string>
+    <string name="permission_nearby_text">Seiðr 需要「鄰近裝置」權限來連線到家用網路中的伺服器，並在你的其他裝置上播放。接下來 Android 會詢問你。</string>
+    <string name="permission_nearby_idle">要從其他裝置在此處播放，Seiðr 需要「鄰近裝置」權限。</string>
+    <string name="permission_together_title">讓附近的人加入？</string>
+    <string name="permission_together_text">附近的人可以要求加入你的待播清單；不在同一個 Wi-Fi 時會透過藍牙。為此，也為了在有人要求時通知你，Android 接下來可能會詢問鄰近裝置和通知權限。</string>
+    <string name="permission_notifications_title">顯示通知？</string>
+    <string name="permission_notifications_text">Seiðr 可以顯示下載進度，並在空間不足時提醒你。接下來 Android 會詢問你。</string>
+
     <string name="vis_close">關閉視覺化效果</string>
     <string name="vis_now_playing">正在播放</string>
     <string name="vis_next_in_queue">待播清單中的下一首</string>
