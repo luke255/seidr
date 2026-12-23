@@ -10,7 +10,7 @@
 # "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without
 # their extensions, or "-". A row with nowhere at all needs its reason in Notes.
 #
-# Reviewed for: 1.19.2
+# Reviewed for: 1.20.0
 #
 # Feature	README	Website	Pictures	Notes
 Downloads that follow the server	Downloads stay in step with your server	Downloads stay in step with your server	collections	
@@ -21,6 +21,7 @@ Anthems, Hot and Rediscover	Playlists from your own plays	Playlists from your ow
 Home and Library	-	-	02-home 04-library browse	The pictures say it
 Colours from the album art	Colours from the album art	Colours from the album art	01-now-playing-cyan now-playing collections	
 Lyrics	Lyrics that scroll smoothly	Synced lyrics that scroll smoothly	lyrics	The clip has to include the countdown through a break
+Looking up missing lyrics	Seiðr can look for some online	look for missing lyrics	-	
 Home screen widget	A home screen widget	-	-	Too ordinary for the website
 Song menu	-	-	06-song-menu now-playing	The pictures say it
 ReplayGain and sleep timer	Even out volume	ReplayGain volume levelling	-	
