@@ -70,6 +70,8 @@
     <!-- %1$s is the server\'s address; %2$s a technical error. -->
     <string name="account_connect_failed">Couldn\'t connect to %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr needs the Nearby devices / local network permission to reach a server on your home network.</string>
+    <!-- After account_connect_failed, for a server with API keys (LMS). -->
+    <string name="account_api_key">If this server uses API keys, make one in its settings and enter it in place of your password.</string>
     <string name="account_check_failed_why">Couldn\'t check %1$s\'s account: %2$s</string>
     <string name="account_check_failed">Couldn\'t check %1$s\'s account</string>
     <string name="account_kid_is_admin">%1$s is an admin on the server. A kid\'s account can\'t be an admin.</string>

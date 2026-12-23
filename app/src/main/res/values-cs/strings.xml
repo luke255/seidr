@@ -56,6 +56,7 @@
 
     <string name="account_connect_failed">Nepodařilo se připojit k serveru %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr potřebuje oprávnění „Zařízení v okolí“ / místní síť, aby se dostal k serveru ve tvé domácí síti.</string>
+    <string name="account_api_key">Pokud tento server používá klíče API, vytvoř si klíč v jeho nastavení a zadej ho místo hesla.</string>
     <string name="account_check_failed_why">Nepodařilo se ověřit účet %1$s: %2$s</string>
     <string name="account_check_failed">Nepodařilo se ověřit účet %1$s</string>
     <string name="account_kid_is_admin">%1$s je na serveru správce. Dětský účet nemůže být správcovský.</string>

@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Yhteys palvelimeen %1$s epäonnistui: %2$s</string>
     <string name="account_lan_permission">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” / ”Paikallinen verkko”, jotta se saa yhteyden kotiverkossasi olevaan palvelimeen.</string>
+    <string name="account_api_key">Jos tämä palvelin käyttää API-avaimia, luo sellainen sen asetuksissa ja kirjoita se salasanasi tilalle.</string>
     <string name="account_check_failed_why">Käyttäjän %1$s tiliä ei voitu tarkistaa: %2$s</string>
     <string name="account_check_failed">Käyttäjän %1$s tiliä ei voitu tarkistaa</string>
     <string name="account_kid_is_admin">%1$s on palvelimen ylläpitäjä. Lapsen tili ei voi olla ylläpitäjä.</string>

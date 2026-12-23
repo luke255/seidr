@@ -15,6 +15,7 @@ them, not how.
 - Settings → Visualiser can delete the downloaded presets to free up space.
 - Updates no longer download by themselves on mobile data.
 - The update prompt has Seiðr's own look, and works properly with a TV remote.
+- Works with LMS (3.79 or later): make an API key in its settings and enter it as your password. If a server wants one, the login screen says so.
 - Fixed: if a phone's secure storage failed for a moment, signing back in could lose the other accounts on it and their downloads.
 - Safer: Seiðr won't follow a server from https to plain http, shows your client certificate only to your own server, and strangers on your Wi-Fi can't fill a device's memory.
 

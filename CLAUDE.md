@@ -608,6 +608,7 @@ and "Rules that must hold" before changing sync or playback.
 
 ## Gotchas
 
+- LMS takes an API key in the password's place (3.79+), so there's no separate key login.
 - Android 9 to 13: what they lack is in `data/OlderAndroid` and `connect/ServiceWatcher` (mDNS
   there is asked, one at a time, every 15 s, not told). Lint's `NewApi` finds the rest. No
   Bluetooth sharing or widget colours before 12, and `res/xml/backup_rules.xml` must match

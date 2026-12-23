@@ -180,8 +180,12 @@ is built and tested on Navidrome. It also works with **gonic** (tested with
 0.23: browsing, playback, offline downloads that follow the server, and
 playlist editing), though changes there show up on the next sync rather than
 straight away, and Save mobile data streams the original files, since gonic
-doesn't convert for it. **LMS** doesn't work yet: it only accepts API keys,
-and Seiðr signs in with a password. Other OpenSubsonic servers are untested.
+doesn't convert for it. **LMS** works from 3.79, signed in with an API key: make
+one in LMS's settings and enter it as the password. Browsing, playback, playlists
+and downloads are tested (3.84). LMS keeps no descriptions on playlists, so what
+Seiðr stores there (Listening now, shared queues, one queue across devices,
+settings on all your devices) doesn't work, though the empty `Seidr:` playlists
+for it still appear. Other OpenSubsonic servers are untested.
 
 **First run:** enter your server's address, username and password. On
 Android 17, reaching a server on your home network needs the Nearby devices

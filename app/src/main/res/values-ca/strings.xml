@@ -54,6 +54,7 @@
 
     <string name="account_connect_failed">No s\'ha pogut connectar amb %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr necessita el permís de dispositius propers / xarxa local per arribar a un servidor de la teva xarxa domèstica.</string>
+    <string name="account_api_key">Si aquest servidor fa servir claus d\'API, crea\'n una a la seva configuració i escriu-la en lloc de la contrasenya.</string>
     <string name="account_check_failed_why">No s\'ha pogut comprovar el compte de %1$s: %2$s</string>
     <string name="account_check_failed">No s\'ha pogut comprovar el compte de %1$s</string>
     <string name="account_kid_is_admin">%1$s és administrador del servidor. Un compte infantil no pot ser-ho.</string>

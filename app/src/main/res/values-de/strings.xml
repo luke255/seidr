@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Verbindung zu %1$s fehlgeschlagen: %2$s</string>
     <string name="account_lan_permission">Seiðr braucht die Berechtigung „Geräte in der Nähe“ bzw. „Lokales Netzwerk“, um einen Server in deinem Heimnetz zu erreichen.</string>
+    <string name="account_api_key">Falls dieser Server API-Schlüssel verwendet, erstelle einen in seinen Einstellungen und gib ihn anstelle deines Passworts ein.</string>
     <string name="account_check_failed_why">Das Konto von %1$s konnte nicht geprüft werden: %2$s</string>
     <string name="account_check_failed">Das Konto von %1$s konnte nicht geprüft werden</string>
     <string name="account_kid_is_admin">%1$s ist Admin auf dem Server. Kinder brauchen ein Konto ohne Adminrechte.</string>

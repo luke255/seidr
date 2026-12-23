@@ -56,6 +56,7 @@
 
     <string name="account_connect_failed">Не удалось подключиться к серверу %1$s: %2$s</string>
     <string name="account_lan_permission">Чтобы подключиться к серверу в домашней сети, Seiðr нужно разрешение «Устройства поблизости» / локальная сеть.</string>
+    <string name="account_api_key">Если этот сервер использует ключи API, создайте ключ в его настройках и введите его вместо пароля.</string>
     <string name="account_check_failed_why">Не удалось проверить аккаунт %1$s: %2$s</string>
     <string name="account_check_failed">Не удалось проверить аккаунт %1$s</string>
     <string name="account_kid_is_admin">%1$s — администратор сервера. Детский аккаунт не может быть администратором.</string>

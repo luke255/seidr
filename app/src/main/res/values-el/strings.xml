@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Η σύνδεση με %1$s απέτυχε: %2$s</string>
     <string name="account_lan_permission">Το Seiðr χρειάζεται την άδεια «Κοντινές συσκευές / τοπικό δίκτυο» για να φτάσει σε διακομιστή στο οικιακό σου δίκτυο.</string>
+    <string name="account_api_key">Αν αυτός ο διακομιστής χρησιμοποιεί κλειδιά API, φτιάξε ένα στις ρυθμίσεις του και γράψ\' το στη θέση του κωδικού πρόσβασης.</string>
     <string name="account_check_failed_why">Δεν ήταν δυνατός ο έλεγχος του λογαριασμού %1$s: %2$s</string>
     <string name="account_check_failed">Δεν ήταν δυνατός ο έλεγχος του λογαριασμού %1$s</string>
     <string name="account_kid_is_admin">Ο λογαριασμός %1$s είναι διαχειριστής στον διακομιστή. Ένας παιδικός λογαριασμός δεν μπορεί να είναι διαχειριστής.</string>

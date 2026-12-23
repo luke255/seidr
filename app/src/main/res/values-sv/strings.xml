@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Kunde inte ansluta till %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr behöver behörigheten Enheter i närheten / lokalt nätverk för att nå en server i ditt hemnätverk.</string>
+    <string name="account_api_key">Om den här servern använder API-nycklar skapar du en i dess inställningar och anger den i stället för ditt lösenord.</string>
     <string name="account_check_failed_why">Kunde inte kontrollera kontot %1$s: %2$s</string>
     <string name="account_check_failed">Kunde inte kontrollera kontot %1$s</string>
     <string name="account_kid_is_admin">%1$s är administratör på servern. Ett barnkonto får inte vara administratör.</string>

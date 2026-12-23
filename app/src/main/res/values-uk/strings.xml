@@ -56,6 +56,7 @@
 
     <string name="account_connect_failed">Не вдалося під’єднатися до сервера %1$s: %2$s</string>
     <string name="account_lan_permission">Щоб дістатися сервера у вашій домашній мережі, Seiðr потрібен дозвіл «Пристрої поблизу» / локальна мережа.</string>
+    <string name="account_api_key">Якщо цей сервер використовує ключі API, створіть ключ у його налаштуваннях і введіть його замість пароля.</string>
     <string name="account_check_failed_why">Не вдалося перевірити обліковий запис %1$s: %2$s</string>
     <string name="account_check_failed">Не вдалося перевірити обліковий запис %1$s</string>
     <string name="account_kid_is_admin">%1$s — адміністратор сервера. Дитячий обліковий запис не може бути адміністраторським.</string>

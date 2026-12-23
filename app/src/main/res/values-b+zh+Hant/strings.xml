@@ -50,6 +50,7 @@
 
     <string name="account_connect_failed">無法連線到 %1$s：%2$s</string>
     <string name="account_lan_permission">Seiðr 需要「鄰近裝置」／區域網路權限，才能連線到家用網路中的伺服器。</string>
+    <string name="account_api_key">如果此伺服器使用 API 金鑰，請在伺服器的設定中建立一個，然後代替密碼輸入。</string>
     <string name="account_check_failed_why">無法檢查 %1$s 的帳號：%2$s</string>
     <string name="account_check_failed">無法檢查 %1$s 的帳號</string>
     <string name="account_kid_is_admin">%1$s 是伺服器管理員。兒童帳號不能是管理員。</string>

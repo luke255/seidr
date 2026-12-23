@@ -56,6 +56,7 @@
 
     <string name="account_connect_failed">Nie udało się połączyć z serwerem %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr potrzebuje uprawnienia „Urządzenia w pobliżu” / sieć lokalna, aby połączyć się z serwerem w Twojej sieci domowej.</string>
+    <string name="account_api_key">Jeśli ten serwer używa kluczy API, utwórz klucz w jego ustawieniach i wpisz go zamiast hasła.</string>
     <string name="account_check_failed_why">Nie udało się sprawdzić konta %1$s: %2$s</string>
     <string name="account_check_failed">Nie udało się sprawdzić konta %1$s</string>
     <string name="account_kid_is_admin">%1$s ma na serwerze uprawnienia administratora. Konto dziecka nie może być kontem administratora.</string>

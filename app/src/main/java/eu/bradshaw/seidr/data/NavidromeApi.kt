@@ -21,7 +21,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 
-/** The server has no `/auth/login`: it isn't Navidrome, so its native API isn't there. */
+/** The server has no `/auth/login`, or answers it with a page of its own (LMS): it isn't Navidrome, so its native API isn't there. */
 class NotNavidromeException : IOException("not a Navidrome server")
 
 /** Navidrome answered, but turned the request down (HTTP [code]): retrying won't help. */
@@ -94,6 +94,9 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
         http.newCall(req).execute().use { resp ->
             if (resp.code == 404) throw NotNavidromeException()
             if (!resp.isSuccessful) throw IOException("login HTTP ${resp.code}")
+            // LMS answers any address with its web page. (So may a hotel's Wi-Fi, for a moment: whoever
+            // asks finds out again next time.)
+            if (resp.body.contentType()?.subtype == "html") throw NotNavidromeException()
             json.parseToJsonElement(resp.body.string()).jsonObject["token"]?.jsonPrimitive?.contentOrNull
                 ?: throw IOException("no token")
         }

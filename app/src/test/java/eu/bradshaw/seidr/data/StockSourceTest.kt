@@ -30,6 +30,8 @@ class StockSourceTest {
     private var log: List<Pair<String, Int>>? = emptyList()
     private var gone = setOf<String>()
     private var navidrome = true
+    /** Another server that answers every address with its web page, as LMS does. */
+    private var webPage = false
     /** Rows left off the end of each reply, its total still counting them. */
     private var dropped = 0
     // Songs are asked about several at once.
@@ -49,6 +51,8 @@ class StockSourceTest {
         }
         fun row(s: S) = """{"id":"${s.id}","playCount":${s.plays},"missing":${s.missing},"playDate":"${Instant.ofEpochMilli(now - s.daysAgo * day)}"}"""
         when {
+            path == "/auth/login" && webPage -> Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("")
+                .body("<!DOCTYPE html><html></html>".toResponseBody("text/html; charset=UTF-8".toMediaType())).build()
             path == "/auth/login" -> if (navidrome) reply(200, """{"token":"t"}""") else reply(404, "")
             path == "/api/song" && url.queryParameter("id") != null ->
                 reply(200, songs.filter { it.id in url.queryParameterValues("id") }.joinToString(",", "[", "]", transform = ::row))
@@ -115,6 +119,8 @@ class StockSourceTest {
 
     @Test fun `another kind of server has none`() {
         navidrome = false
+        for (s in Stock.PLAYED) assertTrue(fails(s) is StockUnavailableException)
+        navidrome = true; webPage = true
         for (s in Stock.PLAYED) assertTrue(fails(s) is StockUnavailableException)
     }
 

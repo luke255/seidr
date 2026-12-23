@@ -54,6 +54,7 @@
 
     <string name="account_connect_failed">Não foi possível ligar a %1$s: %2$s</string>
     <string name="account_lan_permission">O Seiðr precisa da autorização de dispositivos próximos / rede local para chegar a um servidor na tua rede doméstica.</string>
+    <string name="account_api_key">Se este servidor usa chaves de API, cria uma nas definições dele e escreve-a em vez da tua palavra-passe.</string>
     <string name="account_check_failed_why">Não foi possível verificar a conta de %1$s: %2$s</string>
     <string name="account_check_failed">Não foi possível verificar a conta de %1$s</string>
     <string name="account_kid_is_admin">%1$s é administrador do servidor. Uma conta de criança não pode ser de administrador.</string>

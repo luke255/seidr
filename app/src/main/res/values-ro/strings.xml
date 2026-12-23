@@ -54,6 +54,7 @@
 
     <string name="account_connect_failed">Nu s-a putut face conexiunea la %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr are nevoie de permisiunea Dispozitive din apropiere / rețea locală ca să ajungă la un server din rețeaua ta de acasă.</string>
+    <string name="account_api_key">Dacă acest server folosește chei API, creează una în setările lui și introdu-o în locul parolei.</string>
     <string name="account_check_failed_why">Nu s-a putut verifica contul %1$s: %2$s</string>
     <string name="account_check_failed">Nu s-a putut verifica contul %1$s</string>
     <string name="account_kid_is_admin">%1$s este administrator pe server. Un cont de copil nu poate fi administrator.</string>

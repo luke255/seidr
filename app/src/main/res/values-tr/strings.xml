@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">%1$s ile bağlantı kurulamadı: %2$s</string>
     <string name="account_lan_permission">Seiðr’in ev ağındaki bir sunucuya ulaşabilmesi için Yakındaki cihazlar / yerel ağ izni gerekiyor.</string>
+    <string name="account_api_key">Bu sunucu API anahtarı kullanıyorsa sunucunun ayarlarında bir tane oluştur ve parolanın yerine onu gir.</string>
     <string name="account_check_failed_why">%1$s adlı hesap kontrol edilemedi: %2$s</string>
     <string name="account_check_failed">%1$s adlı hesap kontrol edilemedi</string>
     <string name="account_kid_is_admin">%1$s sunucuda yönetici. Bir çocuk hesabı yönetici olamaz.</string>

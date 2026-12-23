@@ -50,6 +50,7 @@
 
     <string name="account_connect_failed">%1$sに接続できませんでした：%2$s</string>
     <string name="account_lan_permission">ホームネットワーク上のサーバーに接続するには、Seiðrに「付近のデバイス」（ローカルネットワーク）の権限が必要です。</string>
+    <string name="account_api_key">このサーバーがAPIキーを使っている場合は、サーバーの設定でキーを作成し、パスワードの代わりに入力してください。</string>
     <string name="account_check_failed_why">%1$sのアカウントを確認できませんでした：%2$s</string>
     <string name="account_check_failed">%1$sのアカウントを確認できませんでした</string>
     <string name="account_kid_is_admin">%1$sはサーバーの管理者です。管理者を子ども用アカウントにすることはできません。</string>

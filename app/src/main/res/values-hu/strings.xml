@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Nem sikerült csatlakozni (%1$s): %2$s</string>
     <string name="account_lan_permission">A Seiðrnek szüksége van a Közeli eszközök / helyi hálózat engedélyre, hogy elérje az otthoni hálózatodon lévő szervert.</string>
+    <string name="account_api_key">Ha ez a szerver API-kulcsokat használ, hozz létre egyet a beállításaiban, és azt írd be a jelszavad helyett.</string>
     <string name="account_check_failed_why">Nem sikerült ellenőrizni %1$s fiókját: %2$s</string>
     <string name="account_check_failed">Nem sikerült ellenőrizni %1$s fiókját</string>
     <string name="account_kid_is_admin">%1$s rendszergazda a szerveren. Gyerekfiók nem lehet rendszergazda.</string>

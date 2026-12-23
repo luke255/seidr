@@ -50,6 +50,7 @@
 
     <string name="account_connect_failed">无法连接 %1$s：%2$s</string>
     <string name="account_lan_permission">Seiðr 需要“附近设备”/本地网络权限，才能连接家庭网络中的服务器。</string>
+    <string name="account_api_key">如果此服务器使用 API 密钥，请在服务器的设置中创建一个，然后代替密码输入。</string>
     <string name="account_check_failed_why">无法检查 %1$s 的账号：%2$s</string>
     <string name="account_check_failed">无法检查 %1$s 的账号</string>
     <string name="account_kid_is_admin">%1$s 是服务器管理员。儿童账号不能是管理员。</string>

@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Kan geen verbinding maken met %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr heeft de toestemming Apparaten in de buurt / lokaal netwerk nodig om een server op je thuisnetwerk te bereiken.</string>
+    <string name="account_api_key">Als deze server API-sleutels gebruikt, maak er dan een in de instellingen van de server en vul die in plaats van je wachtwoord in.</string>
     <string name="account_check_failed_why">Kan het account van %1$s niet controleren: %2$s</string>
     <string name="account_check_failed">Kan het account van %1$s niet controleren</string>
     <string name="account_kid_is_admin">%1$s is beheerder op de server. Kinderen hebben een account nodig dat dat niet is.</string>

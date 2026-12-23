@@ -52,6 +52,7 @@
 
     <string name="account_connect_failed">Kunne ikke koble til %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr trenger tillatelsen Enheter i nærheten / lokalt nettverk for å nå en server på hjemmenettverket ditt.</string>
+    <string name="account_api_key">Hvis denne serveren bruker API-nøkler, lager du en i innstillingene dens og skriver den inn i stedet for passordet ditt.</string>
     <string name="account_check_failed_why">Kunne ikke sjekke kontoen %1$s: %2$s</string>
     <string name="account_check_failed">Kunne ikke sjekke kontoen %1$s</string>
     <string name="account_kid_is_admin">%1$s er administrator på serveren. En barnekonto kan ikke være administrator.</string>

@@ -6,6 +6,7 @@ import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.api.ResponseStore
 import eu.bradshaw.seidr.data.api.SubsonicClient
+import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.CancellationException
 import java.io.File
@@ -25,8 +26,24 @@ object Account {
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             context.getString(R.string.account_connect_failed, config.url, e.message ?: e.javaClass.simpleName) +
-                if (needsLanPermission(context)) "\n" + context.getString(R.string.account_lan_permission) else ""
+                (if (e is SubsonicException && e.code in LOGIN_REFUSED && takesApiKeys(probe)) "\n" + context.getString(R.string.account_api_key) else "") +
+                // Not if it answered: it's been reached.
+                if (e !is SubsonicException && needsLanPermission(context)) "\n" + context.getString(R.string.account_lan_permission) else ""
         }
+    }
+
+    /** Subsonic's and OpenSubsonic's codes for a login that won't do. */
+    private val LOGIN_REFUSED = setOf(40, 41, 42, 44)
+
+    /**
+     * Whether the server has API keys. LMS wants one instead of the account's password, and takes
+     * it in the password's place, so Seiðr needs no other way to sign in. It answers this to anyone.
+     */
+    private suspend fun takesApiKeys(probe: SubsonicClient): Boolean = try {
+        probe.strict.getOpenSubsonicExtensions().ok().openSubsonicExtensions.any { it.name == "apiKeyAuthentication" }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        false
     }
 
     /**
