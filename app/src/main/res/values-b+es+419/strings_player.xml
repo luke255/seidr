@@ -215,5 +215,5 @@
     <string name="lyrics_look_up_always">Siempre</string>
     <string name="lyrics_look_up_once">Solo esta vez</string>
     <string name="lyrics_none_online">Tampoco hay letra en internet</string>
-    <string name="widget_description">Lo que suena, con botones para reproducir, saltar y marcar que te gusta</string>
+    <string name="widget_description">Lo que suena, con botones para reproducir y saltar</string>
 </resources>

@@ -215,5 +215,5 @@
     <string name="lyrics_look_up_always">Întotdeauna</string>
     <string name="lyrics_look_up_once">Doar de data asta</string>
     <string name="lyrics_none_online">Nu s-au găsit versuri nici online</string>
-    <string name="widget_description">Ce se redă acum, cu butoane pentru redare, salt și Îmi place</string>
+    <string name="widget_description">Ce se redă acum, cu butoane pentru redare și salt</string>
 </resources>

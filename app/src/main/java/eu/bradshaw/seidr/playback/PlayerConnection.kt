@@ -283,9 +283,6 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         })
     }
 
-    /** Loves the current song, or stops. */
-    fun toggleLove() = withController { it.sendCustomCommand(SessionCommand(PlaybackService.CMD_LIKE, Bundle.EMPTY), Bundle.EMPTY) }
-
     fun next() = control { it.seekToNext() }
     /** Restarts the track if more than 3 s in, otherwise goes back one. */
     fun previous() = control { it.seekToPrevious() }

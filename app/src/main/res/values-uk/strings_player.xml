@@ -219,5 +219,5 @@
     <string name="lyrics_look_up_always">Завжди</string>
     <string name="lyrics_look_up_once">Лише цього разу</string>
     <string name="lyrics_none_online">В інтернеті тексту теж немає</string>
-    <string name="widget_description">Поточна пісня з кнопками відтворення, переходу та вподобання</string>
+    <string name="widget_description">Поточна пісня з кнопками відтворення та переходу</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A square: the cover, with the song over it. -->
+<!-- A square: the cover, with the song over it, shadowed to be read on a light one. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -22,7 +22,7 @@
         android:background="@drawable/widget_scrim"
         android:orientation="vertical"
         android:paddingStart="12dp"
-        android:paddingTop="24dp"
+        android:paddingTop="32dp"
         android:paddingEnd="12dp"
         android:paddingBottom="8dp">
 
@@ -32,6 +32,9 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:shadowColor="#CC000000"
+            android:shadowDy="1"
+            android:shadowRadius="6"
             android:text="@string/app_name"
             android:textColor="#FFFFFFFF"
             android:textSize="14sp"
@@ -43,8 +46,11 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:shadowColor="#CC000000"
+            android:shadowDy="1"
+            android:shadowRadius="6"
             android:text="@string/player_nothing_playing"
-            android:textColor="#CCFFFFFF"
+            android:textColor="#E6FFFFFF"
             android:textSize="12sp" />
 
         <LinearLayout
@@ -73,22 +79,7 @@
         android:contentDescription="@string/player_next"
         android:padding="8dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_widget_next" />
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-    <ImageButton
-        android:id="@+id/widget_love"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/playback_love"
-        android:padding="8dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_widget_love" />
+        android:src="@drawable/ic_widget_next_shadow" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

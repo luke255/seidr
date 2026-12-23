@@ -262,7 +262,7 @@ class Library(
     /** Fills [playlists] and [playlistSongs] from the display cache, without the network. */
     fun loadCachedPlaylists() {
         val e = epoch()
-        // The hearts too: the widget and the notification show them with the app closed.
+        // The hearts too: the notification shows them with the app closed.
         val loved = runCatching { client.cached("getStarred2.view")?.ok()?.starred2?.song }.getOrNull()
         if (loved != null) ifStill(e) { if (_starredSongs.value.isEmpty()) _starredSongs.value = loved.map { it.id }.toSet() }
         val list = runCatching { client.cached("getPlaylists.view")?.ok()?.playlists?.playlist }.getOrNull() ?: return

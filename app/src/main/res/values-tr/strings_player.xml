@@ -211,5 +211,5 @@
     <string name="lyrics_look_up_always">Her zaman</string>
     <string name="lyrics_look_up_once">Yalnızca bu kez</string>
     <string name="lyrics_none_online">İnternette de şarkı sözü bulunamadı</string>
-    <string name="widget_description">Çalan şarkı ile çalma, atlama ve beğenme düğmeleri</string>
+    <string name="widget_description">Çalan şarkı ile çalma ve atlama düğmeleri</string>
 </resources>

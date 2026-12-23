@@ -219,5 +219,5 @@
     <string name="lyrics_look_up_always">Vždy</string>
     <string name="lyrics_look_up_once">Jen tentokrát</string>
     <string name="lyrics_none_online">Text se nenašel ani na internetu</string>
-    <string name="widget_description">Co právě hraje, s tlačítky pro přehrání, přeskočení a přidání do oblíbených</string>
+    <string name="widget_description">Co právě hraje, s tlačítky pro přehrání a přeskočení</string>
 </resources>

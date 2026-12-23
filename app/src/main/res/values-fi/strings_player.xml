@@ -211,5 +211,5 @@
     <string name="lyrics_look_up_always">Aina</string>
     <string name="lyrics_look_up_once">Vain tämän kerran</string>
     <string name="lyrics_none_online">Sanoja ei löytynyt verkostakaan</string>
-    <string name="widget_description">Nyt soiva kappale sekä toisto-, ohitus- ja tykkäyspainikkeet</string>
+    <string name="widget_description">Nyt soiva kappale sekä toisto- ja ohituspainikkeet</string>
 </resources>

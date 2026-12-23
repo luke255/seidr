@@ -211,5 +211,5 @@
     <string name="lyrics_look_up_always">Altid</string>
     <string name="lyrics_look_up_once">Kun denne gang</string>
     <string name="lyrics_none_online">Heller ingen sangtekst online</string>
-    <string name="widget_description">Det, der spiller, med knapper til afspil, spring over og favorit</string>
+    <string name="widget_description">Det, der spiller, med knapper til afspil og spring over</string>
 </resources>

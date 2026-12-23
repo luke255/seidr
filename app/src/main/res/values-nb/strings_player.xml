@@ -211,5 +211,5 @@
     <string name="lyrics_look_up_always">Alltid</string>
     <string name="lyrics_look_up_once">Bare denne gangen</string>
     <string name="lyrics_none_online">Fant ingen sangtekst på nettet heller</string>
-    <string name="widget_description">Det som spilles, med knapper for avspilling, hopp og favoritt</string>
+    <string name="widget_description">Det som spilles, med knapper for avspilling og hopp</string>
 </resources>

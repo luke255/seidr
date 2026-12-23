@@ -6,9 +6,6 @@ import eu.bradshaw.seidr.playback.QueueEntry
 data class WidgetState(
     val song: QueueEntry? = null,
     val pause: Boolean = false,
-    val loved: Boolean = false,
-    /** False for the guest account, which is read-only. */
-    val canLove: Boolean = false,
 )
 
 /** When the widget may show a song, and play it. Pure, for the tests. */

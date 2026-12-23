@@ -37,7 +37,7 @@
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="#FFFFFFFF"
-            android:textSize="16sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
@@ -48,30 +48,30 @@
             android:maxLines="1"
             android:text="@string/player_nothing_playing"
             android:textColor="#CCFFFFFF"
-            android:textSize="14sp" />
+            android:textSize="16sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
     <ImageButton
         android:id="@+id/widget_previous"
         android:layout_width="0dp"
-        android:layout_height="44dp"
+        android:layout_height="56dp"
         android:layout_weight="1"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/player_previous"
-        android:padding="8dp"
+        android:padding="4dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_widget_previous" />
 
     <ImageButton
         android:id="@+id/widget_play"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:background="@drawable/widget_play_background"
         android:contentDescription="@string/player_play"
         android:padding="8dp"
@@ -82,24 +82,13 @@
     <ImageButton
         android:id="@+id/widget_next"
         android:layout_width="0dp"
-        android:layout_height="44dp"
+        android:layout_height="56dp"
         android:layout_weight="1"
         android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/player_next"
-        android:padding="8dp"
+        android:padding="4dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_widget_next" />
-
-    <ImageButton
-        android:id="@+id/widget_love"
-        android:layout_width="0dp"
-        android:layout_height="44dp"
-        android:layout_weight="1"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/playback_love"
-        android:padding="8dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_widget_love" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

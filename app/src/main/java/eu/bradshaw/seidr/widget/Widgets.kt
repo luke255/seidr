@@ -89,10 +89,10 @@ class Widgets(private val graph: Graph) {
             combine(graph.accounts.asking, graph.accounts.locks.all) { _, _ -> },
         ) { active, _, _, _, _ -> active to who() }
         graph.scope.launch {
-            combine(playing, who, graph.library.starredSongs, asked) { now, (active, who), loved, n ->
+            combine(playing, who, asked) { now, (active, who), n ->
                 val saved = if (now == null && active != null) QueueStore(context, active.key).load()?.let { it.entries.getOrNull(it.index) } else null
                 val song = WidgetRules.song(now, saved, who)
-                n to WidgetState(song, song != null && now?.pause == true, song?.songId in loved, song != null && !graph.guestAccount)
+                n to WidgetState(song, song != null && now?.pause == true)
             }.distinctUntilChanged().collectLatest { (_, state) ->
                 try {
                     draw(state)
