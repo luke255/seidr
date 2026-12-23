@@ -56,6 +56,7 @@ data class NdUser(val id: String, val username: String, val isAdmin: Boolean)
 class NavidromeApi(private val http: OkHttpClient, private val server: () -> ServerConfig?) {
     private companion object {
         val JSON = "application/json".toMediaType()
+        const val LOG_PAGE = 1000
 
         /**
          * A JSON body typed exactly `application/json`: as bytes, so OkHttp adds no
@@ -198,6 +199,50 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
             id = (o["id"] as? JsonPrimitive)?.contentOrNull ?: return@page null,
             songId = (o["mediaFileId"] as? JsonPrimitive)?.contentOrNull ?: return@page null,
             at = ((o["submissionTime"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: return@page null) * 1000,
+        )
+    }
+
+    /** Every one of this login's plays since [since] (epoch ms) and maybe some before, newest first. Throws unless it has them all. */
+    suspend fun playsSince(since: Long): List<NdPlay> {
+        val out = LinkedHashMap<String, NdPlay>()
+        var start = 0
+        while (true) {
+            val page = plays(start, LOG_PAGE)
+            if (page.rows.zipWithNext().any { (a, b) -> b.at > a.at }) throw IOException("plays out of order")
+            // By id: a song played meanwhile pushes the last page's end onto this one.
+            page.rows.associateByTo(out) { it.id }
+            start += page.rows.size
+            if (start >= page.total || page.rows.last().at <= since) return out.values.toList()
+        }
+    }
+
+    /** This login's first play in the log, or null when it's empty. */
+    suspend fun firstPlay(): NdPlay? = plays(0, 1).total.let { n -> if (n == 0) null else plays(n - 1, 1).rows.first() }
+
+    /** [ids]' songs, as the year's stats need them. One the server has forgotten is left out. */
+    suspend fun tracks(ids: List<String>): List<WrappedMaking.Track> =
+        if (ids.isEmpty()) emptyList()
+        else call("song?_start=0&_end=${ids.size}&" + ids.joinToString("&") { "id=" + java.net.URLEncoder.encode(it, "UTF-8") }, {}) { resp ->
+            val list = json.parseToJsonElement(resp.body.string()) as? JsonArray ?: throw IOException("not a list")
+            list.mapNotNull { (it as? JsonObject)?.let(::track) }
+        }
+
+    private fun track(o: JsonObject): WrappedMaking.Track? {
+        fun JsonObject.str(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+        val artist = o.str("artist").orEmpty()
+        return WrappedMaking.Track(
+            id = o.str("id") ?: return null,
+            title = o.str("title") ?: return null,
+            artist = artist,
+            artists = ((o["participants"] as? JsonObject)?.get("artist") as? JsonArray).orEmpty()
+                .mapNotNull { a -> (a as? JsonObject)?.let { it.str("id") to (it.str("name") ?: return@mapNotNull null) } }
+                .ifEmpty { if (artist.isEmpty()) emptyList() else listOf(o.str("artistId") to artist) },
+            albumId = o.str("albumId"),
+            album = o.str("album").orEmpty(),
+            albumArtist = o.str("albumArtist") ?: artist,
+            genres = (o["genres"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.str("name") }.ifEmpty { listOfNotNull(o.str("genre")) },
+            seconds = (o["duration"] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0,
+            missing = (o["missing"] as? JsonPrimitive)?.booleanOrNull ?: false,
         )
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The Wrapped! story: a year in numbers (README.md has what it is). "Wrapped!" itself is never translated. -->
+    <!-- The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated. -->
     <!-- Button-like label on Home's card: opens the story -->
     <string name="wrapped_go">Let\'s go</string>
     <string name="wrapped_year_in_music">Your year in music</string>

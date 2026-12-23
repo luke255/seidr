@@ -10,6 +10,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.Settings
 import eu.bradshaw.seidr.data.db.OfflineDao
 import eu.bradshaw.seidr.data.db.OfflineSource
@@ -43,6 +44,8 @@ class SyncCoordinator(
     private val scope: CoroutineScope,
     private val beforeSync: suspend () -> Unit,
     private val afterSync: suspend () -> Unit = {},
+    /** What else each of the others is due once a pass ([runOthers]). */
+    private val afterOther: suspend (Profile) -> Unit = {},
 ) {
     private val _status = MutableStateFlow(SyncStatus())
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
@@ -93,6 +96,7 @@ class SyncCoordinator(
         for (p in settings.profiles.value) {
             if (p.id == settings.active.value?.id) continue
             runCatching { logins.catchUp(p) }.onFailure { Log.w("Sync", "pending replay failed for another account: $it") }
+            runCatching { afterOther(p) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; Log.w("Sync", "after another account: $it") }
             if (dao.sources(p.id).isEmpty()) continue
             runCatching { logins.engine(p).sync() }
                 .onSuccess { r -> Log.i("Sync", "other account: ok=${r.ok.size} unchanged=${r.unchanged.size} failed=${r.failed.size} queued=${r.queued} deleted=${r.deleted.size}") }

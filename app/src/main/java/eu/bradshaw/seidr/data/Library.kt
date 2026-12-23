@@ -93,8 +93,9 @@ class Library(
 
     private fun visible(list: List<Playlist>): List<Playlist> {
         // The kids' and Bad: lists run kid mode and reporting, and status lists carry Listening now; they're not for listening.
+        val extra = extraWrapped(list)
         val shown = list.filterNot {
-            HiddenLists.isOne(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
+            it.id in extra || HiddenLists.isOne(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
                 (!showOthersPrivate.value && isOthersPrivate(it))
         }
         val today = LocalDate.now()
@@ -106,9 +107,13 @@ class Library(
         return kid?.playlists(named) ?: named
     }
 
+    /** What `WrappedMaker` is part-way through, or has yet to take away. */
+    private fun extraWrapped(list: List<Playlist>): Set<String> = user.value?.let { WrappedRules.extras(list, it) }.orEmpty()
+
     private fun ownWrapped(list: List<Playlist>): List<Wrapped> {
         val today = LocalDate.now()
-        return list.filterNot(::isOthers).mapNotNull { WrappedRules.read(it, today) }
+        val extra = extraWrapped(list)
+        return list.filterNot { isOthers(it) || it.id in extra }.mapNotNull { WrappedRules.read(it, today) }
             .mapNotNull { w -> kid.let { k -> if (k == null) w else k.playlist(w.playlist)?.let { w.copy(playlist = it) } } }
             .sortedByDescending { it.year }
     }

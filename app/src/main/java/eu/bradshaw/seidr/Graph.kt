@@ -154,6 +154,25 @@ class Graph(val app: Application) {
 
     val playlistPlays = PlaylistPlays(app, user, scope)
     val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
+    /** Makes each person's Wrapped! where nothing else does. */
+    private val wrappedMaker = app.getSharedPreferences("device", Context.MODE_PRIVATE).let { prefs ->
+        eu.bradshaw.seidr.data.WrappedMaker(baseHttp, client::strictFor,
+            recall = { prefs.getString("wrappedMaker.$it", null) },
+            note = { key, s -> prefs.edit().putString("wrappedMaker.$key", s).apply() })
+    }
+
+    /** [p]'s, if it's due. A year of plays is a few megabytes, so not on a metered network. */
+    private suspend fun makeWrapped(p: eu.bradshaw.seidr.data.Profile) {
+        if (app.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return
+        try {
+            if (wrappedMaker.run(p) && p.id == settings.active.value?.id) library.refreshPlaylists()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("Wrapped", "couldn't make one: $e")
+        }
+    }
+
     /** Settings that follow each person to their other devices. */
     val settingsSync = eu.bradshaw.seidr.data.SettingsSync(this)
     val albumPlays = AlbumPlays(app) { user.value }
@@ -247,7 +266,9 @@ class Graph(val app: Application) {
             if (status.online.value && !cm.isActiveNetworkMetered) library.warmPlaylists()
             bad.refresh()
             settings.active.value?.let { accounts.refresh(it) }
-        })
+            // Read again: the refresh may just have learnt how the server spells their name.
+            settings.active.value?.let { makeWrapped(it) }
+        }, afterOther = ::makeWrapped)
         // Every playlist change, wherever it came from (an edit here, a live event, a
         // listing that moved): a downloaded one syncs. Changes come in bursts (an event,
         // then the listing), so batch them.

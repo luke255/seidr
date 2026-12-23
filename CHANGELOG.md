@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.20.0
+
+- Wrapped! no longer needs a script. In December, Seiðr makes your year in music itself, from your server's record of what you played. It needs Navidrome 0.59 or later, with a record that covers your whole year. If a script of yours makes them already, nothing changes.
+
 ## 1.19.2
 
 - Double tap the visualiser for the next preset. A single tap still plays or pauses, a moment later than before.

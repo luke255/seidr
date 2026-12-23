@@ -49,9 +49,9 @@ data class Wrapped(val year: Int, val playlist: Playlist, val stats: WrappedStat
 enum class WrappedPage { INTRO, MINUTES, MONTHS, GENRES, ARTISTS, ALBUM, SONGS, TOP_SONG, SUMMARY }
 
 /**
- * Wrapped! playlists (pure, tested): a year's top songs, best first, made on the
- * server by some outside tool and named `Seidr: Wrapped! 2026 (user)`, with the
- * numbers as JSON in the comment (the format is in README.md).
+ * Wrapped! playlists (pure, tested): a year's top songs, best first, made by
+ * Seiðr ([WrappedMaker]) or some outside tool and named `Seidr: Wrapped! 2026 (user)`,
+ * with the numbers as JSON in the comment (the format is in docs/wrapped-playlists.md).
  *
  * The name alone does nothing. Only a playlist owned by the user it names, for a
  * year that has begun, with stats that read, is a Wrapped!; anything else stays an
@@ -60,6 +60,8 @@ enum class WrappedPage { INTRO, MINUTES, MONTHS, GENRES, ARTISTS, ALBUM, SONGS, 
  */
 object WrappedRules {
     private const val VERSION = 1L
+    /** The stats' `by` when Seiðr made them. */
+    const val BY = "seidr"
     /** Rows in a top list. */
     const val TOP = 5
     private const val MAX_COMMENT = 64 * 1024
@@ -85,13 +87,42 @@ object WrappedRules {
         return Wrapped(year, p.copy(name = title(year)), stats)
     }
 
+    fun nameFor(year: Int, user: String) = "Seidr: Wrapped! $year ($user)"
+
+    /** The year [p] is named for, if it's named as [user]'s own; its stats needn't read. */
+    fun yearOf(p: Playlist, user: String): Int? = NAME.matchEntire(p.name.trim())
+        ?.takeIf { p.ownedBy(user) && it.groupValues[2].trim().equals(user.trim(), ignoreCase = true) }?.groupValues?.get(1)?.toInt()
+
+    /** The comment of one Seiðr is still making. */
+    const val UNFINISHED = """{"by":"$BY"}"""
+
+    /** Seiðr made it, not a script: named as one, and its comment says so. */
+    fun isOurs(p: Playlist): Boolean = NAME.matches(p.name.trim()) && parsed(p.comment)?.get("by").text() == BY
+
+    fun isUnfinished(p: Playlist): Boolean = isOurs(p) && parsed(p.comment)?.get("wrapped") == null
+
+    /**
+     * [user]'s that Seiðr made and shouldn't show: unfinished ones, any for a year a script has
+     * done, and all but the first of several (two devices may each have made one). Never a script's.
+     */
+    fun extras(list: List<Playlist>, user: String): Set<String> =
+        list.filter { yearOf(it, user) != null }.groupBy { yearOf(it, user) }.values.flatMap { year ->
+            val (ours, theirs) = year.partition(::isOurs)
+            val (unfinished, done) = ours.partition(::isUnfinished)
+            val keep = if (theirs.any { stats(it.comment, yearOf(it, user)!!) != null }) null
+                else done.minWithOrNull(compareBy({ it.created ?: "" }, { it.id }))
+            unfinished + (done - listOfNotNull(keep).toSet())
+        }.mapTo(HashSet()) { it.id }
+
     /** Current until the end of the January after; then it moves to Home's row of past years. */
     fun isCurrent(year: Int, today: LocalDate): Boolean = !today.isAfter(LocalDate.of(year + 1, 1, 31))
 
+    private fun parsed(text: String?): JsonObject? = text?.trim()?.takeIf { it.startsWith("{") && it.length <= MAX_COMMENT }
+        ?.let { runCatching { json.parseToJsonElement(it) }.getOrNull() } as? JsonObject
+
     /** The comment's stats, or null if there's nothing in it to show. */
     fun stats(comment: String?, year: Int): WrappedStats? {
-        val text = comment?.trim()?.takeIf { it.startsWith("{") && it.length <= MAX_COMMENT } ?: return null
-        val o = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
+        val o = parsed(comment) ?: return null
         if (o["wrapped"].count() != VERSION) return null
         val (from, to) = (o["from"].date(year) to o["to"].date(year)).let { (f, t) -> if (f != null && t != null && t < f) null to null else f to t }
         val s = WrappedStats(

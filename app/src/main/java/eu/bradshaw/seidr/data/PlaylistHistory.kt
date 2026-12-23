@@ -93,7 +93,7 @@ class PlaylistHistory(
         fun parseRules(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s) as? JsonObject }.getOrNull()
 
         fun keeps(p: Playlist) = !p.readonly && !BadReports.isBadPlaylist(p.name) && !KidRules.isKidsList(p.name) &&
-            !HiddenLists.isOne(p.name) && WrappedRules.read(p, LocalDate.now()) == null
+            !HiddenLists.isOne(p.name) && WrappedRules.read(p, LocalDate.now()) == null && !WrappedRules.isOurs(p)
 
         /** How [version] differs from [now]: songs it has that [now] lacks, and songs [now] has that it lacks. */
         fun diff(version: List<String>, now: List<String>): Pair<Int, Int> {

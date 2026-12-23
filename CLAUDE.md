@@ -256,13 +256,17 @@ and "Rules that must hold" before changing sync or playback.
   - Never the guest account's, nor an `open` session's (Home Assistant's). Off per device:
     `Settings.oneQueue`. Anything that starts new music goes through `Own.asksFirst`.
 - **`data/Wrapped`** (a year in music; rules in `WrappedRules`, pure, tested):
-  playlists an outside tool makes, named `Seidr: Wrapped! <year> (<user>)` with
-  stats as JSON in the comment (format in `README.md`, "Wrapped! playlists").
+  playlists named `Seidr: Wrapped! <year> (<user>)` with stats as JSON in the comment
+  (format in `docs/wrapped-playlists.md`), made by an outside tool or by `WrappedMaker`:
+  after a sync from 2 December to the end of January, for each login here (not the
+  guest account), once, from Navidrome's play log, only if the log covers the year.
+  Seiðr's say `by: seidr`; a tool's always wins, and only Seiðr's own are ever deleted
+  (`WrappedRules.extras`, also hidden: unfinished ones and another device's twin).
   Only one owned by the user it names, with stats that read, counts; anything
   else stays an ordinary playlist, and a bad field only drops its page.
   `Library.wrapped` is the user's own; `playlists` gives them a short name, hides
   other people's always and past years' from 1 February (Home's bottom row has
-  them). Read-only here (Save a copy works), no star, no history, ranked order
+  them). Read-only to the user (Save a copy works), no star, no history, ranked order
   by default. `ui/wrapped/WrappedStory` is the story, an overlay
   (`AppActions.wrapped`) that opens itself once per device (`WrappedSeen`). Its
   music (`playback/StoryMusic`) is a separate player on the device showing it,

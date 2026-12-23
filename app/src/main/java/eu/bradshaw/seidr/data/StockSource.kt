@@ -78,19 +78,10 @@ class StockSource(
 
         /** Every play since Hot's cut-off, newest first. */
         private suspend fun log(): List<Play> {
-            val out = LinkedHashMap<String, Play>()
-            var start = 0
-            while (true) {
-                val page = try {
-                    navidrome.plays(start, LOG_PAGE)
-                } catch (e: NavidromeRefusedException) {
-                    if (e.code == 404 || e.code == 403) throw StockUnavailableException("no play log on this server") else throw e
-                }
-                if (page.rows.zipWithNext().any { (a, b) -> b.at > a.at }) throw IOException("plays out of order")
-                // By id: a song played meanwhile pushes the last page's end onto this one.
-                page.rows.associateTo(out) { it.id to Play(it.songId, it.at) }
-                start += page.rows.size
-                if (start >= page.total || page.rows.last().at <= now - StockRules.HOT_MS) return out.values.toList()
+            return try {
+                navidrome.playsSince(now - StockRules.HOT_MS).map { Play(it.songId, it.at) }
+            } catch (e: NavidromeRefusedException) {
+                if (e.code == 404 || e.code == 403) throw StockUnavailableException("no play log on this server") else throw e
             }
         }
 
@@ -124,6 +115,5 @@ class StockSource(
     private companion object {
         /** A song is half a kilobyte on the wire, and the top few hundred usually settle it. */
         const val SONGS_PAGE = 200
-        const val LOG_PAGE = 1000
     }
 }
