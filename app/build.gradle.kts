@@ -86,7 +86,12 @@ android {
         val abi = providers.gradleProperty("seidr.abi").orNull
         ndk { abiFilters += if (abi != null) listOf(abi) else if (demo) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {
-            cmake { arguments += listOf("-DANDROID_STL=c++_shared") }
+            cmake {
+                arguments += "-DANDROID_STL=c++_shared"
+                // projectM's parser comes generated. Where flex and bison are installed (CI) it would be made again,
+                // in the source folder, by each ABI's build at once: one could compile it half written.
+                arguments += listOf("-DCMAKE_DISABLE_FIND_PACKAGE_FLEX=TRUE", "-DCMAKE_DISABLE_FIND_PACKAGE_BISON=TRUE")
+            }
         }
     }
 
