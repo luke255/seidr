@@ -170,7 +170,8 @@ separately, by themselves on Wi-Fi or when you first open the visualiser.
 
 Seiðr updates itself: when a new release is out it offers to install it,
 with what's new. You can turn the automatic check off in Settings → About.
-If you'd rather use Obtainium, turn that check off so the two don't compete.
+If you'd rather use Obtainium, [add Seiðr to it in one tap](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D)
+and turn that check off, so the two don't compete.
 
 **Requirements:** Android 9 or later, and a Navidrome or gonic server. On
 Android 11 and earlier, sharing a queue needs the same Wi-Fi (no Bluetooth), and
@@ -295,7 +296,8 @@ You need JDK 17 or later and the Android SDK with NDK 30.0.16248370 and CMake
 
 Lint has to pass too (`./gradlew :app:lintDebug`); `git config core.hooksPath
 scripts/hooks` runs both before every push. Security reports: see
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). Want to change something? See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 A release build is signed only if `~/.config/seidr/release.jks` and
 `signing.properties` exist; otherwise it's unsigned and doesn't self-update.
