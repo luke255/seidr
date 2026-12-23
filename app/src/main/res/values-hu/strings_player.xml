@@ -211,4 +211,5 @@
     <string name="lyrics_look_up_always">Mindig</string>
     <string name="lyrics_look_up_once">Csak most</string>
     <string name="lyrics_none_online">Az interneten sincs dalszöveg</string>
+    <string name="widget_description">Ami éppen szól, lejátszás, léptetés és kedvelés gombbal</string>
 </resources>

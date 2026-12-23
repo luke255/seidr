@@ -46,6 +46,7 @@ class SeidrApp : Application(), SingletonImageLoader.Factory {
         graph.scope.launch { graph.library.loadCachedPlaylists() }
         watchReachability()
         watchNetwork()
+        graph.widgets.start()
 
         // Sync whenever the app comes to the foreground (which includes app start).
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

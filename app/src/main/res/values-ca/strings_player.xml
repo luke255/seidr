@@ -215,4 +215,5 @@
     <string name="lyrics_look_up_always">Sempre</string>
     <string name="lyrics_look_up_once">Només aquesta vegada</string>
     <string name="lyrics_none_online">Tampoc no hi ha lletra a internet</string>
+    <string name="widget_description">El que sona, amb botons per reproduir, saltar i marcar que t\'agrada</string>
 </resources>

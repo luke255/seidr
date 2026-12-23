@@ -293,6 +293,8 @@ class Graph(val app: Application) {
     }
 
     val player by lazy { PlayerConnection(app, this) }
+    /** The home screen widget. */
+    val widgets by lazy { eu.bradshaw.seidr.widget.Widgets(this) }
     val storyMusic by lazy { eu.bradshaw.seidr.playback.StoryMusic(app, this) }
     val sleep = eu.bradshaw.seidr.playback.SleepTimer()
     val loudness by lazy { eu.bradshaw.seidr.playback.LoudnessCoverage(app, settings, client, scope) }

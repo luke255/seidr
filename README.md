@@ -54,6 +54,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Smoothly animated throughout**, from the progress bar to the artwork, and
   play, pause and skip fade gently instead of cutting.
 - **Swipe the cover** to skip.
+- **A home screen widget** in the cover's colours, from a single row to a big
+  card.
 - **Even out volume** with your music's ReplayGain tags, and a
   **sleep timer** that fades the music away.
 

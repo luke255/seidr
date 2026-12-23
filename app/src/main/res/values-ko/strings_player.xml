@@ -207,4 +207,5 @@
     <string name="lyrics_look_up_always">항상</string>
     <string name="lyrics_look_up_once">이번만</string>
     <string name="lyrics_none_online">온라인에서도 가사를 찾지 못했어요</string>
+    <string name="widget_description">재생 중인 곡과 재생, 건너뛰기, 좋아요 버튼</string>
 </resources>

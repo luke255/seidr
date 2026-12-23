@@ -219,4 +219,5 @@
     <string name="lyrics_look_up_always">Всегда</string>
     <string name="lyrics_look_up_once">Только сейчас</string>
     <string name="lyrics_none_online">В интернете текста тоже нет</string>
+    <string name="widget_description">Текущая песня с кнопками воспроизведения, перехода и добавления в любимое</string>
 </resources>

@@ -219,4 +219,5 @@
     <string name="lyrics_look_up_always">Zawsze</string>
     <string name="lyrics_look_up_once">Tylko tym razem</string>
     <string name="lyrics_none_online">W internecie też nie ma tekstu</string>
+    <string name="widget_description">Odtwarzany utwór z przyciskami odtwarzania, pomijania i dodawania do ulubionych</string>
 </resources>

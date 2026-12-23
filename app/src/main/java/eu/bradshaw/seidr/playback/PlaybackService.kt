@@ -129,6 +129,7 @@ class PlaybackService : MediaLibraryService() {
         listening = ListeningReporter(this, graph, scope) { cars.isNotEmpty() }
         listening.start()
         listening.follow(fading)
+        graph.widgets.follow(fading)
         connect = eu.bradshaw.seidr.connect.ConnectSession(this, graph, fading, ::setSessionPlayer, ::blocked)
         connect.start()
         share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
@@ -316,6 +317,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         saveQueue(now = true)
+        graph.widgets.follow(null)
         if (graph.accounts.playback === handover) graph.accounts.playback = null
         own.close()
         share.close()
@@ -509,6 +511,7 @@ class PlaybackService : MediaLibraryService() {
         if (old !== fading) old.removeListener(remoteListener)
         if (p !== fading) p.addListener(remoteListener)
         session.player = p
+        graph.widgets.follow(p)
         if (old !== fading) old.release()
         share.follow(p)
         if (::own.isInitialized) own.follow(p)

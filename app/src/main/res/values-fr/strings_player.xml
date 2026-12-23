@@ -215,4 +215,5 @@
     <string name="lyrics_look_up_always">Toujours</string>
     <string name="lyrics_look_up_once">Juste cette fois</string>
     <string name="lyrics_none_online">Aucune parole trouvée en ligne non plus</string>
+    <string name="widget_description">Le titre en cours, avec les boutons lecture, passer et J\'aime</string>
 </resources>

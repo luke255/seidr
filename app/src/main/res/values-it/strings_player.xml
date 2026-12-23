@@ -215,4 +215,5 @@
     <string name="lyrics_look_up_always">Sempre</string>
     <string name="lyrics_look_up_once">Solo questa volta</string>
     <string name="lyrics_none_online">Nessun testo trovato nemmeno online</string>
+    <string name="widget_description">Il brano in ascolto, con i pulsanti per riprodurre, saltare e Mi piace</string>
 </resources>

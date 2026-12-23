@@ -74,6 +74,8 @@ data class PlayerUi(
 class PlayerConnection(private val context: Context, private val graph: Graph) {
     private var controller: MediaController? = null
     private val pending = mutableListOf<(MediaController) -> Unit>()
+    /** Told when connecting fails, or is given up on. */
+    private val waiting = mutableListOf<() -> Unit>()
 
     private val _ui = MutableStateFlow(PlayerUi(shuffle = PlayerPrefs.shuffle(context)))
     val ui: StateFlow<PlayerUi> = _ui.asStateFlow()
@@ -83,7 +85,7 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token).buildAsync()
         future.addListener({
-            val c = runCatching { future.get() }.getOrNull() ?: return@addListener
+            val c = runCatching { future.get() }.getOrNull() ?: return@addListener waited()
             controller = c
             c.addListener(object : Player.Listener {
                 override fun onEvents(player: Player, events: Player.Events) = refresh()
@@ -91,12 +93,14 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             refresh()
             pending.forEach { it(c) }
             pending.clear()
+            waited()
         }, MoreExecutors.directExecutor())
     }
 
     /** Lets go of the service so it can stop (the app was swiped away). [connect] makes a new one. */
     fun disconnect() {
         pending.clear()
+        waited()
         controller?.release()
         controller = null
     }
@@ -110,6 +114,15 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         )
         c.prepare()
         c.play()
+    }
+
+    private fun waited() { waiting.toList().also { waiting.clear() }.forEach { it() } }
+
+    /** From outside the app (its widget): [block] once there's a player, then [done], whether or not there ever was one. Main thread. */
+    fun whenReady(done: () -> Unit, block: () -> Unit) {
+        if (controller != null) { block(); done(); return }
+        waiting += done
+        withController { block() }
     }
 
     private fun withController(block: (MediaController) -> Unit) {
@@ -269,6 +282,9 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
             putInt(PlaybackService.FADE_MS, ms)
         })
     }
+
+    /** Loves the current song, or stops. */
+    fun toggleLove() = withController { it.sendCustomCommand(SessionCommand(PlaybackService.CMD_LIKE, Bundle.EMPTY), Bundle.EMPTY) }
 
     fun next() = control { it.seekToNext() }
     /** Restarts the track if more than 3 s in, otherwise goes back one. */

@@ -207,4 +207,5 @@
     <string name="lyrics_look_up_always">一律尋找</string>
     <string name="lyrics_look_up_once">僅此一次</string>
     <string name="lyrics_none_online">網路上也找不到歌詞</string>
+    <string name="widget_description">顯示正在播放的歌曲,可播放、切歌和加入最愛</string>
 </resources>

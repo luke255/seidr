@@ -258,4 +258,7 @@
     <string name="lyrics_look_up_always">Always</string>
     <string name="lyrics_look_up_once">Just this once</string>
     <string name="lyrics_none_online">No lyrics found online either</string>
+
+    <!-- The home screen widget, in the launcher's list of widgets. -->
+    <string name="widget_description">What\'s playing, with play, skip and love buttons</string>
 </resources>

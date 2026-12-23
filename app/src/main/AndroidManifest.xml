@@ -147,6 +147,19 @@
 
         <receiver android:name=".share.ShareReceiver" android:exported="false" />
 
+        <!-- The home screen widget. -->
+        <receiver
+            android:name=".widget.NowPlayingWidget"
+            android:exported="false"
+            android:label="@string/nav_now_playing">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget" />
+        </receiver>
+
         <receiver
             android:name=".update.UpdateReceiver"
             android:exported="false">

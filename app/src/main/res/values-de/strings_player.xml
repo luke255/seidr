@@ -211,4 +211,5 @@
     <string name="lyrics_look_up_always">Immer</string>
     <string name="lyrics_look_up_once">Nur dieses Mal</string>
     <string name="lyrics_none_online">Auch online kein Songtext gefunden</string>
+    <string name="widget_description">Der aktuelle Song, mit Tasten für Wiedergabe, Überspringen und „Gefällt mir“</string>
 </resources>

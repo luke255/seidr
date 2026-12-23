@@ -135,6 +135,11 @@ and "Rules that must hold" before changing sync or playback.
 - **`data/OnlineLyrics`**: lyrics from lrclib.net when the server has none, only when the user
   says so: once, or always (`Settings.lyricsLookup`). Now Playing only, not the visualiser; never
   for kids or the guest. Kept in the cache folder, never sent to the server.
+- **`widget/`**: the home screen widget, in plain `RemoteViews` (rules in `WidgetRules`, pure,
+  tested). `Widgets` draws it from the session's player, or from the saved queue with the service
+  down. What's playing always shows; a queue left paused doesn't if opening the app would ask for a
+  PIN or who it is, or leaving it stops the music. Buttons check again (`mayPress`). Launchers keep a
+  layout's views when it's resized, so every size sets everything.
 - **`data/PlaylistHistory`**: the safety net. `Library` reports every full
   fetch of the user's own playlists (not smart, Bad: or kids' lists) and every
   listing. A changed state is kept for 90 days (30 per playlist), and one
