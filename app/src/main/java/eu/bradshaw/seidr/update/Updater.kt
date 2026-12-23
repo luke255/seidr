@@ -1,7 +1,6 @@
 package eu.bradshaw.seidr.update
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -17,14 +16,14 @@ import androidx.core.content.FileProvider
 import eu.bradshaw.seidr.BuildConfig
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.MainActivity
-import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.ui.isTv
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.lang.ref.WeakReference
 import java.net.HttpURLConnection
 import java.net.URI
 import java.security.MessageDigest
@@ -34,7 +33,7 @@ import java.util.concurrent.Executors
  * Self-update from GitHub Releases. UPDATE_URL (app/build.gradle.kts) names
  * the latest release's version.json, which `scripts/release.sh` uploads with
  * the APK. When its versionCode is newer than ours, the APK is downloaded,
- * checked against its sha256, and offered in a dialog. Only "Install" hands it
+ * checked against its sha256, and offered in a dialog (`UpdateDialog`). Only "Install" hands it
  * to PackageInstaller, so Play Protect's scan never appears unannounced. The
  * system may ask once more (see UpdateReceiver) and checks the signature
  * matches the installed app.
@@ -72,24 +71,24 @@ object Updater {
     private val main = Handler(Looper.getMainLooper())
 
     /** A downloaded, verified update waiting for the user's answer. On disk, not in memory: the APK is large. */
-    private class Ready(val code: Long, val versionName: String, val apk: File, val profile: File?, val notes: String?)
+    class Ready internal constructor(internal val code: Long, val versionName: String, internal val apk: File, internal val profile: File?, val notes: String?)
+
+    private val _ready = MutableStateFlow<Ready?>(null)
+    /** What `UpdateDialog` offers, for as long as it's unanswered. */
+    val ready: StateFlow<Ready?> = _ready.asStateFlow()
 
     // Main thread only.
-    private var ready: Ready? = null
     private var declined = 0L // "Later" holds until a newer version or a new process
-    private var host: WeakReference<Activity>? = null
-    private var dialog: AlertDialog? = null
     private var refreshing = false
 
     /**
-     * Cheap to call on every resume: offers a waiting update, otherwise at
-     * most one check per 30 minutes per process.
+     * Cheap to call on every resume: at most one check per 30 minutes per
+     * process, and none while an update waits for an answer.
      */
     fun check(activity: Activity) {
         if (BuildConfig.UPDATE_URL.isEmpty()) return
         if (!Graph.get(activity).settings.autoUpdate.value) return
-        host = WeakReference(activity)
-        ready?.let { offer(activity, it); return }
+        if (_ready.value != null) return
         val now = SystemClock.elapsedRealtime()
         if (busy || (lastCheck != 0L && now - lastCheck < THROTTLE_MS)) return
         lastCheck = now
@@ -111,8 +110,7 @@ object Updater {
      * be a beta that's no longer wanted) and check again on the next resume.
      */
     fun channelChanged() {
-        ready = null
-        dialog?.dismiss()
+        _ready.value = null
         available.value = null
         declined = 0L
         lastCheck = 0L
@@ -121,10 +119,7 @@ object Updater {
     private fun run(context: Context) {
         val update = fetch(context, skip = declined, asked = false) ?: return
         main.post {
-            if (refreshing) return@post // Settings' check is installing it already
-            ready = update
-            // Backgrounded meanwhile: the next resume offers it.
-            host?.get()?.takeIf { MainActivity.inForeground && !it.isFinishing }?.let { offer(it, update) }
+            if (!refreshing) _ready.value = update // else Settings' check is installing it already
         }
     }
 
@@ -136,11 +131,9 @@ object Updater {
      */
     fun refresh(activity: Activity, done: (String?) -> Unit) {
         if (BuildConfig.UPDATE_URL.isEmpty()) return done(null)
-        host = WeakReference(activity)
         refreshing = true
-        val waiting = ready
-        ready = null
-        dialog?.dismiss()
+        val waiting = _ready.value
+        _ready.value = null
         lastCheck = SystemClock.elapsedRealtime()
         val app = activity.applicationContext
         // The single-thread executor runs this after any check in flight.
@@ -161,7 +154,7 @@ object Updater {
             main.post {
                 refreshing = false
                 // Only from the front may it open another screen: otherwise it's offered next time.
-                if (update != null && isTv(app)) { if (MainActivity.inForeground) hand(app, update) else ready = update }
+                if (update != null && isTv(app)) { if (MainActivity.inForeground) hand(app, update) else _ready.value = update }
                 done(if (installing) update?.versionName else null)
             }
         }
@@ -245,43 +238,24 @@ object Updater {
         }
     }
 
-    private fun offer(activity: Activity, update: Ready) {
-        if (dialog?.isShowing == true) return
-        val name = activity.getString(R.string.app_name)
-        dialog = AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.update_offer_title, name))
-            .setMessage(activity.getString(R.string.update_offer_text, update.versionName, BuildConfig.VERSION_NAME))
-            .setPositiveButton(R.string.update_install) { _, _ ->
-                ready = null
-                val app = activity.applicationContext
-                if (isTv(app)) return@setPositiveButton hand(app, update)
-                executor.execute {
-                    try {
-                        install(app, update)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "install failed: $e")
-                    }
-                }
+    /** The dialog's Install. Main thread. */
+    fun accept(context: Context, update: Ready) {
+        _ready.value = null
+        val app = context.applicationContext
+        if (isTv(app)) return hand(app, update)
+        executor.execute {
+            try {
+                install(app, update)
+            } catch (e: Exception) {
+                Log.w(TAG, "install failed: $e")
             }
-            .setNegativeButton(R.string.update_later) { _, _ ->
-                ready = null
-                declined = update.code
-            }
-            .apply {
-                // Opens over the offer and comes back to it: the offer is still waiting (ready).
-                if (update.notes != null) setNeutralButton(R.string.update_whats_new) { _, _ -> showNotes(activity, update) }
-            }
-            .setCancelable(false) // an outside tap shouldn't count as an answer
-            .show()
+        }
     }
 
-    private fun showNotes(activity: Activity, update: Ready) {
-        dialog = AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.update_whats_new_title, update.versionName))
-            .setMessage(update.notes)
-            .setPositiveButton(android.R.string.ok, null)
-            .setOnDismissListener { if (ready === update && !activity.isFinishing) offer(activity, update) }
-            .show()
+    /** The dialog's Later. Main thread. */
+    fun decline(update: Ready) {
+        _ready.value = null
+        declined = update.code
     }
 
     /** Opens the system's installer on [update] (a TV). It asks once more, then shows the rest. Main thread. */

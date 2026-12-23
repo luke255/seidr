@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.ui.MainScreen
+import eu.bradshaw.seidr.ui.components.UpdateDialog
 import eu.bradshaw.seidr.ui.Navigator
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.HeldArrow
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     // A server asks for a certificate the system picker can't give (ClientCert.offer).
                     eu.bradshaw.seidr.ui.components.CertOffer(graph)
                     eu.bradshaw.seidr.ui.components.CertLinkDialog(graph)
+                    UpdateDialog()
                 }
             }
             }

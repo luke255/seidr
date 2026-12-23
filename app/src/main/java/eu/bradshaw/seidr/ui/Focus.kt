@@ -80,6 +80,15 @@ suspend fun FocusRequester.focusWhenReady(hasFocus: () -> Boolean = { false }) {
     }
 }
 
+/** With a remote, a dialog opens on this button. */
+@Composable
+fun Modifier.firstFocus(): Modifier {
+    val requester = remember { FocusRequester() }
+    val input = LocalInputModeManager.current
+    LaunchedEffect(Unit) { if (input.keys) requester.focusWhenReady() }
+    return focusRequester(requester)
+}
+
 /**
  * For full-screen overlays (Now Playing, the queue): while [active], focus moves
  * in (to [primary] if given) when it becomes active and the arrow keys can't leave, so it never lands
