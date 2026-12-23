@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/banner.svg" alt="Seiðr" width="640"></p>
 
-<p align="center"><a href="https://github.com/luke255/seidr/actions/workflows/check.yml"><img src="https://github.com/luke255/seidr/actions/workflows/check.yml/badge.svg" alt="Tests and lint"></a></p>
+<p align="center"><a href="https://github.com/luke255/seidr/actions/workflows/check.yml"><img src="https://github.com/luke255/seidr/actions/workflows/check.yml/badge.svg" alt="Tests and lint"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D"><img src="docs/icons/obtainium-badge.svg" alt="Add Seiðr to Obtainium"></a></p>
 
 An Android music player for your [Navidrome](https://www.navidrome.org/) server.
 Offline playlists that keep themselves up to date, a proper queue, and the
