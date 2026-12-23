@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.bradshaw.seidr.Demo
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.data.Account.needsLanPermission
@@ -70,7 +71,7 @@ fun DevicesDialog(onDismiss: () -> Unit) {
     val active by connect.active.collectAsStateWithLifecycle()
     val connecting by connect.connecting.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var lanMissing by remember { mutableStateOf(needsLanPermission(context)) }
+    var lanMissing by remember { mutableStateOf(Demo.devices == null && needsLanPermission(context)) }
     val lan = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         lanMissing = !it
         if (it) { connect.stopDiscovery(); connect.onLanGranted() }
@@ -84,7 +85,7 @@ fun DevicesDialog(onDismiss: () -> Unit) {
     DisposableEffect(Unit) { onDispose { open = false } }
 
     // The device being controlled stays listed even if its advert lapses.
-    val others = devices + listOfNotNull(active).filter { a -> devices.none { it.id == a.id } }
+    val others = Demo.devices?.drop(1) ?: (devices + listOfNotNull(active).filter { a -> devices.none { it.id == a.id } })
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Devices, null) },
@@ -93,7 +94,7 @@ fun DevicesDialog(onDismiss: () -> Unit) {
             // The dialog caps the text slot's height, so a long list (or a
             // Fold's cover screen) scrolls rather than clipping devices.
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                DeviceRow(kindIcon(connect.kind), connect.name, stringResource(R.string.devices_this_device), selected = active == null, busy = false) {
+                DeviceRow(kindIcon(connect.kind), Demo.devices?.first()?.name ?: connect.name, stringResource(R.string.devices_this_device), selected = active == null, busy = false) {
                     connect.playOn(null)
                     onDismiss()
                 }

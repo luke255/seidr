@@ -1,0 +1,9 @@
+steady
+still
+before tap Home
+before tap "netBloc Vol. 42: Live, The Universe & Everything"
+before drag 48%,79% 0% -45% 1
+before tap "Building The Machine"
+before tap "Now Playing"
+before sleep 3
+hold 88.4

@@ -1,0 +1,10 @@
+steady
+still
+before tap Library
+before tap "Chill Mix"
+before tap Seasons
+before tap "Now Playing"
+before sleep 2
+hold 138
+before tap "Play on another device"
+before sleep 1

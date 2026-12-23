@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The filming build only (-Pseidr.demo, scripts/showcase.sh). In place of src/debug's manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- DUMP: only adb's shell can send these, not other apps. -->
+        <receiver
+            android:name=".DebugAccountReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="eu.bradshaw.seidr.DEBUG_ACCOUNT" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".DemoReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="eu.bradshaw.seidr.DEMO" />
+            </intent-filter>
+        </receiver>
+        <!-- Before anything else, so every screen runs on the slowed clock. -->
+        <provider
+            android:name=".DemoInit"
+            android:authorities="eu.bradshaw.seidr.demo.init"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
+</manifest>

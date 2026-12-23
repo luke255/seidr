@@ -1,0 +1,13 @@
+steady
+before tap Library
+before tap "Morning Mix"
+before tap "On The Run"
+before tap "Now Playing"
+before tap Queue
+before sleep 2
+hold 112
+at 1.0 drag Daniel#1@94% 0% -29.8% 0.95 0.12
+at 3.3 drag Daniel#1@94% 0% 29.8% 0.95 0.12
+at 5.5 tap Shuffle
+at 7.5 tap Shuffle
+end 9.2

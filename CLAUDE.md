@@ -555,6 +555,15 @@ and "Rules that must hold" before changing sync or playback.
   the update prompt (`version.json`'s `notes`) and the GitHub release body.
   Add entries as you go; a section newer than `seidr.version` on top is fine.
   `ChangelogTest` needs a non-empty section for `seidr.version`.
+- `docs/showcase.tsv` says what the README, website (`docs/index.html`), stills and
+  clips each show. Adding or changing a feature? Update its row, and the text it
+  names, in the same commit. `release.sh` refuses a version it isn't marked as
+  reviewed for (`scripts/showcase-check.py`).
+- `scripts/showcase.sh` replays every still and clip on the emulator and says which no
+  longer match the app; `--update` refilms those. Clips must loop seamlessly: one that
+  doesn't is never published. The filming build is `-Pseidr.demo` (`app/src/demo`, its
+  own app id and build folder); `Demo` holds its few hooks in the app, unset in every
+  other build. See `scripts/showcase/README.md`.
 - Lint must pass (`:app:lintDebug`, no baseline; deliberate checks are
   disabled in `lint {}` with reasons). `scripts/hooks/pre-push` runs tests and
   lint before every push (`git config core.hooksPath scripts/hooks` once per
@@ -563,7 +572,8 @@ and "Rules that must hold" before changing sync or playback.
   bumped by Dependabot; release signing stays off CI.
 - Release: bump `seidr.version`, commit on main, run `scripts/release.sh`. It
   refuses a version not above every release so far, or unless `CHANGELOG.md`'s
-  top section is that version (a beta's is its release's: no beta sections), runs tests and
+  top section is that version (a beta's is its release's: no beta sections) and the
+  showcase list is reviewed for it, runs tests and
   lint, builds `:app:dist` (signed APK, its `.dm` and `version.json` in `build/dist/`),
   pushes, and publishes a GitHub release with those files and that section as
   its notes; the tag is `v<version>`.

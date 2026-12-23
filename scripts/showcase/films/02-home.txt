@@ -1,0 +1,4 @@
+still
+before tap Home
+before wait Starred
+before sleep 2

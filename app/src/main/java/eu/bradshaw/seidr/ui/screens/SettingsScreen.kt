@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.ui.screens
 
+import eu.bradshaw.seidr.Demo
 import eu.bradshaw.seidr.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
@@ -350,7 +351,7 @@ private fun AccountCard(onSignOut: () -> Unit) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(if (online) Color(0xFF7EE08A) else cs.outline))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        server?.url?.substringAfter("://")?.trimEnd('/').let { host ->
+                        (Demo.host ?: server?.url?.substringAfter("://")?.trimEnd('/')).let { host ->
                             if (server?.guest == true) stringResource(R.string.accounts_server_guest, host ?: stringResource(R.string.settings_not_connected))
                             else if (server?.kidOf != null) stringResource(R.string.settings_server_kid, host ?: stringResource(R.string.settings_not_connected))
                             else host ?: stringResource(R.string.settings_not_connected)

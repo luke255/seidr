@@ -8,7 +8,7 @@
 # The debug app must be installed; it's started if needed. Prints the
 # app's OK/FAILED line (logcat tag DebugAccount).
 set -euo pipefail
-PKG=eu.bradshaw.seidr.debug
+PKG=${SEIDR_PKG:-eu.bradshaw.seidr.debug}
 [[ ${1:-} == -s ]] || { sed -n '2,10p' "$0"; exit 2; }
 SERIAL=$2; shift 2
 CMD=${1:?command}; shift

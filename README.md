@@ -20,7 +20,7 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
   <img src="docs/screenshots/06-song-menu.webp" width="32%" alt="The song menu on Now Playing: love, add to a playlist or the queue, go to the album or artist, sleep timer">
 </p>
 
-<sub>Screenshots use Navidrome's public demo server and its Creative Commons music.</sub>
+<sub>Screenshots use the Creative Commons music from Navidrome's public demo server.</sub>
 
 ## Features
 

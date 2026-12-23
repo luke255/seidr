@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.vis
 
+import eu.bradshaw.seidr.Demo
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
@@ -36,6 +37,8 @@ class VisEngine(
         fun pace(fps: Float)
     }
 
+    private val demo = Demo.presets
+    private var demoAt = 0
     private var handle = 0L
     private var index = -1
     private var current: String? = null
@@ -121,10 +124,10 @@ class VisEngine(
         ProjectM.nativeConfigure(
             handle,
             // A preview holds its one preset.
-            presetSeconds = if (preview != null) 1e6 else PRESET_SECONDS,
+            presetSeconds = if (preview != null) 1e6 else if (demo != null) Demo.presetSeconds else PRESET_SECONDS,
             blendSeconds = if (l.transitions) 3.0 else 0.0,
             meshW = l.meshX, meshH = l.meshY,
-            hardCuts = preview == null,
+            hardCuts = preview == null && demo == null,
         )
     }
 
@@ -170,7 +173,7 @@ class VisEngine(
         if (handle == 0L || presets.isEmpty()) return
         val hidden = prefs.hiddenPaths
         while (ahead.firstOrNull()?.let { it in hidden } == true) ahead.removeFirst()
-        val path = ahead.removeFirstOrNull() ?: pick() ?: return
+        val path = demo?.let { it[demoAt++ % it.size] } ?: ahead.removeFirstOrNull() ?: pick() ?: return
         current?.let { back.addLast(it); while (back.size > HISTORY) back.removeFirst() }
         load(path, hardCut)
     }

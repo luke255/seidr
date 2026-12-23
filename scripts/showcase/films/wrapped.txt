@@ -1,0 +1,21 @@
+restless
+# Each page waits for its tap; the left edge goes back a page.
+loop 240 12 75:1138
+before tap Library
+before drag 48%,79% 0% -60% 1
+before tap "Wrapped! YEAR"
+before tap "Play the story"
+before sleep 1
+at 0.15 tap 12%,49%
+at 0.28 tap 12%,49%
+at 0.41 tap 12%,49%
+at 0.54 tap 12%,49%
+at 3.56 tap 80%,49%
+at 6.46 tap 80%,49%
+at 9.56 tap 80%,49%
+at 12.36 tap 80%,49%
+at 15.76 tap 80%,49%
+at 15.89 tap 80%,49%
+at 16.02 tap 80%,49%
+at 16.15 tap 80%,49%
+end 21.22

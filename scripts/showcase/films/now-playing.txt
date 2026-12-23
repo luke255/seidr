@@ -1,0 +1,14 @@
+steady
+before tap Library
+before tap "Morning Mix"
+before tap "Building The Machine"
+before tap "Now Playing"
+before sleep 3
+hold 88.4
+at 0.9 tap More#1
+at 3.1 tap 16%,74%
+at 4.1 tap "Play on another device"
+at 6.6 tap Close
+at 7.7 drag 76%,37% -56% 0% 0.45
+at 10.6 drag 20%,37% 56% 0% 0.45
+end 13.3333

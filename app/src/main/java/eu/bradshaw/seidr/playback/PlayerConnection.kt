@@ -16,6 +16,7 @@ import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.share.ShareOp
 import eu.bradshaw.seidr.share.ShareRules
+import eu.bradshaw.seidr.Demo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -132,7 +133,7 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         )
     }
 
-    val positionMs: Long get() = controller?.currentPosition ?: 0
+    val positionMs: Long get() = Demo.position?.invoke() ?: controller?.currentPosition ?: 0
     val bufferedMs: Long get() = controller?.bufferedPosition ?: 0
 
     // --- Starting playback -------------------------------------------------------
@@ -342,7 +343,7 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
                 val upcoming = saved.drop(if (!cur.user) p + 1 else p)
                 replaceAround(c, idx, history = saved.take(p), upcoming = user + upcoming)
             } else {
-                replaceAround(c, idx, history = emptyList(), upcoming = user + ctx.shuffled())
+                replaceAround(c, idx, history = emptyList(), upcoming = user + ctx.shuffled(Demo.random))
             }
         } else {
             if (before.shuffle) savedShuffle = ui.queue.filter { !it.user }

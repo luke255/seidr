@@ -1,0 +1,12 @@
+loop 0 12 0:636
+before tap Home
+before wait Starred
+before sleep 2
+at 0.7 drag 86%,27.5% -60% 0% 0.75
+at 1.75 drag 86%,57.5% -60% 0% 0.75
+at 2.8 drag 48%,74% 0% -34% 0.9
+at 4.4 tap Library
+at 5.6 drag 48%,74% 0% -22% 0.8
+at 7.0 tap Albums
+at 8.1 drag 48%,74% 0% -54% 1.2
+end 10.6

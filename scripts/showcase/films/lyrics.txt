@@ -1,0 +1,15 @@
+steady
+# The countdown runs out and the singing starts; a tap on the ♪ goes back into the
+# countdown, so 16 seconds on it's where it began (and so is the progress bar's wave).
+loop 0 12 0:972
+before tap Library
+before tap "Rock Favorites"
+before tap "Balrog Boogie"
+before tap "Now Playing"
+before tap Lyrics
+before sleep 2
+run 64.11
+at 0.5 see "♪\s+\d+"
+at 10.4 tap ♪#1
+at 10.47 run 58.58
+end 16.3

@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.ui.player
 
+import eu.bradshaw.seidr.Demo
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -64,7 +65,9 @@ fun WavyScrubber(
         if (!playing) return@LaunchedEffect
         var last = 0L
         while (true) withFrameNanos { now ->
-            if (last != 0L) phase = (phase + (now - last) / 1e9f * SPEED_DP_S) % WAVELENGTH.value
+            val demo = Demo.wave
+            if (demo != null) phase = (demo(now) / 1e9 * SPEED_DP_S % WAVELENGTH.value).toFloat()
+            else if (last != 0L) phase = (phase + (now - last) / 1e9f * SPEED_DP_S) % WAVELENGTH.value
             last = now
         }
     }

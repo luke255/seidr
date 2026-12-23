@@ -1,0 +1,20 @@
+steady
+manual
+small
+loop 0 30 60:1257
+presets 10 "Fractal/Nested Pyramid/martin - infinity (2010 update).milk" "Fractal/Nested Spiral/martin - stormy sea [flexi's spiral log zoom].milk"
+before tap Library
+before tap "On Repeat"
+before tap "Balrog Boogie"
+before tap "Now Playing"
+before tap Visualiser
+before tap Continue
+before sleep 5
+run 72.3
+at 2.2 drag 50%,66% 0% -28% 0.22
+at 4.4 drag 50%,66% 0% -28% 0.22
+at 6.9 drag 50%,66% 0% -28% 0.22
+at 11.2 drag 50%,66% 0% -28% 0.22
+at 14.0 drag 50%,66% 0% -28% 0.22
+at 16.6 drag 50%,66% 0% -28% 0.22
+end 25

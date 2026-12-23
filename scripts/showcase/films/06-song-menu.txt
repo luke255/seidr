@@ -1,0 +1,10 @@
+steady
+still
+before tap Library
+before tap "Focus Mix"
+before tap "Stories from Emona I"
+before tap "Now Playing"
+before sleep 2
+hold 92
+before tap More#1
+before sleep 1

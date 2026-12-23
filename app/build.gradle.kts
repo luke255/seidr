@@ -38,6 +38,11 @@ val signingProps = Properties().apply {
 }
 val canSign = keystoreFile.isFile
 
+// scripts/showcase.sh: -Pseidr.demo makes the build that films the website's clips, for the
+// emulator. It's an app of its own, built in a folder of its own, with src/demo in it.
+val demo = providers.gradleProperty("seidr.demo").isPresent
+if (demo) layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build/showcase/app"))
+
 android {
     lint {
         // Each of these is deliberate; the reason is beside it.
@@ -74,7 +79,7 @@ android {
         buildConfigField("String", "RELEASES_URL",
             if (canSign) "\"https://api.github.com/repos/$githubRepo/releases?per_page=30\"" else "\"\"")
         // Phones and 64-bit TVs, plus 32-bit-userspace TVs.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += if (demo) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {
             cmake { arguments += listOf("-DANDROID_STL=c++_shared") }
         }
@@ -106,12 +111,17 @@ android {
             if (canSign) signingConfig = signingConfigs.getByName("release")
         }
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (demo) ".demo" else ".debug"
             // No self-update: the published APK is the release build, another package.
             buildConfigField("String", "UPDATE_URL", "\"\"")
             buildConfigField("String", "RELEASES_URL", "\"\"")
             resValue("string", "app_name", "Seiðr (debug)")
         }
+    }
+
+    if (demo) sourceSets.getByName("debug") {
+        kotlin.directories += "src/demo/java"
+        manifest.srcFile("src/demo/AndroidManifest.xml")
     }
 
     // Lists the translations (values-*) for Android's per-app language setting.
