@@ -586,7 +586,7 @@ and "Rules that must hold" before changing sync or playback.
   disabled in `lint {}` with reasons). `scripts/hooks/pre-push` runs tests and
   lint before every push (`git config core.hooksPath scripts/hooks` once per
   clone); CI (`.github/workflows/check.yml`) runs the same plus a debug
-  build (the only check of the native code). Actions are SHA-pinned and
+  build (the only check of the native code) and an unsigned release one (R8's). Actions are SHA-pinned and
   bumped by Dependabot; release signing stays off CI.
 - Release: bump `seidr.version`, commit on main, run `scripts/release.sh`. It
   refuses a version not above every release so far, or unless `CHANGELOG.md`'s

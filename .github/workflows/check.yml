@@ -1,7 +1,9 @@
 # Unit tests and lint on every push (the same as scripts/hooks/pre-push),
 # plus a debug build, the only check that compiles the native code
-# (projectM, OpenXR). LiveServerTest skips itself here. Release signing stays
-# off CI on purpose: self-update trusts whatever that key signs.
+# (projectM, OpenXR), and a release build, so what R8 breaks shows here rather
+# than on release day. LiveServerTest skips itself here. Release signing stays
+# off CI on purpose: self-update trusts whatever that key signs. With no
+# keystore the release build comes out unsigned (canSign in app/build.gradle.kts).
 # Actions are pinned to commit SHAs; Dependabot keeps them current.
 # Gradle caching is setup-java's (open source), not gradle/actions/setup-gradle.
 name: Check
@@ -55,5 +57,8 @@ jobs:
       - name: NDK and CMake
         # Keep in step with ndkVersion and cmake version in app/build.gradle.kts.
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;30.0.16248370" "cmake;4.1.2" > /dev/null
-      - name: Debug build
-        run: ./gradlew --console=plain :app:assembleDebug
+      # Together, so what they share is built once.
+      - name: Debug and minified release builds
+        run: ./gradlew --console=plain :app:assembleDebug :app:assembleRelease
+      - name: The release build is unsigned
+        run: test -f app/build/outputs/apk/release/app-release-unsigned.apk
