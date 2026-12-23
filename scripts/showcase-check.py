@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks docs/showcase.tsv against the README, the website and the pictures.
+"""Checks docs/showcase.tsv and docs/pictures.tsv against the README, the website and the
+pictures. It reads names and text only: nothing is played or compared.
 
   scripts/showcase-check.py            the pages say what the list says they do
   scripts/showcase-check.py VERSION    and it's been reviewed for VERSION (release.sh)
@@ -53,6 +54,18 @@ def main():
 
     for p in sorted((shots | clips) - listed):
         problems.append(f"{p}: a picture no feature names")
+    described = {}
+    for n, line in enumerate((DOCS / "pictures.tsv").read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, _, shows = line.partition("\t")
+        if not shows.strip() or name in described:
+            problems.append(f"pictures.tsv:{n}: needs a name, a tab and what it shows, once each")
+        described[name] = shows
+    for p in sorted((shots | clips) - described.keys()):
+        problems.append(f"{p}: docs/pictures.tsv doesn't say what it shows")
+    for p in sorted(described.keys() - (shots | clips)):
+        problems.append(f"docs/pictures.tsv: no picture called {p}")
     for clip in sorted(clips):
         if f"clips/{clip}.mp4" not in site_raw:
             problems.append(f"{clip}: a clip the website doesn't show")

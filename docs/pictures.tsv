@@ -1,0 +1,24 @@
+# What each still (docs/screenshots) and clip (docs/clips) has on screen, in words.
+#
+# Changed how something looks or reads? Search here for the screen, menu item or
+# control. If a picture shows it, refilm that one (scripts/showcase.sh --update NAME),
+# look at the result, and correct its line here, all in the same commit. If none
+# does, there's nothing to film. All are on a phone in the Red theme unless they say.
+#
+# Tab-separated: name (no extension), what it shows.
+01-now-playing-cyan	Now Playing in a cyan cover's colours, playing: "Playing from" and the album's name, down arrow and ⋮ at the top; cover, title, artist; wavy progress bar with times; previous, pause, next; bottom icons for Play on, lyrics (greyed out), visualiser, queue
+02-home	Home from the top: Playlists, Starred (albums, a round artist, a playlist) and New rows of covers with names and song counts; the floating nav bar (Home, Search, Library, Now Playing)
+03-visualiser	Visualiser, no page up: one preset full screen, with the track card (cover, title, artist, time) at the bottom left
+04-library	Library, Playlists tab as a grid: header with search, add, profile picture and Settings cog; Playlists, Artists, Albums and Downloaded chips; Recent sort and the list/grid button; playlist mosaics, Loved's and Anthems' drawn covers; nav bar
+05-play-on	Play on dialog over a dimmed Now Playing in orange: this device highlighted, then a TV, a headset and a phone, a divider, a Cast speaker and a speaker group, Close
+06-song-menu	Now Playing's ⋮ menu, open: song title, Unlove, Add to playlist, Add to queue, Go to album, Go to artist, Share as picture, Use as profile picture, Sleep timer, Turn on private listening
+hero-foldable	Fold inner screen: rail (Home, Search, Library, Now Playing, Settings at its foot); Library grid pane; playlist pane with mosaic, name, song count and length, play and shuffle, Custom order sort, song rows with ⋮
+hero-foldable-now-playing	Fold inner screen, Now Playing, paused: big cover on the left; title, artist, progress bar, previous, play, next and the four bottom icons on the right; "Playing from" and ⋮ above
+browse	Home: the Playlists and Starred rows swiped sideways, then scrolled down past New towards Albums. Library: the Playlists grid scrolled, then the Albums tab (Name sort) scrolled. Header, chips and nav bar as in 04-library
+collections	Home, then an album page turning to its cover's colours (cover, title, artist, year, song count, shuffle and play, numbered song rows, star and ⋮ at the top), scrolled and back. Then a playlist page and its ⋮ menu (Download and Share playlist switches, Share as picture, Rename, Reorder songs, Change picture, Earlier versions, Delete playlist); Download is tapped and downloaded badges appear by the header and each song
+lyrics	Now Playing with lyrics on: past, current and coming lines scrolling, the ♪ countdown through an instrumental break, a tap on ♪ jumping back; title, progress bar, controls and bottom icons with lyrics lit
+now-playing	Now Playing as in 01-now-playing-cyan; its ⋮ menu (as 06-song-menu, with Love); the Play on dialog (as 05-play-on); a swipe on the cover to the next song and back, the colours changing with it
+queue	Play queue: header with clean mode's shield, shuffle and repeat; Now playing; "Next from" the playlist, rows with drag handles; one song dragged up and back; shuffle turned on (lit, new order) and off again
+settings	Settings, scrolled from Appearance down: end of the accounts section (Ask who's listening); Colour swatches, with the whole screen changing through orange, green, blue, purple, pink and red; Only on this device; Visualiser (Track info and presets); Playback and downloads (Even out volume, Keep the screen on, Play in the background, One queue on all your devices, Let anyone play here, Background playback, Save mobile data, Downloads and storage); Connection (Client certificate, Import from a file); Kids and guests (two kids, Add a kid's account, Add a guest account)
+visualiser	Visualiser: two presets, with the pages turned through by swiping up: preset (flag, back, name, forward, heart), track (cover, title, artist, album), lyrics, queue, the ð logo, then none; page dots on the right, track card at the bottom left
+wrapped	Wrapped!'s story: opening page with the year and dates, minutes of music counting up, biggest month (bar chart) and day, top genres, top artists, and the summary card with Share and Done; ribbons, confetti, waveform, progress segments, sound and close buttons

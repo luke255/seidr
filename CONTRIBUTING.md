@@ -48,7 +48,9 @@ don't need a server: `LiveServerTest` skips itself unless you set one up.
 - Rules that can be tested without Android live in small classes of their own,
   with unit tests. New ones should too.
 - A change people will notice gets a line at the top of `CHANGELOG.md`, written
-  for them. If it changes a feature that `docs/showcase.tsv` lists, update its row.
+  for them. If it changes a feature that `docs/showcase.tsv` lists, update its row,
+  and if `docs/pictures.tsv` says a picture shows it, refilm that picture or say so in
+  the pull request.
 - **Ask before adding a library.** Seiðr keeps to a short list, and has no Google
   Play services.
 

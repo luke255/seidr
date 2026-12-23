@@ -2,9 +2,10 @@
 # scripts/release.sh won't release a version until it says it's reviewed for it.
 #
 # Adding or changing a feature? In the same commit: add or update its row and
-# the text it names. Then, before a release, go down the version's changelog,
-# check each item has what it needs here, run scripts/showcase.sh (are the
-# pictures still true?) and set the line below.
+# the text it names. docs/pictures.tsv says in words what every picture has on
+# screen: refilm only those your change shows up in. Then, before a release, go
+# down the version's changelog, check each item against both lists, and set the
+# line below. No need to replay the films to find out.
 #
 # Tab-separated. README and Website hold a phrase that must be in that page, or
 # "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without

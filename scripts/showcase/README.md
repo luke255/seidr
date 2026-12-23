@@ -1,5 +1,9 @@
 # Keeping the pictures true
 
+**To see whether a change affects a picture, read `docs/pictures.tsv`**, which says
+in words what each one has on screen. Refilm only those it shows up in, and correct
+their lines. Replaying everything is slow, and not part of a push or a release.
+
 `scripts/showcase.sh` plays the README's stills and the website's clips on the
 phone emulator, and says which no longer match what's published. (Not the
 visualiser's, which never look the same twice, nor the foldable's stills: it
@@ -7,10 +11,9 @@ lists those for you to look at.) No device,
 account or real server is involved.
 
 ```sh
-scripts/showcase.sh                      # check them all
-scripts/showcase.sh lyrics queue         # check these
-scripts/showcase.sh --update             # check, then refilm the ones that changed into docs/
-scripts/showcase.sh --update visualiser  # refilm this one whatever
+scripts/showcase.sh --update queue       # refilm this one into docs/
+scripts/showcase.sh lyrics queue         # only check these
+scripts/showcase.sh                      # check them all, if you're really not sure
 ```
 
 It exits with 0 if everything's the same, 1 if something changed, and 2 if a film

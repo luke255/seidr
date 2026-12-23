@@ -579,8 +579,9 @@ and "Rules that must hold" before changing sync or playback.
   clips each show. Adding or changing a feature? Update its row, and the text it
   names, in the same commit. `release.sh` refuses a version it isn't marked as
   reviewed for (`scripts/showcase-check.py`).
-- `scripts/showcase.sh` replays every still and clip on the emulator and says which no
-  longer match the app; `--update` refilms those. Clips must loop seamlessly: one that
+- `docs/pictures.tsv` says in words what each still and clip has on screen. Changed how something
+  looks? Search it, refilm only the pictures that show it (`scripts/showcase.sh --update <name>`,
+  on the emulator) and correct their lines. Don't replay them all to find out. Clips must loop seamlessly: one that
   doesn't is never published. The filming build is `-Pseidr.demo` (`app/src/demo`, its
   own app id and build folder); `Demo` holds its few hooks in the app, unset in every
   other build. See `scripts/showcase/README.md`.
