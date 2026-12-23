@@ -129,7 +129,10 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
 
     // Tall windows stack the heading, form and hint; wide ones (TVs, Quest panels,
     // landscape phones) put the form on the right.
-    BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+    // Measured before the keyboard takes its share: on a nearly square screen (an unfolded phone)
+    // what's left is wide, and changing layout then would drop the field being typed in, and the
+    // keyboard with it.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight && maxWidth >= 600.dp
         val field = Modifier.fillMaxWidth().widthIn(max = 480.dp)
         val name = remember { deviceName(context) }
@@ -176,7 +179,7 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
         val column = Modifier.verticalScroll(rememberScrollState()).padding(24.dp)
         val arrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
         if (wide) {
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxSize().imePadding(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).fillMaxHeight().then(column), arrangement, Alignment.CenterHorizontally) {
                     heading()
                     other()
@@ -184,7 +187,7 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
                 Column(Modifier.weight(1f).fillMaxHeight().then(column), arrangement, Alignment.CenterHorizontally) { form() }
             }
         } else {
-            Column(Modifier.fillMaxSize().then(column), arrangement, Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxSize().imePadding().then(column), arrangement, Alignment.CenterHorizontally) {
                 heading()
                 form()
                 other()
