@@ -487,6 +487,8 @@ and "Rules that must hold" before changing sync or playback.
     actions end with the Settings cog). Home has no header.
   - `AppActions` (via `LocalActions`) is how screens navigate, play, toast
     and open the add-to-playlist dialog.
+  - Pictures from the server go through `CoverImage` (in `Cover.kt`), which tries again when the
+    server's back within reach (`ServerStatus.returns`).
   - All user-visible text is in `res/values/strings*.xml` (by area: `strings`
     for non-UI, `strings_settings`, `strings_library`, `strings_player`,
     `strings_smart`, `strings_wrapped`, `strings_accounts`, `strings_share`), one

@@ -26,12 +26,14 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import eu.bradshaw.seidr.CoverArt
+import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.ui.theme.ArtColours
 import eu.bradshaw.seidr.ui.theme.ArtScheme
 import eu.bradshaw.seidr.ui.theme.artScheme
 import eu.bradshaw.seidr.ui.theme.monochromeArtScheme
 import eu.bradshaw.seidr.ui.theme.extractArtColours
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** Colours per cover id; a null [colours] means monochrome art. Failed loads aren't cached. */
@@ -121,7 +123,14 @@ fun rememberArtLook(id: String?): ArtScheme? {
     val context = LocalContext.current
     var picked by remember { mutableStateOf(id?.let { cache.get(it) }) }
     LaunchedEffect(id) {
-        picked = if (id == null) null else load(context.applicationContext, id)
+        if (id == null) { picked = null; return@LaunchedEffect }
+        val status = Graph.get(context).status
+        while (true) {
+            val began = status.returns.value
+            picked = load(context.applicationContext, id)
+            if (picked != null) break
+            status.returns.first { it != began } // as CoverImage does
+        }
     }
     return remember(picked) { picked?.let { artLookOf(it.colours) } }
 }

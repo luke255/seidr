@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import eu.bradshaw.seidr.CoverArt
+import eu.bradshaw.seidr.ui.components.CoverImage
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.ui.theme.ThemeChoice
@@ -64,7 +65,7 @@ fun UserAvatar(graph: Graph, username: String, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.clip(CircleShape).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
         // Under the picture too, so there's a face while it loads, or if it can't.
         Initial(username, ThemeChoice.fromKey(face?.theme ?: "").takeIf { it.hue != null } ?: INITIALS[Math.floorMod(key.hashCode(), INITIALS.size)], maxWidth)
-        face?.cover?.let { AsyncImage(CoverArt(it, 300), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
+        face?.cover?.let { CoverImage(CoverArt(it, 300), Modifier.matchParentSize()) }
     }
 }
 

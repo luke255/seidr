@@ -16,10 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import eu.bradshaw.seidr.CoverArt
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.ui.artGradient
@@ -75,7 +73,7 @@ fun FullArtView(art: FullArt, back: () -> Float, onClose: () -> Unit, modifier: 
                 else if (art.cover != null) {
                     // The header's copy is cached, so it shows at once; the full size fades in over it.
                     Cover(art.cover, Modifier.fillMaxSize(), size = 600)
-                    AsyncImage(CoverArt(art.cover, FULL_SIZE), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    CoverImage(CoverArt(art.cover, FULL_SIZE), Modifier.fillMaxSize())
                 } else Cover(null, Modifier.fillMaxSize())
             }
         }

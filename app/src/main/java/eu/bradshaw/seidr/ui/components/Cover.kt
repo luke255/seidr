@@ -34,6 +34,10 @@ import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.sync.stableCoverId
 import kotlinx.coroutines.delay
 import eu.bradshaw.seidr.CoverArt
+import eu.bradshaw.seidr.Graph
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import kotlinx.coroutines.flow.first
 
 /** Coil's default crossfade, which the image loader turns on. */
 private const val CROSSFADE_MS = 200L
@@ -79,13 +83,7 @@ fun Cover(
             val model = remember(id, size, fade) {
                 CoverArt(id, size).let { if (fade) it else ImageRequest.Builder(context).data(it).crossfade(false).build() }
             }
-            AsyncImage(
-                model = model,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                onSuccess = { loaded = id },
-            )
+            CoverImage(model, Modifier.fillMaxSize(), onSuccess = { loaded = id })
             // Let go of the old picture once the crossfade over it has finished.
             LaunchedEffect(loaded) {
                 if (loaded != id) return@LaunchedEffect
@@ -93,6 +91,25 @@ fun Cover(
                 shown = loaded
             }
         }
+    }
+}
+
+/**
+ * [model] filling its space, or nothing if it can't be had; then tried again once the server's back
+ * within reach. One that's in, or on its way, costs nothing more and is left alone.
+ */
+@Composable
+fun CoverImage(model: Any, modifier: Modifier = Modifier, onSuccess: () -> Unit = {}) {
+    val status = Graph.get(LocalContext.current).status
+    // The server's returns as this try began, so one that gives up after it's back goes again at once.
+    var began by remember(model) { mutableIntStateOf(status.returns.value) }
+    var failed by remember(model) { mutableStateOf(false) }
+    key(began) {
+        AsyncImage(model, null, modifier, contentScale = ContentScale.Crop, onSuccess = { onSuccess() }, onError = { failed = true })
+    }
+    if (failed) LaunchedEffect(model, began) {
+        began = status.returns.first { it != began }
+        failed = false
     }
 }
 
