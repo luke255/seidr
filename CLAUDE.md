@@ -404,7 +404,8 @@ and "Rules that must hold" before changing sync or playback.
     sit centred with no panels, just shadowed white text, and reuse Now
     Playing's pieces via a stand-in
     `AppActions`; the logo page is `LogoSprite`, drawn by `VisEngine` after
-    projectM (a hold swaps in luke255's logo until the visualiser closes). The close cross shows only on a headset. `VisWarning` (flashing
+    projectM (a hold swaps in luke255's logo until the visualiser closes: its circles are bass, mids
+    and treble, rules in `LogoMotion`, pure, tested). The close cross shows only on a headset. `VisWarning` (flashing
     lights) shows once per device for each mode, from Now Playing's buttons.
     The first preset is a hard cut, so projectM's idle logo never shows.
     `VisPrefs` (in

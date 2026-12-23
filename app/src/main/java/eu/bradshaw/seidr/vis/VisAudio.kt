@@ -23,6 +23,8 @@ object VisAudio {
     private val ring = FloatArray(CAP * 2) // interleaved stereo
     private var written = 0L // frames ever written since the last reset
     private var rate = 44_100
+    /** The rate of what [readAudible] gives. */
+    val sampleRate: Int @Synchronized get() = rate
 
     // Where buffers started, so a timestamp maps to a frame in the ring.
     private const val ANCHORS = 512

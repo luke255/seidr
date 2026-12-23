@@ -7,6 +7,8 @@ them, not how.
 ## 1.19.2
 
 - Double tap the visualiser for the next preset. A single tap still plays or pauses, a moment later than before.
+- The visualiser has a new surprise, for anyone who finds it.
+- Fixed: on hi-res files, the visualiser's logo pulsed to more than just the bass.
 
 ## 1.19.1
 

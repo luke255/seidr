@@ -3,13 +3,6 @@ package eu.bradshaw.seidr.vis
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Matrix
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
-import android.graphics.RadialGradient
-import android.graphics.Shader
 import android.opengl.GLES30
 import android.opengl.GLUtils
 import androidx.core.content.ContextCompat
@@ -28,9 +21,10 @@ import kotlin.math.sqrt
  * (MilkDrop could also burn a sprite into the next frame's feedback; projectM
  * has no way in for that without changing it.)
  *
- * [luke255] swaps it for luke255's logo, whoever made this: three overlapping
- * circles of red, green and blue light, moving the same way but in their own
- * colours, so drawn over the preset (which shows through a little).
+ * [draw]'s luke255 swaps it for luke255's logo, whoever made this: three overlapping
+ * circles of red, green and blue light, each following its own part of the
+ * music ([LogoMotion]), still in the middle, in their own colours, so drawn over the preset (which
+ * shows through a little).
  *
  * GL thread only. [create] in each new context, then [draw] straight after
  * projectM's frame, into the same framebuffer.
@@ -40,12 +34,17 @@ class LogoSprite(private val context: Context) {
     private var vao = 0
     private var vbo = 0
     private var texture = 0
-    private var circlesTexture = 0
     private var uRect = 0
     private var uColour = 0
     private var uOpacity = 0
-    private var uOwn = 0
-    private var uCover = 0
+
+    private var circlesProgram = 0
+    private var uCirclesRect = 0
+    private var uCircles = 0
+    private var uShade = 0
+    private var uPixel = 0
+    private var uCirclesOpacity = 0
+    private val motion = LogoMotion()
 
     /** How shown it is, 0..1, easing towards the page's wish. */
     private var shown = 0f
@@ -64,8 +63,12 @@ class LogoSprite(private val context: Context) {
         uRect = GLES30.glGetUniformLocation(program, "rect")
         uColour = GLES30.glGetUniformLocation(program, "colour")
         uOpacity = GLES30.glGetUniformLocation(program, "opacity")
-        uOwn = GLES30.glGetUniformLocation(program, "own")
-        uCover = GLES30.glGetUniformLocation(program, "cover")
+        circlesProgram = link(VERTEX, CIRCLES)
+        uCirclesRect = GLES30.glGetUniformLocation(circlesProgram, "rect")
+        uCircles = GLES30.glGetUniformLocation(circlesProgram, "circles")
+        uShade = GLES30.glGetUniformLocation(circlesProgram, "shade")
+        uPixel = GLES30.glGetUniformLocation(circlesProgram, "pixel")
+        uCirclesOpacity = GLES30.glGetUniformLocation(circlesProgram, "opacity")
 
         val ids = IntArray(1)
         GLES30.glGenVertexArrays(1, ids, 0); vao = ids[0]
@@ -81,7 +84,6 @@ class LogoSprite(private val context: Context) {
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, 0)
 
         texture = upload(glyph())
-        circlesTexture = upload(circles())
     }
 
     private fun upload(bitmap: Bitmap): Int {
@@ -101,9 +103,9 @@ class LogoSprite(private val context: Context) {
 
     /**
      * Draws it, if it's [wanted] or still fading out, over a [width] x [height]
-     * frame. [pcm] is this frame's audio ([frames] stereo frames).
+     * frame. [pcm] is this frame's audio ([frames] stereo frames at [rate] Hz).
      */
-    fun draw(wanted: Boolean, luke255: Boolean, now: Long, width: Int, height: Int, pcm: FloatArray, frames: Int) {
+    fun draw(wanted: Boolean, luke255: Boolean, now: Long, width: Int, height: Int, pcm: FloatArray, frames: Int, rate: Int) {
         val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.1f)
         lastNs = now
         shown = if (wanted) (shown + dt / FADE_S).coerceAtMost(1f) else (shown - dt / FADE_S).coerceAtLeast(0f)
@@ -113,7 +115,8 @@ class LogoSprite(private val context: Context) {
             luke255 -> (swapped + dt / FADE_S).coerceAtMost(1f)
             else -> (swapped - dt / FADE_S).coerceAtLeast(0f)
         }
-        listen(pcm, frames, dt)
+        listen(pcm, frames, rate, dt)
+        motion.step(pcm, frames, rate, dt)
         if (shown <= 0f || program == 0 || width <= 0 || height <= 0) return
         t += dt
 
@@ -130,12 +133,14 @@ class LogoSprite(private val context: Context) {
         GLES30.glDisable(GLES30.GL_CULL_FACE)
         GLES30.glDisable(GLES30.GL_SCISSOR_TEST)
         GLES30.glEnable(GLES30.GL_BLEND)
-        GLES30.glUseProgram(program)
-        GLES30.glUniform4f(uRect, x, y, size * aspect, size)
-        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         GLES30.glBindVertexArray(vao)
-        if (swapped < 1f) drawGlyph(shown * (1f - swapped), glow)
-        if (swapped > 0f) drawCircles(shown * swapped)
+        if (swapped < 1f) {
+            GLES30.glUseProgram(program)
+            GLES30.glUniform4f(uRect, x, y, size * aspect, size)
+            GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
+            drawGlyph(shown * (1f - swapped), glow)
+        }
+        if (swapped > 0f) drawCircles(shown * swapped, aspect, height)
         GLES30.glBindVertexArray(0)
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, 0)
         GLES30.glUseProgram(0)
@@ -145,8 +150,6 @@ class LogoSprite(private val context: Context) {
     private fun drawGlyph(opacity: Float, glow: Float) {
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture)
         GLES30.glUniform1f(uOpacity, opacity)
-        GLES30.glUniform1f(uOwn, 0f)
-        GLES30.glUniform1f(uCover, 0f)
         // The preset's light, lifted: what's there times (1 + gold).
         GLES30.glBlendFunc(GLES30.GL_DST_COLOR, GLES30.GL_ONE)
         GLES30.glUniform3f(uColour, GOLD_R * LIFT, GOLD_G * LIFT, GOLD_B * LIFT)
@@ -157,25 +160,29 @@ class LogoSprite(private val context: Context) {
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
     }
 
-    private fun drawCircles(opacity: Float) {
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, circlesTexture)
-        GLES30.glUniform1f(uOpacity, opacity)
-        GLES30.glUniform1f(uOwn, 1f)
-        GLES30.glUniform1f(uCover, COVER)
-        // Over the preset, not lifted from it, or its colours would be the preset's. Brighter on the beat.
-        val light = CIRCLES + (1f - CIRCLES) * beat
+    private fun drawCircles(opacity: Float, aspect: Float, height: Int) {
+        // The logo is SIZE for its 415 units; the quad reaches as far as the circles can fly.
+        val unit = SIZE * (0.85f + 0.15f * shown) / 415f
+        val half = unit * LogoMotion.REACH
+        GLES30.glUseProgram(circlesProgram)
+        GLES30.glUniform4f(uCirclesRect, 0f, 0f, half * aspect, half)
+        GLES30.glUniform4fv(uCircles, 3, motion.circles, 0)
+        GLES30.glUniform1f(uShade, motion.shade)
+        GLES30.glUniform1f(uPixel, 2f / (height * unit))
+        GLES30.glUniform1f(uCirclesOpacity, opacity)
+        // Over the preset, not lifted from it, or its colours would be the preset's.
         GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
-        GLES30.glUniform3f(uColour, light, light, light)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
     }
 
     /** Follows the bass: [beat] jumps on a kick and decays over a few tenths of a second. */
-    private fun listen(pcm: FloatArray, frames: Int, dt: Float) {
+    private fun listen(pcm: FloatArray, frames: Int, rate: Int, dt: Float) {
         if (frames > 0) {
+            val lowPass = LogoMotion.pole(BASS_HZ, rate)
             var sum = 0f
             for (i in 0 until frames) {
                 val mono = (pcm[2 * i] + pcm[2 * i + 1]) * 0.5f
-                lp += (mono - lp) * LOW_PASS
+                lp += (mono - lp) * lowPass
                 sum += lp * lp
             }
             val energy = sqrt(sum / frames)
@@ -188,10 +195,11 @@ class LogoSprite(private val context: Context) {
 
     fun release() {
         if (program != 0) GLES30.glDeleteProgram(program)
+        if (circlesProgram != 0) GLES30.glDeleteProgram(circlesProgram)
         GLES30.glDeleteVertexArrays(1, intArrayOf(vao), 0)
         GLES30.glDeleteBuffers(1, intArrayOf(vbo), 0)
-        GLES30.glDeleteTextures(2, intArrayOf(texture, circlesTexture), 0)
-        program = 0; vao = 0; vbo = 0; texture = 0; circlesTexture = 0
+        GLES30.glDeleteTextures(1, intArrayOf(texture), 0)
+        program = 0; circlesProgram = 0; vao = 0; vbo = 0; texture = 0
     }
 
     /** The launcher's ð, cropped to the glyph (it sits within 30..78 of the icon's 108). */
@@ -202,35 +210,6 @@ class LogoSprite(private val context: Context) {
         val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         drawable.setBounds((-30 * k).toInt(), (-30 * k).toInt(), (78 * k).toInt(), (78 * k).toInt())
         drawable.draw(Canvas(bitmap))
-        return bitmap
-    }
-
-    /** luke255's logo: circles of light, which add up where they overlap, shaded towards the edges, then their outlines. */
-    private fun circles(): Bitmap {
-        val px = 512
-        val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        // In the original's own measures: circles of 231.4, centres 173.6 from the middle.
-        canvas.translate(px / 2f, px / 2f)
-        canvas.scale(px / 830f, px / 830f)
-        val centres = listOf(
-            Triple(0f, 173.6f, Color.BLUE), Triple(150.3f, -86.8f, Color.GREEN), Triple(-150.3f, -86.8f, Color.RED),
-        )
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD) }
-        for ((x, y, colour) in centres) canvas.drawCircle(x, y, 231.4f, fill.apply { color = colour })
-        // One gradient over all three: from clear, through a little white, to dark. The original's blend
-        // doesn't premultiply and Android's does, so it's given the colours along the way.
-        val steps = 16
-        val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(0f, 0f, 1f, IntArray(steps + 1) { i ->
-                val t = i / steps.toFloat()
-                Color.argb(0.404f * t, 1f - t, 1f - t, 1f - t)
-            }, null, Shader.TileMode.CLAMP).apply { setLocalMatrix(Matrix().apply { setScale(381.7f, 361.6f) }) }
-            xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP)
-        }
-        canvas.drawRect(-415f, -415f, 415f, 415f, shade)
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 10f; color = Color.BLACK }
-        for ((x, y, _) in centres) canvas.drawCircle(x, y, 231.4f, line)
         return bitmap
     }
 
@@ -264,12 +243,9 @@ class LogoSprite(private val context: Context) {
         /** Its own gold, always and on top on a beat. */
         const val GLOW = 0.1f
         const val BEAT_GLOW = 0.35f
-        /** How much of the preset luke255's circles hide, and their brightness between beats. */
-        const val COVER = 0.85f
-        const val CIRCLES = 0.7f
         const val FADE_S = 0.6f
-        /** ~150 Hz at 48 kHz: one-pole low-pass for the bass. */
-        const val LOW_PASS = 0.02f
+        /** One-pole low-pass for the bass. */
+        const val BASS_HZ = 154f
         // The icon's gold, #FFC93C.
         const val GOLD_R = 1f
         const val GOLD_G = 0.788f
@@ -290,12 +266,42 @@ in vec2 uv;
 uniform sampler2D logo;
 uniform vec3 colour;
 uniform float opacity;
-uniform float own;   // 1: in the texture's colours, 0: just its shape
-uniform float cover; // how much of what's beneath it hides
 out vec4 frag;
 void main() {
-    vec4 c = texture(logo, uv); // premultiplied
-    frag = vec4(colour * mix(vec3(c.a), c.rgb, own), c.a * cover) * opacity;
+    float a = texture(logo, uv).a;
+    frag = vec4(colour * a, 0.0) * opacity;
+}"""
+
+        /**
+         * luke255's logo, from its own measures: circles of light, which add up where they overlap, shaded
+         * towards the edges by one gradient over all three, then their outlines.
+         */
+        const val CIRCLES = """#version 300 es
+precision highp float;
+in vec2 uv;
+uniform vec4 circles[3]; // red, green, blue: x, y, radius, light
+uniform float shade;     // how much of the gradient
+uniform float pixel;     // one pixel, in the logo's units
+uniform float opacity;
+out vec4 frag;
+const float COVER = 0.85; // how much of the preset it hides
+void main() {
+    vec2 p = (uv * 2.0 - 1.0) * ${LogoMotion.REACH};
+    vec3 light = vec3(0.0);
+    float shape = 0.0;
+    float line = 0.0;
+    for (int i = 0; i < 3; i++) {
+        float d = distance(p, circles[i].xy) - circles[i].z;
+        float inside = clamp(0.5 - d / pixel, 0.0, 1.0);
+        light[i] = inside * circles[i].w;
+        shape = max(shape, inside);
+        line = max(line, clamp(0.5 - (abs(d) - 5.0) / pixel, 0.0, 1.0));
+    }
+    // From clear, through a little white, to dark.
+    float t = min(length(p / vec2(381.7, 361.6)), 1.0);
+    float a = 0.404 * t * shade;
+    light = light * (1.0 - a) + (1.0 - t) * a * shape;
+    frag = vec4(light * (1.0 - line), max(shape, line) * COVER) * opacity;
 }"""
     }
 }

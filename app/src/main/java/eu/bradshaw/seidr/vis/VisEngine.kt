@@ -81,7 +81,7 @@ class VisEngine(
         val n = VisAudio.readAudible(pcm)
         ProjectM.nativeAddPcm(handle, pcm, n)
         val events = ProjectM.nativeRender(handle)
-        sprite.draw(logo, luke255, now, width, height, pcm, n)
+        sprite.draw(logo, luke255, now, width, height, pcm, n, VisAudio.sampleRate)
         if (events and ProjectM.LOAD_FAILED != 0) judged = true
         if (events and (ProjectM.LOAD_FAILED or ProjectM.SWITCH_REQUESTED) != 0) next(hardCut = events and ProjectM.HARD_CUT != 0)
 
