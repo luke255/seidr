@@ -41,6 +41,16 @@ class LogoMotionTest {
         return most
     }
 
+    @Test fun `it's a fixed meter, the same whatever came before`() {
+        val quiet = LogoMotionTest()
+        play(6f) { 0.6 * tone(55.0, it) }
+        quiet.play(6f) { 0.06 * quiet.tone(55.0, it) }
+        assertTrue(light(0) > quiet.light(0) + 0.2f)
+        play(3f) { 0.15 * tone(55.0, it) }
+        quiet.play(3f) { 0.15 * quiet.tone(55.0, it) }
+        assertEquals(quiet.light(0), light(0), 0.02f)
+    }
+
     @Test fun `silence is the plain logo, still`() {
         val still = motion.circles.copyOf()
         play(2f) { 0.0 }
@@ -54,13 +64,13 @@ class LogoMotionTest {
         for (rate in listOf(44_100, 48_000, 96_000, 192_000)) for ((i, hz) in listOf(55.0, 800.0, 8_000.0).withIndex()) {
             val fresh = LogoMotionTest()
             val most = fresh.brightest(rate) { 0.4 * fresh.pulse(hz, it) }
-            assertTrue("$hz Hz at $rate: ${most.toList()}", most[i] > 0.8f)
-            for (j in 0..2) if (j != i) assertTrue("$hz Hz at $rate: ${most.toList()}", most[j] < 0.5f)
+            assertTrue("$hz Hz at $rate: ${most.toList()}", most[i] > LogoMotion.REST + 0.12f)
+            for (j in 0..2) if (j != i) assertTrue("$hz Hz at $rate: ${most.toList()}", most[j] < LogoMotion.REST + 0.05f)
         }
     }
 
     @Test fun `all three at once is white in the middle`() {
-        val most = brightest { 0.3 * pulse(55.0, it) + 0.25 * pulse(800.0, it) + 0.08 * pulse(8_000.0, it) }
+        val most = brightest { 1.2 * pulse(55.0, it) + 0.8 * pulse(800.0, it) + 0.3 * pulse(8_000.0, it) }
         assertTrue(most.toList().toString(), most.all { it > 0.8f })
     }
 

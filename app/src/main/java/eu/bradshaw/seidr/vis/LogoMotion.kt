@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.vis
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -10,9 +11,9 @@ import kotlin.math.sqrt
 /**
  * How luke255's logo moves: its red, green and blue circles are the music's
  * bass, mids and treble (lowest to highest, in light as in sound). A band's
- * hits swell and brighten its own circle, which stays where it is, so the
- * overlaps mix whatever's playing and the middle is white only when it all
- * hits at once. When a quiet passage breaks into a loud one ([dropping]) the three fly
+ * level swells and brightens its own circle, which stays where it is. They're
+ * plain meters, the same for every song: nothing adapts, so a circle whose band
+ * isn't there is still. When a quiet passage breaks into a loud one ([dropping]) the three fly
  * apart, go once round each other and slam back together. In silence it's
  * the plain logo, dimmed and still.
  *
@@ -24,16 +25,14 @@ class LogoMotion {
     /** How much of the logo's one gradient to draw: it belongs to the three together, so it goes as they part. */
     var shade = 1f
         private set
-    /** 0 in silence, 1 with music. */
-    var alive = 0f
-        private set
     val dropping get() = drop >= 0f
 
     private val bands = arrayOf(
-        // Slow to fade, to twitchy. The weights even out how much less there is of higher sounds.
-        Band(weight = 1f, full = 1f, decay = 2.6f),
-        Band(weight = 1.2f, full = 0.6f, decay = 3.2f),
-        Band(weight = 5f, full = 0.7f, decay = 5f),
+        // In dB, from thirty songs of all sorts: each starts to move a little under its band's usual
+        // level, and is full at its loudest twentieth. (There's far less of the higher sounds.)
+        Band(from = -27f, to = -10f),
+        Band(from = -27f, to = -14f),
+        Band(from = -42f, to = -27f),
     )
 
     // Two one-pole filters each, one after the other.
@@ -60,9 +59,7 @@ class LogoMotion {
     /** Moves on by [dt] seconds, in which [frames] stereo frames of [pcm] at [rate] Hz became audible. */
     fun step(pcm: FloatArray, frames: Int, rate: Int, dt: Float) {
         if (frames > 0 && rate > 0) listen(pcm, frames, rate, frames / rate.toFloat())
-        alive = ease(alive, if (silent > 0.15f || heard == 0f) 0f else 1f, dt, 0.35f)
-        val most = bands.maxOf { it.recent }
-        for (b in bands) b.move(dt, most, alive)
+        for (b in bands) b.move(dt)
         landing = (landing - dt / LANDING_S).coerceAtLeast(0f)
         if (dropping) {
             drop += dt
@@ -91,9 +88,9 @@ class LogoMotion {
             val h2 = h1 - high2
             all += x * x; bass += low2 * low2; mids += mid2 * mid2; treble += h2 * h2
         }
-        bands[0].hear(sqrt(bass / frames), seconds)
-        bands[1].hear(sqrt(mids / frames), seconds)
-        bands[2].hear(sqrt(treble / frames), seconds)
+        bands[0].level = sqrt(bass / frames)
+        bands[1].level = sqrt(mids / frames)
+        bands[2].level = sqrt(treble / frames)
         watch(sqrt(all / frames), seconds)
     }
 
@@ -143,39 +140,21 @@ class LogoMotion {
         }
     }
 
-    private class Band(
-        val weight: Float,
-        /** How far over its average is a full hit. */
-        val full: Float,
-        val decay: Float,
-    ) {
-        private var average = 0f
-        /** Its loudest of late, weighted, to compare with the others'. */
-        var recent = 0f
-            private set
-        private var hit = 0f
+    /** One circle's meter: still up to [from] dB, full at [to]. */
+    private class Band(val from: Float, val to: Float) {
+        /** How loud its band is now (RMS). */
+        var level = 0f
         var swell = 0f
             private set
-        var light = REST
-            private set
+        // It goes with the size, eased the same: it swells rather than strobes, as some people are sensitive to flashing.
+        val light get() = REST + (1f - REST) * swell
 
-        fun hear(level: Float, dt: Float) {
-            if (average == 0f) average = level
-            val over = ((level / average.coerceAtLeast(1e-4f) - 1.08f) / full).coerceIn(0f, 1f)
-            hit = max(hit, over)
-            average = ease(average, level, dt, 2f)
-            recent = max(level * weight, recent * exp(-dt / 1.5f))
-        }
-
-        fun move(dt: Float, most: Float, alive: Float) {
-            // Against the others too: next to a real bass line, the rumble in a quiet intro is nothing.
-            val present = if (most < SILENCE) 0f else smooth((recent / most - 0.08f) / 0.35f)
-            val now = hit * present * alive
-            hit = (hit - dt * decay).coerceAtLeast(0f)
-            swell = ease(swell, now, dt, 0.04f)
-            // Light swells rather than strobes: it's a big white middle, and some people are sensitive to flashing.
-            val lit = REST + ((DARK + (1f - DARK) * present * (0.3f + 0.7f * now)) - REST) * alive
-            light = ease(light, lit, dt, if (lit > light) 0.06f else 0.22f)
+        fun move(dt: Float) {
+            val db = 20f * log10(level.coerceAtLeast(1e-6f))
+            val up = ((db - from) / (to - from)).coerceIn(0f, 1f)
+            // Curved, so the loud moments stand out from the ordinary ones.
+            val now = up * sqrt(up)
+            swell = ease(swell, now, dt, if (now > swell) 0.05f else 0.22f)
         }
     }
 
@@ -187,9 +166,8 @@ class LogoMotion {
         /** Nothing it draws is further than this from the middle. */
         const val REACH = 700f
 
-        /** Each circle's light in silence, and with music playing but nothing in its band. */
-        const val REST = 0.6f
-        const val DARK = 0.3f
+        /** Each circle's light with nothing in its band. */
+        const val REST = 0.55f
         private const val SWELL = 0.16f
         /** How much further out they fly in a drop. */
         private const val APART = 150f
