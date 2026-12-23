@@ -77,6 +77,7 @@ fun AccountsSection() {
     val actions = LocalActions.current
     val graph = actions.graph
     val p = graph.settings.active.collectAsStateWithLifecycle().value ?: return
+    val advanced by graph.settings.advanced.collectAsStateWithLifecycle()
     val profiles by graph.settings.profiles.collectAsStateWithLifecycle()
     val locks by graph.accounts.locks.all.collectAsStateWithLifecycle()
     val files by graph.avatars.files.collectAsStateWithLifecycle()
@@ -107,9 +108,9 @@ fun AccountsSection() {
                 CardDivider()
                 CardItem(Icons.Outlined.AccountCircle, stringResource(R.string.accounts_picture), stringResource(R.string.accounts_picture_hint_tv))
             }
-            CardDivider()
+            if (advanced) CardDivider()
             val lock = locks[p.id]
-            CardItem(
+            if (advanced) CardItem(
                 Icons.Outlined.Lock, stringResource(R.string.accounts_lock),
                 when {
                     lock?.kind == LockKind.PIN -> stringResource(R.string.accounts_lock_on_pin)
@@ -121,7 +122,8 @@ fun AccountsSection() {
                 trailing = { Chevron() },
             ) { if (lock == null) locking = true else unlocking = true }
         }
-        if (p.kidOf == null) {
+        // With one account there's nobody to choose between.
+        if (p.kidOf == null && profiles.size > 1) {
             CardDivider()
             val ask by graph.settings.askWho.collectAsStateWithLifecycle()
             ToggleItem(Icons.Outlined.QuestionMark, stringResource(R.string.accounts_ask), stringResource(R.string.accounts_ask_hint), graph.accounts.asks(ask)) {

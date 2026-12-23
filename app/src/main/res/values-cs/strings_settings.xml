@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Uvolní asi %1$d MB. Znovu se stáhnou, až příště otevřete vizualizaci.</string>
     <string name="login_show_password">Zobrazit heslo</string>
     <string name="login_hide_password">Skrýt heslo</string>
+    <string name="settings_advanced">Pokročilá nastavení</string>
+    <string name="settings_advanced_hint">Zobrazí další možnosti, například přehrávání, vizualizaci, knihovnu a zámky účtů.</string>
 </resources>

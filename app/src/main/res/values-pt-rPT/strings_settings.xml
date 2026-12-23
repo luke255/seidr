@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Liberta cerca de %1$d MB. São transferidas de novo da próxima vez que abrires o visualizador.</string>
     <string name="login_show_password">Mostrar palavra-passe</string>
     <string name="login_hide_password">Ocultar palavra-passe</string>
+    <string name="settings_advanced">Definições avançadas</string>
+    <string name="settings_advanced_hint">Mostra mais opções, como a reprodução, o visualizador, a biblioteca e o bloqueio de contas.</string>
 </resources>

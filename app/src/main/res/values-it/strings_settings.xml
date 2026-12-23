@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Libera circa %1$d MB. Verranno scaricati di nuovo alla prossima apertura del visualizzatore.</string>
     <string name="login_show_password">Mostra password</string>
     <string name="login_hide_password">Nascondi password</string>
+    <string name="settings_advanced">Impostazioni avanzate</string>
+    <string name="settings_advanced_hint">Mostra altre opzioni, come la riproduzione, il visualizzatore, la libreria e il blocco degli account.</string>
 </resources>

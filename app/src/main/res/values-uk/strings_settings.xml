@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Звільнить близько %1$d МБ. Вони завантажаться знову, коли ви наступного разу відкриєте візуалізацію.</string>
     <string name="login_show_password">Показати пароль</string>
     <string name="login_hide_password">Сховати пароль</string>
+    <string name="settings_advanced">Розширені налаштування</string>
+    <string name="settings_advanced_hint">Показує більше параметрів: відтворення, візуалізація, бібліотека, блокування облікових записів та інші.</string>
 </resources>

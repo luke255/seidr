@@ -5,7 +5,8 @@ Thank you for looking. Seiðr is one person's project, and it's opinionated:
 what isn't planned.
 
 - **Bugs and ideas:** open an [issue](https://github.com/luke255/seidr/issues/new/choose).
-  Settings → About → Share a log makes a log with your details taken out.
+  Settings → About → Share a log makes a log with your details taken out (turn on
+  Advanced settings, at the end, to see it).
 - **Security problems:** privately, please. See [SECURITY.md](SECURITY.md).
 - **Code:** small fixes can go straight to a pull request. For anything bigger,
   open an issue first, so you don't spend time on something that won't go in.

@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Frigör ungefär %1$d MB. De laddas ner igen nästa gång du öppnar visualiseringen.</string>
     <string name="login_show_password">Visa lösenord</string>
     <string name="login_hide_password">Dölj lösenord</string>
+    <string name="settings_advanced">Avancerade inställningar</string>
+    <string name="settings_advanced_hint">Visar fler val, till exempel uppspelning, visualisering, ditt bibliotek och kontolås.</string>
 </resources>

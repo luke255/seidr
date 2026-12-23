@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Eliberează aproximativ %1$d MB. Se descarcă din nou data viitoare când deschizi vizualizatorul.</string>
     <string name="login_show_password">Arată parola</string>
     <string name="login_hide_password">Ascunde parola</string>
+    <string name="settings_advanced">Setări avansate</string>
+    <string name="settings_advanced_hint">Afișează mai multe opțiuni, precum redarea, vizualizatorul, biblioteca și blocarea conturilor.</string>
 </resources>

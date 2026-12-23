@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileOpen
@@ -74,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +84,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.onFocusChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -131,6 +134,8 @@ fun SettingsScreen() {
     val tv = LocalIsTv.current
     val kid = graph.settings.server.collectAsStateWithLifecycle().value?.isKid == true
     val guest = graph.guestAccount
+    // Off, only what most people change shows: see each `if (advanced)`.
+    val advanced by graph.settings.advanced.collectAsStateWithLifecycle()
     var exempt by remember { mutableStateOf(isBatteryExempt(context)) }
     LifecycleResumeEffect(Unit) { exempt = isBatteryExempt(context); onPauseOrDispose {} }
 
@@ -146,100 +151,109 @@ fun SettingsScreen() {
             CardGroup {
                 ThemePicker(ThemeChoice.fromKey(theme)) { graph.settings.setTheme(it.key) }
                 // The guest account's settings stay put: it's a different person each time.
-                graph.settings.active.collectAsStateWithLifecycle().value?.takeIf { !it.guest }?.let { me ->
+                graph.settings.active.collectAsStateWithLifecycle().value?.takeIf { !it.guest && advanced }?.let { me ->
                     CardDivider()
                     ToggleItem(Icons.Filled.Devices, stringResource(R.string.settings_theme_here), stringResource(R.string.settings_theme_here_hint),
                         graph.settings.themeHere.collectAsStateWithLifecycle().value) { graph.settingsSync.setThemeHere(me, it) }
                 }
             }
 
-            CardLabel(stringResource(R.string.settings_visualiser))
-            CardGroup {
-                CardItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_vis_item), stringResource(R.string.settings_vis_item_hint),
-                    trailing = { Chevron() }) { actions.open(Route.Visualiser) }
+            if (advanced) {
+                CardLabel(stringResource(R.string.settings_visualiser))
+                CardGroup {
+                    CardItem(Icons.Filled.GraphicEq, stringResource(R.string.settings_vis_item), stringResource(R.string.settings_vis_item_hint),
+                        trailing = { Chevron() }) { actions.open(Route.Visualiser) }
+                }
             }
 
-            CardLabel(stringResource(if (tv) R.string.settings_playback else R.string.settings_playback_downloads))
-            CardGroup {
-                val evenOut by graph.loudness.on.collectAsStateWithLifecycle()
-                val tagged by graph.loudness.fraction.collectAsStateWithLifecycle()
-                val hint = stringResource(R.string.settings_replay_gain_hint)
-                val chosen by graph.settings.replayGainChoice.collectAsStateWithLifecycle()
-                // "Once most of it is" follows the coverage sentence, so only with it.
-                val auto = if (chosen == null && tagged != null) stringResource(R.string.settings_replay_gain_auto) else null
-                val coverage = tagged?.let { stringResource(R.string.settings_replay_gain_coverage, (it * 100).roundToInt()) }
-                ToggleItem(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.settings_replay_gain), listOfNotNull(hint, coverage, auto).joinToString(" "), evenOut) {
-                    graph.settings.setReplayGain(it)
-                }
-                CardDivider()
-                ToggleItem(Icons.Outlined.LightMode, stringResource(R.string.settings_keep_awake), stringResource(R.string.settings_keep_awake_hint),
-                    graph.settings.keepAwake.collectAsStateWithLifecycle().value) { graph.settings.setKeepAwake(it) }
-                CardDivider()
-                ToggleItem(Icons.Outlined.Layers, stringResource(R.string.settings_plays_in_background), stringResource(R.string.settings_plays_in_background_hint),
-                    graph.settings.playsInBackground.collectAsStateWithLifecycle().value) { graph.settings.setPlaysInBackground(it) }
-                // The guest account is whoever's visiting, on as many devices as there are visitors.
-                if (!guest) {
-                    CardDivider()
-                    ToggleItem(Icons.Filled.Sync, stringResource(R.string.settings_one_queue), stringResource(R.string.settings_one_queue_hint),
-                        graph.settings.oneQueue.collectAsStateWithLifecycle().value) { graph.settings.setOneQueue(it) }
-                }
-                // Whose device it is isn't a kid's to say.
-                if (!kid) {
-                    CardDivider()
-                    ToggleItem(Icons.Filled.Devices, stringResource(R.string.settings_anyone_plays), stringResource(R.string.settings_anyone_plays_hint),
-                        graph.settings.anyonePlays.collectAsStateWithLifecycle().value) { graph.settings.setAnyonePlays(it) }
-                }
-                // TVs are on mains power, and don't download.
-                if (!tv) {
-                    CardDivider()
-                    CardItem(
-                        Icons.Outlined.BatteryChargingFull, stringResource(R.string.settings_background_playback),
-                        stringResource(if (exempt) R.string.settings_battery_off else R.string.settings_battery_tap),
-                        trailing = {
-                            if (exempt) Icon(Icons.Filled.CheckCircle, stringResource(R.string.settings_on), tint = MaterialTheme.colorScheme.primary)
-                            else Chevron()
-                        },
-                    ) { requestBatteryExemption(context) }
-                    CardDivider()
-                    MobileStreamingItem()
-                    // The guest streams: downloads are other people's.
-                    if (!guest) CardDivider()
-                    if (!guest) CardItem(Icons.Outlined.Download, stringResource(R.string.settings_downloads_storage), stringResource(R.string.settings_downloads_storage_hint),
+            // TVs don't download, and the guest streams: downloads are other people's.
+            val downloads = !tv && !guest
+            if (advanced || downloads) {
+                CardLabel(stringResource(if (tv) R.string.settings_playback else R.string.settings_playback_downloads))
+                CardGroup {
+                    if (advanced) {
+                        val evenOut by graph.loudness.on.collectAsStateWithLifecycle()
+                        val tagged by graph.loudness.fraction.collectAsStateWithLifecycle()
+                        val hint = stringResource(R.string.settings_replay_gain_hint)
+                        val chosen by graph.settings.replayGainChoice.collectAsStateWithLifecycle()
+                        // "Once most of it is" follows the coverage sentence, so only with it.
+                        val auto = if (chosen == null && tagged != null) stringResource(R.string.settings_replay_gain_auto) else null
+                        val coverage = tagged?.let { stringResource(R.string.settings_replay_gain_coverage, (it * 100).roundToInt()) }
+                        ToggleItem(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.settings_replay_gain), listOfNotNull(hint, coverage, auto).joinToString(" "), evenOut) {
+                            graph.settings.setReplayGain(it)
+                        }
+                        CardDivider()
+                        ToggleItem(Icons.Outlined.LightMode, stringResource(R.string.settings_keep_awake), stringResource(R.string.settings_keep_awake_hint),
+                            graph.settings.keepAwake.collectAsStateWithLifecycle().value) { graph.settings.setKeepAwake(it) }
+                        CardDivider()
+                        ToggleItem(Icons.Outlined.Layers, stringResource(R.string.settings_plays_in_background), stringResource(R.string.settings_plays_in_background_hint),
+                            graph.settings.playsInBackground.collectAsStateWithLifecycle().value) { graph.settings.setPlaysInBackground(it) }
+                        // The guest account is whoever's visiting, on as many devices as there are visitors.
+                        if (!guest) {
+                            CardDivider()
+                            ToggleItem(Icons.Filled.Sync, stringResource(R.string.settings_one_queue), stringResource(R.string.settings_one_queue_hint),
+                                graph.settings.oneQueue.collectAsStateWithLifecycle().value) { graph.settings.setOneQueue(it) }
+                        }
+                        // Whose device it is isn't a kid's to say.
+                        if (!kid) {
+                            CardDivider()
+                            ToggleItem(Icons.Filled.Devices, stringResource(R.string.settings_anyone_plays), stringResource(R.string.settings_anyone_plays_hint),
+                                graph.settings.anyonePlays.collectAsStateWithLifecycle().value) { graph.settings.setAnyonePlays(it) }
+                        }
+                        // TVs are on mains power, and never on mobile data.
+                        if (!tv) {
+                            CardDivider()
+                            CardItem(
+                                Icons.Outlined.BatteryChargingFull, stringResource(R.string.settings_background_playback),
+                                stringResource(if (exempt) R.string.settings_battery_off else R.string.settings_battery_tap),
+                                trailing = {
+                                    if (exempt) Icon(Icons.Filled.CheckCircle, stringResource(R.string.settings_on), tint = MaterialTheme.colorScheme.primary)
+                                    else Chevron()
+                                },
+                            ) { requestBatteryExemption(context) }
+                            CardDivider()
+                            MobileStreamingItem()
+                        }
+                    }
+                    if (advanced && downloads) CardDivider()
+                    if (downloads) CardItem(Icons.Outlined.Download, stringResource(R.string.settings_downloads_storage), stringResource(R.string.settings_downloads_storage_hint),
                         trailing = { Chevron() }) { actions.open(Route.Downloads) }
                 }
             }
 
-            ClientCertSection()
+            if (advanced) ClientCertSection()
 
             // Kids don't keep other kids' logins, or report problems.
             if (!kid) KidAccountsSection()
 
-            // Only admins get other people's private playlists, so only they see this.
-            val othersOn by graph.settings.othersPrivatePlaylists.collectAsStateWithLifecycle()
-            val anyOthers = graph.library.allPlaylists.collectAsStateWithLifecycle().value.orEmpty().any(graph.library::isOthersPrivate)
-            CardLabel(stringResource(R.string.settings_library))
-            CardGroup {
-                val sortDefault by graph.settings.playlistSortDefault.collectAsStateWithLifecycle()
-                CardItem(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.settings_playlist_order), stringResource(R.string.settings_playlist_order_hint),
-                    trailing = { TrackSortButton(sortDefault, graph.settings::setPlaylistSortDefault) })
-                if (!kid) {
-                    CardDivider()
-                    ToggleItem(Icons.Outlined.Lyrics, stringResource(R.string.settings_lyrics_lookup), stringResource(R.string.settings_lyrics_lookup_hint),
-                        graph.settings.lyricsLookup.collectAsStateWithLifecycle().value) { graph.settings.setLyricsLookup(it) }
-                    CardDivider()
-                    CardItem(Icons.Outlined.RestoreFromTrash, stringResource(R.string.deleted_playlists), stringResource(R.string.deleted_playlists_summary),
-                        trailing = { Chevron() }) { actions.open(Route.DeletedPlaylists) }
-                    if (othersOn || anyOthers) {
+            if (advanced) {
+                // Only admins get other people's private playlists, so only they see this.
+                val othersOn by graph.settings.othersPrivatePlaylists.collectAsStateWithLifecycle()
+                val anyOthers = graph.library.allPlaylists.collectAsStateWithLifecycle().value.orEmpty().any(graph.library::isOthersPrivate)
+                CardLabel(stringResource(R.string.settings_library))
+                CardGroup {
+                    val sortDefault by graph.settings.playlistSortDefault.collectAsStateWithLifecycle()
+                    CardItem(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.settings_playlist_order), stringResource(R.string.settings_playlist_order_hint),
+                        trailing = { TrackSortButton(sortDefault, graph.settings::setPlaylistSortDefault) })
+                    if (!kid) {
                         CardDivider()
-                        ToggleItem(Icons.Outlined.Lock, stringResource(R.string.settings_others_private),
-                            stringResource(R.string.settings_others_private_hint), othersOn) {
-                            graph.settings.setOthersPrivatePlaylists(it)
+                        ToggleItem(Icons.Outlined.Lyrics, stringResource(R.string.settings_lyrics_lookup), stringResource(R.string.settings_lyrics_lookup_hint),
+                            graph.settings.lyricsLookup.collectAsStateWithLifecycle().value) { graph.settings.setLyricsLookup(it) }
+                        CardDivider()
+                        CardItem(Icons.Outlined.RestoreFromTrash, stringResource(R.string.deleted_playlists), stringResource(R.string.deleted_playlists_summary),
+                            trailing = { Chevron() }) { actions.open(Route.DeletedPlaylists) }
+                        if (othersOn || anyOthers) {
+                            CardDivider()
+                            ToggleItem(Icons.Outlined.Lock, stringResource(R.string.settings_others_private),
+                                stringResource(R.string.settings_others_private_hint), othersOn) {
+                                graph.settings.setOthersPrivatePlaylists(it)
+                            }
                         }
                     }
                 }
             }
 
-            if (!kid) {
+            if (advanced && !kid) {
             CardLabel(stringResource(R.string.settings_reporting))
             val badOn by graph.settings.badReports.collectAsStateWithLifecycle()
             val found by graph.bad.playlists.collectAsStateWithLifecycle()
@@ -280,52 +294,71 @@ fun SettingsScreen() {
                         graph.settings.setAutoUpdate(it)
                     }
                     CardDivider()
+                    // With the automatic check off, neither betas nor Check for updates shows.
                     // Per device. Only ever up: off on a beta waits for a newer release.
-                    val betas by graph.settings.betas.collectAsStateWithLifecycle()
-                    ToggleItem(Icons.Outlined.Science, stringResource(R.string.settings_betas),
-                        if (!betas && Versions.isBeta(BuildConfig.VERSION_NAME)) stringResource(R.string.settings_betas_staying, BuildConfig.VERSION_NAME)
-                        else stringResource(R.string.settings_betas_hint), betas) {
-                        graph.settings.setBetas(it)
-                        Updater.channelChanged()
-                        (context as? android.app.Activity)?.let(Updater::check)
-                    }
-                    CardDivider()
-                    var checking by remember { mutableStateOf(false) }
-                    val latestMessage = stringResource(R.string.settings_latest_version)
-                    val available by Updater.available.collectAsStateWithLifecycle()
-                    CardItem(
-                        Icons.Outlined.SystemUpdate,
-                        stringResource(if (available != null) R.string.settings_install_update else R.string.settings_check_updates),
-                        when {
-                            checking -> stringResource(R.string.settings_checking)
-                            available != null -> stringResource(R.string.settings_version_ready, available.orEmpty())
-                            else -> stringResource(R.string.settings_installs_straight_away)
-                        },
-                        trailing = { if (available != null) NewBadge() },
-                    ) {
-                        val activity = context as? android.app.Activity ?: return@CardItem
-                        if (checking) return@CardItem
-                        checking = true
-                        Updater.refresh(activity) { version ->
-                            checking = false
-                            if (version == null) actions.toast(latestMessage)
+                    if (auto && advanced) {
+                        val betas by graph.settings.betas.collectAsStateWithLifecycle()
+                        ToggleItem(Icons.Outlined.Science, stringResource(R.string.settings_betas),
+                            if (!betas && Versions.isBeta(BuildConfig.VERSION_NAME)) stringResource(R.string.settings_betas_staying, BuildConfig.VERSION_NAME)
+                            else stringResource(R.string.settings_betas_hint), betas) {
+                            graph.settings.setBetas(it)
+                            Updater.channelChanged()
+                            (context as? android.app.Activity)?.let(Updater::check)
                         }
+                        CardDivider()
                     }
-                    CardDivider()
+                    if (auto) {
+                        var checking by remember { mutableStateOf(false) }
+                        val latestMessage = stringResource(R.string.settings_latest_version)
+                        val available by Updater.available.collectAsStateWithLifecycle()
+                        CardItem(
+                            Icons.Outlined.SystemUpdate,
+                            stringResource(if (available != null) R.string.settings_install_update else R.string.settings_check_updates),
+                            when {
+                                checking -> stringResource(R.string.settings_checking)
+                                available != null -> stringResource(R.string.settings_version_ready, available.orEmpty())
+                                else -> stringResource(R.string.settings_installs_straight_away)
+                            },
+                            trailing = { if (available != null) NewBadge() },
+                        ) {
+                            val activity = context as? android.app.Activity ?: return@CardItem
+                            if (checking) return@CardItem
+                            checking = true
+                            Updater.refresh(activity) { version ->
+                                checking = false
+                                if (version == null) actions.toast(latestMessage)
+                            }
+                        }
+                        CardDivider()
+                    }
                 }
                 CardItem(Icons.Outlined.NewReleases, stringResource(R.string.settings_whats_new), stringResource(R.string.settings_whats_new_hint),
                     trailing = { Chevron() }) { actions.open(Route.WhatsNew) }
                 CardDivider()
                 CardItem(Icons.Outlined.Description, stringResource(R.string.settings_licences), stringResource(R.string.settings_licences_hint),
                     trailing = { Chevron() }) { actions.open(Route.Licences) }
-                CardDivider()
-                // The version line at the foot can't take focus, so a remote would never
-                // scroll to it: reaching the last row that can scrolls to the very end.
-                Column(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
+                if (advanced) {
+                    CardDivider()
                     CardItem(Icons.Outlined.BugReport, stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_hint),
                         trailing = { Chevron() }) { actions.open(Route.Log) }
                     CardDivider()
                     CardItem(Icons.Outlined.Info, stringResource(R.string.settings_app_version, BuildConfig.VERSION_NAME), stringResource(R.string.settings_build, BuildConfig.VERSION_CODE))
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+            // The last thing a remote can reach: going to it scrolls to the very end.
+            Column(Modifier.onFocusChanged { if (it.hasFocus) scope.launch { scroll.animateScrollTo(scroll.maxValue) } }) {
+                CardGroup {
+                    ToggleItem(Icons.Outlined.Tune, stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_hint), advanced) { on ->
+                        val end = scroll.maxValue
+                        graph.settings.setAdvanced(on)
+                        // What it shows goes in above, so stay with the switch rather than lose it off the bottom.
+                        if (on) scope.launch {
+                            snapshotFlow { scroll.maxValue }.first { it > end }
+                            scroll.scrollTo(scroll.maxValue)
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp + LocalBottomChrome.current))

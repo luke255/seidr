@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Yaklaşık %1$d MB yer açar. Görselleştiriciyi bir sonraki açışında yeniden indirilir.</string>
     <string name="login_show_password">Parolayı göster</string>
     <string name="login_hide_password">Parolayı gizle</string>
+    <string name="settings_advanced">Gelişmiş ayarlar</string>
+    <string name="settings_advanced_hint">Oynatma, görselleştirici, kitaplığın ve hesap kilitleri gibi daha fazla seçenek gösterir.</string>
 </resources>

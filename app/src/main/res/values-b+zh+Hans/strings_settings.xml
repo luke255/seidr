@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">可释放约 %1$d MB。下次打开可视化效果时会重新下载。</string>
     <string name="login_show_password">显示密码</string>
     <string name="login_hide_password">隐藏密码</string>
+    <string name="settings_advanced">高级设置</string>
+    <string name="settings_advanced_hint">显示更多选项，例如播放、可视化效果、音乐库和账号锁定。</string>
 </resources>

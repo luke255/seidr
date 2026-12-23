@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Vapauttaa noin %1$d Mt. Ne ladataan uudelleen, kun seuraavan kerran avaat visualisoinnin.</string>
     <string name="login_show_password">Näytä salasana</string>
     <string name="login_hide_password">Piilota salasana</string>
+    <string name="settings_advanced">Lisäasetukset</string>
+    <string name="settings_advanced_hint">Näyttää lisää valintoja, kuten toiston, visualisoinnin, kirjaston ja tilien lukitukset.</string>
 </resources>

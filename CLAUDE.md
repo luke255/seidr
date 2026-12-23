@@ -485,6 +485,8 @@ and "Rules that must hold" before changing sync or playback.
     TV's GPU can't afford both). Search and Library
     use `TabHeader` (title, Offline pill, actions; on narrow, Library's
     actions end with the Settings cog). Home has no header.
+  - Settings shows only what most people change; the rest is behind Advanced settings
+    (`Settings.advanced`, per person, synced), which hides and never resets. Decide which a new setting is.
   - `AppActions` (via `LocalActions`) is how screens navigate, play, toast
     and open the add-to-playlist dialog.
   - Pictures from the server go through `CoverImage` (in `Cover.kt`), which tries again when the

@@ -259,4 +259,6 @@
     <string name="vissettings_delete_presets_hint">Frees about %1$d MB. They download again when you next open the visualiser.</string>
     <string name="login_show_password">Show password</string>
     <string name="login_hide_password">Hide password</string>
+    <string name="settings_advanced">Advanced settings</string>
+    <string name="settings_advanced_hint">Shows more to change, such as playback, the visualiser, your library and account locks.</string>
 </resources>

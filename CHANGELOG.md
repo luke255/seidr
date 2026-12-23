@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.21.0
+
+- Settings is much shorter. What most people never change (the visualiser, playback, connection, library, reporting, account locks and beta versions, among others) now waits behind Advanced settings, a switch at the end. Everything you'd set stays as it was, and the switch follows you to your other devices.
+- Ask who's listening only shows once there's more than one account on the device.
+- With automatic update checks off, Settings no longer shows Check for updates or Beta versions.
+
 ## 1.20.0
 
 - Wrapped! no longer needs a script. In December, Seiðr makes your year in music itself, from your server's record of what you played. It needs Navidrome 0.59 or later, with a record that covers your whole year. If a script of yours makes them already, nothing changes.

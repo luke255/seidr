@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Maakt ongeveer %1$d MB vrij. Ze worden opnieuw gedownload als je de visualizer weer opent.</string>
     <string name="login_show_password">Wachtwoord tonen</string>
     <string name="login_hide_password">Wachtwoord verbergen</string>
+    <string name="settings_advanced">Geavanceerde instellingen</string>
+    <string name="settings_advanced_hint">Toont meer opties, zoals afspelen, de visualizer, je bibliotheek en accountvergrendeling.</string>
 </resources>

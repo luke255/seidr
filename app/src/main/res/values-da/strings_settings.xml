@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Frigør omkring %1$d MB. De hentes igen, næste gang du åbner visualiseringen.</string>
     <string name="login_show_password">Vis adgangskode</string>
     <string name="login_hide_password">Skjul adgangskode</string>
+    <string name="settings_advanced">Avancerede indstillinger</string>
+    <string name="settings_advanced_hint">Viser flere muligheder, f.eks. afspilning, visualisering, dit bibliotek og kontolåse.</string>
 </resources>

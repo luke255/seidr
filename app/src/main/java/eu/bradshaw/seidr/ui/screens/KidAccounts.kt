@@ -91,10 +91,11 @@ fun KidAccountsSection() {
         }
         CardDivider()
         CardItem(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.kids_how), null) { help = true }
-        // Only once the server has them (or it's been switched off, so it can go back on).
+        // Advanced, and only once the server has them (or it's been switched off, so it can go back on).
         val hideLists by graph.settings.hideKidsPlaylists.collectAsStateWithLifecycle()
         val anyLists = graph.library.allPlaylists.collectAsStateWithLifecycle().value.orEmpty().any { KidRules.isKidsList(it.name) }
-        if (!hideLists || anyLists) {
+        val advanced by graph.settings.advanced.collectAsStateWithLifecycle()
+        if (advanced && (!hideLists || anyLists)) {
             CardDivider()
             ToggleItem(Icons.Outlined.VisibilityOff, stringResource(R.string.kids_hide_lists),
                 stringResource(R.string.settings_hide_lists_hint, KidRules.APPROVED, KidRules.SAFE_TITLES, KidRules.SAFE_ART), hideLists) {

@@ -169,6 +169,10 @@ class Settings(context: Context) {
     /** Always look online for lyrics the server hasn't got (`OnlineLyrics`), rather than ask each time. */
     val lyricsLookup: StateFlow<Boolean> = _lyricsLookup.asStateFlow()
 
+    private val _advanced = MutableStateFlow(prefs.getBoolean(own("advanced_settings"), false))
+    /** Settings shows everything, rather than only what most people change. It only hides: what's set stays set. */
+    val advanced: StateFlow<Boolean> = _advanced.asStateFlow()
+
     private val _shareListening = MutableStateFlow(prefs.getBoolean(own("share_listening"), true))
     /** On unless opted out: others on the server see what this login plays (see `Listening`). */
     val shareListening: StateFlow<Boolean> = _shareListening.asStateFlow()
@@ -338,6 +342,7 @@ class Settings(context: Context) {
         _hideBadPlaylists.value = prefs.getBoolean(own("hide_bad_playlists"), true)
         _themeHere.value = readThemeHere()
         _lyricsLookup.value = prefs.getBoolean(own("lyrics_lookup"), false)
+        _advanced.value = prefs.getBoolean(own("advanced_settings"), false)
     }
 
     // --- Settings that follow a person between devices (see `SettingsSync`) ---------
@@ -542,6 +547,11 @@ class Settings(context: Context) {
         _lyricsLookup.value = value
     }
 
+    fun setAdvanced(value: Boolean) {
+        prefs.edit().putBoolean(own("advanced_settings"), value).apply()
+        _advanced.value = value
+    }
+
     fun setShareListening(value: Boolean) {
         prefs.edit().putBoolean(own("share_listening"), value).apply()
         _shareListening.value = value
@@ -597,10 +607,10 @@ class Settings(context: Context) {
         /** Preferences each person has their own of. */
         private val OWN = listOf(
             "theme", "playlists_sort", "album_sort", "artist_sort", "library_grid", "library_shared", "playlist_sorts",
-            "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup",
+            "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup", "advanced_settings",
         )
 
-        private val SYNCED_SWITCHES = setOf("library_grid", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup")
+        private val SYNCED_SWITCHES = setOf("library_grid", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup", "advanced_settings")
         /** Which of [OWN] follow a person to their other devices, with each playlist's order as [SORT_PREFIX] and its id. */
         private val SYNCED = SYNCED_SWITCHES + setOf(SyncedRules.THEME, "playlists_sort", "album_sort", "artist_sort", "playlist_sort_default")
         private const val SORT_PREFIX = "sort."

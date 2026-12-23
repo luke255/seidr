@@ -79,7 +79,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
   Your phone sends them the music, so it has to stay on the Wi-Fi.
 - **One queue across your devices.** Open Seiðr on another device and it shows
   what you're already playing, ready to control or move there, at home or away.
-  Prefer a separate queue on a device? There's a switch for it in Settings.
+  Prefer a separate queue on a device? There's a switch for it in
+  Settings, under Advanced settings.
 - **Share a queue** (Navidrome). Ask to join what someone nearby is playing and
   pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.
   Kids can add a few of their own, and everyone gets the play counted.
@@ -218,10 +219,10 @@ Navidrome.
 
 ## Problems?
 
-[Open an issue](https://github.com/luke255/seidr/issues/new/choose). Settings →
-About → Share a log gives you Seiðr's recent log to attach, with logins, server
-addresses and device names taken out; you see the whole thing before it goes
-anywhere. Questions are welcome in
+[Open an issue](https://github.com/luke255/seidr/issues/new/choose). Turn on
+Advanced settings at the end of Settings, and About → Share a log gives you
+Seiðr's recent log to attach, with logins, server addresses and device names
+taken out; you see the whole thing before it goes anywhere. Questions are welcome in
 [Discussions](https://github.com/luke255/seidr/discussions).
 
 ## Privacy
@@ -263,11 +264,11 @@ some things go with it: the kids' lists hold what you've approved, and
 | `Seidr: Listening` | What each of your devices is playing, for Listening now: the song, which playlist, the device's name | Public | Private listening, in Now Playing's ⋮ menu |
 | `Seidr: Profile` | Your profile picture and colour | Public | No switch |
 | `Seidr: Settings` | Your settings, the order of your playlists and when you last played each, on all your devices | Private | No switch |
-| `Seidr: Queue` | Your queue, so your other devices can show it | Private | Settings → One queue on all your devices, on each device |
+| `Seidr: Queue` | Your queue, so your other devices can show it | Private | Settings → One queue on all your devices (with Advanced settings on), on each device |
 | `Seidr: Queue` | A queue you're sharing, or have asked to join; removed afterwards | Public | Only there while you share |
 | `Seidr: Kids Approved`, `Seidr: Kids Safe Titles`, `Seidr: Kids Safe Art` | What your kids and guests may hear and see | Public | Only made when you add a kid or guest |
 | `Seidr: Wrapped! <year> (<name>)` | Your year in music, with its numbers | Private | No switch: delete it, and that device won't make it again |
-| `Bad: Songs`, `Bad: Art`, `Bad: Lyrics` | Problems you've reported, for whoever looks after the server | As your server makes them | Off unless you turn on Settings → Reporting |
+| `Bad: Songs`, `Bad: Art`, `Bad: Lyrics` | Problems you've reported, for whoever looks after the server | As your server makes them | Off unless you turn on Settings → Reporting (with Advanced settings on) |
 
 Timing you've nudged for a song's lyrics is kept as a bookmark on that song. A
 guest account writes none of these.

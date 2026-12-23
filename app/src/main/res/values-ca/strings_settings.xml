@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Allibera uns %1$d MB. Es tornen a baixar la propera vegada que obris el visualitzador.</string>
     <string name="login_show_password">Mostra la contrasenya</string>
     <string name="login_hide_password">Amaga la contrasenya</string>
+    <string name="settings_advanced">Configuració avançada</string>
+    <string name="settings_advanced_hint">Mostra més opcions, com ara la reproducció, el visualitzador, la biblioteca i el bloqueig de comptes.</string>
 </resources>

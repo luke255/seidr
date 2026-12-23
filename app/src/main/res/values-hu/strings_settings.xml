@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Körülbelül %1$d MB szabadul fel. A vizualizáció következő megnyitásakor újra letöltődnek.</string>
     <string name="login_show_password">Jelszó megjelenítése</string>
     <string name="login_hide_password">Jelszó elrejtése</string>
+    <string name="settings_advanced">Speciális beállítások</string>
+    <string name="settings_advanced_hint">További lehetőségeket mutat, például a lejátszást, a vizualizációt, a könyvtárat és a fiókok zárolását.</string>
 </resources>

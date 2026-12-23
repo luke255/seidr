@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">약 %1$dMB를 확보해요. 다음에 비주얼라이저를 열 때 다시 다운로드돼요.</string>
     <string name="login_show_password">비밀번호 표시</string>
     <string name="login_hide_password">비밀번호 숨기기</string>
+    <string name="settings_advanced">고급 설정</string>
+    <string name="settings_advanced_hint">재생, 비주얼라이저, 보관함, 계정 잠금 등 더 많은 설정을 표시합니다.</string>
 </resources>

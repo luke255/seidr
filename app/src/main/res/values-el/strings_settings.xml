@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Ελευθερώνει περίπου %1$d MB. Κατεβαίνουν ξανά την επόμενη φορά που θα ανοίξεις την οπτικοποίηση.</string>
     <string name="login_show_password">Εμφάνιση κωδικού</string>
     <string name="login_hide_password">Απόκρυψη κωδικού</string>
+    <string name="settings_advanced">Σύνθετες ρυθμίσεις</string>
+    <string name="settings_advanced_hint">Εμφανίζει περισσότερες επιλογές, όπως αναπαραγωγή, οπτικοποίηση, βιβλιοθήκη και κλείδωμα λογαριασμών.</string>
 </resources>

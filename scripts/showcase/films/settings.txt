@@ -1,7 +1,7 @@
-loop 0 12 0:720
+loop 0 12 0:570
 before tap Library
 before tap Settings
-before drag 48%,85% 0% -62% 1.5
+before drag 48%,85% 0% -50% 1.5
 before sleep 2
 at 0.9 tap Orange
 at 1.7 tap Green
@@ -9,8 +9,6 @@ at 2.5 tap Blue
 at 3.3 tap Purple
 at 4.1 tap Pink
 at 5.0 tap Red
-at 6.1 drag 48%,79% 0% -60% 0.8
-at 7.1 drag 48%,79% 0% -60% 0.8
-at 8.1 drag 48%,79% 0% -60% 0.8
-at 9.1 drag 48%,79% 0% -36% 0.7
-end 12.1
+at 6.1 drag 48%,79% 0% -30% 0.8
+at 7.1 drag 48%,79% 0% -30% 0.8
+end 9.6

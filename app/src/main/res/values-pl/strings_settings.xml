@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Zwalnia około %1$d MB. Pobiorą się ponownie, gdy następnym razem otworzysz wizualizację.</string>
     <string name="login_show_password">Pokaż hasło</string>
     <string name="login_hide_password">Ukryj hasło</string>
+    <string name="settings_advanced">Ustawienia zaawansowane</string>
+    <string name="settings_advanced_hint">Pokazuje więcej opcji, takich jak odtwarzanie, wizualizacja, biblioteka i blokady kont.</string>
 </resources>

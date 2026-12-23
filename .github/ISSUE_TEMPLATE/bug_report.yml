@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: Seiðr version
-      description: Settings → About.
+      description: The one marked "this version" in Settings → About → What's new.
       placeholder: "1.6.12"
     validations:
       required: true
@@ -64,7 +64,7 @@ body:
     attributes:
       label: Log
       description: |
-        Settings → About → Share a log, soon after it happens. Logins, server addresses and device names are taken out,
+        Settings → About → Share a log (turn on Advanced settings, at the end, to see it), soon after it happens. Logins, server addresses and device names are taken out,
         but please read it through first. Attach the file by dragging it here, or paste it.
   - type: textarea
     id: extra

@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">Libère environ %1$d Mo. Ils seront téléchargés à nouveau à la prochaine ouverture du visualiseur.</string>
     <string name="login_show_password">Afficher le mot de passe</string>
     <string name="login_hide_password">Masquer le mot de passe</string>
+    <string name="settings_advanced">Paramètres avancés</string>
+    <string name="settings_advanced_hint">Affiche plus d\'options, comme la lecture, le visualiseur, votre bibliothèque et le verrouillage des comptes.</string>
 </resources>

@@ -200,4 +200,6 @@
     <string name="vissettings_delete_presets_hint">約 %1$d MB 空きます。次にビジュアライザーを開いたときに再びダウンロードされます。</string>
     <string name="login_show_password">パスワードを表示</string>
     <string name="login_hide_password">パスワードを隠す</string>
+    <string name="settings_advanced">詳細設定</string>
+    <string name="settings_advanced_hint">再生、ビジュアライザー、ライブラリ、アカウントのロックなど、ほかの設定も表示します。</string>
 </resources>
