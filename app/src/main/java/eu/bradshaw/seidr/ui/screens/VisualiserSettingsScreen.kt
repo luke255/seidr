@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Speed
@@ -28,9 +29,11 @@ import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.BackTopBar
 import eu.bradshaw.seidr.ui.components.CardDivider
 import eu.bradshaw.seidr.ui.components.CardGroup
+import eu.bradshaw.seidr.ui.components.CardItem
 import eu.bradshaw.seidr.ui.components.CardLabel
 import eu.bradshaw.seidr.ui.components.ToggleItem
 import eu.bradshaw.seidr.ui.components.bottomContentPadding
+import eu.bradshaw.seidr.vis.PresetPack
 import eu.bradshaw.seidr.vis.VisPrefs
 import eu.bradshaw.seidr.vis.VisualiserActivity
 
@@ -42,6 +45,8 @@ import eu.bradshaw.seidr.vis.VisualiserActivity
 fun VisualiserSettingsScreen() {
     val prefs = LocalActions.current.graph.visPrefs
     val context = LocalContext.current
+    val pack = LocalActions.current.graph.presetPack
+    val packState by pack.state.collectAsStateWithLifecycle()
     val showInfo by prefs.showInfo.collectAsStateWithLifecycle()
     val showStats by prefs.showStats.collectAsStateWithLifecycle()
     val qualityFirst by prefs.qualityFirst.collectAsStateWithLifecycle()
@@ -62,6 +67,11 @@ fun VisualiserSettingsScreen() {
                     CardDivider()
                     ToggleItem(Icons.Outlined.Speed, stringResource(R.string.vissettings_performance), stringResource(R.string.vissettings_performance_hint),
                         showStats) { prefs.setShowStats(it) }
+                    if (packState == PresetPack.State.Ready) {
+                        CardDivider()
+                        CardItem(Icons.Outlined.Delete, stringResource(R.string.vissettings_delete_presets),
+                            stringResource(R.string.vissettings_delete_presets_hint, PresetPack.SIZE_MB)) { pack.delete() }
+                    }
                 }
             }
 

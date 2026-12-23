@@ -165,6 +165,10 @@ class Settings(context: Context) {
 
     private fun readBadReports(server: ServerConfig?): Boolean = server != null && prefs.getBoolean(badReportsKey(server), false)
 
+    private val _lyricsLookup = MutableStateFlow(prefs.getBoolean(own("lyrics_lookup"), false))
+    /** Always look online for lyrics the server hasn't got (`OnlineLyrics`), rather than ask each time. */
+    val lyricsLookup: StateFlow<Boolean> = _lyricsLookup.asStateFlow()
+
     private val _shareListening = MutableStateFlow(prefs.getBoolean(own("share_listening"), true))
     /** On unless opted out: others on the server see what this login plays (see `Listening`). */
     val shareListening: StateFlow<Boolean> = _shareListening.asStateFlow()
@@ -216,10 +220,32 @@ class Settings(context: Context) {
             return url to user
         }
 
+    /**
+     * The Keystore wouldn't give up some saved logins, so [profiles] may not be everyone: someone
+     * missing from it may not have signed out ([signedOut]), so nothing of theirs may be deleted.
+     */
+    private val loginsUnread: Boolean get() = secrets.unread("profiles") || secrets.has(UNREAD_PROFILES)
+
+    /** Whether [id], who isn't in [profiles], really has gone, and isn't just one that couldn't be read. */
+    fun signedOut(id: String): Boolean = !loginsUnread || id in device.getStringSet(REMOVED_UNREAD, null).orEmpty()
+
     private fun readProfiles(): List<Profile> {
-        secrets.read("profiles")?.let { saved ->
-            return runCatching { json.decodeFromString<List<Profile>>(saved) }.getOrNull().orEmpty()
+        fun parse(saved: String) = runCatching { json.decodeFromString<List<Profile>>(saved) }.getOrNull().orEmpty()
+        val saved = secrets.read("profiles")?.let(::parse)
+        // Someone signed in again while the rest couldn't be read: they come back once they can be.
+        if (!secrets.unread("profiles") && secrets.has(UNREAD_PROFILES)) {
+            val before = secrets.read(UNREAD_PROFILES)
+            if (!secrets.unread(UNREAD_PROFILES)) {
+                val removed = device.getStringSet(REMOVED_UNREAD, null).orEmpty()
+                val all = ProfileRules.recovered(saved.orEmpty(), before?.let(::parse).orEmpty(), removed)
+                writeProfiles(all)
+                secrets.write(UNREAD_PROFILES, null)
+                device.edit().remove(REMOVED_UNREAD).apply()
+                return all
+            }
         }
+        if (saved != null) return saved
+        if (secrets.unread("profiles")) return emptyList()
         // From before there were several: the one login, and the kids' kept with it.
         val url = prefs.getString("server_url", null) ?: return emptyList()
         val user = prefs.getString("username", null) ?: return emptyList()
@@ -236,7 +262,10 @@ class Settings(context: Context) {
         return all
     }
 
-    private fun writeProfiles(all: List<Profile>) = secrets.write("profiles", if (all.isEmpty()) null else json.encodeToString(all))
+    private fun writeProfiles(all: List<Profile>) {
+        if (secrets.unread("profiles")) secrets.setAside("profiles", UNREAD_PROFILES)
+        secrets.write("profiles", if (all.isEmpty()) null else json.encodeToString(all))
+    }
 
     private fun setProfiles(all: List<Profile>) {
         writeProfiles(all)
@@ -256,7 +285,11 @@ class Settings(context: Context) {
         if (_active.value?.id == p.id) { _active.value = p; _server.value = p.config; _kidLogins.value = kidsOfActive() }
     }
 
-    fun removeProfile(id: String) { setProfiles(_profiles.value.filterNot { it.id == id }) }
+    fun removeProfile(id: String) {
+        // Not to come back with the ones set aside.
+        if (loginsUnread) device.edit().putStringSet(REMOVED_UNREAD, device.getStringSet(REMOVED_UNREAD, null).orEmpty() + id).apply()
+        setProfiles(_profiles.value.filterNot { it.id == id })
+    }
 
     /** Which pool each server address seen here uses. */
     val knownPools: Map<String, String>
@@ -300,6 +333,7 @@ class Settings(context: Context) {
         _hideKidsPlaylists.value = prefs.getBoolean(own("hide_kids_playlists"), true)
         _hideBadPlaylists.value = prefs.getBoolean(own("hide_bad_playlists"), true)
         _themeHere.value = readThemeHere()
+        _lyricsLookup.value = prefs.getBoolean(own("lyrics_lookup"), false)
     }
 
     // --- Settings that follow a person between devices (see `SettingsSync`) ---------
@@ -499,6 +533,11 @@ class Settings(context: Context) {
         _badReports.value = value
     }
 
+    fun setLyricsLookup(value: Boolean) {
+        prefs.edit().putBoolean(own("lyrics_lookup"), value).apply()
+        _lyricsLookup.value = value
+    }
+
     fun setShareListening(value: Boolean) {
         prefs.edit().putBoolean(own("share_listening"), value).apply()
         _shareListening.value = value
@@ -545,15 +584,19 @@ class Settings(context: Context) {
     }
 
     companion object {
+        /** Logins that couldn't be read when others were saved over them ([loginsUnread]), and who was removed meanwhile. */
+        private const val UNREAD_PROFILES = "profiles_unread"
+        private const val REMOVED_UNREAD = "removed_unread"
+
         private val json = Json { ignoreUnknownKeys = true }
 
         /** Preferences each person has their own of. */
         private val OWN = listOf(
             "theme", "playlists_sort", "album_sort", "artist_sort", "library_grid", "library_shared", "playlist_sorts",
-            "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists",
+            "playlist_sort_default", "recent_searches", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup",
         )
 
-        private val SYNCED_SWITCHES = setOf("library_grid", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists")
+        private val SYNCED_SWITCHES = setOf("library_grid", "share_listening", "others_private_playlists", "hide_kids_playlists", "hide_bad_playlists", "lyrics_lookup")
         /** Which of [OWN] follow a person to their other devices, with each playlist's order as [SORT_PREFIX] and its id. */
         private val SYNCED = SYNCED_SWITCHES + setOf(SyncedRules.THEME, "playlists_sort", "album_sort", "artist_sort", "playlist_sort_default")
         private const val SORT_PREFIX = "sort."

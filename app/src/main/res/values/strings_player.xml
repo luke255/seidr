@@ -252,4 +252,10 @@
     <string name="clean_off_button">Turn off</string>
     <string name="clean_pill">Clean mode</string>
     <string name="clean_lists_failed">Couldn\'t fetch the songs approved for kids, so clean mode is still off.</string>
+    <string name="lyrics_look_up">Look up lyrics</string>
+    <string name="lyrics_look_up_title">Look up lyrics online?</string>
+    <string name="lyrics_look_up_text">This sends the song\'s title, artist, album and length to lrclib.net, a free lyrics site.</string>
+    <string name="lyrics_look_up_always">Always</string>
+    <string name="lyrics_look_up_once">Just this once</string>
+    <string name="lyrics_none_online">No lyrics found online either</string>
 </resources>

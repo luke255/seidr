@@ -201,4 +201,10 @@
     <string name="clean_off_button">關閉</string>
     <string name="clean_pill">純淨模式</string>
     <string name="clean_lists_failed">無法取得為孩子核准的歌曲，所以純淨模式仍是關閉的。</string>
+    <string name="lyrics_look_up">尋找歌詞</string>
+    <string name="lyrics_look_up_title">在網路上尋找歌詞？</string>
+    <string name="lyrics_look_up_text">這會將歌曲的標題、藝人、專輯和長度傳送到免費歌詞網站 lrclib.net。</string>
+    <string name="lyrics_look_up_always">一律尋找</string>
+    <string name="lyrics_look_up_once">僅此一次</string>
+    <string name="lyrics_none_online">網路上也找不到歌詞</string>
 </resources>

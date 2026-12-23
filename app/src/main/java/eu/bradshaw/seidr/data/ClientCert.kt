@@ -23,7 +23,6 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
 import javax.crypto.BadPaddingException
-import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSocketFactory
@@ -44,9 +43,9 @@ import javax.security.auth.x500.X500Principal
  *
  * Neither is backed up, so a restore or a new phone needs choosing again.
  *
- * Every OkHttp client derives from `Graph.baseHttp`, which uses [socketFactory].
- * [install] also makes it the default for HttpURLConnection, which Media3 streams
- * through. When a server asks and nothing is chosen, [requested] turns true and
+ * Everything that talks to the user's server, streams included, derives from
+ * `Graph.baseHttp`, which uses [socketFactory]; anywhere else goes through
+ * `Graph.publicHttp`, which never shows it. When a server asks and nothing is chosen, [requested] turns true and
  * `MainActivity` asks, once per launch: the system picker, or where that can't
  * help (restricted, or it came back empty), [offer] for the in-app import.
  */
@@ -88,7 +87,7 @@ class ClientCert(context: Context) {
     // sessions were made without it, and resuming one would skip the certificate.
     @Volatile private var tls = newContext()
 
-    /** Always the current context's factory, so OkHttp and HttpURLConnection follow a change. */
+    /** Always the current context's factory, so OkHttp follows a change. */
     val socketFactory: SSLSocketFactory = object : SSLSocketFactory() {
         private fun f() = tls.socketFactory
         override fun getDefaultCipherSuites(): Array<String> = f().defaultCipherSuites
@@ -101,10 +100,6 @@ class ClientCert(context: Context) {
         override fun createSocket(address: InetAddress?, port: Int, localAddress: InetAddress?, localPort: Int): Socket =
             f().createSocket(address, port, localAddress, localPort)
         override fun createSocket(): Socket = f().createSocket()
-    }
-
-    fun install() {
-        HttpsURLConnection.setDefaultSSLSocketFactory(socketFactory)
     }
 
     /** Android won't let this user install certificates (Family Link does this), so KeyChain has nothing to offer. */
@@ -226,6 +221,7 @@ class ClientCert(context: Context) {
         cached?.let { return it }
         if (fileLabel != null) {
             val stored = secrets.read(KEY_FILE)?.let(::decode)
+            if (secrets.unread(KEY_FILE)) return null // still there: next time
             val loaded = stored?.let(::toKeyAndChain)
             if (loaded == null) {
                 // Lost with the Keystore key (some OEM restores) or unreadable: ask again.

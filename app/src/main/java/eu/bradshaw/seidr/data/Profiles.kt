@@ -46,6 +46,12 @@ object ProfileRules {
     fun put(all: List<Profile>, p: Profile): List<Profile> =
         if (all.any { it.id == p.id }) all.map { if (it.id == p.id) p else it } else all + p
 
+    /** [now], plus those of [before] (accounts that couldn't be read for a while) that nobody has [removed] since. */
+    fun recovered(now: List<Profile>, before: List<Profile>, removed: Set<String>): List<Profile> {
+        val here = now.mapTo(HashSet()) { it.id }
+        return now + before.filter { it.id !in here && it.id !in removed }
+    }
+
     /** The kids and guest [grownUp] looks after here. */
     fun under(all: List<Profile>, grownUp: Profile): List<Profile> =
         if (grownUp.kidOf != null) emptyList()

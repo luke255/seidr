@@ -205,4 +205,10 @@
     <string name="clean_off_button">Slå av</string>
     <string name="clean_pill">Rent läge</string>
     <string name="clean_lists_failed">Det gick inte att hämta låtarna som är godkända för barn, så rent läge är fortfarande av.</string>
+    <string name="lyrics_look_up">Sök låttext</string>
+    <string name="lyrics_look_up_title">Söka låttexten på nätet?</string>
+    <string name="lyrics_look_up_text">Låtens titel, artist, album och längd skickas till lrclib.net, en gratis webbplats med låttexter.</string>
+    <string name="lyrics_look_up_always">Alltid</string>
+    <string name="lyrics_look_up_once">Bara den här gången</string>
+    <string name="lyrics_none_online">Ingen låttext hittades på nätet heller</string>
 </resources>

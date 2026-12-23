@@ -205,4 +205,10 @@
     <string name="clean_off_button">Ausschalten</string>
     <string name="clean_pill">Jugendfrei</string>
     <string name="clean_lists_failed">Die für Kinder freigegebenen Songs konnten nicht geladen werden, daher bleibt der jugendfreie Modus aus.</string>
+    <string name="lyrics_look_up">Songtext suchen</string>
+    <string name="lyrics_look_up_title">Songtext online suchen?</string>
+    <string name="lyrics_look_up_text">Dabei werden Titel, Künstler, Album und Länge des Songs an lrclib.net gesendet, eine kostenlose Songtext-Seite.</string>
+    <string name="lyrics_look_up_always">Immer</string>
+    <string name="lyrics_look_up_once">Nur dieses Mal</string>
+    <string name="lyrics_none_online">Auch online kein Songtext gefunden</string>
 </resources>

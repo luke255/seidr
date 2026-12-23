@@ -55,6 +55,14 @@ class ProfilesTest {
         assertNull(ProfileRules.poolByUrl(known, "https://music.example"))
     }
 
+    @Test fun `accounts that couldn't be read come back beside whoever signed in meanwhile`() {
+        fun p(name: String, password: String = "x") = Profile(url = "http://s", username = name, password = password)
+        val before = listOf(p("ann", "old"), p("bob"), p("cat"))
+        val all = ProfileRules.recovered(listOf(p("ann", "new")), before, removed = setOf(p("cat").id))
+        assertEquals(listOf("ann", "bob"), all.map { it.username })
+        assertEquals("new", all[0].password)
+    }
+
     @Test fun `a new server gets a pool nobody has`() {
         assertEquals("main", ProfileRules.newPool(emptySet()))
         assertEquals("s2", ProfileRules.newPool(setOf("main")))

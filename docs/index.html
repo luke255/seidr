@@ -64,7 +64,7 @@
 :root { --bg: #D42A1E; --ink: #FFFFFF; --soft: #FFE7E3; --accent: #FFC93C; }
 body { background: var(--bg); color: var(--ink); margin: 16px; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
 img { max-width: 100%; height: auto; vertical-align: middle; }
-a { color: var(--accent); }
+a { color: var(--ink); }
 h1 { margin: 0; }
 .intro { display: flex; align-items: center; justify-content: center; gap: 32px; max-width: 46em; margin: 12px auto 32px; }
 .lede { font-size: 1.25rem; margin: 0; text-align: left; }
@@ -190,7 +190,7 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <p>No. Everything comes from your server. You can add accounts from different servers and switch between them, but each is its own library. Seiðr does a few things really well rather than everything.</p>
 
 <h3>What does it collect?</h3>
-<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to check for updates (you can turn that off) and to fetch the visualiser's presets, and to your other Seiðr devices, Cast speakers and people nearby you share a queue with, on your network or over Bluetooth.</p>
+<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to check for updates (you can turn that off) and to fetch the visualiser's presets, to lrclib.net if you ask it to look for missing lyrics, and to your other Seiðr devices, Cast speakers and people nearby you share a queue with, on your network or over Bluetooth.</p>
 
 <h3>Who makes it?</h3>
 <p>Seiðr is written by Claude (Anthropic's AI model) in Claude Code. It's designed, directed and tested by <a href="https://bradshaw.eu/">Luke Bradshaw</a> on real devices (a Galaxy Fold, an Android TV, a Meta Quest 3 and Android Auto) against a real library. The rules that protect your downloads are covered by unit tests. The source is on <a href="https://github.com/luke255/seidr">GitHub</a>, and questions and ideas are welcome in <a href="https://github.com/luke255/seidr/discussions">Discussions</a>.</p>

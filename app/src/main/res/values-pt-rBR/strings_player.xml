@@ -209,4 +209,10 @@
     <string name="clean_off_button">Desativar</string>
     <string name="clean_pill">Modo livre</string>
     <string name="clean_lists_failed">Não foi possível buscar as músicas aprovadas para crianças, então o modo livre continua desativado.</string>
+    <string name="lyrics_look_up">Buscar a letra</string>
+    <string name="lyrics_look_up_title">Buscar a letra na internet?</string>
+    <string name="lyrics_look_up_text">O título, o artista, o álbum e a duração da música são enviados ao lrclib.net, um site gratuito de letras.</string>
+    <string name="lyrics_look_up_always">Sempre</string>
+    <string name="lyrics_look_up_once">Só desta vez</string>
+    <string name="lyrics_none_online">Nenhuma letra encontrada na internet também</string>
 </resources>

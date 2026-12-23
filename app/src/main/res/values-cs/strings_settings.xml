@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Otevřete Seiðr na jiném zařízení a uvidíte, co už hraje, a můžete to ovládat. Přehráváním zde se hudba jinde zastaví. Po vypnutí má toto zařízení vlastní frontu.</string>
     <string name="settings_anyone_plays">Povolit přehrávání komukoli</string>
     <string name="settings_anyone_plays_hint">Kdokoli na tvé Wi-Fi může na tomhle zařízení přehrávat ze Seiðr, i když je přihlášený tvůj účet. Tvoje fronta počká, než skončí.</string>
+    <string name="settings_lyrics_lookup">Hledat chybějící texty na internetu</string>
+    <string name="settings_lyrics_lookup_hint">Když otevřete text skladby, která žádný nemá, odešle se její název, interpret, album a délka na lrclib.net.</string>
+    <string name="vissettings_delete_presets">Smazat presety</string>
+    <string name="vissettings_delete_presets_hint">Uvolní asi %1$d MB. Znovu se stáhnou, až příště otevřete vizualizaci.</string>
+    <string name="login_show_password">Zobrazit heslo</string>
+    <string name="login_hide_password">Skrýt heslo</string>
 </resources>

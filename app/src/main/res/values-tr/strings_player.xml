@@ -205,4 +205,10 @@
     <string name="clean_off_button">Kapat</string>
     <string name="clean_pill">Temiz mod</string>
     <string name="clean_lists_failed">Çocuklar için onaylanan şarkılar alınamadı, bu yüzden temiz mod hâlâ kapalı.</string>
+    <string name="lyrics_look_up">Şarkı sözlerini ara</string>
+    <string name="lyrics_look_up_title">Şarkı sözleri internette aransın mı?</string>
+    <string name="lyrics_look_up_text">Şarkının adı, sanatçısı, albümü ve süresi ücretsiz bir şarkı sözü sitesi olan lrclib.net\'e gönderilir.</string>
+    <string name="lyrics_look_up_always">Her zaman</string>
+    <string name="lyrics_look_up_once">Yalnızca bu kez</string>
+    <string name="lyrics_none_online">İnternette de şarkı sözü bulunamadı</string>
 </resources>

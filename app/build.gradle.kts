@@ -272,6 +272,7 @@ dependencies {
 
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
+    implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
 
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")

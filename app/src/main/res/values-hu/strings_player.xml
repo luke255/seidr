@@ -205,4 +205,10 @@
     <string name="clean_off_button">Kikapcsolás</string>
     <string name="clean_pill">Tiszta mód</string>
     <string name="clean_lists_failed">Nem sikerült lekérni a gyerekeknek jóváhagyott dalokat, így a tiszta mód kikapcsolva marad.</string>
+    <string name="lyrics_look_up">Dalszöveg keresése</string>
+    <string name="lyrics_look_up_title">Keressük a dalszöveget az interneten?</string>
+    <string name="lyrics_look_up_text">A dal címe, előadója, albuma és hossza az lrclib.net ingyenes dalszövegoldalra kerül.</string>
+    <string name="lyrics_look_up_always">Mindig</string>
+    <string name="lyrics_look_up_once">Csak most</string>
+    <string name="lyrics_none_online">Az interneten sincs dalszöveg</string>
 </resources>

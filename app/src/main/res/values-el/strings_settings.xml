@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Άνοιξε το Seiðr σε άλλη συσκευή και δείχνει τι παίζεις ήδη, έτοιμο για έλεγχο. Η αναπαραγωγή εδώ σταματά τη μουσική σου αλλού. Αν το απενεργοποιήσεις, αυτή η συσκευή έχει τη δική της ουρά.</string>
     <string name="settings_anyone_plays">Αναπαραγωγή εδώ από οποιονδήποτε</string>
     <string name="settings_anyone_plays_hint">Οποιοσδήποτε στο Wi-Fi σου μπορεί να παίξει μουσική σε αυτή τη συσκευή από το Seiðr, ακόμα κι όσο χρησιμοποιείται ο λογαριασμός σου. Η δική σου ουρά φυλάσσεται μέχρι να τελειώσει.</string>
+    <string name="settings_lyrics_lookup">Αναζήτηση στίχων που λείπουν στο διαδίκτυο</string>
+    <string name="settings_lyrics_lookup_hint">Όταν ανοίγεις τους στίχους ενός τραγουδιού που δεν έχει, ο τίτλος, ο καλλιτέχνης, το άλμπουμ και η διάρκειά του στέλνονται στο lrclib.net.</string>
+    <string name="vissettings_delete_presets">Διαγραφή των preset</string>
+    <string name="vissettings_delete_presets_hint">Ελευθερώνει περίπου %1$d MB. Κατεβαίνουν ξανά την επόμενη φορά που θα ανοίξεις την οπτικοποίηση.</string>
+    <string name="login_show_password">Εμφάνιση κωδικού</string>
+    <string name="login_hide_password">Απόκρυψη κωδικού</string>
 </resources>

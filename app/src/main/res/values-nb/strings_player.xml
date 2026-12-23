@@ -205,4 +205,10 @@
     <string name="clean_off_button">Slå av</string>
     <string name="clean_pill">Ren modus</string>
     <string name="clean_lists_failed">Kunne ikke hente sangene som er godkjent for barn, så ren modus er fortsatt av.</string>
+    <string name="lyrics_look_up">Finn sangteksten</string>
+    <string name="lyrics_look_up_title">Finne sangteksten på nettet?</string>
+    <string name="lyrics_look_up_text">Låtens tittel, artist, album og lengde sendes til lrclib.net, et gratis nettsted for sangtekster.</string>
+    <string name="lyrics_look_up_always">Alltid</string>
+    <string name="lyrics_look_up_once">Bare denne gangen</string>
+    <string name="lyrics_none_online">Fant ingen sangtekst på nettet heller</string>
 </resources>

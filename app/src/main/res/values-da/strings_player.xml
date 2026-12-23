@@ -205,4 +205,10 @@
     <string name="clean_off_button">Slå fra</string>
     <string name="clean_pill">Ren tilstand</string>
     <string name="clean_lists_failed">Sangene godkendt til børn kunne ikke hentes, så ren tilstand er stadig slået fra.</string>
+    <string name="lyrics_look_up">Find sangteksten</string>
+    <string name="lyrics_look_up_title">Find sangteksten online?</string>
+    <string name="lyrics_look_up_text">Sangens titel, kunstner, album og længde sendes til lrclib.net, et gratis websted med sangtekster.</string>
+    <string name="lyrics_look_up_always">Altid</string>
+    <string name="lyrics_look_up_once">Kun denne gang</string>
+    <string name="lyrics_none_online">Heller ingen sangtekst online</string>
 </resources>

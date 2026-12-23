@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Abre Seiðr en otro dispositivo y verás lo que ya estás reproduciendo, listo para controlarlo. Si reproduces aquí, tu música se detiene en los demás. Si lo desactivas, este dispositivo tiene su propia cola.</string>
     <string name="settings_anyone_plays">Permitir que cualquiera reproduzca aquí</string>
     <string name="settings_anyone_plays_hint">Cualquiera en tu Wi-Fi puede reproducir en este dispositivo desde Seiðr, aunque tengas la sesión iniciada. Tu cola se guarda para cuando termine.</string>
+    <string name="settings_lyrics_lookup">Buscar en internet las letras que falten</string>
+    <string name="settings_lyrics_lookup_hint">Al abrir la letra de una canción que no la tiene, su título, artista, álbum y duración se envían a lrclib.net.</string>
+    <string name="vissettings_delete_presets">Eliminar los presets</string>
+    <string name="vissettings_delete_presets_hint">Libera unos %1$d MB. Se descargan de nuevo la próxima vez que abras el visualizador.</string>
+    <string name="login_show_password">Mostrar contraseña</string>
+    <string name="login_hide_password">Ocultar contraseña</string>
 </resources>

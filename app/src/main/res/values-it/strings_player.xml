@@ -209,4 +209,10 @@
     <string name="clean_off_button">Disattiva</string>
     <string name="clean_pill">Per tutti</string>
     <string name="clean_lists_failed">Impossibile recuperare i brani approvati per i bambini, quindi la modalità per tutti resta disattivata.</string>
+    <string name="lyrics_look_up">Cerca il testo</string>
+    <string name="lyrics_look_up_title">Cercare il testo online?</string>
+    <string name="lyrics_look_up_text">Titolo, artista, album e durata del brano vengono inviati a lrclib.net, un sito di testi gratuito.</string>
+    <string name="lyrics_look_up_always">Sempre</string>
+    <string name="lyrics_look_up_once">Solo questa volta</string>
+    <string name="lyrics_none_online">Nessun testo trovato nemmeno online</string>
 </resources>

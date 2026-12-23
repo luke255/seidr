@@ -205,4 +205,10 @@
     <string name="clean_off_button">Απενεργοποίηση</string>
     <string name="clean_pill">Καθαρή λειτουργία</string>
     <string name="clean_lists_failed">Δεν ήταν δυνατή η λήψη των τραγουδιών που έχουν εγκριθεί για παιδιά, οπότε η καθαρή λειτουργία παραμένει ανενεργή.</string>
+    <string name="lyrics_look_up">Αναζήτηση στίχων</string>
+    <string name="lyrics_look_up_title">Αναζήτηση στίχων στο διαδίκτυο;</string>
+    <string name="lyrics_look_up_text">Ο τίτλος, ο καλλιτέχνης, το άλμπουμ και η διάρκεια του τραγουδιού στέλνονται στο lrclib.net, έναν δωρεάν ιστότοπο στίχων.</string>
+    <string name="lyrics_look_up_always">Πάντα</string>
+    <string name="lyrics_look_up_once">Μόνο αυτή τη φορά</string>
+    <string name="lyrics_none_online">Δεν βρέθηκαν στίχοι ούτε στο διαδίκτυο</string>
 </resources>

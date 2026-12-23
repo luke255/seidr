@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -118,7 +119,7 @@ object Updater {
     }
 
     private fun run(context: Context) {
-        val update = fetch(context, skip = declined) ?: return
+        val update = fetch(context, skip = declined, asked = false) ?: return
         main.post {
             if (refreshing) return@post // Settings' check is installing it already
             ready = update
@@ -145,7 +146,7 @@ object Updater {
         // The single-thread executor runs this after any check in flight.
         executor.execute {
             val update = try {
-                waiting ?: fetch(app, skip = 0L)?.also { Log.i(TAG, "refresh: installing ${it.versionName}") }
+                waiting ?: fetch(app, skip = 0L, asked = true)?.also { Log.i(TAG, "refresh: installing ${it.versionName}") }
             } catch (e: Exception) {
                 Log.w(TAG, "refresh: update check failed: $e")
                 null
@@ -166,8 +167,11 @@ object Updater {
         }
     }
 
-    /** Downloads and verifies a version newer than ours (and than [skip]), or null. */
-    private fun fetch(context: Context, skip: Long): Ready? {
+    /**
+     * Downloads and verifies a version newer than ours (and than [skip]), or null. Unless the user
+     * [asked], not on mobile data: the star on Settings says there's one, and it's offered on Wi-Fi.
+     */
+    private fun fetch(context: Context, skip: Long, asked: Boolean): Ready? {
         val versionUrl = (if (Graph.get(context).settings.betas.value) newestListed() else null) ?: URI(BuildConfig.UPDATE_URL)
         val info = JSONObject(String(get(versionUrl) { it.readBytes() }, Charsets.UTF_8))
         val code = info.getLong("versionCode")
@@ -177,6 +181,7 @@ object Updater {
         // The star on the Settings icon, which stays through "Later".
         available.value = versionName
         if (code == skip) return null
+        if (!asked && context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) return null
         Log.i(TAG, "update available: $versionName ($code)")
 
         // Required: a version.json without a checksum is refused, not trusted.

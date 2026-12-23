@@ -6,8 +6,8 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import eu.bradshaw.seidr.Graph
@@ -17,11 +17,10 @@ import java.io.IOException
 @OptIn(UnstableApi::class)
 object SongSource {
     fun factory(context: Context, graph: Graph): DefaultMediaSourceFactory {
-        val http = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(8000)
-            .setReadTimeoutMs(30000)
-        val resolving = ResolvingDataSource.Factory(DefaultDataSource.Factory(context, http)) { spec ->
+        // The app's own client, so the certificate and redirect rules hold here too; with its own
+        // dispatcher, so a stream never waits behind a screenful of requests to the same server.
+        val http = OkHttpDataSource.Factory(graph.baseHttp.newBuilder().dispatcher(okhttp3.Dispatcher()).build() as okhttp3.Call.Factory)
+        val resolving = ResolvingDataSource.Factory(DefaultDataSource.Factory(context, graph.streamCache.over(http))) { spec ->
             if (spec.uri.scheme != "seidr") return@Factory spec
             val songId = spec.uri.lastPathSegment ?: return@Factory spec
             // A kid's rules, or clean mode's: either way only approved songs play.
@@ -34,7 +33,11 @@ object SongSource {
                 is KidGate.Source.Refused -> throw IOException(source.why)
                 is KidGate.Source.Local -> spec.withUri(Uri.fromFile(source.file))
                 KidGate.Source.Stream -> when (val kbps = graph.streamQuality.kbpsFor(songId)) {
-                    0 -> spec.withUri(Uri.parse(graph.client.streamUrl(songId) ?: throw IOException("Not logged in")))
+                    0 -> spec.buildUpon()
+                        .setUri(Uri.parse(graph.client.streamUrl(songId) ?: throw IOException("Not logged in")))
+                        // What it's kept as: the address changes, and an id is only one server's.
+                        .setKey("${graph.login?.url}|$songId")
+                        .build()
                     // A lower bitrate on mobile data (StreamQuality): constant-bitrate MP3, so a byte
                     // position is a time. A seek asks the server to start converting from that
                     // second; the bytes that come back carry on from where the extractor asked.

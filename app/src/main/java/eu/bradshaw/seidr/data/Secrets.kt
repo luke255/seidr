@@ -32,6 +32,10 @@ import javax.crypto.spec.GCMParameterSpec
  * file (in [legacy]) move over on first read. If the key is lost or the value
  * won't decrypt (it happens after some OEM restores), [read] returns null, as
  * if it had never been saved: for the password, that's signed out.
+ *
+ * A Keystore that fails for now is different: the value is still good. [read]
+ * tries a few times, and if it still can't, returns null with [unread] true.
+ * Whoever writes over such a value can [setAside] what was there first.
  */
 class Secrets(context: Context, private val legacy: SharedPreferences? = null) {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -40,16 +44,42 @@ class Secrets(context: Context, private val legacy: SharedPreferences? = null) {
         if (!checked) synchronized(Secrets) { if (!checked) { refreshUnprotected(); checked = true } }
     }
 
+    /** Names whose stored value couldn't be read this time, though nothing says it's lost. */
+    private val failed = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    fun unread(name: String): Boolean = name in failed
+
+    fun has(name: String): Boolean = prefs.contains(name) || prefs.contains("$name.enc")
+
+    /** Keeps [name]'s stored value, unread, as [to] (unless there's one there already), before it's written over. */
+    fun setAside(name: String, to: String) {
+        if (has(to)) return
+        val stored = prefs.getString("$name.enc", null) ?: return
+        prefs.edit().putString("$to.enc", stored).apply()
+    }
+
     fun read(name: String): String? {
+        failed -= name
         migrate(name)
         prefs.getString(name, null)?.let { plain ->
             write(name, plain)
             return plain
         }
         val stored = prefs.getString("$name.enc", null) ?: return null
-        return runCatching { decrypt(stored) }
-            .onFailure { Log.w(TAG, "$name won't decrypt; forgetting it: $it") }
-            .getOrNull()
+        repeat(TRIES) { i ->
+            try {
+                return decrypt(stored)
+            } catch (e: Exception) {
+                if (isLost(e)) {
+                    Log.w(TAG, "$name won't decrypt; forgetting it: $e")
+                    return null
+                }
+                Log.w(TAG, "couldn't read $name (${i + 1} of $TRIES): $e")
+                if (i < TRIES - 1) Thread.sleep(RETRY_MS)
+            }
+        }
+        failed += name
+        return null
     }
 
     /** Null removes it. */
@@ -65,6 +95,7 @@ class Secrets(context: Context, private val legacy: SharedPreferences? = null) {
                 .onFailure { Log.w(TAG, "can't encrypt $name; keeping it plain: $it"); edit.putString(name, value) }
         }
         edit.apply()
+        failed -= name
         refreshUnprotected()
     }
 
@@ -93,7 +124,7 @@ class Secrets(context: Context, private val legacy: SharedPreferences? = null) {
 
     private fun decrypt(stored: String): String {
         val sealed = Base64.decode(stored, Base64.NO_WRAP)
-        val key = existingKey() ?: error("no key")
+        val key = existingKey() ?: throw NoKeyException()
         val cipher = Cipher.getInstance(TRANSFORM).apply {
             init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 0, IV_BYTES))
         }
@@ -116,7 +147,17 @@ class Secrets(context: Context, private val legacy: SharedPreferences? = null) {
         }
     }
 
+    private class NoKeyException : Exception("no key")
+
     companion object {
+        /** Whether [e] means the value can never be read again, rather than not just now. */
+        internal fun isLost(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(8).any {
+            it is NoKeyException || it is javax.crypto.AEADBadTagException || it is IllegalArgumentException ||
+                it is android.security.keystore.KeyPermanentlyInvalidatedException
+        }
+
+        private const val TRIES = 3
+        private const val RETRY_MS = 60L
         /** The prefs file; `data_extraction_rules.xml` keeps it out of backups. */
         const val FILE = "secrets"
         private const val TAG = "Secrets"

@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Avaa Seiðr toisella laitteella, niin se näyttää, mitä jo toistat, ja voit ohjata sitä. Toisto täällä pysäyttää musiikkisi muualla. Kun tämä ei ole käytössä, laitteella on oma jononsa.</string>
     <string name="settings_anyone_plays">Anna kenen tahansa toistaa tässä</string>
     <string name="settings_anyone_plays_hint">Kuka tahansa Wi-Fi-verkossasi voi toistaa tällä laitteella Seiðristä, vaikka olisit kirjautuneena. Oma jonosi säilyy siihen asti, että hän lopettaa.</string>
+    <string name="settings_lyrics_lookup">Hae puuttuvat sanat verkosta</string>
+    <string name="settings_lyrics_lookup_hint">Kun avaat sanat kappaleelle, jolla niitä ei ole, sen nimi, esittäjä, albumi ja kesto lähetetään lrclib.net-sivustolle.</string>
+    <string name="vissettings_delete_presets">Poista esiasetukset</string>
+    <string name="vissettings_delete_presets_hint">Vapauttaa noin %1$d Mt. Ne ladataan uudelleen, kun seuraavan kerran avaat visualisoinnin.</string>
+    <string name="login_show_password">Näytä salasana</string>
+    <string name="login_hide_password">Piilota salasana</string>
 </resources>

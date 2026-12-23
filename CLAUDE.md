@@ -95,7 +95,8 @@ and "Rules that must hold" before changing sync or playback.
 - **`playback/`**:
   - `PlaybackService` is a `MediaSessionService` around ExoPlayer. Items use
     `seidr://song/<id>` URIs, which a `ResolvingDataSource` maps to the
-    local file if one exists, else to `stream.view?format=raw`. The service
+    local file if one exists, else to `stream.view?format=raw` (through `StreamCache`:
+    originals streamed lately, checked against the server's file size before reuse). The service
     also scrobbles, persists the queue to `queues/<key>.json`, and puts a like
     button in the notification. The session drives a `FadingPlayer`
     (a `ForwardingPlayer`), so play, pause and skips fade from every
@@ -128,6 +129,12 @@ and "Rules that must hold" before changing sync or playback.
   (per-device), the DB or music; a restore comes back signed out with the
   server and username filled in. New prefs files are backed up by default,
   so put anything secret in `Secrets` and anything per-device in `device`.
+  A Keystore that only fails for now isn't a lost key (`Secrets.unread`): logins that couldn't
+  be read are set aside, not written over, and nobody counts as signed out meanwhile
+  (`Settings.signedOut`), so their downloads stay.
+- **`data/OnlineLyrics`**: lyrics from lrclib.net when the server has none, only when the user
+  says so: once, or always (`Settings.lyricsLookup`). Now Playing only, not the visualiser; never
+  for kids or the guest. Kept in the cache folder, never sent to the server.
 - **`data/PlaylistHistory`**: the safety net. `Library` reports every full
   fetch of the user's own playlists (not smart, Bad: or kids' lists) and every
   listing. A changed state is kept for 90 days (30 per playlist), and one
@@ -285,8 +292,8 @@ and "Rules that must hold" before changing sync or playback.
   `no_config_credentials`), its key and chain kept in `Secrets`. A
   `seidr-cert://client-cert?p12=…&password=…` link (a set-up page's one-tap
   import) only offers one: any page can fire it, so nothing changes until the
-  user confirms. `Graph.baseHttp`, which every OkHttp client derives from, and the
-  default `HttpsURLConnection` factory (Media3 streams) present it, only to
+  user confirms. `Graph.baseHttp`, for the user's server (streams too), presents it;
+  anywhere else (GitHub, lrclib.net) goes through `Graph.publicHttp`, which never does. Only to
   servers that name its CA or none. A server asking with none chosen sets
   `requested`, and `MainActivity` asks once per launch: the system picker, or
   the import offer where that can't help. A change makes a fresh `SSLContext`

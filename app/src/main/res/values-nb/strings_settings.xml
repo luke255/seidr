@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Åpne Seiðr på en annen enhet, så viser den det du allerede spiller, klart til å styres. Avspilling her stopper musikken din andre steder. Slå det av, så har denne enheten sin egen kø.</string>
     <string name="settings_anyone_plays">La alle spille her</string>
     <string name="settings_anyone_plays_hint">Alle på Wi-Fi-nettet ditt kan spille på denne enheten fra Seiðr, også mens du er logget inn. Din egen kø tas vare på til de er ferdige.</string>
+    <string name="settings_lyrics_lookup">Finn manglende sangtekster på nettet</string>
+    <string name="settings_lyrics_lookup_hint">Når du åpner sangteksten til en låt uten, sendes tittel, artist, album og lengde til lrclib.net.</string>
+    <string name="vissettings_delete_presets">Slett forhåndsinnstillingene</string>
+    <string name="vissettings_delete_presets_hint">Frigjør omtrent %1$d MB. De lastes ned igjen neste gang du åpner visualiseringen.</string>
+    <string name="login_show_password">Vis passord</string>
+    <string name="login_hide_password">Skjul passord</string>
 </resources>

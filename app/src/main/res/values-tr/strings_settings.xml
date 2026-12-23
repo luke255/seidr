@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Seiðr\'i başka bir cihazda aç; zaten çalmakta olanı gösterir ve kontrol edebilirsin. Burada çalmak müziğini diğer yerlerde durdurur. Kapatırsan bu cihazın kendi kuyruğu olur.</string>
     <string name="settings_anyone_plays">Herkes burada çalabilsin</string>
     <string name="settings_anyone_plays_hint">Wi-Fi ağındaki herkes, sen oturum açmışken bile Seiðr’den bu cihazda çalabilir. Kendi sıran, işleri bitene kadar saklanır.</string>
+    <string name="settings_lyrics_lookup">Eksik şarkı sözlerini internette ara</string>
+    <string name="settings_lyrics_lookup_hint">Sözleri olmayan bir şarkının sözlerini açtığında adı, sanatçısı, albümü ve süresi lrclib.net\'e gönderilir.</string>
+    <string name="vissettings_delete_presets">Ön ayarları sil</string>
+    <string name="vissettings_delete_presets_hint">Yaklaşık %1$d MB yer açar. Görselleştiriciyi bir sonraki açışında yeniden indirilir.</string>
+    <string name="login_show_password">Parolayı göster</string>
+    <string name="login_hide_password">Parolayı gizle</string>
 </resources>

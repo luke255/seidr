@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">다른 기기에서 Seiðr를 열면 이미 재생 중인 음악이 표시되고 바로 제어할 수 있습니다. 여기서 재생하면 다른 기기의 음악은 멈춥니다. 끄면 이 기기는 자체 재생목록을 사용합니다.</string>
     <string name="settings_anyone_plays">누구나 여기서 재생하도록 허용</string>
     <string name="settings_anyone_plays_hint">로그인되어 있어도 같은 Wi-Fi에 있는 누구나 Seiðr로 이 기기에서 재생할 수 있어요. 내 대기열은 끝날 때까지 보관돼요.</string>
+    <string name="settings_lyrics_lookup">없는 가사를 온라인에서 찾기</string>
+    <string name="settings_lyrics_lookup_hint">가사가 없는 곡의 가사를 열면 제목, 아티스트, 앨범, 길이를 lrclib.net에 보내요.</string>
+    <string name="vissettings_delete_presets">프리셋 삭제</string>
+    <string name="vissettings_delete_presets_hint">약 %1$dMB를 확보해요. 다음에 비주얼라이저를 열 때 다시 다운로드돼요.</string>
+    <string name="login_show_password">비밀번호 표시</string>
+    <string name="login_hide_password">비밀번호 숨기기</string>
 </resources>

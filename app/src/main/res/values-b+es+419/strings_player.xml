@@ -209,4 +209,10 @@
     <string name="clean_off_button">Desactivar</string>
     <string name="clean_pill">Modo apto</string>
     <string name="clean_lists_failed">No se pudieron obtener las canciones aprobadas para niños, así que el modo apto sigue desactivado.</string>
+    <string name="lyrics_look_up">Buscar la letra</string>
+    <string name="lyrics_look_up_title">¿Buscar la letra en internet?</string>
+    <string name="lyrics_look_up_text">Se envían el título, el artista, el álbum y la duración de la canción a lrclib.net, un sitio de letras gratuito.</string>
+    <string name="lyrics_look_up_always">Siempre</string>
+    <string name="lyrics_look_up_once">Solo esta vez</string>
+    <string name="lyrics_none_online">Tampoco hay letra en internet</string>
 </resources>

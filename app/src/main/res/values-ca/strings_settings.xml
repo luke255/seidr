@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Obre Seiðr en un altre dispositiu i hi veuràs el que ja estàs reproduint, a punt per controlar-ho. Si reprodueixes aquí, la teva música s\'atura als altres. Si ho desactives, aquest dispositiu té la seva pròpia cua.</string>
     <string name="settings_anyone_plays">Permet que qualsevol reprodueixi aquí</string>
     <string name="settings_anyone_plays_hint">Qualsevol persona de la teva Wi-Fi pot reproduir en aquest dispositiu des de Seiðr, encara que tinguis la sessió iniciada. La teva cua es guarda per a quan acabi.</string>
+    <string name="settings_lyrics_lookup">Cerca a internet les lletres que falten</string>
+    <string name="settings_lyrics_lookup_hint">Quan obres la lletra d\'una cançó que no en té, el títol, l\'artista, l\'àlbum i la durada s\'envien a lrclib.net.</string>
+    <string name="vissettings_delete_presets">Suprimeix els predefinits</string>
+    <string name="vissettings_delete_presets_hint">Allibera uns %1$d MB. Es tornen a baixar la propera vegada que obris el visualitzador.</string>
+    <string name="login_show_password">Mostra la contrasenya</string>
+    <string name="login_hide_password">Amaga la contrasenya</string>
 </resources>

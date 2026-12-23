@@ -50,6 +50,7 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Lyrics that scroll smoothly with the song**, with a countdown through
   instrumental breaks. Tap a line to jump to it. If a song's lyrics are a
   little early or late, nudge them into time, and every device remembers.
+  If the server has none, Seiðr can look for some online, if you say so.
 - **Smoothly animated throughout**, from the progress bar to the artwork, and
   play, pause and skip fade gently instead of cutting.
 - **Swipe the cover** to skip.
@@ -219,6 +220,8 @@ Seiðr has no analytics, tracking, ads or accounts of its own. It talks to:
 - **your server**, for everything to do with your music;
 - **GitHub**, to check for a new release (you can turn this off), and once
   to download the visualiser's presets from projectM's repositories;
+- **[lrclib.net](https://lrclib.net)**, only if you ask it to look for lyrics
+  your server doesn't have: it gets the song's title, artist, album and length;
 - **other devices running Seiðr**, on your local network to share your queue,
   play on one or sign one in, and over Bluetooth to share a queue with someone
   nearby;

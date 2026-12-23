@@ -56,12 +56,18 @@ class Graph(val app: Application) {
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.server.value?.username?.trim()?.lowercase())
 
     /** A client certificate, for servers behind a proxy that asks for one. */
-    val clientCert = eu.bradshaw.seidr.data.ClientCert(app).also { it.install() }
+    val clientCert = eu.bradshaw.seidr.data.ClientCert(app)
 
-    val baseHttp: OkHttpClient = OkHttpClient.Builder()
-        .sslSocketFactory(clientCert.socketFactory, clientCert.trustManager)
+    /** For anywhere that isn't the user's server (GitHub, lyrics): it never shows the certificate. */
+    val publicHttp: OkHttpClient = OkHttpClient.Builder()
+        .addNetworkInterceptor(eu.bradshaw.seidr.data.api.NoDowngrade)
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    /** For the user's server. */
+    val baseHttp: OkHttpClient = publicHttp.newBuilder()
+        .sslSocketFactory(clientCert.socketFactory, clientCert.trustManager)
         .build()
         // Pooled connections made without the certificate would keep failing.
         .also { http -> clientCert.onChanged = { http.connectionPool.evictAll(); sync.request() } }
@@ -307,7 +313,13 @@ class Graph(val app: Application) {
     val connect by lazy { eu.bradshaw.seidr.connect.Connect(app, settings) { player.connect() } }
 
     /** The visualiser's settings, hidden presets and tuner memory. */
-    val presetPack by lazy { eu.bradshaw.seidr.vis.PresetPack(app, baseHttp, scope) }
+    /** Songs streamed lately, so going back to one doesn't fetch it again. */
+    val streamCache by lazy { eu.bradshaw.seidr.playback.StreamCache(app, baseHttp) }
+
+    /** Lyrics the server hasn't got, when the user asks for them. */
+    val onlineLyrics by lazy { eu.bradshaw.seidr.data.OnlineLyrics(publicHttp, File(app.cacheDir, "online-lyrics")) }
+
+    val presetPack by lazy { eu.bradshaw.seidr.vis.PresetPack(app, publicHttp, scope) }
     val visPrefs by lazy { eu.bradshaw.seidr.vis.VisPrefs(app, user, scope) }
 
     companion object {

@@ -7,6 +7,13 @@ them, not how.
 ## 1.20.0
 
 - Wrapped! no longer needs a script. In December, Seiðr makes your year in music itself, from your server's record of what you played. It needs Navidrome 0.59 or later, with a record that covers your whole year. If a script of yours makes them already, nothing changes.
+- No lyrics for a song? Seiðr can look for some online, at lrclib.net. It asks first: just this once, or always (also in Settings → Library).
+- Songs you've streamed lately are kept for a while, so skipping back doesn't fetch them again.
+- Signing in works with password managers, and can show the password as you type it.
+- Settings → Visualiser can delete the downloaded presets to free up space.
+- Updates no longer download by themselves on mobile data.
+- Fixed: if a phone's secure storage failed for a moment, signing back in could lose the other accounts on it and their downloads.
+- Safer: Seiðr won't follow a server from https to plain http, shows your client certificate only to your own server, and strangers on your Wi-Fi can't fill a device's memory.
 
 ## 1.19.2
 

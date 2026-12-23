@@ -213,4 +213,10 @@
     <string name="clean_off_button">Вимкнути</string>
     <string name="clean_pill">Чистий режим</string>
     <string name="clean_lists_failed">Не вдалося отримати пісні, схвалені для дітей, тож чистий режим досі вимкнено.</string>
+    <string name="lyrics_look_up">Знайти текст</string>
+    <string name="lyrics_look_up_title">Знайти текст в інтернеті?</string>
+    <string name="lyrics_look_up_text">Назву, виконавця, альбом і тривалість пісні буде надіслано на lrclib.net, безкоштовний сайт із текстами.</string>
+    <string name="lyrics_look_up_always">Завжди</string>
+    <string name="lyrics_look_up_once">Лише цього разу</string>
+    <string name="lyrics_none_online">В інтернеті тексту теж немає</string>
 </resources>

@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Откройте Seiðr на другом устройстве, и оно покажет, что уже играет, с возможностью управления. Воспроизведение здесь остановит музыку на других. Если отключить, у этого устройства будет своя очередь.</string>
     <string name="settings_anyone_plays">Разрешить всем воспроизводить здесь</string>
     <string name="settings_anyone_plays_hint">Любой в вашей сети Wi-Fi может включать музыку на этом устройстве из Seiðr, даже когда выполнен вход в ваш аккаунт. Ваша очередь сохранится до тех пор, пока он не закончит.</string>
+    <string name="settings_lyrics_lookup">Искать недостающие тексты в интернете</string>
+    <string name="settings_lyrics_lookup_hint">Когда вы открываете текст песни, у которой его нет, её название, исполнитель, альбом и длительность отправляются на lrclib.net.</string>
+    <string name="vissettings_delete_presets">Удалить пресеты</string>
+    <string name="vissettings_delete_presets_hint">Освободит около %1$d МБ. Они скачаются снова, когда вы в следующий раз откроете визуализацию.</string>
+    <string name="login_show_password">Показать пароль</string>
+    <string name="login_hide_password">Скрыть пароль</string>
 </resources>

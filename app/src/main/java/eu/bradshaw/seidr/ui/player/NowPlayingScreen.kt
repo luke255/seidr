@@ -344,8 +344,19 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
         }
 
         // Lyrics take the artwork's place while they're open.
-        val lyrics = rememberLyrics(cur)
+        val serverLyrics = rememberLyrics(cur)
         var showLyrics by rememberSaveable { mutableStateOf(false) }
+        val lookup = rememberLyricsLookup(cur, serverLyrics, showLyrics)
+        val lyrics = lookup?.online ?: serverLyrics
+        val alwaysLookUp by actions.graph.settings.lyricsLookup.collectAsStateWithLifecycle()
+        // Asked on opening the lyrics of a song without any; one that comes on while they're open has a button.
+        var askLookUp by remember(cur.songId) { mutableStateOf(false) }
+        var openedToAsk by remember(cur.songId) { mutableStateOf(false) }
+        if (askLookUp && lookup != null) LyricsLookupDialog(
+            onAlways = { askLookUp = false; actions.graph.settings.setLyricsLookup(true); lookup.look() },
+            onOnce = { askLookUp = false; lookup.look() },
+            onDismiss = { askLookUp = false; if (openedToAsk) showLyrics = false },
+        )
         val reading = remember(lyrics, showLyrics, cur.duration) {
             (lyrics as? LyricsState.Ready)?.takeIf { showLyrics }?.lyrics?.withBreaks(cur.duration * 1000L)
         }
@@ -355,7 +366,8 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
         val artwork: @Composable (Modifier) -> Unit = { m ->
             Box(m) {
                 if (showLyrics) {
-                    LyricsPane(lyrics, cur, Modifier.fillMaxSize())
+                    LyricsPane(serverLyrics, cur, Modifier.fillMaxSize(), lookup = lookup,
+                        onLookUp = { if (alwaysLookUp) lookup?.look() else { openedToAsk = false; askLookUp = true } })
                 } else {
                     // Artwork pager: swipe left/right to skip. Inside the if so that coming
                     // back from lyrics starts a fresh pager on the current track.
@@ -394,7 +406,10 @@ private fun NowPlayingContent(onClose: (() -> Unit)?, onQueue: () -> Unit, modif
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { devicesButton() }
                     if (withOthers) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { togetherButton() }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        IconButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || lyrics != LyricsState.None) {
+                        IconButton(onClick = {
+                            showLyrics = !showLyrics
+                            if (showLyrics && lookup != null && lookup.online == null && !alwaysLookUp) { openedToAsk = true; askLookUp = true }
+                        }, enabled = showLyrics || lookup != null || lyrics != LyricsState.None) {
                             Icon(Icons.Filled.Lyrics, stringResource(if (showLyrics) R.string.player_hide_lyrics else R.string.player_lyrics),
                                 tint = if (showLyrics) MaterialTheme.colorScheme.primary else LocalContentColor.current)
                         }

@@ -205,4 +205,10 @@
     <string name="clean_off_button">Poista käytöstä</string>
     <string name="clean_pill">Siisti tila</string>
     <string name="clean_lists_failed">Lapsille hyväksyttyjä kappaleita ei saatu haettua, joten siisti tila on yhä pois käytöstä.</string>
+    <string name="lyrics_look_up">Hae sanat</string>
+    <string name="lyrics_look_up_title">Haetaanko sanat verkosta?</string>
+    <string name="lyrics_look_up_text">Kappaleen nimi, esittäjä, albumi ja kesto lähetetään lrclib.net-sivustolle, joka on ilmainen sanoituspalvelu.</string>
+    <string name="lyrics_look_up_always">Aina</string>
+    <string name="lyrics_look_up_once">Vain tämän kerran</string>
+    <string name="lyrics_none_online">Sanoja ei löytynyt verkostakaan</string>
 </resources>

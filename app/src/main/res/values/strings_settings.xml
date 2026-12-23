@@ -253,4 +253,10 @@
     <string name="settings_one_queue_hint">Open Seiðr on another device and it shows what you\'re already playing, ready to control. Playing here stops your music elsewhere. Turn it off and this device keeps its own queue.</string>
     <string name="settings_anyone_plays">Let anyone play here</string>
     <string name="settings_anyone_plays_hint">Anyone on your Wi-Fi can play on this device from Seiðr, even while you\'re signed in. Your own queue is kept for when they finish.</string>
+    <string name="settings_lyrics_lookup">Look up missing lyrics online</string>
+    <string name="settings_lyrics_lookup_hint">When you open the lyrics of a song without any, its title, artist, album and length go to lrclib.net.</string>
+    <string name="vissettings_delete_presets">Delete the presets</string>
+    <string name="vissettings_delete_presets_hint">Frees about %1$d MB. They download again when you next open the visualiser.</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
 </resources>

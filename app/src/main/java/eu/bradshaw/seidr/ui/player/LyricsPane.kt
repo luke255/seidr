@@ -54,7 +54,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +86,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import android.util.Log
+import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.Lyrics
+import eu.bradshaw.seidr.data.OnlineLyrics
+import kotlinx.coroutines.CoroutineScope
+import java.io.IOException
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.ui.LocalActions
 import kotlinx.coroutines.delay
@@ -110,6 +117,68 @@ fun rememberLyrics(cur: QueueEntry): LyricsState {
 }
 
 /**
+ * [cur]'s lyrics in Now Playing: the server's, else ones looked up online ([OnlineLyrics]), which
+ * waits for the user's word. The visualiser's lyrics page has only [rememberLyrics].
+ */
+class LyricsLookup(private val scope: CoroutineScope, private val graph: Graph, private val song: OnlineLyrics.Song) {
+    /** Looking, or what came of it; null until then. */
+    var online by mutableStateOf<LyricsState?>(null)
+
+    fun look() {
+        if (online == LyricsState.Loading) return
+        online = LyricsState.Loading
+        scope.launch {
+            online = try {
+                graph.onlineLyrics.find(song)?.let(LyricsState::Ready) ?: LyricsState.None
+            } catch (e: IOException) {
+                Log.i("Lyrics", "lookup failed: $e")
+                LyricsState.Failed
+            }
+        }
+    }
+
+    suspend fun kept() { if (online == null) graph.onlineLyrics.kept(song)?.let { online = LyricsState.Ready(it) } }
+}
+
+/**
+ * Null when looking online isn't on offer: the server has lyrics (or hasn't said), nobody's signed
+ * in, or it's a kid (nobody has checked what comes back) or the guest account. With "always" on it looks by itself, but only while [showing].
+ */
+@Composable
+fun rememberLyricsLookup(cur: QueueEntry, server: LyricsState, showing: Boolean): LyricsLookup? {
+    val graph = LocalActions.current.graph
+    val me by graph.settings.active.collectAsStateWithLifecycle()
+    val always by graph.settings.lyricsLookup.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val lookup = remember(cur.songId) { LyricsLookup(scope, graph, OnlineLyrics.Song(cur.title, cur.artist, cur.album, cur.duration)) }
+    val offered = server == LyricsState.None && me?.kidOf == null && me != null && cur.title.isNotBlank() && cur.artist.isNotBlank()
+    LaunchedEffect(lookup, offered, always, showing) {
+        if (!offered) return@LaunchedEffect
+        lookup.kept()
+        if (always && showing && lookup.online == null) lookup.look()
+    }
+    return lookup.takeIf { offered }
+}
+
+/** Asks before a song's details go to lrclib.net. */
+@Composable
+fun LyricsLookupDialog(onAlways: () -> Unit, onOnce: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lyrics_look_up_title)) },
+        text = { Text(stringResource(R.string.lyrics_look_up_text)) },
+        confirmButton = {
+            // Stacked: three side by side don't fit on a phone.
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onOnce) { Text(stringResource(R.string.lyrics_look_up_once)) }
+                TextButton(onClick = onAlways) { Text(stringResource(R.string.lyrics_look_up_always)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.share_not_now)) }
+            }
+        },
+    )
+}
+
+/**
  * Lyrics in place of the artwork. Synced lyrics follow playback, keeping the
  * current line about a third of the way down; tap a line to jump to it. While
  * a finger is on them, and for a few seconds after, following pauses.
@@ -117,11 +186,20 @@ fun rememberLyrics(cur: QueueEntry): LyricsState {
  * to the next line. While lyrics show and music plays, the screen stays on.
  * Not [interactive] (the visualiser's lyrics page), they only follow: no
  * scrolling, no line taps and no timing ruler (a saved nudge still applies).
+ * With a [lookup], a song without any has a button ([onLookUp]) to find some online.
  */
 @Composable
-fun LyricsPane(state: LyricsState, cur: QueueEntry, modifier: Modifier = Modifier, interactive: Boolean = true) {
+fun LyricsPane(state: LyricsState, cur: QueueEntry, modifier: Modifier = Modifier, interactive: Boolean = true, lookup: LyricsLookup? = null, onLookUp: () -> Unit = {}) {
     Box(modifier, contentAlignment = Alignment.Center) {
-        when (state) {
+        if (lookup != null) when (val online = lookup.online) {
+            LyricsState.Loading -> CircularProgressIndicator()
+            is LyricsState.Ready -> LyricsList(online.lyrics, cur, interactive)
+            LyricsState.None -> Message(stringResource(R.string.lyrics_none_online))
+            null, LyricsState.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Message(stringResource(if (online == null) R.string.lyrics_none else R.string.lyrics_failed))
+                OutlinedButton(onClick = onLookUp, Modifier.padding(top = 16.dp)) { Text(stringResource(R.string.lyrics_look_up)) }
+            }
+        } else when (state) {
             LyricsState.Loading -> CircularProgressIndicator()
             LyricsState.None -> Message(stringResource(R.string.lyrics_none))
             LyricsState.Failed -> Message(stringResource(R.string.lyrics_failed))

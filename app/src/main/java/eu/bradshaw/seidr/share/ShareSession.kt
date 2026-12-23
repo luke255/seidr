@@ -410,6 +410,7 @@ class ShareSession(
                 val places = ShareRules.places(graph.library.allPlaylists.value.orEmpty(), m.salt)
                 // Someone else's server, or another of this user's own devices: not theirs to join.
                 if (knock.places.none { it in places } || ShareRules.same(knock.user, me)) { Log.i(TAG, "someone near isn't on this server"); return@inTime null }
+                ch.trust()
                 ch.send(ConnectMessage.Here(me, connect.deviceId, connect.name, connect.kind, places))
                 // Only looking: they hang up, once they've read it.
                 if (knock.ask == null) runCatching { ch.receive() }

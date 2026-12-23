@@ -201,4 +201,10 @@
     <string name="clean_off_button">关闭</string>
     <string name="clean_pill">纯净模式</string>
     <string name="clean_lists_failed">无法获取为孩子批准的歌曲，所以纯净模式仍处于关闭状态。</string>
+    <string name="lyrics_look_up">查找歌词</string>
+    <string name="lyrics_look_up_title">在线查找歌词？</string>
+    <string name="lyrics_look_up_text">这会将歌曲的标题、艺人、专辑和时长发送到免费歌词网站 lrclib.net。</string>
+    <string name="lyrics_look_up_always">始终</string>
+    <string name="lyrics_look_up_once">仅此一次</string>
+    <string name="lyrics_none_online">在线也没有找到歌词</string>
 </resources>

@@ -2,6 +2,8 @@ package eu.bradshaw.seidr.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -67,12 +69,21 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
     private val json = Json { ignoreUnknownKeys = true }
     @Volatile private var token: Pair<ServerConfig, String>? = null
 
-    /** A session token for [server], signing in if there isn't one. */
-    suspend fun token(server: ServerConfig): String =
-        token?.takeIf { it.first == server }?.second ?: login(server).also { token = server to it }
+    private val signingIn = Mutex()
 
-    /** Drops the token (it was refused, or the login changed). */
+    private fun kept(server: ServerConfig) = token?.takeIf { it.first == server }?.second
+
+    /** A session token for [server], signing in if there isn't one: once, however many ask (Navidrome limits how often). */
+    suspend fun token(server: ServerConfig): String = kept(server) ?: signingIn.withLock {
+        kept(server) ?: login(server).also { token = server to it }
+    }
+
+    /** Drops the token (the login changed). */
     fun forget() { token = null }
+
+    /** Drops [refused], unless there's a newer one already. */
+    @Synchronized
+    fun forget(refused: String) { if (token?.second == refused) token = null }
 
     private suspend fun login(server: ServerConfig): String = runInterruptible(Dispatchers.IO) {
         val body = """{"username":${json.encodeToString(server.username)},"password":${json.encodeToString(server.password)}}"""
@@ -105,7 +116,7 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
                 }
             }
             if (result != null) return result.getOrThrow()
-            forget()
+            forget(tok)
         }
         throw IOException("signed out by the server")
     }

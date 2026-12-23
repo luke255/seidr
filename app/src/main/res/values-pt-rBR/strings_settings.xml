@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Abra o Seiðr em outro dispositivo e ele mostra o que você já está ouvindo, pronto para controlar. Tocar aqui para a sua música nos outros. Desativado, este dispositivo tem a própria fila.</string>
     <string name="settings_anyone_plays">Deixar qualquer pessoa tocar aqui</string>
     <string name="settings_anyone_plays_hint">Qualquer pessoa no seu Wi-Fi pode tocar neste dispositivo pelo Seiðr, mesmo com a sua conta em uso. Sua fila fica guardada para quando ela terminar.</string>
+    <string name="settings_lyrics_lookup">Buscar na internet as letras que faltam</string>
+    <string name="settings_lyrics_lookup_hint">Ao abrir a letra de uma música que não tem, o título, o artista, o álbum e a duração são enviados ao lrclib.net.</string>
+    <string name="vissettings_delete_presets">Excluir as predefinições</string>
+    <string name="vissettings_delete_presets_hint">Libera cerca de %1$d MB. Elas são baixadas de novo na próxima vez que você abrir o visualizador.</string>
+    <string name="login_show_password">Mostrar senha</string>
+    <string name="login_hide_password">Ocultar senha</string>
 </resources>

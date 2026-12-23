@@ -462,6 +462,7 @@ class ConnectSession(
                         }
                         if (refusal != null) { ch.send(ConnectMessage.Ended(refusal)); ch.close(); return }
                         session = wants.session
+                        ch.trust()
                     }
                     else -> throw IOException("Expected guest or sign-in")
                 }

@@ -209,4 +209,10 @@
     <string name="clean_off_button">Désactiver</string>
     <string name="clean_pill">Tout public</string>
     <string name="clean_lists_failed">Impossible de récupérer les titres approuvés pour les enfants, le mode tout public reste donc désactivé.</string>
+    <string name="lyrics_look_up">Chercher les paroles</string>
+    <string name="lyrics_look_up_title">Chercher les paroles en ligne ?</string>
+    <string name="lyrics_look_up_text">Le titre, l\'artiste, l\'album et la durée du morceau sont envoyés à lrclib.net, un site de paroles gratuit.</string>
+    <string name="lyrics_look_up_always">Toujours</string>
+    <string name="lyrics_look_up_once">Juste cette fois</string>
+    <string name="lyrics_none_online">Aucune parole trouvée en ligne non plus</string>
 </resources>

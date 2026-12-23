@@ -213,4 +213,10 @@
     <string name="clean_off_button">Vypnout</string>
     <string name="clean_pill">Čistý režim</string>
     <string name="clean_lists_failed">Skladby schválené pro děti se nepodařilo načíst, takže čistý režim zůstává vypnutý.</string>
+    <string name="lyrics_look_up">Vyhledat text</string>
+    <string name="lyrics_look_up_title">Vyhledat text na internetu?</string>
+    <string name="lyrics_look_up_text">Název, interpret, album a délka skladby se odešlou na lrclib.net, bezplatný web s texty.</string>
+    <string name="lyrics_look_up_always">Vždy</string>
+    <string name="lyrics_look_up_once">Jen tentokrát</string>
+    <string name="lyrics_none_online">Text se nenašel ani na internetu</string>
 </resources>

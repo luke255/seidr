@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Lyrics
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material.icons.outlined.Autorenew
@@ -220,6 +221,9 @@ fun SettingsScreen() {
                 CardItem(Icons.AutoMirrored.Outlined.Sort, stringResource(R.string.settings_playlist_order), stringResource(R.string.settings_playlist_order_hint),
                     trailing = { TrackSortButton(sortDefault, graph.settings::setPlaylistSortDefault) })
                 if (!kid) {
+                    CardDivider()
+                    ToggleItem(Icons.Outlined.Lyrics, stringResource(R.string.settings_lyrics_lookup), stringResource(R.string.settings_lyrics_lookup_hint),
+                        graph.settings.lyricsLookup.collectAsStateWithLifecycle().value) { graph.settings.setLyricsLookup(it) }
                     CardDivider()
                     CardItem(Icons.Outlined.RestoreFromTrash, stringResource(R.string.deleted_playlists), stringResource(R.string.deleted_playlists_summary),
                         trailing = { Chevron() }) { actions.open(Route.DeletedPlaylists) }

@@ -213,4 +213,10 @@
     <string name="clean_off_button">Wyłącz</string>
     <string name="clean_pill">Bez wulgaryzmów</string>
     <string name="clean_lists_failed">Nie udało się pobrać utworów zatwierdzonych dla dzieci, więc tryb bez wulgaryzmów pozostaje wyłączony.</string>
+    <string name="lyrics_look_up">Znajdź tekst</string>
+    <string name="lyrics_look_up_title">Poszukać tekstu w internecie?</string>
+    <string name="lyrics_look_up_text">Tytuł, wykonawca, album i długość utworu zostaną wysłane do lrclib.net, bezpłatnego serwisu z tekstami.</string>
+    <string name="lyrics_look_up_always">Zawsze</string>
+    <string name="lyrics_look_up_once">Tylko tym razem</string>
+    <string name="lyrics_none_online">W internecie też nie ma tekstu</string>
 </resources>

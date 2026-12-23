@@ -64,6 +64,7 @@ class VisEngine(
     fun create(textures: File) {
         if (handle != 0L) ProjectM.nativeDestroy(handle)
         handle = ProjectM.nativeCreate(textures.absolutePath, 1, 1)
+        if (handle == 0L) return // logged there; frames stay blank
         sprite.create()
         configure()
         // Cut, not blended: with nothing showing yet, projectM would blend from its own idle logo.

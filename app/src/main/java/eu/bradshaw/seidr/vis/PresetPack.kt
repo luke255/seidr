@@ -54,6 +54,7 @@ class PresetPack(private val context: Context, private val http: OkHttpClient, p
         Manifest(commits[0], commits[1], files)
     }
 
+    private val prefs = context.getSharedPreferences("device", Context.MODE_PRIVATE)
     private val root = File(context.noBackupFilesDir, "milkdrop")
     private val dir: File get() = File(root, manifest.id)
     private val lock = Mutex()
@@ -84,13 +85,26 @@ class PresetPack(private val context: Context, private val http: OkHttpClient, p
 
     /** At start-up: fetches the pack by itself on Wi-Fi (or any unmetered network). */
     fun downloadIfUnmetered() {
-        if (_state.value == State.Ready) return
+        if (_state.value == State.Ready || prefs.getBoolean(DELETED, false)) return
         val cm = context.getSystemService(ConnectivityManager::class.java)
         if (cm.activeNetwork != null && !cm.isActiveNetworkMetered) download()
     }
 
+    /** Frees the space, and stays away until the visualiser's next opened ([download]). */
+    fun delete() {
+        prefs.edit().putBoolean(DELETED, true).apply()
+        scope.launch(Dispatchers.IO) {
+            lock.withLock {
+                _state.value = State.Missing
+                synchronized(this@PresetPack) { zip?.close(); zip = null }
+                root.deleteRecursively()
+            }
+        }
+    }
+
     private suspend fun fetch() = lock.withLock {
         if (_state.value == State.Ready) return@withLock
+        prefs.edit().remove(DELETED).apply()
         _state.value = State.Downloading(0f)
         val m = manifest
         val part = File(root, "${m.id}.part")
@@ -177,6 +191,7 @@ class PresetPack(private val context: Context, private val http: OkHttpClient, p
         private const val TEXTURES = "textures/"
         private const val PRESETS_ZIP = "presets.zip"
         private const val DONE = ".complete"
+        private const val DELETED = "presets_deleted"
         private const val PRESET_REPO = "projectM-visualizer/presets-cream-of-the-crop"
         private const val TEXTURE_REPO = "projectM-visualizer/presets-milkdrop-texture-pack"
 

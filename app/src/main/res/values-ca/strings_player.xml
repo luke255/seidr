@@ -209,4 +209,10 @@
     <string name="clean_off_button">Desactiva</string>
     <string name="clean_pill">Mode net</string>
     <string name="clean_lists_failed">No s\'han pogut obtenir les cançons aprovades per als nens, així que el mode net continua desactivat.</string>
+    <string name="lyrics_look_up">Cerca la lletra</string>
+    <string name="lyrics_look_up_title">Vols cercar la lletra a internet?</string>
+    <string name="lyrics_look_up_text">S\'envien el títol, l\'artista, l\'àlbum i la durada de la cançó a lrclib.net, un lloc de lletres gratuït.</string>
+    <string name="lyrics_look_up_always">Sempre</string>
+    <string name="lyrics_look_up_once">Només aquesta vegada</string>
+    <string name="lyrics_none_online">Tampoc no hi ha lletra a internet</string>
 </resources>

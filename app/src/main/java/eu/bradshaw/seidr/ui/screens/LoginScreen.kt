@@ -45,6 +45,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.unit.dp
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.ui.pair.deviceName
@@ -70,7 +81,8 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
     val last = remember { graph.settings.lastLogin }
     var url by rememberSaveable { mutableStateOf(last?.first.orEmpty()) }
     var user by rememberSaveable { mutableStateOf(last?.second.takeUnless { others }.orEmpty()) }
-    var pass by rememberSaveable { mutableStateOf("") }
+    // Not saved with the screen: it would be a plain copy of the password outside the app.
+    var pass by remember { mutableStateOf("") }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -93,6 +105,10 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
 
     // Android 17 blocks LAN addresses without this; ask before the first ping.
     val lanPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { connect() }
+
+    val ready = !busy && url.isNotBlank() && user.isNotBlank() && pass.isNotBlank()
+    val logIn = { if (Account.needsLanPermission(context)) lanPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) else connect() }
+    var shown by remember { mutableStateOf(false) } // the password, as typed
 
     exposed?.let { config ->
         AlertDialog(
@@ -118,18 +134,25 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
         }
         val form: @Composable ColumnScope.() -> Unit = {
             OutlinedTextField(url, { url = it }, label = { Text(stringResource(R.string.login_server_url)) }, placeholder = { Text(stringResource(R.string.login_server_url_placeholder)) },
-                singleLine = true, keyboardOptions = noAutoCaps.copy(keyboardType = KeyboardType.Uri), modifier = field.selectToEdit())
+                singleLine = true, keyboardOptions = noAutoCaps.copy(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next), modifier = field.selectToEdit())
             OutlinedTextField(user, { user = it }, label = { Text(stringResource(R.string.login_username)) }, singleLine = true,
-                keyboardOptions = noAutoCaps, modifier = field.selectToEdit())
+                keyboardOptions = noAutoCaps.copy(imeAction = ImeAction.Next),
+                modifier = field.selectToEdit().semantics { contentType = ContentType.Username })
             OutlinedTextField(pass, { pass = it }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = field.selectToEdit())
+                visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { shown = !shown }) {
+                        Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            stringResource(if (shown) R.string.login_hide_password else R.string.login_show_password))
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (ready) logIn() else defaultKeyboardAction(ImeAction.Done) }),
+                modifier = field.selectToEdit().semantics { contentType = ContentType.Password })
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Button(
-                enabled = !busy && url.isNotBlank() && user.isNotBlank() && pass.isNotBlank(),
-                onClick = {
-                    if (Account.needsLanPermission(context)) lanPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) else connect()
-                },
+                enabled = ready,
+                onClick = logIn,
                 modifier = field.focusRing(CircleShape),
             ) {
                 if (busy) CircularProgressIndicator(Modifier.padding(2.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.login_log_in))

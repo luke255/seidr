@@ -205,4 +205,10 @@
     <string name="clean_off_button">Uitzetten</string>
     <string name="clean_pill">Schone modus</string>
     <string name="clean_lists_failed">De nummers die voor kinderen zijn goedgekeurd konden niet worden opgehaald, dus schone modus staat nog uit.</string>
+    <string name="lyrics_look_up">Songtekst zoeken</string>
+    <string name="lyrics_look_up_title">Songtekst online zoeken?</string>
+    <string name="lyrics_look_up_text">Hiermee gaan de titel, artiest, het album en de lengte van het nummer naar lrclib.net, een gratis songtekstsite.</string>
+    <string name="lyrics_look_up_always">Altijd</string>
+    <string name="lyrics_look_up_once">Alleen deze keer</string>
+    <string name="lyrics_none_online">Ook online geen songtekst gevonden</string>
 </resources>

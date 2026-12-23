@@ -38,15 +38,22 @@ class CoverProvider : ContentProvider() {
         val url = graph.client.coverArtUrl(id, 600) ?: throw FileNotFoundException()
         graph.baseHttp.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) throw FileNotFoundException()
-            val tmp = File(dir, "${id.replace(':', '_')}.tmp")
-            tmp.outputStream().use { resp.body.byteStream().copyTo(it) }
-            tmp.renameTo(f)
+            // Its own file: the car asks for one cover several times at once, on different threads.
+            val tmp = File.createTempFile("cover", ".tmp", dir)
+            try {
+                tmp.outputStream().use { resp.body.byteStream().copyTo(it) }
+                if (!tmp.renameTo(f)) throw FileNotFoundException()
+            } finally {
+                tmp.delete()
+            }
         }
         trim(dir)
         return f
     }
 
     private fun trim(dir: File) {
+        // Left by a process that went part-way.
+        dir.listFiles { f -> f.name.endsWith(".tmp") && System.currentTimeMillis() - f.lastModified() > 60 * 60_000L }?.forEach { it.delete() }
         val files = dir.listFiles { f -> f.name.endsWith(".jpg") }?.toList() ?: return
         val evict = CoverCache.evict(files.map { CoverCache.Entry(it.name, it.length(), it.lastModified()) })
         files.filter { it.name in evict }.forEach { it.delete() }

@@ -209,4 +209,10 @@
     <string name="clean_off_button">Dezactivează</string>
     <string name="clean_pill">Mod curat</string>
     <string name="clean_lists_failed">Nu s-au putut prelua melodiile aprobate pentru copii, așa că modul curat rămâne dezactivat.</string>
+    <string name="lyrics_look_up">Caută versurile</string>
+    <string name="lyrics_look_up_title">Cauți versurile online?</string>
+    <string name="lyrics_look_up_text">Titlul, artistul, albumul și durata piesei sunt trimise la lrclib.net, un site gratuit de versuri.</string>
+    <string name="lyrics_look_up_always">Întotdeauna</string>
+    <string name="lyrics_look_up_once">Doar de data asta</string>
+    <string name="lyrics_none_online">Nu s-au găsit versuri nici online</string>
 </resources>

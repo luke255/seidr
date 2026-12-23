@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Ouvrez Seiðr sur un autre appareil : il affiche ce que vous écoutez déjà, prêt à être contrôlé. Lire ici arrête votre musique ailleurs. Désactivé, cet appareil garde sa propre file d\'attente.</string>
     <string name="settings_anyone_plays">Laisser tout le monde lire ici</string>
     <string name="settings_anyone_plays_hint">Toute personne sur votre Wi-Fi peut lancer la lecture sur cet appareil depuis Seiðr, même quand votre compte y est connecté. Votre file d\'attente est conservée pour la suite.</string>
+    <string name="settings_lyrics_lookup">Chercher en ligne les paroles manquantes</string>
+    <string name="settings_lyrics_lookup_hint">Quand vous ouvrez les paroles d\'un titre qui n\'en a pas, son titre, son artiste, son album et sa durée sont envoyés à lrclib.net.</string>
+    <string name="vissettings_delete_presets">Supprimer les préréglages</string>
+    <string name="vissettings_delete_presets_hint">Libère environ %1$d Mo. Ils seront téléchargés à nouveau à la prochaine ouverture du visualiseur.</string>
+    <string name="login_show_password">Afficher le mot de passe</string>
+    <string name="login_hide_password">Masquer le mot de passe</string>
 </resources>

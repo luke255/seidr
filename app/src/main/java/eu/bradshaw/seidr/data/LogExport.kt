@@ -56,7 +56,7 @@ object LogExport {
     }
 
     private val GITHUB = setOf("github.com", "api.github.com", "objects.githubusercontent.com", "raw.githubusercontent.com")
-    private val SECRET_PARAM = Regex("""(?i)([?&;](?:u|p|t|s|jwt|token|salt|password|apikey)=)[^&\s"'<>]+""")
+    private val SECRET_PARAM = Regex("""(?i)([?&;](?:u|p|t|s|jwt|token|salt|password|apikey|p12)=)[^&\s"'<>]+""")
     private val AUTH_HEADER = Regex("""(?i)((?:x-nd-)?authorization:\s*)\S+(?:\s+\S+)?""")
     private val JWT = Regex("""eyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]+""")
     private val URL_HOST = Regex("""(?i)\b((?:https?|wss?)://)([^\s/"'<>?#]+)""")

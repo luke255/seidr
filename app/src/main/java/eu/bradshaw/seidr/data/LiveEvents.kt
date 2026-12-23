@@ -132,7 +132,7 @@ class LiveEvents(private val graph: Graph, private val scope: CoroutineScope) {
         try {
             runInterruptible {
                 call.execute().use { resp ->
-                    if (resp.code == 401) { graph.navidrome.forget(); throw IllegalStateException("token expired") }
+                    if (resp.code == 401) { graph.navidrome.forget(tok); throw IllegalStateException("token expired") }
                     if (resp.code == 404) throw NotNavidromeException()
                     if (!resp.isSuccessful) throw IllegalStateException("HTTP ${resp.code}")
                     checkMissedScan()

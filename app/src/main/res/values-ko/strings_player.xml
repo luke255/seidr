@@ -201,4 +201,10 @@
     <string name="clean_off_button">끄기</string>
     <string name="clean_pill">클린 모드</string>
     <string name="clean_lists_failed">아이용으로 승인된 곡을 가져오지 못해 클린 모드가 꺼진 상태로 유지됩니다.</string>
+    <string name="lyrics_look_up">가사 찾기</string>
+    <string name="lyrics_look_up_title">온라인에서 가사를 찾을까요?</string>
+    <string name="lyrics_look_up_text">곡 제목, 아티스트, 앨범, 길이를 무료 가사 사이트 lrclib.net에 보내요.</string>
+    <string name="lyrics_look_up_always">항상</string>
+    <string name="lyrics_look_up_once">이번만</string>
+    <string name="lyrics_none_online">온라인에서도 가사를 찾지 못했어요</string>
 </resources>

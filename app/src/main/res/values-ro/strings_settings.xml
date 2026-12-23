@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Deschide Seiðr pe alt dispozitiv și vezi ce asculți deja, gata de controlat. Redarea aici oprește muzica în altă parte. Dezactivat, acest dispozitiv are propria coadă.</string>
     <string name="settings_anyone_plays">Permite oricui să redea aici</string>
     <string name="settings_anyone_plays_hint">Oricine din rețeaua ta Wi-Fi poate reda pe acest dispozitiv din Seiðr, chiar și când contul tău e în uz. Coada ta se păstrează până termină.</string>
+    <string name="settings_lyrics_lookup">Caută online versurile lipsă</string>
+    <string name="settings_lyrics_lookup_hint">Când deschizi versurile unei piese care nu are, titlul, artistul, albumul și durata ei sunt trimise la lrclib.net.</string>
+    <string name="vissettings_delete_presets">Șterge presetările</string>
+    <string name="vissettings_delete_presets_hint">Eliberează aproximativ %1$d MB. Se descarcă din nou data viitoare când deschizi vizualizatorul.</string>
+    <string name="login_show_password">Arată parola</string>
+    <string name="login_hide_password">Ascunde parola</string>
 </resources>

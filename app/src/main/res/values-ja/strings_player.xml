@@ -201,4 +201,10 @@
     <string name="clean_off_button">オフにする</string>
     <string name="clean_pill">クリーンモード</string>
     <string name="clean_lists_failed">子ども向けに承認された曲を取得できなかったため、クリーンモードはオフのままです。</string>
+    <string name="lyrics_look_up">歌詞を検索</string>
+    <string name="lyrics_look_up_title">歌詞をオンラインで検索しますか？</string>
+    <string name="lyrics_look_up_text">曲名、アーティスト、アルバム、長さを無料の歌詞サイト lrclib.net に送信します。</string>
+    <string name="lyrics_look_up_always">常に検索</string>
+    <string name="lyrics_look_up_once">今回のみ</string>
+    <string name="lyrics_none_online">オンラインでも歌詞が見つかりませんでした</string>
 </resources>

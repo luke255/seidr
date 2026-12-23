@@ -76,6 +76,46 @@ class ConnectProtocolTest {
     }
 
     @Test
+    fun aStrangerCantAskForMuchMemory() {
+        val key = ConnectKeys.account("luke", "pw")
+        ServerSocket(0).use { server ->
+            var error: Throwable? = null
+            val t = thread { server.accept().use { s -> try { ConnectChannel.open(s, key, isHost = true).receive() } catch (e: Throwable) { error = e } } }
+            Socket("127.0.0.1", server.localPort).use { s ->
+                val out = java.io.DataOutputStream(s.getOutputStream())
+                out.write("SLC2".toByteArray()); out.write(ByteArray(16))
+                out.writeInt(ConnectChannel.SMALL_FRAME + 1); out.flush()
+                // Refused on the length alone: it never waits for the rest.
+                t.join(5_000)
+            }
+            assertTrue("$error", error is WrongAccountException)
+        }
+    }
+
+    @Test
+    fun aGuestSendsLittleUntilTrusted() {
+        val big = ConnectMessage.Synced(mapOf("a" to String(CharArray(3 * 1024 * 1024) { 'x' })))
+        for (trusted in listOf(false, true)) ServerSocket(0).use { server ->
+            var got: Result<ConnectMessage>? = null
+            val t = thread {
+                server.accept().use { s ->
+                    val ch = ConnectChannel.accept(s, null) { ConnectKeys.newKeyPair() }
+                    ch.receive()
+                    if (trusted) ch.trust()
+                    got = runCatching { ch.receive() }
+                }
+            }
+            Socket("127.0.0.1", server.localPort).use { s ->
+                val ch = ConnectChannel.dialGuest(s)
+                ch.send(ConnectMessage.Hello("fold", "Fold"))
+                ch.send(big)
+                t.join(5_000)
+            }
+            assertEquals(trusted, got!!.isSuccess)
+        }
+    }
+
+    @Test
     fun helloStatesItsVersion() {
         val key = ConnectKeys.account("luke", "pw")
         var got: ConnectMessage.Hello? = null

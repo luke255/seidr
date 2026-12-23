@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Öffne Seiðr auf einem anderen Gerät und es zeigt, was bereits läuft, und du kannst es steuern. Wenn du hier abspielst, stoppt deine Musik anderswo. Ist das aus, behält dieses Gerät seine eigene Warteschlange.</string>
     <string name="settings_anyone_plays">Alle hier abspielen lassen</string>
     <string name="settings_anyone_plays_hint">Alle in deinem WLAN können mit Seiðr auf diesem Gerät abspielen, auch während du angemeldet bist. Deine eigene Warteschlange bleibt erhalten, bis sie fertig sind.</string>
+    <string name="settings_lyrics_lookup">Fehlende Songtexte online suchen</string>
+    <string name="settings_lyrics_lookup_hint">Wenn du den Songtext eines Songs ohne Text öffnest, gehen Titel, Künstler, Album und Länge an lrclib.net.</string>
+    <string name="vissettings_delete_presets">Presets löschen</string>
+    <string name="vissettings_delete_presets_hint">Gibt etwa %1$d MB frei. Sie werden wieder heruntergeladen, wenn du den Visualizer das nächste Mal öffnest.</string>
+    <string name="login_show_password">Passwort anzeigen</string>
+    <string name="login_hide_password">Passwort verbergen</string>
 </resources>

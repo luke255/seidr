@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">Open Seiðr op een ander apparaat en je ziet wat je al afspeelt, klaar om te bedienen. Hier afspelen stopt je muziek elders. Zet dit uit en dit apparaat houdt zijn eigen wachtrij.</string>
     <string name="settings_anyone_plays">Iedereen hier laten afspelen</string>
     <string name="settings_anyone_plays_hint">Iedereen op je wifi kan vanuit Seiðr op dit apparaat afspelen, ook terwijl jij bent aangemeld. Je eigen wachtrij blijft bewaard tot ze klaar zijn.</string>
+    <string name="settings_lyrics_lookup">Ontbrekende songteksten online zoeken</string>
+    <string name="settings_lyrics_lookup_hint">Als je de songtekst opent van een nummer dat er geen heeft, gaan de titel, artiest, het album en de lengte naar lrclib.net.</string>
+    <string name="vissettings_delete_presets">Presets verwijderen</string>
+    <string name="vissettings_delete_presets_hint">Maakt ongeveer %1$d MB vrij. Ze worden opnieuw gedownload als je de visualizer weer opent.</string>
+    <string name="login_show_password">Wachtwoord tonen</string>
+    <string name="login_hide_password">Wachtwoord verbergen</string>
 </resources>

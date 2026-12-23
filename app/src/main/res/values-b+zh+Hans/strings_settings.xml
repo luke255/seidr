@@ -194,4 +194,10 @@
     <string name="settings_one_queue_hint">在另一台设备上打开 Seiðr，就会显示你正在播放的内容，并可直接控制。在此播放会停止其他设备上的音乐。关闭后，此设备使用自己的队列。</string>
     <string name="settings_anyone_plays">允许任何人在此播放</string>
     <string name="settings_anyone_plays_hint">同一 Wi-Fi 下的任何人都可以用 Seiðr 在此设备上播放，即使你已登录。你的播放队列会保留到对方结束后。</string>
+    <string name="settings_lyrics_lookup">在线查找缺少的歌词</string>
+    <string name="settings_lyrics_lookup_hint">打开没有歌词的歌曲的歌词时，会将其标题、艺人、专辑和时长发送到 lrclib.net。</string>
+    <string name="vissettings_delete_presets">删除预设</string>
+    <string name="vissettings_delete_presets_hint">可释放约 %1$d MB。下次打开可视化效果时会重新下载。</string>
+    <string name="login_show_password">显示密码</string>
+    <string name="login_hide_password">隐藏密码</string>
 </resources>

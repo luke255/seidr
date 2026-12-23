@@ -457,6 +457,11 @@ class ConnectChannel private constructor(
     private var sent = 0L
     private var received = 0L
     private var greeted = false
+    /** A host doesn't know who this is yet: anyone near can get as far as talking to it. Until [trust]. */
+    private var stranger = false
+
+    /** Host: they've shown they belong here, so they may send whole queues. */
+    fun trust() { stranger = false }
 
     /** The controller speaks first, so a host can read which handshake it wants ([accept]). */
     private fun exchangeNonces(account: ByteArray, magicRead: Boolean = false) {
@@ -552,11 +557,13 @@ class ConnectChannel private constructor(
     }
 
     private fun finishMeeting(shared: ByteArray, theirs: ByteArray, cNonce: ByteArray, hNonce: ByteArray) {
+        stranger = isHost
         key = SecretKeySpec(ConnectKeys.shareSession(shared, "met", cNonce, hNonce), "AES")
         met = MetHandshake(theirs, ConnectKeys.shareSession(shared, "places", cNonce, hNonce))
     }
 
     private fun finishGuest(shared: ByteArray, cKey: ByteArray, hKey: ByteArray, cNonce: ByteArray, hNonce: ByteArray) {
+        stranger = isHost
         key = SecretKeySpec(ConnectKeys.guestSession(shared, cKey, hKey, cNonce, hNonce), "AES")
         guest = GuestHandshake(hKey, ConnectKeys.code(cKey, hKey, cNonce, hNonce))
     }
@@ -577,7 +584,9 @@ class ConnectChannel private constructor(
 
     fun receive(): ConnectMessage {
         val len = input.readInt()
-        if (len !in GCM_NONCE + 16..MAX_FRAME) throw if (greeted) IOException("Bad frame") else WrongAccountException()
+        // Checked before anything's set aside for it: nobody unproven gets to fill a TV's memory.
+        val small = !greeted || stranger
+        if (len !in GCM_NONCE + 16..(if (small) SMALL_FRAME else MAX_FRAME)) throw if (greeted) IOException("Bad frame") else WrongAccountException()
         val frame = ByteArray(len).also(input::readFully)
         val plain = try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -589,7 +598,7 @@ class ConnectChannel private constructor(
         }
         greeted = true
         return try {
-            json.decodeFromString(ConnectMessage.serializer(), inflate(plain).decodeToString())
+            json.decodeFromString(ConnectMessage.serializer(), inflate(plain, if (small) SMALL_PLAIN else MAX_PLAIN).decodeToString())
         } catch (e: IllegalArgumentException) {
             throw IOException("Unreadable message", e)
         }
@@ -659,7 +668,11 @@ class ConnectChannel private constructor(
         private const val NONCE_BYTES = 16
         private const val GCM_NONCE = 12
         /** A queue of tens of thousands of tracks still fits, deflated. */
-        private const val MAX_FRAME = 32 * 1024 * 1024
+        internal const val MAX_FRAME = 8 * 1024 * 1024
+        private const val MAX_PLAIN = 32 * 1024 * 1024
+        /** The first message, and everything from someone unknown until they're let in: a greeting, a login, a knock. */
+        internal const val SMALL_FRAME = 256 * 1024
+        private const val SMALL_PLAIN = 2 * 1024 * 1024
         private val random = SecureRandom()
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
@@ -673,7 +686,7 @@ class ConnectChannel private constructor(
             return out.toByteArray()
         }
 
-        private fun inflate(data: ByteArray): ByteArray {
+        private fun inflate(data: ByteArray, max: Int): ByteArray {
             val i = Inflater()
             i.setInput(data)
             val out = ByteArrayOutputStream(data.size * 4)
@@ -682,7 +695,7 @@ class ConnectChannel private constructor(
                 val n = i.inflate(buf)
                 if (n == 0 && (i.needsInput() || i.needsDictionary())) throw IOException("Truncated message")
                 out.write(buf, 0, n)
-                if (out.size() > MAX_FRAME * 8) throw IOException("Message too large")
+                if (out.size() > max) throw IOException("Message too large")
             }
             i.end()
             return out.toByteArray()

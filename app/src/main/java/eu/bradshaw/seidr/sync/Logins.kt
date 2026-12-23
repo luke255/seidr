@@ -62,7 +62,7 @@ class Logins(
     suspend fun letGo() {
         val gone = lock.withLock {
             val here = settings.profiles.value.mapTo(HashSet()) { it.id }
-            dao.owners().filter { it.isNotEmpty() && it !in here }.onEach { dao.deleteOwner(it) }
+            dao.owners().filter { it.isNotEmpty() && it !in here && settings.signedOut(it) }.onEach { dao.deleteOwner(it) }
         }
         gone.mapTo(HashSet()) { it.substringBefore('|') }.forEach { sweep(it) }
     }
