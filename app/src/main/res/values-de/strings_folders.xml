@@ -13,6 +13,8 @@
     <string name="folder_share">Ordner teilen</string>
     <string name="folder_delete">Ordner löschen</string>
     <string name="folder_delete_body">Die Playlists darin bleiben erhalten.</string>
+    <string name="folder_combine">Songs zusammenfassen</string>
+    <string name="folder_combine_choice">Songs zusammenfassen: Ordner als Ganzes abspielen</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d Playlist</item>
         <item quantity="other">%d Playlists</item>

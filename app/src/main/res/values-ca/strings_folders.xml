@@ -13,6 +13,8 @@
     <string name="folder_share">Comparteix la carpeta</string>
     <string name="folder_delete">Suprimeix la carpeta</string>
     <string name="folder_delete_body">Les llistes que conté es conserven.</string>
+    <string name="folder_combine">Combina les cançons</string>
+    <string name="folder_combine_choice">Combina les cançons: reprodueix la carpeta com una de sola</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d llista</item>
         <item quantity="many">%d llistes</item>

@@ -83,17 +83,19 @@ import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.ArrowCircleDown
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import eu.bradshaw.seidr.ui.components.CollectionLayout
 import eu.bradshaw.seidr.ui.components.FilterPill
-import eu.bradshaw.seidr.ui.components.ListRow
+import eu.bradshaw.seidr.ui.components.DownloadedBadge
+import eu.bradshaw.seidr.ui.components.GridTile
+import eu.bradshaw.seidr.ui.components.playlistFacts
+import eu.bradshaw.seidr.ui.primaryFocus
 import eu.bradshaw.seidr.ui.components.MoveToFolderDialog
 import eu.bradshaw.seidr.ui.components.PickPlaylistsDialog
 import eu.bradshaw.seidr.ui.components.canUseFolders
@@ -203,6 +205,8 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val folders by graph.library.folders.collectAsStateWithLifecycle()
     val playlists by graph.library.playlists.collectAsStateWithLifecycle()
     val isFolder = folders.isFolder(playlist.id)
+    // One that only keeps its playlists together: nothing to play, and no songs.
+    val plain = folders.isPlain(playlist.id)
     val foldersOn = canUseFolders()
     val canMove = foldersOn && mine && wrapped == null
     val offlinePlaylists = if (isFolder) rememberOfflinePlaylists() else emptySet()
@@ -325,9 +329,9 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     folders.path(playlist.id),
                     if (isFolder) playlistsText(folders.children(playlist.id).size) else if (smart) stringResource(R.string.smart_badge) else null,
                     if (mine && playlist.public) stringResource(R.string.playlist_shared) else null,
-                    songsText(playlist.songCount),
-                    approvedCount(songs),
-                    formatLongDuration(playlist.duration),
+                    songsText(playlist.songCount).takeUnless { plain },
+                    approvedCount(songs).takeUnless { plain },
+                    formatLongDuration(playlist.duration).takeUnless { plain },
                 ).joinToString(" · "),
                 downloaded = rememberAllDownloaded(remember(songs) { songs.map { it.id } }),
             )
@@ -336,6 +340,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
         shuffleEnabled = songs.any { !it.locked } && !editing,
         onPlay = { graph.playlistPlays.record(playlist.id); actions.player.playContext(shownSongs, 0, playlist.name, shuffle = false, playlistId = playlist.id, playlistArt = picture) },
         shufflePrimary = true,
+        playable = !plain,
         offline = source,
         trackCount = songs.size,
         headerExtra = {
@@ -362,7 +367,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             }
         },
         // A Wrapped! has its own picture to share, in the story.
-        share = if (wrapped != null) null else ShareCard(
+        share = if (wrapped != null || plain) null else ShareCard(
             playlist.name, (playlist.owner ?: me)?.let { stringResource(R.string.playlist_by_owner, it) },
             listOfNotNull(songsText(playlist.songCount), formatLongDuration(playlist.duration)).joinToString(" · "),
             if (picture != null) listOf(picture) else cardCovers(songs.distinctBy { it.albumId }.mapNotNull { it.coverArt }, playlist.coverArt),
@@ -386,6 +391,16 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     })
             }
             if (isFolder && canMove) {
+                DropdownMenuItem({ Text(stringResource(R.string.folder_combine)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, null) },
+                    trailingIcon = { Switch(!plain, null, Modifier.scale(0.8f)) },
+                    onClick = {
+                        close()
+                        actions.launch {
+                            val r = graph.folders.setCombined(playlist.id, plain)
+                            // The page itself shows it went through.
+                            if (r != eu.bradshaw.seidr.sync.EditResult.Applied) actions.report(r, "")
+                        }
+                    })
                 DropdownMenuItem({ Text(stringResource(R.string.folder_add)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
                     onClick = { close(); adding = true })
             }
@@ -436,7 +451,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     onClick = { close(); confirmDelete = true })
             }
         },
-    ) {
+    ) { width ->
         if (editing) {
             itemsIndexed(order, key = { _, it -> it.first }) { _, (key, song) ->
                 // No placement animation on the dragged row: it already follows the finger.
@@ -455,19 +470,28 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     FilterPill(stringResource(R.string.library_downloaded), true, { actions.nav.library.downloadedOnly = false })
                 }
             }
-            items(inside, key = { "p:${it.id}" }) { p ->
-                ListRow(
-                    p.name, listOfNotNull(if (folders.isFolder(p.id)) playlistsText(folders.children(p.id).size) else null, songsText(p.songCount)).joinToString(" · "),
-                    onClick = { actions.open(Route.Playlist(p.id)) }, art = { m -> PlaylistCover(p.id, p.coverArt, m) },
-                    modifier = if (p == inside.last() && songs.size > 1) Modifier.focusProperties {
-                        // Only while it's there to go to: further down than the screen, it isn't yet.
-                        if (listState.layoutInfo.visibleItemsInfo.any { it.key == "sort" }) down = sortFocus
-                    } else Modifier,
-                    badge = if (p.id !in offlinePlaylists) null else { {
-                        Icon(Icons.Filled.ArrowCircleDown, stringResource(R.string.library_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
-                    } },
-                )
+            // Two across on a phone; more where there's room.
+            val across = ((width - 20.dp) / 160.dp).toInt().coerceAtLeast(2)
+            val rows = inside.chunked(across)
+            itemsIndexed(rows, key = { _, row -> "p:${row.first().id}" }) { n, row ->
+                Row(Modifier.fillMaxWidth().padding(top = if (n == 0) 14.dp else 2.dp, start = 10.dp, end = 10.dp, bottom = 2.dp)) {
+                    row.forEachIndexed { i, p ->
+                        // With no play buttons, the first is where a remote starts.
+                        val start = if (plain && n == 0 && i == 0) Modifier.primaryFocus() else Modifier
+                        val down = if (n == rows.lastIndex && songs.size > 1 && !plain) Modifier.focusProperties {
+                            // Only while it's there to go to: further down than the screen, it isn't yet.
+                            if (listState.layoutInfo.visibleItemsInfo.any { it.key == "sort" }) down = sortFocus
+                        } else Modifier
+                        GridTile(
+                            p.name, playlistFacts(p, folders), onClick = { actions.open(Route.Playlist(p.id)) },
+                            art = { m -> PlaylistCover(p.id, p.coverArt, m) }, modifier = Modifier.weight(1f).then(start).then(down),
+                            badge = if (p.id in offlinePlaylists) { { DownloadedBadge() } } else null,
+                        )
+                    }
+                    repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
+            if (plain) return@CollectionLayout
             if (songs.size > 1) item(key = "sort") {
                 TrackSortButton(sort, { graph.settings.setPlaylistSort(playlist.id, it) },
                     Modifier.focusRequester(sortFocus).padding(horizontal = 4.dp))
@@ -531,7 +555,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         val r = graph.folders.delete(playlist.id)
                         if (ids.isEmpty()) actions.report(r, deleted)
                         else actions.report(r, deleted) {
-                            actions.report(graph.folders.create(playlist.name, ids, above, playlist.public), restored)
+                            actions.report(graph.folders.create(playlist.name, ids, !plain, above, playlist.public), restored)
                         }
                         if (r == eu.bradshaw.seidr.sync.EditResult.Applied) actions.nav.drop(listOf(playlist.id))
                     }

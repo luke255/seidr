@@ -13,6 +13,8 @@
     <string name="folder_share">Dela mapp</string>
     <string name="folder_delete">Radera mapp</string>
     <string name="folder_delete_body">Spellistorna i den behålls.</string>
+    <string name="folder_combine">Kombinera låtar</string>
+    <string name="folder_combine_choice">Kombinera låtar: spela mappen som en helhet</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d spellista</item>
         <item quantity="other">%d spellistor</item>

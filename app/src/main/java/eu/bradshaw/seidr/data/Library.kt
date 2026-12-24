@@ -113,7 +113,7 @@ class Library(
     private fun visible(shown: List<Playlist>, tree: FolderTree): List<Playlist> {
         val today = LocalDate.now()
         val named = shown.mapNotNull { p ->
-            val w = WrappedRules.read(p, today) ?: return@mapNotNull if (tree.parent(p.id) == null) p else p.copy(name = tree.short(p.id))
+            val w = WrappedRules.read(p, today) ?: return@mapNotNull p.copy(name = if (tree.parent(p.id) == null) p.name else tree.short(p.id), coverArt = tree.cover(p.id))
             // Someone else's is theirs to look at, whatever this login may see.
             w.playlist.takeIf { !isOthers(p) && WrappedRules.isCurrent(w.year, today) }
         }

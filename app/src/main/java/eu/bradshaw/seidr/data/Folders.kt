@@ -69,7 +69,7 @@ class Folders(
 
     /** Where a playlist was, so deleting it can be undone: the folders that went with it, and the one that stayed. */
     data class Place(val gone: List<Gone>, val folder: String?)
-    data class Gone(val name: String, val shared: Boolean)
+    data class Gone(val name: String, val shared: Boolean, val combined: Boolean)
 
     private suspend fun fresh(): FolderTree {
         val (list, _) = api.playlists()
@@ -99,12 +99,13 @@ class Folders(
     suspend fun move(ids: List<String>, folder: String?): EditResult =
         edit(*ids.toTypedArray(), *listOfNotNull(folder).toTypedArray()) { ids.forEach { place(it, folder) } }
 
-    /** A new folder [name] holding [ids], itself in [folder]. Its id is given to [made]. */
-    suspend fun create(name: String, ids: List<String>, folder: String? = null, shared: Boolean = false, made: (String) -> Unit = {}): EditResult =
-        edit(*ids.toTypedArray()) { made(make(name, ids, folder, shared)) }
+    /** A new folder [name] holding [ids], itself in [folder], played as one if [combined]. Its id is given to [made]. */
+    suspend fun create(
+        name: String, ids: List<String>, combined: Boolean, folder: String? = null, shared: Boolean = false, made: (String) -> Unit = {},
+    ): EditResult = edit(*ids.toTypedArray()) { made(make(name, ids, combined, folder, shared)) }
 
-    private suspend fun make(name: String, ids: List<String>, folder: String?, shared: Boolean): String {
-        val id = smart().create(name, FolderRules.of(ids), FolderRules.MARK, shared) ?: throw IOException("couldn't create a folder")
+    private suspend fun make(name: String, ids: List<String>, combined: Boolean, folder: String?, shared: Boolean): String {
+        val id = smart().create(name, FolderRules.of(ids), FolderRules.mark(combined), shared) ?: throw IOException("couldn't create a folder")
         // In its place first, so one of [ids] leaving [folder] doesn't empty it.
         if (folder != null) smart().change(folder) { FolderRules.add(it, id) }
         ids.forEach { place(it, id) }
@@ -166,6 +167,13 @@ class Folders(
         return if (r == EditResult.Applied) result else r
     }
 
+    /** Whether the folder [id] plays as one, with its songs on its page, or only keeps its playlists together. */
+    suspend fun setCombined(id: String, combined: Boolean): EditResult {
+        var result: EditResult = EditResult.Applied
+        val r = edit { result = editor().setComment(id, FolderRules.mark(combined)) }
+        return if (r == EditResult.Applied) result else r
+    }
+
     /** Deletes the folder [id]. What's in it moves up to where the folder was. */
     suspend fun delete(id: String): EditResult {
         val above = library.folders.value.parent(id)
@@ -190,7 +198,7 @@ class Folders(
     /** Where [id] is, to be asked before it's deleted. */
     fun placeOf(id: String): Place = library.folders.value.let { t ->
         val gone = t.emptied(id)
-        Place(gone.map { Gone(t.short(it), t[it]?.public == true) }, t.parent(gone.lastOrNull() ?: id))
+        Place(gone.map { Gone(t.short(it), t[it]?.public == true, !t.isPlain(it)) }, t.parent(gone.lastOrNull() ?: id))
     }
 
     /** The playlist [id], just deleted, leaves its folder's rules too. [before]: the folders as they were. */
@@ -201,7 +209,7 @@ class Folders(
     /** [id], a deleted playlist made again, goes back to its [place]. */
     suspend fun putBack(id: String, place: Place): EditResult = edit(id) {
         var last = id
-        for (f in place.gone) last = make(f.name, listOf(last), null, f.shared)
+        for (f in place.gone) last = make(f.name, listOf(last), f.combined, null, f.shared)
         if (place.folder != null) place(last, place.folder)
     }
 

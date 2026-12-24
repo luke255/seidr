@@ -51,6 +51,7 @@ import eu.bradshaw.seidr.data.api.SearchResult
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.ui.HighlightCorner
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.components.playlistFacts
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.components.ArtistImage
 import eu.bradshaw.seidr.ui.components.Cover
@@ -216,7 +217,7 @@ fun SearchScreen() {
                     onClick = { vm.remember(); actions.open(Route.Album(a.id)) }, art = { m -> Cover(a.coverArt, m, size = 160) })
             }
             if (f == Filter.ALL || f == Filter.PLAYLISTS) section(f, playlistsTitle, vm.playlists.take(cap), { "p:${it.id}" }) { _, p ->
-                ListRow(p.name, listOfNotNull(folders.path(p.id), songsText(p.songCount)).joinToString(" · "), onClick = { vm.remember(); actions.open(Route.Playlist(p.id)) },
+                ListRow(p.name, listOfNotNull(folders.path(p.id), playlistFacts(p, folders)).joinToString(" · "), onClick = { vm.remember(); actions.open(Route.Playlist(p.id)) },
                     art = { m -> PlaylistCover(p.id, p.coverArt, m, size = 160) })
             }
         }
@@ -235,6 +236,7 @@ private fun <T> LazyListScope.section(
 @Composable
 private fun TopResult(top: Top, r: SearchResult, vm: SearchVm) {
     val actions = LocalActions.current
+    val folders by actions.graph.library.folders.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
     val (title, label) = when (top) {
         is Top.OfArtist -> top.artist.name to stringResource(R.string.search_kind_artist)
@@ -243,7 +245,8 @@ private fun TopResult(top: Top, r: SearchResult, vm: SearchVm) {
         is Top.OfSong -> top.song.title to (top.song.artistLine.takeIf { it.isNotBlank() }
             ?.let { stringResource(R.string.search_kind_song_by, it) } ?: stringResource(R.string.search_kind_song))
         is Top.OfPlaylist -> top.playlist.name to
-            pluralStringResource(R.plurals.search_kind_playlist, top.playlist.songCount, top.playlist.songCount)
+            if (folders.isFolder(top.playlist.id)) playlistFacts(top.playlist, folders)
+            else pluralStringResource(R.plurals.search_kind_playlist, top.playlist.songCount, top.playlist.songCount)
     }
     val context = stringResource(R.string.search_context, vm.query)
     val open = {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Folder
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,17 +40,39 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.R
+import eu.bradshaw.seidr.data.FolderTree
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.db.DownloadState
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.data.nameOrder
 import eu.bradshaw.seidr.sync.EditResult
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.screens.songsText
 import eu.bradshaw.seidr.ui.selectToEdit
 
 /** "1 playlist" / "N playlists", from resources. */
 @Composable
 fun playlistsText(n: Int): String = pluralStringResource(R.plurals.folder_playlists, n, n)
+
+/** What a playlist has in it: songs, or for a folder how many playlists (and, if it plays as one, songs). */
+@Composable
+fun playlistFacts(p: Playlist, folders: FolderTree): String = when {
+    folders.isPlain(p.id) -> playlistsText(folders.children(p.id).size)
+    folders.isFolder(p.id) -> playlistsText(folders.children(p.id).size) + " · " + songsText(p.songCount)
+    else -> songsText(p.songCount)
+}
+
+/** A tick box and what it's for, in a dialog that makes a playlist or folder. */
+@Composable
+fun CreateChoice(label: String, chosen: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).toggleable(chosen, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(chosen, null)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
 
 /** Folders are Navidrome's smart playlists underneath, and a kid's or the guest's login makes none. */
 @Composable
@@ -86,16 +110,22 @@ fun MoveToFolderDialog(playlist: Playlist, onDismiss: () -> Unit) {
 
     if (naming) {
         var name by remember { mutableStateOf("") }
+        var combined by remember { mutableStateOf(false) }
         val created = stringResource(R.string.menu_created, name.trim())
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.folder_new)) },
-            text = { OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.library_name)) }, singleLine = true, modifier = Modifier.selectToEdit()) },
+            text = {
+                Column {
+                    OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.library_name)) }, singleLine = true, modifier = Modifier.selectToEdit())
+                    CreateChoice(stringResource(R.string.folder_combine_choice), combined) { combined = it }
+                }
+            },
             confirmButton = {
                 TextButton(enabled = name.isNotBlank(), onClick = {
                     onDismiss()
                     // Where the playlist was, so it only gains a level.
-                    actions.launch { actions.report(graph.folders.create(name.trim(), listOf(playlist.id), current), created) }
+                    actions.launch { actions.report(graph.folders.create(name.trim(), listOf(playlist.id), combined, current), created) }
                 }) { Text(stringResource(R.string.library_create)) }
             },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },

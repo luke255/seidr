@@ -28,7 +28,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  *   then the never-played playlists A–Z (as the phone's Recent sort). An album
  *   only counts when it was played from its own page ([AlbumPlays]).
  * - **Playlists**: the built-in ones ([Stock]: Loved first), then all the others A–Z,
- *   what's in a folder straight after it. A folder plays all of it.
+ *   what's in a folder straight after it. A folder plays
+ *   all of it; a plain one isn't for playing, so only what's in it is here.
  *
  * Playlists and albums are playable, not folders: a playlist shuffles, an album
  * plays in order. Browse ids name the context: `play/<context>/<index>` or
@@ -107,13 +108,16 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
     private suspend fun playlists(): List<Playlist> =
         graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()
 
+    /** [playlists] without the folders that don't play. */
+    private suspend fun playablePlaylists() = playlists().filterNot { graph.library.folders.value.isPlain(it.id) }
+
     private suspend fun playlistItems(): List<MediaItem> =
         stock().map { stockItem(it, withCount = true) } +
             playlists().let { all ->
                 val folders = graph.library.folders.value
                 fun level(inFolder: String?): List<Playlist> =
                     all.filter { folders.parent(it.id) == inFolder }.sortedWith(byName).flatMap { listOf(it) + if (folders.isFolder(it.id)) level(it.id) else emptyList() }
-                level(null).map { p ->
+                level(null).filterNot { folders.isPlain(it.id) }.map { p ->
                     playable("shuffle/$PL${p.id}", p.name, listOfNotNull(folders.path(p.id), songCount(p.songCount)).joinToString(" · "), p.coverArt, MediaMetadata.MEDIA_TYPE_PLAYLIST)
                 }
             }
@@ -135,7 +139,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
 
     private suspend fun recent(): List<MediaItem> {
         val last = graph.playlistPlays.lastPlayed.value
-        val (played, unplayed) = playlists().partition { it.id in last }
+        val (played, unplayed) = playablePlaylists().partition { it.id in last }
         val (builtPlayed, builtUnplayed) = stock().partition { it.key in last }
         val pls = played.map { p -> last.getValue(p.id) to playlistItem(p) } +
             builtPlayed.map { last.getValue(it.key) to stockItem(it, withCount = false) }
@@ -158,13 +162,13 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         if (query.isBlank()) {
             // "Play music on Seiðr": shuffle the playlist played most recently.
             val last = graph.playlistPlays.lastPlayed.value
-            val p = playlists().filter { it.id in last }.maxByOrNull { last.getValue(it.id) } ?: return null
+            val p = playablePlaylists().filter { it.id in last }.maxByOrNull { last.getValue(it.id) } ?: return null
             val (name, songs) = contextSongs("$PL${p.id}") ?: return null
             graph.playlistPlays.record(p.id)
             return queue(songs, -1, name, shuffle = true, p.id)
         }
         // A playlist named exactly what was asked for wins ("play Active library").
-        playlists().firstOrNull { it.name.equals(query.trim(), ignoreCase = true) }?.let { p ->
+        playablePlaylists().firstOrNull { it.name.equals(query.trim(), ignoreCase = true) }?.let { p ->
             contextSongs("$PL${p.id}")?.let { (name, songs) ->
                 graph.playlistPlays.record(p.id)
                 return queue(songs, -1, name, shuffle = true, p.id)

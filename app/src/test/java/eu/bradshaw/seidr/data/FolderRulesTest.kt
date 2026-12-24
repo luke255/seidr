@@ -30,6 +30,24 @@ class FolderRulesTest {
         assertNull(FolderRules.children(nd("f", """{"all":[{"inPlaylist":{"id":"a"}}]}""")))
     }
 
+    @Test fun `a plain folder is a folder that isn't played`() {
+        val rules = """{"any":[{"inPlaylist":{"id":"alt"}}]}"""
+        assertEquals(listOf("alt"), FolderRules.children(nd("f", rules, FolderRules.PLAIN)))
+        val t = FolderTree(lists.map { if (it.id == "90") it.copy(comment = FolderRules.mark(combined = false)) else it }, listed)
+        assertTrue(t.isPlain("90"))
+        assertFalse(t.isPlain("d"))
+        assertFalse(t.isPlain("alt"))
+        assertEquals("Decades › 90s", t.path("alt"))
+    }
+
+    @Test fun `a folder the server has no cover for borrows one from what's in it`() {
+        val t = FolderTree(lists.map { it.copy(coverArt = if (it.id == "alt") "pl-alt" else null) }, listed)
+        assertEquals("pl-alt", t.cover("90"))
+        assertEquals("pl-alt", t.cover("d"))
+        val own = FolderTree(lists.map { it.copy(coverArt = "pl-" + it.id) }, listed)
+        assertEquals("pl-d", own.cover("d"))
+    }
+
     @Test fun `rules round trip, and an edit leaves the rest alone`() {
         assertEquals(json("""{"any":[{"inPlaylist":{"id":"a"}}]}"""), FolderRules.of(listOf("a")))
         val mixed = json("""{"any":[{"inPlaylist":{"id":"a"}},{"is":{"loved":true}},{"inPlaylist":{"id":"b"}}],"sort":"title","new":1}""")

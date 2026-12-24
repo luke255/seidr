@@ -9,6 +9,9 @@ import kotlinx.serialization.json.JsonPrimitive
  * it, with [FolderRules.MARK] as its comment, so it plays (and downloads) as all
  * of them together in any app. Its rules are the only record of what's in it.
  *
+ * One marked [FolderRules.PLAIN] is the same thing on the server, but only there to keep
+ * playlists together: Seiðr doesn't play it, or show its songs.
+ *
  * On the server a playlist in a folder is named with its path ("Decades - 90s - Alt"),
  * for other apps' sake. That's only a label: Seiðr takes off the folder's own name
  * where it's there, and a playlist renamed elsewhere is still in its folder.
@@ -18,6 +21,9 @@ import kotlinx.serialization.json.JsonPrimitive
 object FolderRules {
     /** A folder's comment. A smart playlist of playlists without it is just that. */
     const val MARK = "Seidr: folder"
+    /** The comment of one that isn't played as a whole. */
+    const val PLAIN = "Seidr: plain folder"
+    fun mark(combined: Boolean) = if (combined) MARK else PLAIN
     /** Between a folder's name and its playlists' in the server's names. */
     const val SEPARATOR = " - "
 
@@ -29,7 +35,7 @@ object FolderRules {
 
     /** The ids of what's in the folder [p], or null if it isn't one. */
     fun children(p: NdPlaylist): List<String>? =
-        if (p.comment?.trim() == MARK) p.rules?.let(::children) else null
+        if (p.comment?.trim().let { it == MARK || it == PLAIN }) p.rules?.let(::children) else null
 
     fun children(rules: JsonObject): List<String>? =
         SmartRules.parse(rules)?.root?.takeIf { it.any }?.items?.mapNotNull(::idOf)?.distinct()
@@ -81,6 +87,15 @@ class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
     val isEmpty: Boolean get() = named.isEmpty()
     val folders: Set<String> get() = named.keys
     fun isFolder(id: String) = id in named
+    /**
+     * Its cover, or for a folder without one, that of the first thing in it that has one.
+     * Navidrome 0.66 can look for a new folder's before it has worked out its songs, and then
+     * says for good that it has none.
+     */
+    fun cover(id: String): String? = byId[id]?.coverArt ?: descendants(id).firstNotNullOfOrNull { byId[it]?.coverArt }
+
+    /** A folder that's only for keeping playlists together: not played, and its songs not shown. */
+    fun isPlain(id: String) = isFolder(id) && byId[id]?.comment?.trim() == FolderRules.PLAIN
     operator fun get(id: String): Playlist? = byId[id]
 
     /** The folder [id] is in, or null at the top. */

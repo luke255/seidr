@@ -13,6 +13,8 @@
     <string name="folder_share">Partager le dossier</string>
     <string name="folder_delete">Supprimer le dossier</string>
     <string name="folder_delete_body">Les playlists qu\'il contient sont conservées.</string>
+    <string name="folder_combine">Combiner les titres</string>
+    <string name="folder_combine_choice">Combiner les titres : lire le dossier comme un tout</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="many">%d playlists</item>

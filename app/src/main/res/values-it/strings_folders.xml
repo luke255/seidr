@@ -13,6 +13,8 @@
     <string name="folder_share">Condividi cartella</string>
     <string name="folder_delete">Elimina cartella</string>
     <string name="folder_delete_body">Le playlist che contiene restano.</string>
+    <string name="folder_combine">Unisci i brani</string>
+    <string name="folder_combine_choice">Unisci i brani: riproduci la cartella come un tutt\'uno</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="many">%d playlist</item>

@@ -13,6 +13,8 @@
     <string name="folder_share">分享資料夾</string>
     <string name="folder_delete">刪除資料夾</string>
     <string name="folder_delete_body">其中的播放清單會保留。</string>
+    <string name="folder_combine">合併歌曲</string>
+    <string name="folder_combine_choice">合併歌曲：將資料夾當成一個整體播放</string>
     <plurals name="folder_playlists">
         <item quantity="other">%d 個播放清單</item>
     </plurals>

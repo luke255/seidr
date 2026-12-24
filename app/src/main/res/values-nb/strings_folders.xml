@@ -13,6 +13,8 @@
     <string name="folder_share">Del mappe</string>
     <string name="folder_delete">Slett mappe</string>
     <string name="folder_delete_body">Spillelistene i den beholdes.</string>
+    <string name="folder_combine">Kombiner låter</string>
+    <string name="folder_combine_choice">Kombiner låter: spill av mappen som én</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d spilleliste</item>
         <item quantity="other">%d spillelister</item>

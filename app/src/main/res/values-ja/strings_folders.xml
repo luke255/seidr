@@ -13,6 +13,8 @@
     <string name="folder_share">フォルダを共有</string>
     <string name="folder_delete">フォルダを削除</string>
     <string name="folder_delete_body">中のプレイリストは残ります。</string>
+    <string name="folder_combine">曲をまとめる</string>
+    <string name="folder_combine_choice">曲をまとめる：フォルダ全体を通して再生</string>
     <plurals name="folder_playlists">
         <item quantity="other">プレイリスト%d件</item>
     </plurals>

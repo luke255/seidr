@@ -13,6 +13,8 @@
     <string name="folder_share">Κοινοποίηση φακέλου</string>
     <string name="folder_delete">Διαγραφή φακέλου</string>
     <string name="folder_delete_body">Οι playlist που περιέχει διατηρούνται.</string>
+    <string name="folder_combine">Συνδυασμός τραγουδιών</string>
+    <string name="folder_combine_choice">Συνδυασμός τραγουδιών: αναπαραγωγή του φακέλου ως σύνολο</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlist</item>

@@ -13,6 +13,8 @@
     <string name="folder_share">Partajează dosarul</string>
     <string name="folder_delete">Șterge dosarul</string>
     <string name="folder_delete_body">Playlisturile din el se păstrează.</string>
+    <string name="folder_combine">Combină melodiile</string>
+    <string name="folder_combine_choice">Combină melodiile: redă dosarul ca un întreg</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="few">%d playlisturi</item>

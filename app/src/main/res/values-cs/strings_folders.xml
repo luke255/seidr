@@ -13,6 +13,8 @@
     <string name="folder_share">Sdílet složku</string>
     <string name="folder_delete">Smazat složku</string>
     <string name="folder_delete_body">Playlisty v ní zůstanou.</string>
+    <string name="folder_combine">Spojit skladby</string>
+    <string name="folder_combine_choice">Spojit skladby: přehrávat složku jako celek</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="few">%d playlisty</item>

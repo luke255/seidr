@@ -165,6 +165,12 @@ class PlaylistEditor(
         onListing()
     }
 
+    /** Changes a playlist's comment, which is where Seiðr says what kind of folder one is. Needs the server. */
+    suspend fun setComment(playlistId: String, comment: String): EditResult = attempt(playlistId, null) {
+        api().updatePlaylist(playlistId, comment = comment).ok()
+        onListing()
+    }
+
     /**
      * A private copy of a playlist that can't be edited here, owned by this
      * login, from a fresh fetch: same name (or [name]), same songs in the same

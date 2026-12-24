@@ -38,7 +38,8 @@ the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 - **Edit playlists anywhere.** Create, rename, add, remove, reorder and
   delete. Changes made offline are saved and sent when you're back.
 - **Playlist folders** (Navidrome): put playlists in folders, and folders in
-  folders. Each plays and downloads as everything in it.
+  folders. One can just keep things tidy, or combine its playlists' songs and
+  play as one.
 - **Smart playlists** (Navidrome): make them and edit their rules, in groups
   that match all or any, with a sort and a limit. Rules Seiðr doesn't know
   are kept exactly as they are, and every change can be undone.

@@ -333,7 +333,9 @@ and "Rules that must hold" before changing sync or playback.
   in it (`inPlaylist`), so it syncs and plays like any other. Those rules are the only record of
   what's in it; `FolderStore` keeps the last seen for offline. Server names carry the path
   ("Decades - 90s - Alt") for other apps, and `Library.playlists` takes it off, so write names
-  through `Folders`, never `Playlist.name` as shown. Navidrome refuses an empty folder: one that
+  through `Folders`, never `Playlist.name` as shown. One marked `Seidr: plain folder` (`isPlain`) is the
+  same on the server, but shown with no play buttons or songs, and left out of the car's lists;
+  Combine songs in its menu (`setCombined`) changes only the comment. Navidrome refuses an empty folder: one that
   would be left with nothing is deleted (`emptied`). It works a folder's songs out again only
   about 5 s after the last time, so `settle` looks again once a change inside has had time.
 - **`data/LiveEvents`**: while the app is on screen (or a queue is shared), listens to Navidrome's

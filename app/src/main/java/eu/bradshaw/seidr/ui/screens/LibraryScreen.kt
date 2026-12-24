@@ -87,7 +87,10 @@ import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.ui.components.PickPlaylistsDialog
-import eu.bradshaw.seidr.ui.components.playlistsText
+import eu.bradshaw.seidr.ui.components.CreateChoice
+import eu.bradshaw.seidr.ui.components.DownloadedBadge
+import eu.bradshaw.seidr.ui.components.GridTile
+import eu.bradshaw.seidr.ui.components.playlistFacts
 import eu.bradshaw.seidr.ui.components.rememberOfflinePlaylists
 import eu.bradshaw.seidr.ui.components.SortButton
 import eu.bradshaw.seidr.ui.components.label
@@ -351,10 +354,9 @@ fun LibraryScreen() {
                                 )
                             }
                             val owner = p.owner?.takeUnless { p.ownedBy(server?.username) }?.let { stringResource(R.string.library_by_owner, it) }
-                            val inFolder = if (folders.isFolder(p.id)) playlistsText(folders.children(p.id).size) else null
                             LibItem(
-                                p.id, p.name, listOfNotNull(owner, folders.path(p.id), inFolder, songsText(p.songCount)).joinToString(" · "),
-                                gridSubtitle = owner ?: folders.path(p.id) ?: inFolder ?: songsText(p.songCount),
+                                p.id, p.name, listOfNotNull(owner, folders.path(p.id), playlistFacts(p, folders)).joinToString(" · "),
+                                gridSubtitle = owner ?: folders.path(p.id) ?: playlistFacts(p, folders),
                                 badge = if (p.id in offlinePlaylists) Badge.DOWNLOADED else null,
                                 art = { m -> PlaylistCover(p.id, p.coverArt, m) }, onClick = { actions.open(Route.Playlist(p.id)) },
                             )
@@ -392,12 +394,13 @@ fun LibraryScreen() {
     }
 
     var fillFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    var fillCombined by rememberSaveable { mutableStateOf(false) }
     fillFolder?.let { name ->
         val created = stringResource(R.string.menu_created, name)
         PickPlaylistsDialog(null, onDismiss = { fillFolder = null }) { ids ->
             actions.launch {
                 var id: String? = null
-                actions.report(graph.folders.create(name, ids) { id = it }, created)
+                actions.report(graph.folders.create(name, ids, fillCombined) { id = it }, created)
                 id?.let { actions.open(Route.Playlist(it)) }
             }
         }
@@ -420,6 +423,7 @@ fun LibraryScreen() {
                     if (canSmart) {
                         CreateChoice(stringResource(R.string.smart_create_choice), smart) { smart = it; if (it) folder = false }
                         CreateChoice(stringResource(R.string.folder_create_choice), folder) { folder = it; if (it) smart = false }
+                        if (folder) CreateChoice(stringResource(R.string.folder_combine_choice), fillCombined, Modifier.padding(start = 24.dp)) { fillCombined = it }
                     }
                 }
             },
@@ -442,18 +446,6 @@ fun LibraryScreen() {
             },
             dismissButton = { TextButton(onClick = { creating = false }) { Text(stringResource(R.string.library_cancel)) } },
         )
-    }
-}
-
-/** One of the kinds of playlist to make, if it's not to be a plain one. */
-@Composable
-private fun CreateChoice(label: String, chosen: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).toggleable(chosen, role = Role.Checkbox, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(chosen, null)
-        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -507,33 +499,12 @@ private fun LibContent(items: List<LibItem>, grid: Boolean, empty: String, order
 }
 
 @Composable
-private fun GridCell(item: LibItem, modifier: Modifier = Modifier) {
-    Column(
-        modifier.rememberedFocus().highlightClickable(onClick = item.onClick).padding(CardPadding),
-        horizontalAlignment = if (item.round) Alignment.CenterHorizontally else Alignment.Start,
-    ) {
-        item.art(Modifier.fillMaxWidth().aspectRatio(1f).clip(if (item.round) CircleShape else CardArtShape))
-        Spacer(Modifier.height(6.dp))
-        val align = if (item.round) TextAlign.Center else TextAlign.Start
-        Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium, textAlign = align, modifier = Modifier.fillMaxWidth())
-        Row(
-            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (item.round) Arrangement.Center else Arrangement.Start,
-        ) {
-            Text(item.gridSubtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align, modifier = Modifier.weight(1f, fill = false))
-            item.badge?.let { Spacer(Modifier.width(4.dp)); BadgeIcon(it) }
-        }
-    }
-}
+private fun GridCell(item: LibItem, modifier: Modifier = Modifier) =
+    GridTile(item.title, item.gridSubtitle, item.onClick, item.art, modifier, item.round, badge = item.badge?.let { b -> { BadgeIcon(b) } })
 
 @Composable
-private fun BadgeIcon(badge: Badge) {
-    val tint = MaterialTheme.colorScheme.primary
-    when (badge) {
-        Badge.DOWNLOADED -> Icon(Icons.Filled.ArrowCircleDown, stringResource(R.string.library_downloaded), tint = tint, modifier = Modifier.size(15.dp))
-    }
+private fun BadgeIcon(badge: Badge) = when (badge) {
+    Badge.DOWNLOADED -> DownloadedBadge()
 }
 
 /** While downloads are running: how many are left, the whole batch's progress, and a way to the Downloads screen. */

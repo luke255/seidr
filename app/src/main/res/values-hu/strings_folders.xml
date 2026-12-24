@@ -13,6 +13,8 @@
     <string name="folder_share">Mappa megosztása</string>
     <string name="folder_delete">Mappa törlése</string>
     <string name="folder_delete_body">A benne lévő lejátszási listák megmaradnak.</string>
+    <string name="folder_combine">Dalok összevonása</string>
+    <string name="folder_combine_choice">Dalok összevonása: a mappa lejátszása egyben</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d lejátszási lista</item>
         <item quantity="other">%d lejátszási lista</item>

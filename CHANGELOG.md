@@ -6,7 +6,7 @@ them, not how.
 
 ## 1.22.0
 
-- Playlist folders, as deep as you like: Decades, with 90s in it, with Alt in that. Make one from Library's + button, or use Move to folder in a playlist's ⋮ menu. A folder plays and downloads as everything in it, and follows its playlists as they change. Sharing one shares what's in it. Needs Navidrome.
+- Playlist folders, as deep as you like: Decades, with 90s in it, with Alt in that. Make one from Library's + button, or use Move to folder in a playlist's ⋮ menu. A folder can just keep playlists together, or combine their songs and play as one: Combine songs in its ⋮ menu switches between the two. Downloading one downloads everything in it, and follows its playlists as they change. Sharing one shares what's in it. Needs Navidrome.
 - Other apps see folders too, as smart playlists: what's in one is named with its path there ("Decades - 90s - Alt"), and with just its own name in Seiðr.
 - Every year's Wrapped! now has a look of its own: its colours, ribbons, confetti and lettering all come from the year, on the cover, its page, the story and the card you share.
 - Wrapped! covers show in Android Auto and other apps too. Seiðr adds one to any Wrapped! without a picture (it needs Navidrome 0.61 or later).

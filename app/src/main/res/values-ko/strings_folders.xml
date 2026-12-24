@@ -13,6 +13,8 @@
     <string name="folder_share">폴더 공유</string>
     <string name="folder_delete">폴더 삭제</string>
     <string name="folder_delete_body">안에 있는 플레이리스트는 그대로 남아요.</string>
+    <string name="folder_combine">곡 합치기</string>
+    <string name="folder_combine_choice">곡 합치기: 폴더를 하나로 재생</string>
     <plurals name="folder_playlists">
         <item quantity="other">플레이리스트 %d개</item>
     </plurals>

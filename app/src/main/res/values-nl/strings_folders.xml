@@ -13,6 +13,8 @@
     <string name="folder_share">Map delen</string>
     <string name="folder_delete">Map verwijderen</string>
     <string name="folder_delete_body">De playlists erin blijven bewaard.</string>
+    <string name="folder_combine">Nummers samenvoegen</string>
+    <string name="folder_combine_choice">Nummers samenvoegen: speel de map als één geheel</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlists</item>

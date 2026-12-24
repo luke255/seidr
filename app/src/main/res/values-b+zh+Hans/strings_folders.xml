@@ -13,6 +13,8 @@
     <string name="folder_share">共享文件夹</string>
     <string name="folder_delete">删除文件夹</string>
     <string name="folder_delete_body">其中的歌单会保留。</string>
+    <string name="folder_combine">合并歌曲</string>
+    <string name="folder_combine_choice">合并歌曲：将文件夹作为整体播放</string>
     <plurals name="folder_playlists">
         <item quantity="other">%d 个歌单</item>
     </plurals>

@@ -14,6 +14,8 @@
     <string name="folder_share">Share folder</string>
     <string name="folder_delete">Delete folder</string>
     <string name="folder_delete_body">The playlists in it are kept.</string>
+    <string name="folder_combine">Combine songs</string>
+    <string name="folder_combine_choice">Combine songs: play the folder as one</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlists</item>

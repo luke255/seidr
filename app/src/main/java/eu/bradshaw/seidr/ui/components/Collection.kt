@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.data.db.OfflineSource
@@ -202,6 +203,8 @@ fun CollectionLayout(
     shuffleEnabled: Boolean,
     onPlay: (() -> Unit)? = null,
     shufflePrimary: Boolean = false,
+    /** Not something to play (a plain folder): no play buttons. */
+    playable: Boolean = true,
     offline: OfflineSource?,
     trackCount: Int,
     topActions: @Composable RowScope.() -> Unit = {},
@@ -211,7 +214,8 @@ fun CollectionLayout(
     showMenu: Boolean = true,
     headerExtra: @Composable () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
-    rows: LazyListScope.() -> Unit,
+    /** Given the width there is. */
+    rows: LazyListScope.(Dp) -> Unit,
 ) {
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val tv = LocalIsTv.current
@@ -275,8 +279,10 @@ fun CollectionLayout(
                                 maxLines = 2, overflow = TextOverflow.Ellipsis)
                             subtitle()
                             headerExtra()
-                            Spacer(Modifier.height(6.dp))
-                            PlayButtons(onShuffle, shuffleEnabled, onPlay, shufflePrimary)
+                            if (playable) {
+                                Spacer(Modifier.height(6.dp))
+                                PlayButtons(onShuffle, shuffleEnabled, onPlay, shufflePrimary)
+                            }
                         }
                     }
                 } else {
@@ -291,12 +297,14 @@ fun CollectionLayout(
                             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         subtitle()
                         headerExtra()
-                        Spacer(Modifier.height(4.dp))
-                        PlayButtons(onShuffle, shuffleEnabled, onPlay, shufflePrimary)
+                        if (playable) {
+                            Spacer(Modifier.height(4.dp))
+                            PlayButtons(onShuffle, shuffleEnabled, onPlay, shufflePrimary)
+                        }
                     }
                 }
             }
-            rows()
+            rows(this@BoxWithConstraints.maxWidth)
         }
         }
     }

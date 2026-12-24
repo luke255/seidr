@@ -73,7 +73,9 @@ import eu.bradshaw.seidr.data.api.Album
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.Route
+import eu.bradshaw.seidr.data.FolderTree
 import eu.bradshaw.seidr.data.WrappedRules
+import eu.bradshaw.seidr.ui.components.playlistsText
 import eu.bradshaw.seidr.ui.wrapped.WrappedBanner
 import eu.bradshaw.seidr.ui.components.CoverCard
 import eu.bradshaw.seidr.ui.components.SectionHeader
@@ -224,7 +226,7 @@ fun HomeScreen() {
                                 when (l) {
                                     is Listed.BuiltIn -> StockCard(l.stock, stock[l.stock], focus)
                                     is Listed.Server -> l.playlist.let { p ->
-                                        CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
+                                        CoverCard(p.name, playlistLine(p, server?.username, folders), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
                                             modifier = focus, art = { m -> PlaylistCover(p.id, p.coverArt, m) })
                                     }
                                 }
@@ -284,7 +286,7 @@ fun HomeScreen() {
                                     is Star.OfArtist -> CoverCard(s.artist.name, artistLabel, s.artist.coverArt, onClick = { actions.open(Route.Artist(s.id)) },
                                         round = true, art = { m -> ArtistImage(s.artist.coverArt, m) })
                                     is Star.OfPlaylist -> byId[s.id]?.let { p ->
-                                        CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
+                                        CoverCard(p.name, playlistLine(p, server?.username, folders), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
                                     }
                                     is Star.OfStock -> StockCard(s.stock, stock[s.stock])
                                 }
@@ -298,7 +300,7 @@ fun HomeScreen() {
                         val shelf = PlaylistSort.RECENT.sort(shared, lastPlayed).take(SHELF)
                         Shelf(shelfState(shelf.firstOrNull()?.id)) {
                             items(shelf, key = { it.id }) { p ->
-                                CoverCard(p.name, playlistLine(p, server?.username), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
+                                CoverCard(p.name, playlistLine(p, server?.username, folders), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) })
                             }
                             seeAll { settings.setPlaylistsSort(PlaylistSort.RECENT); settings.setLibraryShared(true); actions.openLibrary(LibTab.PLAYLISTS) }
                         }
@@ -407,6 +409,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.seeAll(onClick: () ->
 
 /** "N songs", plus "by owner" only when someone else owns it (it's noise for your own). */
 @Composable
-private fun playlistLine(p: Playlist, me: String?): String =
-    listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { stringResource(R.string.home_by_owner, it) }, songsText(p.songCount))
+private fun playlistLine(p: Playlist, me: String?, folders: FolderTree): String =
+    listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { stringResource(R.string.home_by_owner, it) },
+        if (folders.isPlain(p.id)) playlistsText(folders.children(p.id).size) else songsText(p.songCount))
         .joinToString(" · ")

@@ -13,6 +13,8 @@
     <string name="folder_share">Klasörü paylaş</string>
     <string name="folder_delete">Klasörü sil</string>
     <string name="folder_delete_body">İçindeki çalma listeleri kalır.</string>
+    <string name="folder_combine">Şarkıları birleştir</string>
+    <string name="folder_combine_choice">Şarkıları birleştir: klasörü tek liste olarak çal</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d çalma listesi</item>
         <item quantity="other">%d çalma listesi</item>

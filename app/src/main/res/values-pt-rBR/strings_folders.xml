@@ -13,6 +13,8 @@
     <string name="folder_share">Compartilhar pasta</string>
     <string name="folder_delete">Excluir pasta</string>
     <string name="folder_delete_body">As playlists dentro dela são mantidas.</string>
+    <string name="folder_combine">Combinar músicas</string>
+    <string name="folder_combine_choice">Combinar músicas: tocar a pasta como uma só</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlist</item>
         <item quantity="many">%d playlists</item>

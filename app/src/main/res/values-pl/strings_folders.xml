@@ -13,6 +13,8 @@
     <string name="folder_share">Udostępnij folder</string>
     <string name="folder_delete">Usuń folder</string>
     <string name="folder_delete_body">Playlisty, które zawiera, zostaną.</string>
+    <string name="folder_combine">Połącz utwory</string>
+    <string name="folder_combine_choice">Połącz utwory: odtwarzaj folder jako całość</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d playlista</item>
         <item quantity="few">%d playlisty</item>

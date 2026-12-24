@@ -13,6 +13,8 @@
     <string name="folder_share">Поділитися папкою</string>
     <string name="folder_delete">Видалити папку</string>
     <string name="folder_delete_body">Плейлисти в ній залишаться.</string>
+    <string name="folder_combine">Об’єднати пісні</string>
+    <string name="folder_combine_choice">Об’єднати пісні: слухати папку цілком</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d плейлист</item>
         <item quantity="few">%d плейлисти</item>

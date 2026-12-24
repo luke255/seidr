@@ -13,6 +13,8 @@
     <string name="folder_share">Jaa kansio</string>
     <string name="folder_delete">Poista kansio</string>
     <string name="folder_delete_body">Sen soittolistat säilyvät.</string>
+    <string name="folder_combine">Yhdistä kappaleet</string>
+    <string name="folder_combine_choice">Yhdistä kappaleet: toista kansio yhtenä</string>
     <plurals name="folder_playlists">
         <item quantity="one">%d soittolista</item>
         <item quantity="other">%d soittolistaa</item>

@@ -23,6 +23,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowCircleDown
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import eu.bradshaw.seidr.R
 import androidx.compose.ui.draw.clip
 import eu.bradshaw.seidr.ui.rememberedFocus
 
@@ -108,3 +116,39 @@ fun ListRow(
         trailing?.invoke()
     }
 }
+
+/** A cell of a grid: art as wide as it is, with the name and a line under it (Library, a folder's page). */
+@Composable
+fun GridTile(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    art: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+    round: Boolean = false,
+    badge: (@Composable () -> Unit)? = null,
+) {
+    Column(
+        modifier.rememberedFocus().highlightClickable(onClick = onClick).padding(eu.bradshaw.seidr.ui.CardPadding),
+        horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
+    ) {
+        art(Modifier.fillMaxWidth().aspectRatio(1f).clip(if (round) CircleShape else eu.bradshaw.seidr.ui.CardArtShape))
+        Spacer(Modifier.height(6.dp))
+        val align = if (round) TextAlign.Center else TextAlign.Start
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Row(
+            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (round) Arrangement.Center else Arrangement.Start,
+        ) {
+            Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align, modifier = Modifier.weight(1f, fill = false))
+            badge?.let { Spacer(Modifier.width(4.dp)); it() }
+        }
+    }
+}
+
+/** Marks a row or tile as downloaded. */
+@Composable
+fun DownloadedBadge() = Icon(Icons.Filled.ArrowCircleDown, stringResource(R.string.library_downloaded),
+    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
