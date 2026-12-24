@@ -146,6 +146,7 @@ fun HomeScreen() {
     val graph = actions.graph
     val vm = viewModel(key = "home") { HomeVm(graph) }
     val playlists by graph.library.playlists.collectAsStateWithLifecycle()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     val online by graph.status.online.collectAsStateWithLifecycle()
     val lastPlayed by graph.playlistPlays.lastPlayed.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
@@ -207,7 +208,8 @@ fun HomeScreen() {
                 // The user's own, then (on a shelf of their own) everyone else's.
                 // The guest has none of their own (nor the built-in ones): theirs is everyone else's.
                 val guest = graph.guestAccount
-                val (others, own) = playlists.orEmpty().partition(graph.library::isOthers)
+                // What's in a folder is on the folder's page.
+                val (others, own) = playlists.orEmpty().filter { folders.parent(it.id) == null }.partition(graph.library::isOthers)
                 val shared = if (guest) emptyList() else others
                 val pls = if (guest) others else own
                 if (playlists != null && (!guest || pls.isNotEmpty())) {
@@ -215,7 +217,7 @@ fun HomeScreen() {
                     item { SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) }
                     item {
                         // Always most recent first, the built-in ones among them.
-                        val shelf = PlaylistSort.RECENT.sort(pls, lastPlayed, stock.keys, lastLoved).take(SHELF)
+                        val shelf = PlaylistSort.RECENT.sort(pls, folders.lastPlayed(lastPlayed), stock.keys, lastLoved).take(SHELF)
                         Shelf(shelfState(shelf.firstOrNull()?.key)) {
                             itemsIndexed(shelf, key = { _, l -> l.key }) { i, l ->
                                 val focus = if (i == 0) Modifier.primaryFocus() else Modifier

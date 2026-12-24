@@ -49,6 +49,8 @@ class Library(
     private val stockSource: StockSource? = null,
     /** The signed-in login, whose plays make the built-in playlists. */
     private val login: () -> ServerConfig? = { null },
+    /** What each playlist folder's rules name (see [FolderStore]). */
+    private val listedInFolders: StateFlow<Map<String, List<String>>> = MutableStateFlow(emptyMap()),
 ) {
     /** The safety net, told of every full fetch and listing. */
     var history: PlaylistHistory? = null
@@ -75,7 +77,8 @@ class Library(
      * The playlists screens show: the kids' and "Bad: " ones are left out
      * unless Settings asks for them (each in its own section), and so are
      * other users' private ones (which admins get). Wrapped! playlists have
-     * their short name; past years' aren't here ([wrapped] has them).
+     * their short name; past years' aren't here ([wrapped] has them). One in a
+     * folder goes by its own name, without the folder's ([folders]).
      */
     val playlists: StateFlow<List<Playlist>?> = _playlists.asStateFlow()
 
@@ -83,24 +86,34 @@ class Library(
     /** The user's own Wrapped! playlists, newest year first (see [WrappedRules]). */
     val wrapped: StateFlow<List<Wrapped>> = _wrapped.asStateFlow()
 
+    private val _folders = MutableStateFlow(FolderTree.NONE)
+    /** Which of [playlists] are folders, and what's in them. It has the names the server has. */
+    val folders: StateFlow<FolderTree> = _folders.asStateFlow()
+
     init {
         scope.launch { hideKids.collect { publishPlaylists() } }
         scope.launch { hideBad.collect { publishPlaylists() } }
         scope.launch { kids.rules.collect { lastStock = 0; publishPlaylists() } }
         scope.launch { user.collect { publishPlaylists() } }
         scope.launch { showOthersPrivate.collect { publishPlaylists() } }
+        scope.launch { listedInFolders.collect { publishPlaylists() } }
     }
 
-    private fun visible(list: List<Playlist>): List<Playlist> {
+    private fun shown(list: List<Playlist>): List<Playlist> {
         // The kids' and Bad: lists run kid mode and reporting, and status lists carry Listening now; they're not for listening.
         val extra = extraWrapped(list)
-        val shown = list.filterNot {
+        return list.filterNot {
             it.id in extra || HiddenLists.isOne(it.name) || (hideKids.value && KidRules.isKidsList(it.name)) || (hideBad.value && BadReports.isBadPlaylist(it.name)) ||
                 (!showOthersPrivate.value && isOthersPrivate(it))
         }
+    }
+
+    private fun visible(list: List<Playlist>): List<Playlist> = shown(list).let { visible(it, FolderTree(it, listedInFolders.value)) }
+
+    private fun visible(shown: List<Playlist>, tree: FolderTree): List<Playlist> {
         val today = LocalDate.now()
         val named = shown.mapNotNull { p ->
-            val w = WrappedRules.read(p, today) ?: return@mapNotNull p
+            val w = WrappedRules.read(p, today) ?: return@mapNotNull if (tree.parent(p.id) == null) p else p.copy(name = tree.short(p.id))
             // Someone else's is theirs to look at, whatever this login may see.
             w.playlist.takeIf { !isOthers(p) && WrappedRules.isCurrent(w.year, today) }
         }
@@ -118,8 +131,13 @@ class Library(
             .sortedByDescending { it.year }
     }
 
-    /** A Wrapped! goes by its short name on its own page too. */
-    private fun named(p: Playlist): Playlist = wrapped.value.find { it.id == p.id }?.let { p.copy(name = it.name) } ?: p
+    /** A Wrapped!, and anything in a folder, goes by its short name on its own page too. */
+    private fun named(p: Playlist): Playlist {
+        wrapped.value.find { it.id == p.id }?.let { return p.copy(name = it.name) }
+        val t = folders.value
+        val folder = t.parent(p.id) ?: return p
+        return p.copy(name = p.name.removePrefix(t.prefixIn(folder)).ifBlank { p.name })
+    }
 
     /** Someone else's private playlist, which the server shows only because this login is an admin. */
     fun isOthersPrivate(p: Playlist): Boolean = !p.public && isOthers(p)
@@ -135,7 +153,10 @@ class Library(
 
     private fun publishPlaylists() {
         _wrapped.value = _allPlaylists.value?.let(::ownWrapped).orEmpty()
-        _playlists.value = _allPlaylists.value?.let(::visible)
+        val shown = _allPlaylists.value?.let(::shown)
+        val tree = FolderTree(shown.orEmpty(), listedInFolders.value)
+        _folders.value = tree
+        _playlists.value = shown?.let { visible(it, tree) }
     }
 
     private fun setAll(list: List<Playlist>?) { _allPlaylists.value = list; publishPlaylists() }

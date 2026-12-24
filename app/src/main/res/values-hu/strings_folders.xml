@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Áthelyezés mappába</string>
+    <string name="folder_new">Új mappa</string>
+    <string name="folder_none">Mappán kívül</string>
+    <string name="folder_add">Lejátszási listák hozzáadása</string>
+    <string name="folder_add_confirm">Hozzáadás</string>
+    <string name="folder_pick">Lejátszási listák kiválasztása</string>
+    <string name="folder_moved">Áthelyezve ide: %1$s</string>
+    <string name="folder_moved_out">Kivéve innen: %1$s</string>
+    <string name="folder_empties">A(z) %1$s mappa üres maradna, ezért az is törlődik.</string>
+    <string name="folder_create_choice">Mappa: egyben tartja a lejátszási listákat</string>
+    <string name="folder_share">Mappa megosztása</string>
+    <string name="folder_delete">Mappa törlése</string>
+    <string name="folder_delete_body">A benne lévő lejátszási listák megmaradnak.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d lejátszási lista</item>
+        <item quantity="other">%d lejátszási lista</item>
+    </plurals>
+</resources>

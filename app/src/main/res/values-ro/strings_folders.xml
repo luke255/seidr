@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Mută într-un dosar</string>
+    <string name="folder_new">Dosar nou</string>
+    <string name="folder_none">În afara dosarelor</string>
+    <string name="folder_add">Adaugă playlisturi</string>
+    <string name="folder_add_confirm">Adaugă</string>
+    <string name="folder_pick">Alege playlisturi</string>
+    <string name="folder_moved">Mutat în %1$s</string>
+    <string name="folder_moved_out">Scos din %1$s</string>
+    <string name="folder_empties">%1$s ar rămâne gol, așa că va fi șters și el.</string>
+    <string name="folder_create_choice">Dosar: ține playlisturile împreună</string>
+    <string name="folder_share">Partajează dosarul</string>
+    <string name="folder_delete">Șterge dosarul</string>
+    <string name="folder_delete_body">Playlisturile din el se păstrează.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="few">%d playlisturi</item>
+        <item quantity="other">%d de playlisturi</item>
+    </plurals>
+</resources>

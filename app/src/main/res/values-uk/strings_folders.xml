@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Перемістити до папки</string>
+    <string name="folder_new">Нова папка</string>
+    <string name="folder_none">Поза папками</string>
+    <string name="folder_add">Додати плейлисти</string>
+    <string name="folder_add_confirm">Додати</string>
+    <string name="folder_pick">Вибрати плейлисти</string>
+    <string name="folder_moved">Переміщено до папки %1$s</string>
+    <string name="folder_moved_out">Забрано з папки %1$s</string>
+    <string name="folder_empties">Папка %1$s залишиться порожньою, тож її теж буде видалено.</string>
+    <string name="folder_create_choice">Папка: тримає плейлисти разом</string>
+    <string name="folder_share">Поділитися папкою</string>
+    <string name="folder_delete">Видалити папку</string>
+    <string name="folder_delete_body">Плейлисти в ній залишаться.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d плейлист</item>
+        <item quantity="few">%d плейлисти</item>
+        <item quantity="many">%d плейлистів</item>
+        <item quantity="other">%d плейлиста</item>
+    </plurals>
+</resources>

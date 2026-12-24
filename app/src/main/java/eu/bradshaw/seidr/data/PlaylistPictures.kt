@@ -72,6 +72,8 @@ class PlaylistPictures(
         val k = key() ?: return
         val found = try {
             val (list, supported) = api.playlists()
+            // Someone else has signed in since: not theirs.
+            if (key() != k) return
             onListing(list)
             if (supported) list.filter { it.hasPicture }.map { it.id }.toSet() else null
         } catch (e: NotNavidromeException) {

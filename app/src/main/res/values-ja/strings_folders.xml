@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">フォルダに移動</string>
+    <string name="folder_new">新しいフォルダ</string>
+    <string name="folder_none">フォルダに入れない</string>
+    <string name="folder_add">プレイリストを追加</string>
+    <string name="folder_add_confirm">追加</string>
+    <string name="folder_pick">プレイリストを選択</string>
+    <string name="folder_moved">%1$sに移動しました</string>
+    <string name="folder_moved_out">%1$sから出しました</string>
+    <string name="folder_empties">%1$sは空になるため、一緒に削除されます。</string>
+    <string name="folder_create_choice">フォルダ：プレイリストをまとめる</string>
+    <string name="folder_share">フォルダを共有</string>
+    <string name="folder_delete">フォルダを削除</string>
+    <string name="folder_delete_body">中のプレイリストは残ります。</string>
+    <plurals name="folder_playlists">
+        <item quantity="other">プレイリスト%d件</item>
+    </plurals>
+</resources>

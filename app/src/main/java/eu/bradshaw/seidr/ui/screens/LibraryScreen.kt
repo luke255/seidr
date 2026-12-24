@@ -86,6 +86,9 @@ import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.Route
+import eu.bradshaw.seidr.ui.components.PickPlaylistsDialog
+import eu.bradshaw.seidr.ui.components.playlistsText
+import eu.bradshaw.seidr.ui.components.rememberOfflinePlaylists
 import eu.bradshaw.seidr.ui.components.SortButton
 import eu.bradshaw.seidr.ui.components.label
 import eu.bradshaw.seidr.data.AlbumSort
@@ -248,17 +251,11 @@ fun LibraryScreen() {
     val othersOnly = withShared && anyOthers
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val downloads by graph.downloads.all.collectAsStateWithLifecycle()
-    val playlistSongs by graph.library.playlistSongs.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
     val stock = rememberStock()
     val lastLoved by graph.library.lastLoved.collectAsStateWithLifecycle()
-    // A playlist counts as downloaded if it's a download source, or every track is on the phone anyway.
-    val offlinePlaylists = remember(sources, downloads, playlistSongs) {
-        val done = downloads.filterValues { it.state == DownloadState.DONE }.keys
-        val covered = playlistSongs.filter { (_, ids) -> ids.isNotEmpty() && done.containsAll(ids) }.keys
-        val prefix = SourceType.sourceId(SourceType.PLAYLIST, "")
-        covered + sources.keys.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
-    }
+    val offlinePlaylists = rememberOfflinePlaylists()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     val offlineStock = remember(sources, downloads, stock) {
         stock.filter { (s, songs) -> s.sourceId in sources || songs?.all { downloads[it]?.state == DownloadState.DONE } == true }.keys
     }
@@ -335,13 +332,16 @@ fun LibraryScreen() {
                         if (vm.playlistsError != null) LoadContent(Load.Error(vm.playlistsError!!), { vm.load(true) }) {}
                         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     } else {
+                        // What's in a folder is on its page, but a search finds it from here. Folders
+                        // show whatever's downloaded: something in them may be.
                         val shown = list.filter {
-                            graph.library.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists) && matches(it.name)
+                            graph.library.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists || folders.isFolder(it.id)) &&
+                                matches(it.name) && (q.isNotEmpty() || folders.parent(it.id) == null)
                         }
                         // The built-in ones are yours, so they go with your playlists.
                         val built = if (othersOnly) emptyList() else stock.keys.filter { (!downloadedOnly || it in offlineStock) && matches(it.title) }
                         // Where the order places them, as on Home.
-                        val items = playlistSort.sort(shown, lastPlayed, built, lastLoved).map { l ->
+                        val items = playlistSort.sort(shown, folders.lastPlayed(lastPlayed), built, lastLoved).map { l ->
                             val p = when (l) {
                                 is Listed.Server -> l.playlist
                                 is Listed.BuiltIn -> return@map LibItem(
@@ -351,9 +351,10 @@ fun LibraryScreen() {
                                 )
                             }
                             val owner = p.owner?.takeUnless { p.ownedBy(server?.username) }?.let { stringResource(R.string.library_by_owner, it) }
+                            val inFolder = if (folders.isFolder(p.id)) playlistsText(folders.children(p.id).size) else null
                             LibItem(
-                                p.id, p.name, listOfNotNull(owner, songsText(p.songCount)).joinToString(" · "),
-                                gridSubtitle = owner ?: songsText(p.songCount),
+                                p.id, p.name, listOfNotNull(owner, folders.path(p.id), inFolder, songsText(p.songCount)).joinToString(" · "),
+                                gridSubtitle = owner ?: folders.path(p.id) ?: inFolder ?: songsText(p.songCount),
                                 badge = if (p.id in offlinePlaylists) Badge.DOWNLOADED else null,
                                 art = { m -> PlaylistCover(p.id, p.coverArt, m) }, onClick = { actions.open(Route.Playlist(p.id)) },
                             )
@@ -390,12 +391,25 @@ fun LibraryScreen() {
         }
     }
 
+    var fillFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    fillFolder?.let { name ->
+        val created = stringResource(R.string.menu_created, name)
+        PickPlaylistsDialog(null, onDismiss = { fillFolder = null }) { ids ->
+            actions.launch {
+                var id: String? = null
+                actions.report(graph.folders.create(name, ids) { id = it }, created)
+                id?.let { actions.open(Route.Playlist(it)) }
+            }
+        }
+    }
+
     if (creating) {
         var name by rememberSaveable { mutableStateOf("") }
         // Smart playlists are Navidrome's; a kid's login keeps to plain ones.
         val smartOn by graph.smart.available.collectAsStateWithLifecycle()
         val canSmart = smartOn && !graph.kids.isKid
         var smart by rememberSaveable { mutableStateOf(false) }
+        var folder by rememberSaveable { mutableStateOf(false) }
         val createFailed = stringResource(R.string.library_create_failed)
         AlertDialog(
             onDismissRequest = { creating = false },
@@ -404,14 +418,8 @@ fun LibraryScreen() {
                 Column {
                     OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.library_name)) }, singleLine = true, modifier = Modifier.selectToEdit())
                     if (canSmart) {
-                        Row(
-                            Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp))
-                                .toggleable(smart, role = Role.Checkbox, onValueChange = { smart = it }),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(smart, null)
-                            Text(stringResource(R.string.smart_create_choice), style = MaterialTheme.typography.bodyMedium)
-                        }
+                        CreateChoice(stringResource(R.string.smart_create_choice), smart) { smart = it; if (it) folder = false }
+                        CreateChoice(stringResource(R.string.folder_create_choice), folder) { folder = it; if (it) smart = false }
                     }
                 }
             },
@@ -420,6 +428,8 @@ fun LibraryScreen() {
                     creating = false
                     // A smart one is made by its editor's Save, once it has rules.
                     if (canSmart && smart) return@TextButton actions.open(Route.SmartRules(null, name.trim()))
+                    // A folder can't be empty: what goes in it comes next.
+                    if (canSmart && folder) { fillFolder = name.trim(); return@TextButton }
                     actions.launch {
                         val id = graph.editor.create(name.trim(), emptyList())
                         if (id == null) actions.toast(createFailed)
@@ -432,6 +442,18 @@ fun LibraryScreen() {
             },
             dismissButton = { TextButton(onClick = { creating = false }) { Text(stringResource(R.string.library_cancel)) } },
         )
+    }
+}
+
+/** One of the kinds of playlist to make, if it's not to be a plain one. */
+@Composable
+private fun CreateChoice(label: String, chosen: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).toggleable(chosen, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(chosen, null)
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

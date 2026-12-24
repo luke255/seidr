@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Mover a una carpeta</string>
+    <string name="folder_new">Carpeta nueva</string>
+    <string name="folder_none">Sin carpeta</string>
+    <string name="folder_add">Agregar playlists</string>
+    <string name="folder_add_confirm">Agregar</string>
+    <string name="folder_pick">Elegir playlists</string>
+    <string name="folder_moved">Se movió a %1$s</string>
+    <string name="folder_moved_out">Se sacó de %1$s</string>
+    <string name="folder_empties">%1$s quedaría vacía, así que también se eliminará.</string>
+    <string name="folder_create_choice">Carpeta: mantiene juntas varias playlists</string>
+    <string name="folder_share">Compartir carpeta</string>
+    <string name="folder_delete">Eliminar carpeta</string>
+    <string name="folder_delete_body">Las playlists que contiene se conservan.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="many">%d playlists</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Przenieś do folderu</string>
+    <string name="folder_new">Nowy folder</string>
+    <string name="folder_none">Poza folderami</string>
+    <string name="folder_add">Dodaj playlisty</string>
+    <string name="folder_add_confirm">Dodaj</string>
+    <string name="folder_pick">Wybierz playlisty</string>
+    <string name="folder_moved">Przeniesiono do folderu %1$s</string>
+    <string name="folder_moved_out">Przeniesiono z folderu %1$s</string>
+    <string name="folder_empties">Folder %1$s byłby pusty, więc też zostanie usunięty.</string>
+    <string name="folder_create_choice">Folder: trzyma playlisty razem</string>
+    <string name="folder_share">Udostępnij folder</string>
+    <string name="folder_delete">Usuń folder</string>
+    <string name="folder_delete_body">Playlisty, które zawiera, zostaną.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlista</item>
+        <item quantity="few">%d playlisty</item>
+        <item quantity="many">%d playlist</item>
+        <item quantity="other">%d playlisty</item>
+    </plurals>
+</resources>

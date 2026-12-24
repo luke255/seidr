@@ -120,12 +120,16 @@ class Graph(val app: Application) {
     /** Works out the built-in playlists made from plays (Anthems, Hot, Rediscover). */
     val stock = eu.bradshaw.seidr.data.StockSource(baseHttp, client::strictFor)
     val stockStars = eu.bradshaw.seidr.data.StockStars(app, user, scope)
+    /** What each playlist folder holds, as last listed. */
+    val folderStore = eu.bradshaw.seidr.data.FolderStore(app) { settings.server.value }
     val library = Library(client, hiding(settings.hideKidsPlaylists), hiding(settings.hideBadPlaylists), user, settings.othersPrivatePlaylists, kids, scope, navidrome,
-        stockStars, stock) { settings.server.value }
+        stockStars, stock, { settings.server.value }, folderStore.listed)
     /** Which playlists have a picture of their own, and changing it. */
     val playlistPictures = eu.bradshaw.seidr.data.PlaylistPictures(app, navidrome, { settings.server.value }, library, kids, scope) { list ->
         // Its listing has every smart playlist's rules: their history notes them.
         scope.launch { smart.listed(list, settings.server.value?.username) }
+        // And what each folder holds.
+        if (list != null) folderStore.noted(list)
     }
 
     /** The guest account is in use. */
@@ -229,6 +233,13 @@ class Graph(val app: Application) {
         )
     }
 
+    /** Playlist folders: making them, and moving playlists in and out. */
+    val folders by lazy {
+        eu.bradshaw.seidr.data.Folders(
+            folderStore, navidrome, library, { smart }, { editor }, { history.deleted(it) }, scope,
+        )
+    }
+
     /** What changed on the server, so open screens can reload (see [LiveEvents]). */
     enum class Change {
         /** A scan added, changed or removed music. */
@@ -280,6 +291,10 @@ class Graph(val app: Application) {
         // Every playlist change, wherever it came from (an edit here, a live event, a
         // listing that moved): a downloaded one syncs. Changes come in bursts (an event,
         // then the listing), so batch them.
+        // A playlist in a folder changed, so the folder's songs will too. (A folder's own news says so itself.)
+        scope.launch {
+            library.playlistEdited.collect { id -> library.folders.value.let { if (!it.isFolder(id) && it.parent(id) != null) folders.settle(listOf(id)) } }
+        }
         scope.launch {
             val due = mutableSetOf<String>()
             library.playlistEdited.collect { id ->

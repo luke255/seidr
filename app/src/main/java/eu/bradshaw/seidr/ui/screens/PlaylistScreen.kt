@@ -83,7 +83,22 @@ import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.SourceType
 import eu.bradshaw.seidr.ui.LocalActions
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.ArrowCircleDown
+import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import eu.bradshaw.seidr.ui.components.CollectionLayout
+import eu.bradshaw.seidr.ui.components.FilterPill
+import eu.bradshaw.seidr.ui.components.ListRow
+import eu.bradshaw.seidr.ui.components.MoveToFolderDialog
+import eu.bradshaw.seidr.ui.components.PickPlaylistsDialog
+import eu.bradshaw.seidr.ui.components.canUseFolders
+import eu.bradshaw.seidr.ui.components.playlistsText
+import eu.bradshaw.seidr.ui.components.rememberOfflinePlaylists
 import eu.bradshaw.seidr.ui.components.ShareCard
 import eu.bradshaw.seidr.ui.components.cardCovers
 import eu.bradshaw.seidr.ui.components.LocalWideShell
@@ -183,6 +198,25 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     // Anyone else playing from this playlist now (Listening now).
     val everyone = rememberListeners()
     val listening = remember(everyone, playlist.id) { everyone.filter { it.playlistId == playlist.id } }
+
+    // A folder is a smart playlist of the playlists in it, which show above their songs.
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
+    val playlists by graph.library.playlists.collectAsStateWithLifecycle()
+    val isFolder = folders.isFolder(playlist.id)
+    val foldersOn = canUseFolders()
+    val canMove = foldersOn && mine && wrapped == null
+    val offlinePlaylists = if (isFolder) rememberOfflinePlaylists() else emptySet()
+    val downloadedOnly = actions.nav.library.downloadedOnly && !LocalIsTv.current
+    val lastPlayed by graph.playlistPlays.lastPlayed.collectAsStateWithLifecycle()
+    val playlistOrder by graph.settings.playlistsSort.collectAsStateWithLifecycle()
+    val inside = if (!isFolder) emptyList() else remember(folders, playlists, lastPlayed, playlistOrder, downloadedOnly, offlinePlaylists) {
+        val ids = folders.children(playlist.id).toSet()
+        playlistOrder.sort(playlists.orEmpty().filter { it.id in ids && (!downloadedOnly || it.id in offlinePlaylists || folders.isFolder(it.id)) }, folders.lastPlayed(lastPlayed))
+    }
+    // With a remote, the way down from the playlists would skip the narrow sort button.
+    val sortFocus = remember { FocusRequester() }
+    var moving by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
 
     var editing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
@@ -288,7 +322,8 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             HeaderFacts(
                 listOfNotNull(
                     playlist.owner?.takeUnless { mine }?.let { stringResource(R.string.playlist_by_owner, it) },
-                    if (smart) stringResource(R.string.smart_badge) else null,
+                    folders.path(playlist.id),
+                    if (isFolder) playlistsText(folders.children(playlist.id).size) else if (smart) stringResource(R.string.smart_badge) else null,
                     if (mine && playlist.public) stringResource(R.string.playlist_shared) else null,
                     songsText(playlist.songCount),
                     approvedCount(songs),
@@ -338,19 +373,27 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
         // After Download (the layout's): the switches, then the edits, then Delete.
         menu = if (!(editable || ownSmart || canShare || canCopy)) null else { close ->
             if (canShare) {
-                DropdownMenuItem({ Text(stringResource(R.string.playlist_share)) }, leadingIcon = { Icon(Icons.Filled.Share, null) },
+                DropdownMenuItem({ Text(stringResource(if (isFolder) R.string.folder_share else R.string.playlist_share)) }, leadingIcon = { Icon(Icons.Filled.Share, null) },
                     trailingIcon = { Switch(playlist.public, null, Modifier.scale(0.8f)) },
                     onClick = {
                         close()
                         val share = !playlist.public
                         actions.launch {
-                            actions.report(graph.editor.setShared(playlist.id, share), if (share) sharedNow else unsharedNow)
+                            actions.report(graph.folders.setShared(playlist.id, share), if (share) sharedNow else unsharedNow)
                             vm.load()
                             runCatching { graph.library.refreshPlaylists() }
                         }
                     })
             }
-            if (ownSmart) {
+            if (isFolder && canMove) {
+                DropdownMenuItem({ Text(stringResource(R.string.folder_add)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
+                    onClick = { close(); adding = true })
+            }
+            if (canMove) {
+                DropdownMenuItem({ Text(stringResource(R.string.folder_move)) }, leadingIcon = { Icon(Icons.Filled.Folder, null) },
+                    onClick = { close(); moving = true })
+            }
+            if (ownSmart && !isFolder) {
                 DropdownMenuItem({ Text(stringResource(R.string.smart_edit_rules)) }, leadingIcon = { Icon(Icons.Filled.Tune, null) },
                     onClick = { close(); actions.open(Route.SmartRules(playlist.id)) })
             }
@@ -376,7 +419,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     onClick = {
                         close()
                         actions.launch {
-                            val id = graph.editor.copy(playlist.id, wrapped?.name)
+                            val id = graph.editor.copy(playlist.id, playlist.name)
                             if (id == null) actions.toast(copyFailed)
                             else {
                                 runCatching { graph.library.refreshPlaylists() }
@@ -387,9 +430,9 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     })
             }
             if (editable || ownSmart) {
-                DropdownMenuItem({ Text(stringResource(R.string.playlist_history)) }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                if (!isFolder) DropdownMenuItem({ Text(stringResource(R.string.playlist_history)) }, leadingIcon = { Icon(Icons.Filled.History, null) },
                     onClick = { close(); actions.open(Route.PlaylistHistory(playlist.id)) })
-                DropdownMenuItem({ Text(stringResource(R.string.playlist_delete)) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                DropdownMenuItem({ Text(stringResource(if (isFolder) R.string.folder_delete else R.string.playlist_delete)) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                     onClick = { close(); confirmDelete = true })
             }
         },
@@ -406,9 +449,28 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                 }
             }
         } else {
+            // Library's Downloaded filter holds in here too, and can be turned off from here.
+            if (isFolder && downloadedOnly) item(key = "downloaded") {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    FilterPill(stringResource(R.string.library_downloaded), true, { actions.nav.library.downloadedOnly = false })
+                }
+            }
+            items(inside, key = { "p:${it.id}" }) { p ->
+                ListRow(
+                    p.name, listOfNotNull(if (folders.isFolder(p.id)) playlistsText(folders.children(p.id).size) else null, songsText(p.songCount)).joinToString(" · "),
+                    onClick = { actions.open(Route.Playlist(p.id)) }, art = { m -> PlaylistCover(p.id, p.coverArt, m) },
+                    modifier = if (p == inside.last() && songs.size > 1) Modifier.focusProperties {
+                        // Only while it's there to go to: further down than the screen, it isn't yet.
+                        if (listState.layoutInfo.visibleItemsInfo.any { it.key == "sort" }) down = sortFocus
+                    } else Modifier,
+                    badge = if (p.id !in offlinePlaylists) null else { {
+                        Icon(Icons.Filled.ArrowCircleDown, stringResource(R.string.library_downloaded), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(15.dp))
+                    } },
+                )
+            }
             if (songs.size > 1) item(key = "sort") {
                 TrackSortButton(sort, { graph.settings.setPlaylistSort(playlist.id, it) },
-                    Modifier.padding(horizontal = 4.dp))
+                    Modifier.focusRequester(sortFocus).padding(horizontal = 4.dp))
             }
             // Keyed by the playlist position, which a remove goes by too (whatever the view's order).
             itemsIndexed(shown, key = { _, (at, s) -> "$at:${s.id}" }) { i, (at, song) ->
@@ -442,7 +504,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                 TextButton(enabled = name.isNotBlank(), onClick = {
                     renaming = false
                     actions.launch {
-                        actions.report(graph.editor.rename(playlist.id, name.trim()), renamed)
+                        actions.report(graph.folders.rename(playlist.id, name.trim()), renamed)
                         vm.load()
                         runCatching { graph.library.refreshPlaylists() }
                     }
@@ -451,11 +513,38 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.playlist_cancel)) } },
         )
     }
-    if (confirmDelete) {
+    if (moving) MoveToFolderDialog(playlist) { moving = false }
+    if (adding) PickPlaylistsDialog(playlist.id, onDismiss = { adding = false }) { ids ->
+        actions.launch { actions.report(graph.folders.move(ids, playlist.id), graph.app.getString(R.string.menu_added_to, playlist.name)) }
+    }
+    if (confirmDelete && isFolder) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.playlist_delete_title, playlist.name)) },
-            text = { Text(stringResource(R.string.playlist_delete_body)) },
+            text = { Text(stringResource(R.string.folder_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    actions.launch {
+                        val ids = folders.children(playlist.id)
+                        val above = folders.parent(playlist.id)
+                        val r = graph.folders.delete(playlist.id)
+                        if (ids.isEmpty()) actions.report(r, deleted)
+                        else actions.report(r, deleted) {
+                            actions.report(graph.folders.create(playlist.name, ids, above, playlist.public), restored)
+                        }
+                        if (r == eu.bradshaw.seidr.sync.EditResult.Applied) actions.nav.drop(listOf(playlist.id))
+                    }
+                }) { Text(stringResource(R.string.playlist_delete_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.playlist_cancel)) } },
+        )
+    } else if (confirmDelete) {
+        val emptied = folders.emptied(playlist.id).lastOrNull()
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.playlist_delete_title, playlist.name)) },
+            text = { Text(listOfNotNull(stringResource(R.string.playlist_delete_body), emptied?.let { stringResource(R.string.folder_empties, folders.short(it)) }).joinToString("\n\n")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -465,6 +554,9 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         val shared = playlist.public
                         // A smart playlist comes back from its rules (and they go into its history).
                         val rules = if (playlist.readonly) runCatching { graph.smart.load(playlist.id).rules }.getOrNull() else null
+                        // Its folder forgets it too, and going back into it is part of Undo.
+                        val before = folders.takeIf { it.parent(playlist.id) != null }
+                        val place = graph.folders.placeOf(playlist.id)
                         val r = graph.editor.delete(playlist.id)
                         actions.report(r, deleted) {
                             val id = if (rules != null) {
@@ -475,15 +567,17 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                             if (id == null) actions.toast(restoreFailed)
                             else {
                                 graph.history.restored(playlist.id, id)
+                                if (before != null) graph.folders.putBack(id, place)
                                 runCatching { graph.library.refreshPlaylists() }
                                 actions.toast(restored)
                                 actions.open(Route.Playlist(id))
                             }
                         }
                         if (r == eu.bradshaw.seidr.sync.EditResult.Applied) {
+                            actions.nav.drop(folders.emptied(playlist.id) + playlist.id)
                             graph.history.deleted(playlist.id)
+                            if (before != null) graph.folders.forget(playlist.id, before)
                             runCatching { graph.library.refreshPlaylists() }
-                            actions.nav.pop()
                         }
                     }
                 }) { Text(stringResource(R.string.playlist_delete_confirm)) }

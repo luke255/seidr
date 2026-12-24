@@ -77,6 +77,7 @@ fun DownloadsScreen() {
     val actions = LocalActions.current
     val graph = actions.graph
     val all by graph.downloads.mine.collectAsStateWithLifecycle()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val usage by graph.downloads.usage.collectAsStateWithLifecycle()
     val wifiOnly by graph.settings.wifiOnly.collectAsStateWithLifecycle()
@@ -202,7 +203,9 @@ fun DownloadsScreen() {
                     }
                     // A built-in one's saved name is from whatever language it was switched on in.
                     fun stock(s: OfflineSource) = Stock.entries.find { it.sourceId == s.id }
-                    sources.values.sortedWith(nameOrder { stock(it)?.title ?: it.name }).forEachIndexed { i, s ->
+                    // One in a folder is named with its path on the server.
+                    fun name(s: OfflineSource) = folders.takeIf { s.type == SourceType.PLAYLIST && it.parent(s.serverId) != null }?.short(s.serverId) ?: s.name
+                    sources.values.sortedWith(nameOrder { stock(it)?.title ?: name(it) }).forEachIndexed { i, s ->
                         val built = stock(s)
                         if (i > 0) CardDivider()
                         val u = usage[s.id]
@@ -224,7 +227,7 @@ fun DownloadsScreen() {
                             if (built != null) StockArt(built, art) else PlaylistCover(s.serverId, s.coverArt.takeIf { kid == null }, art, size = 160)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(built?.title ?: WrappedRules.displayName(s.name), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(built?.title ?: WrappedRules.displayName(name(s)), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val kind = when (s.type) {
                                     SourceType.STARRED, SourceType.STOCK, SourceType.PLAYLIST -> stringResource(R.string.downloads_kind_playlist)
                                     SourceType.ALBUM -> stringResource(R.string.downloads_kind_album)

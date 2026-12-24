@@ -45,6 +45,7 @@ data class NdPlaylist(
     val rules: JsonObject?,
     /** It has a picture of its own (uploaded, or from a URL). */
     val hasPicture: Boolean,
+    val comment: String? = null,
 )
 
 /** A user on the server, as an admin sees them. */
@@ -133,6 +134,7 @@ class NavidromeApi(private val http: OkHttpClient, private val server: () -> Ser
             public = (o["public"] as? JsonPrimitive)?.booleanOrNull ?: false,
             rules = o["rules"] as? JsonObject,
             hasPicture = listOf("uploadedImage", "externalImageUrl").any { !str(it).isNullOrEmpty() },
+            comment = str("comment"),
         )
     }
 

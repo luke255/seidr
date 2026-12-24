@@ -138,6 +138,7 @@ fun SearchScreen() {
     val vm = viewModel(key = "search") { SearchVm(graph) }
     val recent by graph.settings.recentSearches.collectAsStateWithLifecycle()
     val ui by graph.player.ui.collectAsStateWithLifecycle()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableIntStateOf(0) }
 
     Column(Modifier.fillMaxSize()) {
@@ -215,7 +216,7 @@ fun SearchScreen() {
                     onClick = { vm.remember(); actions.open(Route.Album(a.id)) }, art = { m -> Cover(a.coverArt, m, size = 160) })
             }
             if (f == Filter.ALL || f == Filter.PLAYLISTS) section(f, playlistsTitle, vm.playlists.take(cap), { "p:${it.id}" }) { _, p ->
-                ListRow(p.name, songsText(p.songCount), onClick = { vm.remember(); actions.open(Route.Playlist(p.id)) },
+                ListRow(p.name, listOfNotNull(folders.path(p.id), songsText(p.songCount)).joinToString(" · "), onClick = { vm.remember(); actions.open(Route.Playlist(p.id)) },
                     art = { m -> PlaylistCover(p.id, p.coverArt, m, size = 160) })
             }
         }

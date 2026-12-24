@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Mou a una carpeta</string>
+    <string name="folder_new">Carpeta nova</string>
+    <string name="folder_none">Sense carpeta</string>
+    <string name="folder_add">Afegeix llistes</string>
+    <string name="folder_add_confirm">Afegeix</string>
+    <string name="folder_pick">Tria llistes</string>
+    <string name="folder_moved">S\'ha mogut a %1$s</string>
+    <string name="folder_moved_out">S\'ha tret de %1$s</string>
+    <string name="folder_empties">%1$s quedaria buida, així que també se suprimirà.</string>
+    <string name="folder_create_choice">Carpeta: manté llistes juntes</string>
+    <string name="folder_share">Comparteix la carpeta</string>
+    <string name="folder_delete">Suprimeix la carpeta</string>
+    <string name="folder_delete_body">Les llistes que conté es conserven.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d llista</item>
+        <item quantity="many">%d llistes</item>
+        <item quantity="other">%d llistes</item>
+    </plurals>
+</resources>

@@ -109,6 +109,7 @@ fun AddToPlaylistDialog() {
     val songs = actions.addToPlaylist ?: return
     val graph = actions.graph
     val playlists by graph.library.playlists.collectAsStateWithLifecycle()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
     val me = server?.username
@@ -162,7 +163,7 @@ fun AddToPlaylistDialog() {
                     ) {
                         Cover(p.coverArt, Modifier.size(40.dp), size = 120)
                         Spacer(Modifier.width(12.dp))
-                        Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        NameAndPath(p.name, folders.path(p.id))
                     }
                 }
             }

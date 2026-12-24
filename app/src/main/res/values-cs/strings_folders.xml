@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Přesunout do složky</string>
+    <string name="folder_new">Nová složka</string>
+    <string name="folder_none">Mimo složky</string>
+    <string name="folder_add">Přidat playlisty</string>
+    <string name="folder_add_confirm">Přidat</string>
+    <string name="folder_pick">Vybrat playlisty</string>
+    <string name="folder_moved">Přesunuto do složky %1$s</string>
+    <string name="folder_moved_out">Přesunuto ze složky %1$s</string>
+    <string name="folder_empties">Složka %1$s by zůstala prázdná, proto se také smaže.</string>
+    <string name="folder_create_choice">Složka: drží playlisty pohromadě</string>
+    <string name="folder_share">Sdílet složku</string>
+    <string name="folder_delete">Smazat složku</string>
+    <string name="folder_delete_body">Playlisty v ní zůstanou.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="few">%d playlisty</item>
+        <item quantity="many">%d playlistu</item>
+        <item quantity="other">%d playlistů</item>
+    </plurals>
+</resources>

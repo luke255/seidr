@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Déplacer vers un dossier</string>
+    <string name="folder_new">Nouveau dossier</string>
+    <string name="folder_none">Hors dossier</string>
+    <string name="folder_add">Ajouter des playlists</string>
+    <string name="folder_add_confirm">Ajouter</string>
+    <string name="folder_pick">Choisir des playlists</string>
+    <string name="folder_moved">Déplacé vers %1$s</string>
+    <string name="folder_moved_out">Retiré de %1$s</string>
+    <string name="folder_empties">%1$s serait vide et sera donc aussi supprimé.</string>
+    <string name="folder_create_choice">Dossier : regroupe des playlists</string>
+    <string name="folder_share">Partager le dossier</string>
+    <string name="folder_delete">Supprimer le dossier</string>
+    <string name="folder_delete_body">Les playlists qu\'il contient sont conservées.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="many">%d playlists</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+</resources>

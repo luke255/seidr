@@ -328,6 +328,14 @@ and "Rules that must hold" before changing sync or playback.
   `SmartPlaylists.ids`. Navidrome accepts any field name (an unknown one
   matches nothing) and refuses an empty group (422), so the editor offers
   only `SmartField` and blocks empty groups. Not for kid logins.
+- **Playlist folders** (`data/Folders`; rules in `FolderRules` and `FolderTree`, pure, tested):
+  a folder is a smart playlist with the comment `Seidr: folder`, matching any of the playlists
+  in it (`inPlaylist`), so it syncs and plays like any other. Those rules are the only record of
+  what's in it; `FolderStore` keeps the last seen for offline. Server names carry the path
+  ("Decades - 90s - Alt") for other apps, and `Library.playlists` takes it off, so write names
+  through `Folders`, never `Playlist.name` as shown. Navidrome refuses an empty folder: one that
+  would be left with nothing is deleted (`emptied`). It works a folder's songs out again only
+  about 5 s after the last time, so `settle` looks again once a change inside has had time.
 - **`data/LiveEvents`**: while the app is on screen (or a queue is shared), listens to Navidrome's
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger
   sync or screen reloads; on any failure it backs off and polling carries on.

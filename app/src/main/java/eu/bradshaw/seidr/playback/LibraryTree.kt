@@ -27,7 +27,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * - **Recent**: playlists and albums, most recently played on this phone first,
  *   then the never-played playlists A–Z (as the phone's Recent sort). An album
  *   only counts when it was played from its own page ([AlbumPlays]).
- * - **Playlists**: the built-in ones ([Stock]: Loved first), then all the others A–Z.
+ * - **Playlists**: the built-in ones ([Stock]: Loved first), then all the others A–Z,
+ *   what's in a folder straight after it. A folder plays all of it.
  *
  * Playlists and albums are playable, not folders: a playlist shuffles, an album
  * plays in order. Browse ids name the context: `play/<context>/<index>` or
@@ -108,7 +109,14 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
 
     private suspend fun playlistItems(): List<MediaItem> =
         stock().map { stockItem(it, withCount = true) } +
-            playlists().sortedWith(byName).map { playable("shuffle/$PL${it.id}", it.name, songCount(it.songCount), it.coverArt, MediaMetadata.MEDIA_TYPE_PLAYLIST) }
+            playlists().let { all ->
+                val folders = graph.library.folders.value
+                fun level(inFolder: String?): List<Playlist> =
+                    all.filter { folders.parent(it.id) == inFolder }.sortedWith(byName).flatMap { listOf(it) + if (folders.isFolder(it.id)) level(it.id) else emptyList() }
+                level(null).map { p ->
+                    playable("shuffle/$PL${p.id}", p.name, listOfNotNull(folders.path(p.id), songCount(p.songCount)).joinToString(" · "), p.coverArt, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+                }
+            }
 
     /** The built-in playlists to show. The guest account has none. */
     private fun stock(): List<Stock> =

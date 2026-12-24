@@ -164,6 +164,7 @@ class Accounts(private val graph: Graph) {
         graph.kids.loginChanged()
         graph.lyricsOffsets.ownerChanged()
         graph.playlistPictures.loginChanged()
+        graph.folderStore.loginChanged()
         graph.smart.loginChanged()
         playback?.resume()
         graph.sync.schedulePeriodic()

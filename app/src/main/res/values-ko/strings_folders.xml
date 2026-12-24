@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">폴더로 이동</string>
+    <string name="folder_new">새 폴더</string>
+    <string name="folder_none">폴더에 넣지 않음</string>
+    <string name="folder_add">플레이리스트 추가</string>
+    <string name="folder_add_confirm">추가</string>
+    <string name="folder_pick">플레이리스트 선택</string>
+    <string name="folder_moved">%1$s(으)로 옮겼어요</string>
+    <string name="folder_moved_out">%1$s에서 꺼냈어요</string>
+    <string name="folder_empties">%1$s 폴더가 비게 되어 함께 삭제돼요.</string>
+    <string name="folder_create_choice">폴더: 플레이리스트를 한데 모아요</string>
+    <string name="folder_share">폴더 공유</string>
+    <string name="folder_delete">폴더 삭제</string>
+    <string name="folder_delete_body">안에 있는 플레이리스트는 그대로 남아요.</string>
+    <plurals name="folder_playlists">
+        <item quantity="other">플레이리스트 %d개</item>
+    </plurals>
+</resources>

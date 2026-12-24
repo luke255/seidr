@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">移动到文件夹</string>
+    <string name="folder_new">新建文件夹</string>
+    <string name="folder_none">不放入文件夹</string>
+    <string name="folder_add">添加歌单</string>
+    <string name="folder_add_confirm">添加</string>
+    <string name="folder_pick">选择歌单</string>
+    <string name="folder_moved">已移动到 %1$s</string>
+    <string name="folder_moved_out">已移出 %1$s</string>
+    <string name="folder_empties">%1$s 将变为空文件夹，因此也会被删除。</string>
+    <string name="folder_create_choice">文件夹：把歌单放在一起</string>
+    <string name="folder_share">共享文件夹</string>
+    <string name="folder_delete">删除文件夹</string>
+    <string name="folder_delete_body">其中的歌单会保留。</string>
+    <plurals name="folder_playlists">
+        <item quantity="other">%d 个歌单</item>
+    </plurals>
+</resources>

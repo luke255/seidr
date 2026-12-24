@@ -86,6 +86,11 @@ class Navigator : ViewModel() {
         return false
     }
 
+    /** Playlists [ids] are gone: so are their pages, wherever they're open. */
+    fun drop(ids: Collection<String>) = stacks.values.forEach { s ->
+        s.filter { (it.route as? Route.Playlist)?.id in ids }.forEach { s.remove(it); it.viewModelStore.clear() }
+    }
+
     fun select(t: Tab) {
         if (t == tab) {
             val s = stacks.getValue(t)

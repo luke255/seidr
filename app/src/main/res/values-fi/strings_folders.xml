@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Siirrä kansioon</string>
+    <string name="folder_new">Uusi kansio</string>
+    <string name="folder_none">Ei kansiossa</string>
+    <string name="folder_add">Lisää soittolistoja</string>
+    <string name="folder_add_confirm">Lisää</string>
+    <string name="folder_pick">Valitse soittolistat</string>
+    <string name="folder_moved">Siirretty kansioon %1$s</string>
+    <string name="folder_moved_out">Siirretty pois kansiosta %1$s</string>
+    <string name="folder_empties">%1$s jäisi tyhjäksi, joten sekin poistetaan.</string>
+    <string name="folder_create_choice">Kansio: pitää soittolistat yhdessä</string>
+    <string name="folder_share">Jaa kansio</string>
+    <string name="folder_delete">Poista kansio</string>
+    <string name="folder_delete_body">Sen soittolistat säilyvät.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d soittolista</item>
+        <item quantity="other">%d soittolistaa</item>
+    </plurals>
+</resources>

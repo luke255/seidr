@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Flytta till mapp</string>
+    <string name="folder_new">Ny mapp</string>
+    <string name="folder_none">Inte i någon mapp</string>
+    <string name="folder_add">Lägg till spellistor</string>
+    <string name="folder_add_confirm">Lägg till</string>
+    <string name="folder_pick">Välj spellistor</string>
+    <string name="folder_moved">Flyttad till %1$s</string>
+    <string name="folder_moved_out">Flyttad från %1$s</string>
+    <string name="folder_empties">%1$s skulle bli tom, så den raderas också.</string>
+    <string name="folder_create_choice">Mapp: håller ihop spellistor</string>
+    <string name="folder_share">Dela mapp</string>
+    <string name="folder_delete">Radera mapp</string>
+    <string name="folder_delete_body">Spellistorna i den behålls.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d spellista</item>
+        <item quantity="other">%d spellistor</item>
+    </plurals>
+</resources>

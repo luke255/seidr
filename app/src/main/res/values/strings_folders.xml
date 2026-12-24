@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Playlist folders (FolderDialogs, the playlist page). -->
+    <string name="folder_move">Move to folder</string>
+    <string name="folder_new">New folder</string>
+    <string name="folder_none">Not in a folder</string>
+    <string name="folder_add">Add playlists</string>
+    <string name="folder_add_confirm">Add</string>
+    <string name="folder_pick">Choose playlists</string>
+    <string name="folder_moved">Moved to %1$s</string>
+    <string name="folder_moved_out">Moved out of %1$s</string>
+    <string name="folder_empties">%1$s would be left empty, so it\'ll be deleted too.</string>
+    <string name="folder_create_choice">Folder: keeps playlists together</string>
+    <string name="folder_share">Share folder</string>
+    <string name="folder_delete">Delete folder</string>
+    <string name="folder_delete_body">The playlists in it are kept.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+</resources>

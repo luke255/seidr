@@ -1,0 +1,121 @@
+package eu.bradshaw.seidr.data
+
+import eu.bradshaw.seidr.data.api.Playlist
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FolderRulesTest {
+    private fun json(s: String) = Json.parseToJsonElement(s).jsonObject
+    private fun nd(id: String, rules: String?, comment: String? = FolderRules.MARK) = NdPlaylist(id, id, "luke", false, rules?.let(::json), false, comment)
+    private fun list(id: String, name: String, owner: String = "luke") = Playlist(id, name, owner = owner)
+
+    // Decades > 90s > Alt, Grunge; Decades > 80s; Gym at the top.
+    private val lists = listOf(
+        list("d", "Decades"), list("90", "Decades - 90s"), list("alt", "Decades - 90s - Alt"), list("gr", "Decades - 90s - Grunge"),
+        list("80", "Decades - 80s"), list("gym", "Gym"),
+    )
+    private val listed = mapOf("d" to listOf("90", "80"), "90" to listOf("alt", "gr"))
+    private val tree = FolderTree(lists, listed)
+
+    @Test fun `only a marked playlist of playlists is a folder`() {
+        val rules = """{"any":[{"inPlaylist":{"id":"a"}},{"inPlaylist":{"id":"b"}}]}"""
+        assertEquals(listOf("a", "b"), FolderRules.children(nd("f", rules)))
+        assertNull(FolderRules.children(nd("f", rules, comment = "")))
+        assertNull(FolderRules.children(nd("f", null)))
+        assertNull(FolderRules.children(nd("f", """{"all":[{"inPlaylist":{"id":"a"}}]}""")))
+    }
+
+    @Test fun `rules round trip, and an edit leaves the rest alone`() {
+        assertEquals(json("""{"any":[{"inPlaylist":{"id":"a"}}]}"""), FolderRules.of(listOf("a")))
+        val mixed = json("""{"any":[{"inPlaylist":{"id":"a"}},{"is":{"loved":true}},{"inPlaylist":{"id":"b"}}],"sort":"title","new":1}""")
+        assertEquals(json("""{"any":[{"inPlaylist":{"id":"a"}},{"is":{"loved":true}},{"inPlaylist":{"id":"b"}},{"inPlaylist":{"id":"c"}}],"sort":"title","new":1}"""),
+            FolderRules.add(mixed, "c"))
+        assertEquals(mixed, FolderRules.add(mixed, "a"))
+        assertEquals(json("""{"any":[{"is":{"loved":true}},{"inPlaylist":{"id":"b"}}],"sort":"title","new":1}"""), FolderRules.remove(mixed, "a"))
+        assertEquals(json("""{"any":[{"inPlaylist":{"id":"x"}},{"inPlaylist":{"id":"y"}},{"is":{"loved":true}},{"inPlaylist":{"id":"b"}}],"sort":"title","new":1}"""),
+            FolderRules.replace(mixed, "a", listOf("x", "y", "b")))
+    }
+
+    @Test fun `rules never end up empty`() {
+        val one = FolderRules.of(listOf("a"))
+        assertEquals(one, FolderRules.remove(one, "a"))
+    }
+
+    @Test fun `the tree, its names and its paths`() {
+        assertEquals("90", tree.parent("alt"))
+        assertNull(tree.parent("d"))
+        assertEquals("Alt", tree.short("alt"))
+        assertEquals("Decades › 90s", tree.path("alt"))
+        assertNull(tree.path("gym"))
+        assertEquals(listOf("90", "alt", "gr", "80"), tree.descendants("d"))
+        assertEquals("Decades - 90s - ", tree.prefixIn("90"))
+    }
+
+    @Test fun `a name is only shortened by its own folder's`() {
+        val t = FolderTree(listOf(list("f", "Rock"), list("a", "AC - DC - Live"), list("b", "Rock - Live"), list("c", "Rock - Loud")), mapOf("f" to listOf("a", "c")))
+        assertEquals("AC - DC - Live", t.short("a"))
+        assertEquals("Rock - Live", t.short("b"))
+        assertEquals("Loud", t.short("c"))
+    }
+
+    @Test fun `loops, strangers and missing playlists are left out`() {
+        val t = FolderTree(
+            listOf(list("a", "A"), list("b", "B"), list("s", "S"), list("x", "X", owner = "holly")),
+            mapOf("a" to listOf("b", "a", "gone", "x"), "b" to listOf("a"), "s" to listOf("s")),
+        )
+        assertEquals(1, listOf("a", "b").count { t.parent(it) == null })
+        assertNull(t.parent("x"))
+        assertNull(t.parent("s"))
+        listOf("a", "b", "s").forEach { t.descendants(it); t.ancestors(it) }
+    }
+
+    @Test fun `in two folders, the one it's named after has it`() {
+        val t = FolderTree(listOf(list("f", "One"), list("g", "Two"), list("p", "Two - P")), mapOf("f" to listOf("p"), "g" to listOf("p")))
+        assertEquals("g", t.parent("p"))
+        assertTrue(t.children("f").isEmpty())
+        assertEquals(setOf("f", "g"), t.holders("p").toSet())
+    }
+
+    @Test fun `renaming a folder renames everything in it`() {
+        assertEquals(
+            listOf("90" to "Decades - Nineties", "alt" to "Decades - Nineties - Alt", "gr" to "Decades - Nineties - Grunge"),
+            tree.renames("90", "Decades - Nineties"),
+        )
+        assertTrue(tree.renames("90", "Decades - 90s").isEmpty())
+    }
+
+    @Test fun `folders left with nothing go, up to one that has something`() {
+        assertTrue(tree.emptied("alt").isEmpty())
+        val t = FolderTree(lists, mapOf("d" to listOf("90"), "90" to listOf("alt")))
+        assertEquals(listOf("90", "d"), t.emptied("alt"))
+        // Moving it up a level leaves something in the outer one.
+        assertEquals(listOf("90"), t.emptied("alt", to = "d"))
+        assertTrue(t.emptied("gym").isEmpty())
+    }
+
+    @Test fun `a playlist already deleted still empties its folder, unless something else is there`() {
+        val gone = lists.filter { it.id != "alt" }
+        assertEquals(listOf("90"), FolderTree(gone, mapOf("d" to listOf("90", "80"), "90" to listOf("alt"))).emptied("alt", "90"))
+        assertTrue(FolderTree(gone, listed).emptied("alt", "90").isEmpty())
+    }
+
+    @Test fun `nothing goes inside itself`() {
+        assertFalse(tree.canMove("d", "90"))
+        assertFalse(tree.canMove("d", "d"))
+        assertFalse(tree.canMove("alt", "gym"))
+        assertTrue(tree.canMove("90", "d"))
+        assertTrue(tree.canMove("gym", "90"))
+    }
+
+    @Test fun `a folder is as recent as what's in it`() {
+        val last = tree.lastPlayed(mapOf("alt" to 5L, "80" to 9L, "90" to 7L))
+        assertEquals(9L, last["d"])
+        assertEquals(7L, last["90"])
+        assertNull(last["gym"])
+    }
+}

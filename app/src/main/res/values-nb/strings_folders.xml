@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_move">Flytt til mappe</string>
+    <string name="folder_new">Ny mappe</string>
+    <string name="folder_none">Ikke i en mappe</string>
+    <string name="folder_add">Legg til spillelister</string>
+    <string name="folder_add_confirm">Legg til</string>
+    <string name="folder_pick">Velg spillelister</string>
+    <string name="folder_moved">Flyttet til %1$s</string>
+    <string name="folder_moved_out">Flyttet ut av %1$s</string>
+    <string name="folder_empties">%1$s ville blitt tom, så den slettes også.</string>
+    <string name="folder_create_choice">Mappe: holder spillelister samlet</string>
+    <string name="folder_share">Del mappe</string>
+    <string name="folder_delete">Slett mappe</string>
+    <string name="folder_delete_body">Spillelistene i den beholdes.</string>
+    <plurals name="folder_playlists">
+        <item quantity="one">%d spilleliste</item>
+        <item quantity="other">%d spillelister</item>
+    </plurals>
+</resources>

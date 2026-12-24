@@ -82,6 +82,19 @@ class SmartPlaylists(
         write(id, rules, name)
     }
 
+    /**
+     * Makes one change to [id]'s rules as they are now, whatever they are. Throws if it can't;
+     * [guard] turns that into a result.
+     */
+    suspend fun change(id: String, edit: (JsonObject) -> JsonObject) {
+        val now = load(id).rules ?: throw NavidromeRefusedException(400)
+        val next = edit(now)
+        if (next != now) write(id, next, null)
+    }
+
+    /** Runs [block], which edits through this, and says how it went. */
+    suspend fun guard(block: suspend () -> Unit): EditResult = attempt { block(); Saved(EditResult.Applied) }.result
+
     private suspend fun write(id: String, rules: JsonObject, name: String?): Saved {
         api.updatePlaylist(id, buildJsonObject {
             put("rules", rules)
@@ -105,12 +118,12 @@ class SmartPlaylists(
         Saved(EditResult.Failed(text(R.string.sync_cant_reach)))
     }
 
-    /** A new smart playlist, private, named [name], with [rules]. Its id, or null if it couldn't be made. */
-    suspend fun create(name: String, rules: JsonObject): String? = try {
+    /** A new smart playlist, private unless [shared], named [name], with [rules]. Its id, or null if it couldn't be made. */
+    suspend fun create(name: String, rules: JsonObject, comment: String = "", shared: Boolean = false): String? = try {
         api.createPlaylist(buildJsonObject {
             put("name", JsonPrimitive(name))
-            put("comment", JsonPrimitive(""))
-            put("public", JsonPrimitive(false))
+            put("comment", JsonPrimitive(comment))
+            put("public", JsonPrimitive(shared))
             put("rules", rules)
         }).also { id ->
             // Make sure it's the smart playlist asked for, not something the server read otherwise.
