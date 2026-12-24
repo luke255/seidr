@@ -75,6 +75,8 @@ Home shows a card for a new one, and the story plays when it's first opened
 on each device, or any time from its page. After 31 January it moves from the
 other playlists to a row at the bottom of Home. They can't be edited
 in Seiðr, though Save a copy makes one that's yours to change. It draws its
-own moving cover for them, so a picture you give one only shows in other apps. To
+own moving cover for them, different every year. If a playlist has no picture,
+Seiðr gives it a still of that cover for other apps (Navidrome 0.61 or later);
+one you give it stays, but only shows in other apps. To
 correct one, update the same playlist rather than making it again, so
 downloads of it carry on.

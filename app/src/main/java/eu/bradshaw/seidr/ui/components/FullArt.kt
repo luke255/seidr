@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +25,7 @@ import eu.bradshaw.seidr.ui.artGradient
 import eu.bradshaw.seidr.ui.player.rememberArtLook
 import eu.bradshaw.seidr.ui.washBrush
 import eu.bradshaw.seidr.ui.wrapped.WrappedCover
-import eu.bradshaw.seidr.ui.wrapped.WrappedLook
+import eu.bradshaw.seidr.ui.wrapped.wrappedLook
 
 /**
  * An album's or playlist's art, shown full screen: its [cover], or for a
@@ -42,7 +43,7 @@ data class FullArt(val cover: String?, val mosaic: List<String>? = null, val wra
  */
 @Composable
 fun FullArtView(art: FullArt, back: () -> Float, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val look = if (art.wrapped != null) WrappedLook else rememberArtLook(if (art.mosaic == null) art.cover else null)
+    val look = if (art.wrapped != null) remember(art.wrapped) { wrappedLook(art.wrapped) } else rememberArtLook(if (art.mosaic == null) art.cover else null)
     val background = MaterialTheme.colorScheme.background
     val wash = washBrush()
     val shape = RoundedCornerShape(8.dp)

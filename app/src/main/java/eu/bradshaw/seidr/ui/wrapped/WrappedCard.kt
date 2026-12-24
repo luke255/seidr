@@ -77,8 +77,9 @@ internal fun WrappedSummaryCard(year: Int, stats: WrappedStats, art: String?, wi
 
 @Composable
 private fun Heading(year: Int) {
-    Text("Wrapped!", color = WrappedColours.Cream, fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black)
-    Text("$year", color = WrappedColours.Yellow, fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black)
+    val look = LocalWrappedYear.current
+    Text("Wrapped!", color = look.lettering[0], fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black)
+    Text("$year", color = look.lettering[1], fontSize = 38.sp, lineHeight = 40.sp, fontWeight = FontWeight.Black)
 }
 
 @Composable
@@ -103,8 +104,8 @@ private fun Numbers(s: WrappedStats) {
     }
     val genre = s.topGenres.firstOrNull()?.name
     if (s.minutes != null || genre != null) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        s.minutes?.let { Fact(stringResource(R.string.wrapped_minutes_label), number(it), WrappedColours.Yellow, Modifier.weight(1f)) }
-        genre?.let { Fact(stringResource(R.string.wrapped_top_genre), it, WrappedColours.Pink, Modifier.weight(1f)) }
+        s.minutes?.let { Fact(stringResource(R.string.wrapped_minutes_label), number(it), LocalWrappedYear.current.loud, Modifier.weight(1f)) }
+        genre?.let { Fact(stringResource(R.string.wrapped_top_genre), it, LocalWrappedYear.current.brightWords[1], Modifier.weight(1f)) }
     }
 }
 
@@ -113,12 +114,13 @@ private fun Label(text: String) = Text(text, color = WrappedColours.Cream.copy(a
 
 @Composable
 private fun TopColumn(label: String, top: List<WrappedTop>, modifier: Modifier) {
+    val look = LocalWrappedYear.current
     Column(modifier) {
         Label(label)
         Spacer(Modifier.height(4.dp))
         top.forEachIndexed { i, t ->
             Row {
-                Text(number(i + 1L), Modifier.width(16.dp), color = WrappedColours.Bright[i % 4], fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black)
+                Text(number(i + 1L), Modifier.width(16.dp), color = look.brightWords[i % 4], fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black)
                 Text(t.name, color = WrappedColours.Cream, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

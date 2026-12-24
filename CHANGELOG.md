@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.22.0
+
+- Every year's Wrapped! now has a look of its own: its colours, ribbons, confetti and lettering all come from the year, on the cover, its page, the story and the card you share.
+- Wrapped! covers show in Android Auto and other apps too. Seiðr adds one to any Wrapped! without a picture (it needs Navidrome 0.61 or later).
+
 ## 1.21.0
 
 - Settings is much shorter. What most people never change (the visualiser, playback, connection, library, reporting, account locks and beta versions, among others) now waits behind Advanced settings, a switch at the end. Everything you'd set stays as it was, and the switch follows you to your other devices.

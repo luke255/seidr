@@ -133,6 +133,8 @@ class WrappedMaker(
     private val note: (String, String) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** A year's cover, as a JPEG. */
+    private val cover: (Int) -> ByteArray,
 ) {
     /** Looks after [p]'s, making it if it's time. True when the server's playlists changed. Throws when the server can't be reached. */
     suspend fun run(p: Profile): Boolean {
@@ -171,6 +173,44 @@ class WrappedMaker(
         note(p.key, "$year $THERE ${now()}")
         tidy(api, p)
         return true
+    }
+
+    /**
+     * Gives each of [p]'s Wrapped!s, whoever made it, its year's cover on the server, for Android Auto
+     * and other apps. Never over a picture it already has, and once each from here, so one taken off
+     * stays off. True when any changed.
+     */
+    suspend fun picture(p: Profile): Boolean {
+        if (p.guest) return false
+        val key = "pictures ${p.key}"
+        val last = recall(key)?.split(' ').orEmpty()
+        val done = last.drop(1).toSet()
+        val since = now() - (last.firstOrNull()?.toLongOrNull() ?: 0L)
+        if (since in 0 until HOUR_MS) return false
+        fun noted(ids: Set<String>) = note(key, (listOf("${now()}") + ids).joinToString(" "))
+        noted(done)
+
+        val nd = NavidromeApi(http) { p.config }
+        val (all, supported) = try {
+            nd.playlists()
+        } catch (e: NotNavidromeException) {
+            return false
+        }
+        val bare = all.filter { !it.hasPicture && it.id !in done && WrappedRules.displayName(it.name) != it.name }.mapTo(HashSet()) { it.id }
+        if (!supported || bare.isEmpty()) return false
+        val list = listing(strict(p.config))
+        val extra = WrappedRules.extras(list, p.username)
+        val today = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate()
+        var given = done
+        for (l in list) {
+            if (l.id !in bare || l.id in extra) continue
+            val year = WrappedRules.yearOf(l, p.username) ?: continue
+            if (WrappedRules.read(l, today) == null) continue
+            nd.setPlaylistPicture(l.id, cover(year))
+            given = given + l.id
+            noted(given)
+        }
+        return given != done
     }
 
     private suspend fun listing(api: SubsonicApi): List<Playlist> = api.getPlaylists().ok().playlists?.playlist.orEmpty()

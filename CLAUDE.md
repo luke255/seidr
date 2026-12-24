@@ -285,6 +285,9 @@ and "Rules that must hold" before changing sync or playback.
   never the queue: that's only paused (wherever it plays) and resumed. Both
   players get songs through `SongSource`. Pages are drawn from one clock at a
   fixed size scaled to the window. The shared picture is the summary card, recorded from its `GraphicsLayer`.
+  Each year's look (`WrappedYear`, pure) comes from the year alone and must never change
+  (`WrappedYearTest`, against `wrapped-years.txt`). `WrappedMaker.picture` uploads a still of the
+  cover to any Wrapped! without a picture.
   Its cover is drawn and moves (`WrappedCover`; lists use `PlaylistCover`), and its
   page has the story's look and backdrop (`ArtPage`'s `fixed`). Both stop
   while covered (`LocalCovered`), in the background or with animations off. A

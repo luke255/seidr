@@ -88,8 +88,8 @@ import eu.bradshaw.seidr.ui.components.ShareCard
 import eu.bradshaw.seidr.ui.components.cardCovers
 import eu.bradshaw.seidr.ui.components.LocalWideShell
 import eu.bradshaw.seidr.ui.wrapped.WrappedCover
-import eu.bradshaw.seidr.ui.wrapped.WrappedLook
 import eu.bradshaw.seidr.ui.wrapped.WrappedPageBackdrop
+import eu.bradshaw.seidr.ui.wrapped.wrappedLook
 import eu.bradshaw.seidr.ui.components.TrackSortButton
 import eu.bradshaw.seidr.data.TrackOrder
 import eu.bradshaw.seidr.data.TrackSort
@@ -151,8 +151,6 @@ fun PlaylistScreen(id: String) {
     val vm = viewModel(key = "playlist:$id") { PlaylistVm(graph, id) }
     LoadContent(vm.state, vm::load) { playlist -> PlaylistContent(playlist, vm) }
 }
-
-private val wrappedBackdrop: @Composable (Modifier) -> Unit = { WrappedPageBackdrop(it) }
 
 @Composable
 private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
@@ -270,9 +268,12 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     )
 
     // A picture of its own colours the page, as a cover does an album's; the mosaic keeps the theme.
-    // A Wrapped! has the story's look, with its cover drawn straight onto it.
+    // A Wrapped! has its year's look, with its cover drawn straight onto it.
+    val year = wrapped?.year
+    val look = remember(year) { year?.let(::wrappedLook) }
+    val backdrop: (@Composable (Modifier) -> Unit)? = remember(year) { year?.let { y -> { m -> WrappedPageBackdrop(y, m) } } }
     val spill = if (LocalWideShell.current) 40f else 190f
-    ArtPage(picture, if (wrapped != null) WrappedLook else null, if (wrapped != null) wrappedBackdrop else null) { CollectionLayout(
+    ArtPage(picture, look, backdrop) { CollectionLayout(
         title = playlist.name,
         art = { m ->
             if (wrapped != null) WrappedCover(wrapped.year, m.aspectRatio(1f), ground = false, spill = spill)

@@ -124,6 +124,7 @@ class WrappedMakerTest {
     private var counted = plays.size
     private val lists = mutableListOf<Playlist>()
     private var asked = 0
+    private val pictures = mutableMapOf<String, String>()
     /** Fails the call to this path. */
     private var broken: String? = null
     /** Run when the year's songs are asked for: another device at work. */
@@ -155,6 +156,13 @@ class WrappedMakerTest {
                 reply(200, req.url.queryParameterValues("id").joinToString(",", "[", "]") { """{"id":"$it","title":"T $it","artist":"A","artistId":"a","albumId":"al","album":"Al","genre":"Rock","duration":200.5}""" })
             }
             path == "/api/song" -> page(listOf("""{"id":"s1","playCount":$counted}""", """{"id":"s0","playCount":0}"""))
+            path == "/api/playlist" && req.method == "GET" -> reply(200, lists.joinToString(",", "[", "]") {
+                """{"id":"${it.id}","name":"${it.name}","ownerName":"${it.owner}","uploadedImage":"${if (it.id in pictures) "x.jpg" else ""}"}"""
+            })
+            path.endsWith("/image") -> {
+                pictures[path.split('/')[3]] = Buffer().also { req.body!!.writeTo(it) }.readUtf8().lines().first { it.startsWith("cover") }
+                reply(200, "{}")
+            }
             path == "/api/playlist" -> Buffer().also { req.body!!.writeTo(it) }.readUtf8().let { Json.parseToJsonElement(it).jsonObject }.let { o ->
                 lists += Playlist("new${lists.size}", o["name"]!!.jsonPrimitive.content, comment = o["comment"]!!.jsonPrimitive.contentOrNull, owner = "sam", created = Instant.ofEpochMilli(now).toString())
                 reply(200, """{"id":"${lists.last().id}"}""")
@@ -177,7 +185,7 @@ class WrappedMakerTest {
     private val sam = Profile(url = "http://music.test", username = "sam", password = "pw")
     private val client = SubsonicClient({ sam.config }, "salt", http, ResponseStore(Files.createTempDirectory("wrapped").toFile()), ServerStatus(CoroutineScope(Dispatchers.Unconfined)))
     private fun device(notes: MutableMap<String, String> = mutableMapOf()) =
-        WrappedMaker(http, client::strictFor, notes::get, { k, v -> notes[k] = v }, { now }, { zone })
+        WrappedMaker(http, client::strictFor, notes::get, { k, v -> notes[k] = v }, { now }, { zone }, { "cover $it".toByteArray() })
     private fun run(d: WrappedMaker, p: Profile = sam) = runBlocking { d.run(p) }
     private fun shown() = lists.filterNot { it.id in WrappedRules.extras(lists, "sam") }.mapNotNull { WrappedRules.read(it, LocalDate.of(2026, 12, 3)) }
 
@@ -270,6 +278,29 @@ class WrappedMakerTest {
         assertEquals(1, shown().size)
         hours(25); run(b); run(a)
         assertEquals(listOf("new0"), lists.map { it.id })
+    }
+
+    @Test fun `every Wrapped! without a picture gets its year's, once`() {
+        val old = "Seidr: Wrapped! 2007 (sam)"
+        lists += pl("a", script)
+        lists += pl("b", script.replace("2026-", "2007-"), name = old)
+        lists += pl("own", script)
+        lists += pl("other", script, owner = "alex", name = "Seidr: Wrapped! 2026 (alex)")
+        lists += pl("broken", "{")
+        lists += pl("half", WrappedRules.UNFINISHED)
+        lists += pl("mix", null, name = "Mix")
+        pictures["own"] = "theirs"
+        val d = device()
+        assertTrue(runBlocking { d.picture(sam) })
+        assertEquals(mapOf("own" to "theirs", "a" to "cover 2026", "b" to "cover 2007"), pictures)
+        asked = 0
+        assertFalse(runBlocking { d.picture(sam) })
+        assertEquals("not again so soon", 0, asked)
+        // Taken off on purpose; and one that's new since.
+        pictures.remove("a"); lists += pl("c", script); hours(2)
+        assertTrue(runBlocking { d.picture(sam) })
+        assertEquals(setOf("own", "b", "c"), pictures.keys)
+        assertFalse(runBlocking { device().picture(sam.copy(guest = true)) })
     }
 
     @Test fun `one left half made is replaced, but not while it may be in hand`() {

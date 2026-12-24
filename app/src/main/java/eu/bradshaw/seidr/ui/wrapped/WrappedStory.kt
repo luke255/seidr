@@ -147,6 +147,11 @@ private class Arts(val artists: Map<WrappedTop, String>, val album: String?)
  */
 @Composable
 fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, back: () -> Float, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    CompositionLocalProvider(LocalWrappedYear provides WrappedYear.of(show.wrapped.year)) { Story(show, active, primary, back, onClose, modifier) }
+}
+
+@Composable
+private fun Story(show: WrappedShow, active: Boolean, primary: FocusRequester, back: () -> Float, onClose: () -> Unit, modifier: Modifier) {
     val actions = LocalActions.current
     val graph = actions.graph
     val context = LocalContext.current
@@ -237,7 +242,7 @@ fun WrappedStory(show: WrappedShow, active: Boolean, primary: FocusRequester, ba
     val nextLabel = stringResource(R.string.player_next)
     val previousLabel = stringResource(R.string.player_previous)
     Box(
-        modifier.fillMaxSize().keepScreenOn().graphicsLayer { alpha = 1f - back() }.background(WrappedColours.Night)
+        modifier.fillMaxSize().keepScreenOn().graphicsLayer { alpha = 1f - back() }.background(LocalWrappedYear.current.ground)
             // Nothing underneath gets a touch the story doesn't want.
             .pointerInput(Unit) { detectTapGestures { } },
     ) {
@@ -439,8 +444,8 @@ private fun Line(text: String, modifier: Modifier = Modifier, strong: Boolean = 
 
 @Composable
 private fun Intro(year: Int, stats: WrappedStats, t: () -> Float) {
-    FitText("Wrapped!", 72f, WrappedColours.Cream, Modifier.pop(t, 0.2f), align = TextAlign.Center)
-    FitText("$year", 92f, WrappedColours.Yellow, Modifier.pop(t, 0.6f), align = TextAlign.Center)
+    FitText("Wrapped!", 72f, LocalWrappedYear.current.lettering[0], Modifier.pop(t, 0.2f), align = TextAlign.Center)
+    FitText("$year", 92f, LocalWrappedYear.current.lettering[1], Modifier.pop(t, 0.6f), align = TextAlign.Center)
     Spacer(Modifier.height(12.dp))
     Line(stringResource(R.string.wrapped_year_in_music), Modifier.reveal(t, 1.1f), strong = true)
     dateRange(LocalContext.current, stats.from, stats.to)?.let { Line(it, Modifier.padding(top = 6.dp).reveal(t, 1.4f)) }
@@ -452,7 +457,7 @@ private fun Minutes(stats: WrappedStats, t: () -> Float) {
     val minutes = stats.minutes ?: return
     val counted by remember(minutes) { derivedStateOf { (minutes * easeOut((t() - 0.5f) / 1.8f).toDouble()).roundToLong() } }
     Title(stringResource(R.string.wrapped_minutes_of_music), t)
-    FitText(number(counted), 104f, WrappedColours.Yellow, Modifier.padding(vertical = 4.dp).reveal(t, 0.4f), sizedFor = number(minutes), align = TextAlign.Center)
+    FitText(number(counted), 104f, LocalWrappedYear.current.loud, Modifier.padding(vertical = 4.dp).reveal(t, 0.4f), sizedFor = number(minutes), align = TextAlign.Center)
     val hours = (minutes - 1) / 60
     if (hours >= 2) Line(pluralStringResource(R.plurals.wrapped_hours, quantity(hours), number(hours)), Modifier.padding(top = 10.dp).reveal(t, 2.4f))
     Spacer(Modifier.height(110.dp))
@@ -472,8 +477,9 @@ private fun Months(stats: WrappedStats, wide: Boolean, t: () -> Float) {
 @Composable
 private fun ColumnScope.BestMonth(stats: WrappedStats, best: Pair<YearMonth, Long>, t: () -> Float) {
     val locale = LocalConfiguration.current.locales[0]
+    val look = LocalWrappedYear.current
     Title(stringResource(R.string.wrapped_biggest_month), t, Modifier.align(Alignment.CenterHorizontally))
-    FitText(best.first.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale), 56f, WrappedColours.Yellow,
+    FitText(best.first.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale), 56f, LocalWrappedYear.current.loud,
         Modifier.reveal(t, 0.3f), align = TextAlign.Center)
     Line(pluralStringResource(R.plurals.wrapped_minutes, quantity(best.second), number(best.second)), Modifier.align(Alignment.CenterHorizontally).reveal(t, 0.5f))
     Spacer(Modifier.height(24.dp))
@@ -485,7 +491,7 @@ private fun ColumnScope.BestMonth(stats: WrappedStats, best: Pair<YearMonth, Lon
                 Box(Modifier.weight(1f).fillMaxWidth().drawBehind {
                     val w = minOf(size.width, 18.dp.toPx())
                     val h = (size.height * share * easeOut((t() - 0.6f - i * 0.07f) / 0.8f)).coerceAtLeast(w / 2)
-                    drawRoundRect(if (top) WrappedColours.Yellow else WrappedColours.Pink,
+                    drawRoundRect(if (top) look.loud else look.pink.colour,
                         Offset((size.width - w) / 2, size.height - h), Size(w, h), CornerRadius(w / 2))
                 })
                 Text(month.month.getDisplayName(java.time.format.TextStyle.NARROW_STANDALONE, locale), Modifier.padding(top = 6.dp),
@@ -521,10 +527,10 @@ private fun Genres(stats: WrappedStats, t: () -> Float) {
                     Modifier.graphicsLayer {
                         scaleX = easeOut((t() - after) / 0.5f)
                         transformOrigin = TransformOrigin(0f, 0.5f)
-                    }.background(WrappedColours.Bright[i % 4], RibbonShape).padding(start = 12.dp, end = 26.dp, top = 5.dp, bottom = 5.dp),
+                    }.background(LocalWrappedYear.current.bright[i % 4], RibbonShape).padding(start = 12.dp, end = 26.dp, top = 5.dp, bottom = 5.dp),
                 ) {
                     val size = 30 - i * 2
-                    Text(g.name, color = WrappedColours.Night, fontSize = size.sp, lineHeight = (size + 6).sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(g.name, color = LocalWrappedYear.current.ink, fontSize = size.sp, lineHeight = (size + 6).sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -545,7 +551,7 @@ private fun Artists(stats: WrappedStats, arts: Arts, wide: Boolean, t: () -> Flo
         Spacer(Modifier.height(14.dp))
         Cover(arts.artists[first], Modifier.pop(t, 0.3f).size(170.dp).shadow(16.dp, CircleShape), size = 600, shape = CircleShape, artist = true)
         Spacer(Modifier.height(10.dp))
-        FitText(first.name, 36f, WrappedColours.Yellow, Modifier.reveal(t, 0.6f), align = TextAlign.Center)
+        FitText(first.name, 36f, LocalWrappedYear.current.loud, Modifier.reveal(t, 0.6f), align = TextAlign.Center)
         first.plays?.let { Line(playsText(it), Modifier.reveal(t, 0.8f)) }
     }
     if (rest.isEmpty()) Column(horizontalAlignment = Alignment.CenterHorizontally, content = one)
@@ -581,7 +587,7 @@ private fun TopOne(title: String, top: WrappedTop, art: String?, wide: Boolean, 
         cover()
     }) {
         if (wide) { Title(title, t); Spacer(Modifier.height(10.dp)) }
-        FitText(top.name, 38f, WrappedColours.Yellow, Modifier.reveal(t, 0.7f), align = TextAlign.Center)
+        FitText(top.name, 38f, LocalWrappedYear.current.loud, Modifier.reveal(t, 0.7f), align = TextAlign.Center)
         top.artist?.let { Line(it, Modifier.reveal(t, 0.9f), strong = true) }
         top.plays?.let { Line(playsText(it), Modifier.padding(top = 4.dp).reveal(t, 1.1f)) }
     }
@@ -600,8 +606,8 @@ private fun Countdown(stats: WrappedStats, playlist: Playlist, t: () -> Float) {
             Box(Modifier.size(46.dp).graphicsLayer {
                 val s = 1f + 0.08f * abs(kotlin.math.sin(t() * 3f))
                 scaleX = s; scaleY = s
-            }.background(WrappedColours.Yellow, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                Text("?", color = WrappedColours.Night, fontSize = 26.sp, fontWeight = FontWeight.Black)
+            }.background(LocalWrappedYear.current.loud, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+                Text("?", color = LocalWrappedYear.current.ink, fontSize = 26.sp, fontWeight = FontWeight.Black)
             }
         }
         rest.forEachIndexed { i, s ->
@@ -629,7 +635,7 @@ private fun Summary(
         }
         Row(Modifier.padding(top = 14.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (onShare != null) Button(onShare, button.focusRing(CircleShape, WrappedColours.Cream), enabled = !sharing,
-                colors = ButtonDefaults.buttonColors(WrappedColours.Yellow, WrappedColours.Night),
+                colors = ButtonDefaults.buttonColors(LocalWrappedYear.current.loud, LocalWrappedYear.current.ink),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                 Icon(Icons.Outlined.Share, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))

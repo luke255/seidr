@@ -160,18 +160,20 @@ class Graph(val app: Application) {
 
     val playlistPlays = PlaylistPlays(app, user, scope)
     val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
-    /** Makes each person's Wrapped! where nothing else does. */
+    /** Makes each person's Wrapped! where nothing else does, and gives them all their covers. */
     private val wrappedMaker = app.getSharedPreferences("device", Context.MODE_PRIVATE).let { prefs ->
         eu.bradshaw.seidr.data.WrappedMaker(baseHttp, client::strictFor,
             recall = { prefs.getString("wrappedMaker.$it", null) },
-            note = { key, s -> prefs.edit().putString("wrappedMaker.$key", s).apply() })
+            note = { key, s -> prefs.edit().putString("wrappedMaker.$key", s).apply() },
+            cover = { eu.bradshaw.seidr.ui.wrapped.wrappedPicture(app, it) })
     }
 
     /** [p]'s, if it's due. A year of plays is a few megabytes, so not on a metered network. */
     private suspend fun makeWrapped(p: eu.bradshaw.seidr.data.Profile) {
         if (app.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return
         try {
-            if (wrappedMaker.run(p) && p.id == settings.active.value?.id) library.refreshPlaylists()
+            val made = wrappedMaker.run(p)
+            if ((wrappedMaker.picture(p) || made) && p.id == settings.active.value?.id) library.refreshPlaylists()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
