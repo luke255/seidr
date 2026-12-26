@@ -118,6 +118,13 @@
         <item quantity="other">%d sikertelen</item>
     </plurals>
     <string name="downloads_retry">Újra</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Törlöd a %1$d letöltött dalt?</item>
+        <item quantity="other">Törlöd a %1$d letöltött dalt?</item>
+    </plurals>
+    <string name="downloads_ask_text">A szerveren már nincsenek benne abban, amit letöltöttél. Ha a zenéi csak átmenetileg hiányoznak, tartsd meg őket.</string>
+    <string name="downloads_ask_from">Innen: %1$s</string>
+    <string name="downloads_ask_keep">Megtartás</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d listamódosítás várakozik</item>
         <item quantity="other">%d listamódosítás várakozik</item>

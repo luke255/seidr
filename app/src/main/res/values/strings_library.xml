@@ -143,6 +143,13 @@
         <item quantity="other">%d failed</item>
     </plurals>
     <string name="downloads_retry">Retry</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Delete %1$d downloaded song?</item>
+        <item quantity="other">Delete %1$d downloaded songs?</item>
+    </plurals>
+    <string name="downloads_ask_text">The server no longer has them in what you\'ve downloaded. If its music is only missing for now, keep them.</string>
+    <string name="downloads_ask_from">From: %1$s</string>
+    <string name="downloads_ask_keep">Keep them</string>
     <!-- %d is the number of playlist edits queued while offline -->
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d playlist edit waiting</item>

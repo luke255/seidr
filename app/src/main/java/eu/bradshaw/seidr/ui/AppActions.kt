@@ -83,7 +83,7 @@ class AppActions(
             if (!graph.library.setSongStarred(songId, now)) toast(graph.app.getString(R.string.common_cant_reach_server))
             else {
                 toast(graph.app.getString(if (now) R.string.common_loved else R.string.common_unloved))
-                graph.lovedChanged()
+                graph.lovedChanged(unloved = songId.takeIf { !now })
             }
         }
     }

@@ -118,6 +118,13 @@
         <item quantity="other">%d başarısız</item>
     </plurals>
     <string name="downloads_retry">Yeniden dene</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">İndirilen %1$d şarkı silinsin mi?</item>
+        <item quantity="other">İndirilen %1$d şarkı silinsin mi?</item>
+    </plurals>
+    <string name="downloads_ask_text">Sunucu, indirdiklerinde artık bunları bulundurmuyor. Müziği yalnızca şimdilik yoksa onları sakla.</string>
+    <string name="downloads_ask_from">Kaynak: %1$s</string>
+    <string name="downloads_ask_keep">Sakla</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d liste değişikliği bekliyor</item>
         <item quantity="other">%d liste değişikliği bekliyor</item>

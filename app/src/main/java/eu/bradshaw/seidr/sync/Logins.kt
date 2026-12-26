@@ -25,6 +25,7 @@ class Logins(
     private val files: MusicFiles,
     private val protectedIds: () -> Set<String>,
     private val stock: StockSource,
+    private val losses: LossStore,
     /** Replays an account's waiting edits ([PlaylistEditor.replayPending]). */
     private val replayEdits: suspend (Profile) -> Unit,
 ) {
@@ -50,6 +51,7 @@ class Logins(
                     TrackGate(r.lists.approved.map { it.id }.toSet())
                 }
             },
+            losses = losses.of(p.id),
             lock = lock,
         )
     }
@@ -61,7 +63,7 @@ class Logins(
     suspend fun letGo() {
         val gone = lock.withLock {
             val here = settings.profiles.value.mapTo(HashSet()) { it.id }
-            dao.owners().filter { it.isNotEmpty() && it !in here && settings.signedOut(it) }.onEach { dao.deleteOwner(it) }
+            dao.owners().filter { it.isNotEmpty() && it !in here && settings.signedOut(it) }.onEach { dao.deleteOwner(it); losses.forget(it) }
         }
         gone.mapTo(HashSet()) { it.substringBefore('|') }.forEach { sweep(it) }
     }

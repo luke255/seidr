@@ -57,6 +57,8 @@ class PlaylistEditor(
     private val onCreated: (playlistId: String) -> Unit = {},
     /** What others see listed changed (shared, renamed, gone), which the server tells nobody. */
     private val onListing: () -> Unit = {},
+    /** They took these songs out themselves (null: deleted the playlist), so no sync need ask about them ([DeletionRules]). */
+    private val onTaken: (playlistId: String, songIds: List<String>?) -> Unit = { _, _ -> },
     private val afterEdit: (playlistId: String) -> Unit,
 ) {
     /** Whole, or it throws: a song past the cut would look already gone, and a place worked out from it be another song's. */
@@ -102,6 +104,7 @@ class PlaylistEditor(
     suspend fun undoAdd(playlistId: String, songIds: List<String>): EditResult = attempt(playlistId, null) {
         val indexes = EditResolver.undoAdd(fresh(playlistId), songIds)
         if (indexes.isNotEmpty()) api().updatePlaylist(playlistId, songIndexesToRemove = indexes).ok()
+        onTaken(playlistId, songIds)
     }
 
     /** The playlist's songs as the server has them now, or null if it can't be asked. */
@@ -122,6 +125,7 @@ class PlaylistEditor(
             waits[0] = waits[0].copy(before = now.count { it == songId })
             val index = EditResolver.removeIndex(now, songId, indexHint)
             if (index != null) api().updatePlaylist(playlistId, songIndexesToRemove = listOf(index)).ok()
+            onTaken(playlistId, listOf(songId))
         }
     }
 
@@ -202,6 +206,7 @@ class PlaylistEditor(
 
     suspend fun delete(playlistId: String): EditResult = attempt(playlistId, null) {
         api().deletePlaylist(playlistId).ok()
+        onTaken(playlistId, null)
         onListing()
     }
 
@@ -229,7 +234,7 @@ class PlaylistEditor(
                         if (!EditResolver.arrived(adding, edit.before, now) && (adding || index != null)) {
                             if (edit.before != now) dao.noteEdit(edit.id, now)
                             if (index == null) { api().updatePlaylist(edit.playlistId, songIdsToAdd = listOf(songId)).ok(); list += songId }
-                            else { api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok(); list.removeAt(index) }
+                            else { api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok(); list.removeAt(index); onTaken(edit.playlistId, listOf(songId)) }
                         }
                     }
                     EditType.RENAME -> { api().updatePlaylist(edit.playlistId, name = edit.name).ok(); onListing() }

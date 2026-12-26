@@ -159,11 +159,20 @@ class Graph(val app: Application) {
     /** Covers and lyrics beside the downloads, for offline. */
     val companions = eu.bradshaw.seidr.sync.Companions(files, client, library, db.offline()) { settings.active.value }
 
+    /** What syncs would delete, and wait to be told ([eu.bradshaw.seidr.sync.DeletionRules]). */
+    val losses = eu.bradshaw.seidr.sync.LossStore(java.io.File(app.noBackupFilesDir, "losses"))
+
+    /** [owner] took [songs] (null: any) out of a playlist here, and so out of the folders it's in. */
+    private fun tookOut(owner: String, playlistId: String, songs: List<String>?) {
+        for (id in listOf(playlistId) + library.folders.value.ancestors(playlistId)) losses.tookOut(owner, PlaylistEditor.sourceId(id), songs)
+    }
+
     /** Sync and downloads for each account signed in here, as that account. */
     val logins = eu.bradshaw.seidr.sync.Logins(
         settings, client, { kids }, db.offline(), files,
         protectedIds = { setOfNotNull(NowPlaying.currentSongId) },
         stock = stock,
+        losses = losses,
         replayEdits = { editorFor(it).replayPending() },
     )
 
@@ -208,6 +217,7 @@ class Graph(val app: Application) {
     private fun editorFor(p: eu.bradshaw.seidr.data.Profile?) = PlaylistEditor(
         api = { p?.let { client.strictFor((settings.profile(it.id) ?: it).config) } ?: client.strict },
         dao = db.offline().asEditQueue(p?.id.orEmpty()),
+        onTaken = { id, songs -> if (p != null) tookOut(p.id, id, songs) },
         afterEdit = { id ->
             if (p?.id == settings.active.value?.id) {
                 library.notifyPlaylistEdited(id)
@@ -232,6 +242,7 @@ class Graph(val app: Application) {
             app, navidrome, history,
             text = { app.getString(it) },
             afterEdit = { id ->
+                tookOut(owner, id, null)
                 library.notifyPlaylistEdited(id)
                 scope.launch { runCatching { library.refreshPlaylists() } }
             },
@@ -268,9 +279,10 @@ class Graph(val app: Application) {
         _changes.tryEmit(change)
     }
 
-    /** Loves changed (here or elsewhere): a downloaded Loved list follows them. */
-    fun lovedChanged() {
+    /** Loves changed (here or elsewhere): a downloaded Loved list follows them. [unloved]: the song they took out of it here. */
+    fun lovedChanged(unloved: String? = null) {
         val id = eu.bradshaw.seidr.data.db.SourceType.STARRED_ID
+        if (unloved != null) losses.tookOut(owner, id, listOf(unloved))
         if (id in downloads.sources.value) sync.request(setOf(id))
     }
 
@@ -278,10 +290,12 @@ class Graph(val app: Application) {
 
     init {
         settingsSync.start()
+        // A question an earlier run left is asked before the first pass.
+        scope.launch { settings.active.collect { p -> if (p != null) losses.load(p.id) } }
         // New kid rules (an approval, say) change what every screen shows. Unchanged
         // lists keep the same rules object, so this fires only on a real change.
         scope.launch { kids.rules.drop(1).distinctUntilChanged { a, b -> a === b }.collect { _changes.tryEmit(Change.KIDS) } }
-        sync = SyncCoordinator(app, logins, db.offline(), companions, settings, scope, beforeSync = {
+        sync = SyncCoordinator(app, logins, losses, db.offline(), companions, settings, scope, beforeSync = {
             lyricsOffsets.sync()
         }, afterSync = {
             if (settings.kidLogins.value.any { !it.guest }) runCatching { kids.keepOwn() }

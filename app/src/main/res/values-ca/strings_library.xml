@@ -124,6 +124,14 @@
         <item quantity="other">%d han fallat</item>
     </plurals>
     <string name="downloads_retry">Torna-ho a provar</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Vols esborrar %1$d cançó baixada?</item>
+        <item quantity="many">Vols esborrar %1$d cançons baixades?</item>
+        <item quantity="other">Vols esborrar %1$d cançons baixades?</item>
+    </plurals>
+    <string name="downloads_ask_text">El servidor ja no les té en el que has baixat. Si la seva música només falta de moment, conserva-les.</string>
+    <string name="downloads_ask_from">De: %1$s</string>
+    <string name="downloads_ask_keep">Conserva-les</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d canvi de llista en espera</item>
         <item quantity="many">%d canvis de llistes en espera</item>

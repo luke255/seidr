@@ -118,6 +118,13 @@
         <item quantity="other">%d mislukt</item>
     </plurals>
     <string name="downloads_retry">Opnieuw</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">%1$d gedownload nummer verwijderen?</item>
+        <item quantity="other">%1$d gedownloade nummers verwijderen?</item>
+    </plurals>
+    <string name="downloads_ask_text">De server heeft ze niet meer in wat je hebt gedownload. Als de muziek daar alleen tijdelijk ontbreekt, bewaar ze dan.</string>
+    <string name="downloads_ask_from">Uit: %1$s</string>
+    <string name="downloads_ask_keep">Bewaren</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d playlistwijziging wacht</item>
         <item quantity="other">%d playlistwijzigingen wachten</item>

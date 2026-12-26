@@ -118,6 +118,13 @@
         <item quantity="other">%d epäonnistui</item>
     </plurals>
     <string name="downloads_retry">Yritä uudelleen</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Poistetaanko %1$d ladattu kappale?</item>
+        <item quantity="other">Poistetaanko %1$d ladattua kappaletta?</item>
+    </plurals>
+    <string name="downloads_ask_text">Palvelimella ei enää ole niitä lataamissasi kokoelmissa. Jos sen musiikki puuttuu vain tilapäisesti, säilytä ne.</string>
+    <string name="downloads_ask_from">Näistä: %1$s</string>
+    <string name="downloads_ask_keep">Säilytä ne</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d soittolistamuutos odottaa</item>
         <item quantity="other">%d soittolistamuutosta odottaa</item>

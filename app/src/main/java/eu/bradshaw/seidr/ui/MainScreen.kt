@@ -389,6 +389,7 @@ fun MainScreen(graph: Graph, nav: Navigator) {
         eu.bradshaw.seidr.ui.components.ShareCardDialog()
         eu.bradshaw.seidr.ui.accounts.ArtAsProfilePicture()
         eu.bradshaw.seidr.ui.components.JoinRequests()
+        eu.bradshaw.seidr.ui.components.DeleteAsk()
         eu.bradshaw.seidr.ui.components.PlayWhere()
         eu.bradshaw.seidr.ui.screens.CheckCode(graph.connect, graph.settings.active.collectAsStateWithLifecycle().value?.name)
     }

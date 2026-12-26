@@ -17,6 +17,7 @@ object Notifications {
     const val STORAGE = "storage"
     const val DOWNLOAD_ID = 2001
     const val STORAGE_ID = 2002
+    const val DELETE_ASK_ID = 2006
     const val UPDATES = "app-updates"
     const val UPDATE_ID = 2003
     /** Android TV: Connect kept ready ([eu.bradshaw.seidr.connect.TvKeeper]). */
@@ -89,6 +90,23 @@ object Notifications {
 
     fun clearStorageFull(context: Context) =
         context.getSystemService(NotificationManager::class.java).cancel(STORAGE_ID)
+
+    /** A sync would delete most of the downloads ([DeletionRules]): opening the app asks. */
+    fun deleteAsk(context: Context, songs: Int) {
+        val text = context.getString(R.string.downloads_ask_text)
+        val n = NotificationCompat.Builder(context, STORAGE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.resources.getQuantityString(R.plurals.downloads_ask_title, songs, songs))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(context))
+            .setAutoCancel(true)
+            .build()
+        runCatching { context.getSystemService(NotificationManager::class.java).notify(DELETE_ASK_ID, n) }
+    }
+
+    fun clearDeleteAsk(context: Context) =
+        context.getSystemService(NotificationManager::class.java).cancel(DELETE_ASK_ID)
 
     /** A self-update's install confirmation, for when it arrives with the app in the background. */
     fun updateReady(context: Context, confirm: Intent, versionName: String?) {

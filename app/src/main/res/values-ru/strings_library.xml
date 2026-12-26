@@ -130,6 +130,15 @@
         <item quantity="other">Ошибок: %d</item>
     </plurals>
     <string name="downloads_retry">Повторить</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Удалить %1$d скачанную песню?</item>
+        <item quantity="few">Удалить %1$d скачанные песни?</item>
+        <item quantity="many">Удалить %1$d скачанных песен?</item>
+        <item quantity="other">Удалить %1$d скачанные песни?</item>
+    </plurals>
+    <string name="downloads_ask_text">На сервере их больше нет в том, что вы скачали. Если музыка пропала только на время, оставьте их.</string>
+    <string name="downloads_ask_from">Из: %1$s</string>
+    <string name="downloads_ask_keep">Оставить</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d правка плейлистов ждёт отправки</item>
         <item quantity="few">%d правки плейлистов ждут отправки</item>

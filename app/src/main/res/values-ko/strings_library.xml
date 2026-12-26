@@ -112,6 +112,12 @@
         <item quantity="other">%d개 실패</item>
     </plurals>
     <string name="downloads_retry">다시 시도</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="other">다운로드한 %1$d곡을 삭제할까요?</item>
+    </plurals>
+    <string name="downloads_ask_text">다운로드한 항목에서 이 곡들이 서버에 더 이상 없어요. 서버의 음악이 잠시 안 보이는 것뿐이라면 그대로 두세요.</string>
+    <string name="downloads_ask_from">출처: %1$s</string>
+    <string name="downloads_ask_keep">그대로 두기</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="other">플레이리스트 수정 %d건 대기 중</item>
     </plurals>

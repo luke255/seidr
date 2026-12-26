@@ -74,6 +74,8 @@ data class SyncReport(
     val redownload: Int = 0,
     val deleted: List<String> = emptyList(),
     val deferred: List<String> = emptyList(),
+    /** Songs that would have gone, but it's to be asked first ([DeletionRules]). */
+    val held: Int = 0,
 ) {
     val needsDownloads get() = queued > 0 || redownload > 0
 }
@@ -85,7 +87,8 @@ data class SyncReport(
  * Safety: claims are only ever removed after a complete, validated fetch (see
  * [SyncPlanner.isTrustworthy]). Any error leaves that source's claims, and so
  * its files, exactly as they were. Deletion happens only in the file pass, and
- * only for files with zero claims.
+ * only for files with zero claims. And no pass takes most of somebody's downloads
+ * without their say ([DeletionRules]).
  *
  * One engine per account. They share [lock], as they share files: claims and
  * the file pass that follows from them are never interleaved.
@@ -104,6 +107,8 @@ class SyncEngine(
      * Throws when they can't be fetched, and the pass then changes nothing.
      */
     private val gate: suspend () -> TrackGate? = { null },
+    /** What [DeletionRules] goes by. Without it nothing is remembered, so what it would ask about just stays. */
+    private val losses: Losses? = null,
     /** Held for a whole pass, and by the downloader while it commits a file, so they never race. */
     val lock: Mutex = Mutex(),
 ) {
@@ -147,6 +152,11 @@ class SyncEngine(
         val gone = mutableListOf<String>()
         val known = mutableMapOf<String, ServerTrack>()
         val fetched = mutableListOf<OfflineSource>()
+        // What this pass would change, once it's been judged as a whole.
+        val wanted = mutableListOf<DeletionRules.Wanted>()
+        // A list that's asked about is fetched whole each time, though its own time hasn't moved: songs can leave the
+        // server's library without that, and taken as unchanged it would withdraw the question.
+        val asked = losses?.held()?.songs.orEmpty()
 
         // One cheap call gives every playlist's change timestamp.
         var listingError: String? = null
@@ -171,7 +181,7 @@ class SyncEngine(
                 when (source.type) {
                     SourceType.PLAYLIST ->
                         if (listing == null) Outcome.Failed("playlist listing failed: $listingError")
-                        else fetchPlaylist(source, listing, forceAll || source.id in force)
+                        else fetchPlaylist(source, listing, forceAll || source.id in force || (asked.isNotEmpty() && store.claimsFor(source.id).any { it in asked }))
                     SourceType.ALBUM -> fetchAlbum(source)
                     SourceType.STARRED -> fetchStarred(source)
                     SourceType.STOCK -> fetchStock(source, gate)
@@ -187,14 +197,13 @@ class SyncEngine(
                 is Outcome.Failed -> failed[source.id] = outcome.reason
                 Outcome.Unchanged -> unchanged += source.id
                 Outcome.Gone -> {
-                    // Confirmed deleted on the server: drop the source and its claims.
-                    store.removeSource(source.id)
-                    gone += source.id
+                    // Confirmed deleted on the server.
+                    wanted += DeletionRules.Wanted.Gone(source.id)
                 }
                 is Outcome.Complete -> {
                     val tracks = if (gate == null) outcome.tracks else outcome.tracks.filter { it.id in gate.allowed }
                     val diff = SyncPlanner.diffClaims(tracks.map { it.id }, store.claimsFor(source.id))
-                    if (!diff.isEmpty) store.applyClaims(source.id, diff.add, diff.remove)
+                    wanted += DeletionRules.Wanted.Change(source.id, diff.add, diff.remove)
                     tracks.associateByTo(known) { it.id }
                     fetched += outcome.updated
                     ok += source.id
@@ -202,19 +211,50 @@ class SyncEngine(
             }
         }
 
+        val all = store.sources()
+        val claims = all.associate { it.id to store.claimsFor(it.id) }
         if (gate != null) {
             // Whatever the gate no longer allows loses its claims, fetched this pass or not.
-            for (source in store.sources()) {
-                val drop = store.claimsFor(source.id).filterNot { it in gate.allowed }.toSet()
-                if (drop.isNotEmpty()) store.applyClaims(source.id, emptySet(), drop)
+            val settled = wanted.mapTo(HashSet()) { it.source }
+            for (s in all) if (s.id !in settled) {
+                val drop = claims.getValue(s.id).filterNot { it in gate.allowed }.toSet()
+                if (drop.isNotEmpty()) wanted += DeletionRules.Wanted.Change(s.id, emptySet(), drop)
             }
+        }
+        val at = now()
+        val byHand = all.associate { it.id to losses?.byHand(it.id, at).orEmpty() }
+        val before = losses?.held()
+        val verdict = DeletionRules.judge(wanted, DeletionRules.Theirs(
+            claims = claims, names = all.associate { it.id to it.name },
+            here = store.downloads().filter { it.path != null }.mapTo(HashSet()) { it.trackId },
+            byHand = byHand, lately = losses?.lostSince(at - DeletionRules.DAY_MS).orEmpty(), held = before,
+            // A kid's or the guest's: nobody to ask.
+            failed = failed.keys, nobodyToAsk = gate != null, now = at,
+        ))
+        if (verdict.held != before) losses?.setHeld(verdict.held)
+        // First: gone and not counted is worse than counted and still here.
+        if (verdict.lost.isNotEmpty()) losses?.noteLost(verdict.lost, at)
+        for (id in verdict.gone) {
+            // The source and its claims.
+            store.removeSource(id)
+            gone += id
+        }
+        for (c in verdict.changes) {
+            if (c.add.isNotEmpty() || c.remove.isNotEmpty()) store.applyClaims(c.source, c.add, c.remove)
+            if (!byHand[c.source].isNullOrEmpty()) losses?.byHandDone(c.source, c.remove)
+        }
+        // What was kept back is to be fetched again, not to look up to date.
+        fetched.removeAll { it.id in verdict.waiting }
+
+        if (gate != null) {
             // Not even the one before if it's incomplete: this one's losses are gone, so going back to it means fetching again.
-            if (failed.isEmpty()) lastGateKey = gate.key else if (forceAll) lastGateKey = null
+            if (failed.isEmpty() && verdict.waiting.isEmpty()) lastGateKey = gate.key else if (forceAll) lastGateKey = null
         } else lastGateKey = null
 
         // A full pass is a good moment to give failed downloads another go.
         store.retryFailed()
-        val report = filePass(known).copy(ok = ok, unchanged = unchanged, failed = failed, gone = gone)
+        val report = filePass(known).copy(ok = ok, unchanged = unchanged, failed = failed, gone = gone,
+            held = if (verdict.waiting.isEmpty()) 0 else verdict.held?.songs?.size ?: 0)
         // Only now: a pass cut short before its downloads were queued has to fetch these again, or they'd look up to date.
         fetched.forEach { store.updateSource(it) }
         report

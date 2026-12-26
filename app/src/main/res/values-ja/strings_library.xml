@@ -112,6 +112,12 @@
         <item quantity="other">%d件失敗</item>
     </plurals>
     <string name="downloads_retry">再試行</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="other">ダウンロードした%1$d曲を削除しますか？</item>
+    </plurals>
+    <string name="downloads_ask_text">ダウンロードしたプレイリストやアルバムから、サーバー上で曲がなくなっています。一時的に見えないだけなら、残しておいてください。</string>
+    <string name="downloads_ask_from">対象：%1$s</string>
+    <string name="downloads_ask_keep">残す</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="other">プレイリストの編集%d件が待機中</item>
     </plurals>

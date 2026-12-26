@@ -118,6 +118,13 @@
         <item quantity="other">%d mislykkedes</item>
     </plurals>
     <string name="downloads_retry">Prøv igen</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Slet %1$d downloadet sang?</item>
+        <item quantity="other">Slet %1$d downloadede sange?</item>
+    </plurals>
+    <string name="downloads_ask_text">Serveren har dem ikke længere i det, du har downloadet. Hvis dens musik kun mangler lige nu, så behold dem.</string>
+    <string name="downloads_ask_from">Fra: %1$s</string>
+    <string name="downloads_ask_keep">Behold dem</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d playlisteændring venter</item>
         <item quantity="other">%d playlisteændringer venter</item>

@@ -118,6 +118,13 @@
         <item quantity="other">%d misslyckades</item>
     </plurals>
     <string name="downloads_retry">Försök igen</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Ta bort %1$d nedladdad låt?</item>
+        <item quantity="other">Ta bort %1$d nedladdade låtar?</item>
+    </plurals>
+    <string name="downloads_ask_text">Servern har dem inte längre i det du har laddat ned. Om musiken bara saknas tillfälligt, behåll dem.</string>
+    <string name="downloads_ask_from">Från: %1$s</string>
+    <string name="downloads_ask_keep">Behåll dem</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d spellisteändring väntar</item>
         <item quantity="other">%d spellisteändringar väntar</item>

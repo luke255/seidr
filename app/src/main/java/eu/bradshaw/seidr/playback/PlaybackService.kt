@@ -716,7 +716,8 @@ class PlaybackService : MediaLibraryService() {
             if (customCommand.customAction == CMD_LIKE) {
                 val id = session.player.currentMediaItem?.mediaId?.let(::songIdOf)
                 if (id != null && !graph.guestAccount) scope.launch {
-                    if (graph.library.setSongStarred(id, id !in graph.library.starredSongs.value)) graph.lovedChanged()
+                    val now = id !in graph.library.starredSongs.value
+                    if (graph.library.setSongStarred(id, now)) graph.lovedChanged(unloved = id.takeIf { !now })
                     updateLikeButton()
                 }
                 return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))

@@ -83,6 +83,11 @@ and "Rules that must hold" before changing sync or playback.
   - `SyncPlanner` (pure) and `SyncEngine` (pure apart from its interfaces)
     hold every rule.
   - `SubsonicSyncServer` and `RoomSyncStore` adapt them to the app.
+  - `DeletionRules` (pure, tested) judges a whole pass before it changes a claim: one that would
+    take most of somebody's downloads (50 or more) takes none and asks (`ui/components/DeleteAsk`, or a
+    notification). `LossStore` keeps the question and the answer, per account, on this device.
+    What people take out here themselves isn't asked about, so an edit made any new way must say
+    so (`Graph.tookOut`). A kid's or the guest's waits a day instead.
   - `SyncCoordinator` owns the triggers and WorkManager: periodic sync every
     45 min, retry on reconnect, and the downloads queue.
   - `DownloadWorker` downloads with Range resume, pauses on low storage, and
@@ -534,6 +539,8 @@ and "Rules that must hold" before changing sync or playback.
   needs a second signal before it's believed. Not-found must be confirmed:
   a playlist needs both the listing and a direct fetch; an album needs two
   fetches. Never let the lenient client or `ResponseStore` feed sync.
+- No pass takes most of somebody's downloads without their say (`DeletionRules`): a server whose
+  music isn't mounted gives the same complete, wrong answer every time.
 - Files are deleted only in `SyncEngine.filePass`, and only for tracks with
   zero claims from anyone on the device that aren't currently playing (`NowPlaying.currentSongId`).
   A re-download (size or suffix changed) keeps the old file, which plays
@@ -564,6 +571,7 @@ and "Rules that must hold" before changing sync or playback.
 | Track removed from a playlist but in an offline album | Stays: the album still claims it |
 | Playlist deleted on the server | Source removed, claims dropped, unclaimed files deleted |
 | Built-in playlist comes back empty or can't be worked out | Nothing is deleted; claims stay |
+| Most of someone's downloads would go (50 or more) | Nothing is deleted until they say so; new songs still download |
 | Track deleted from the server library | Claims dropped, file deleted |
 | Removed track is currently playing | Finishes playing, then gets deleted |
 | Storage full | Downloads pause with a notification; claimed files are never evicted |

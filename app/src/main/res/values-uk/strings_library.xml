@@ -130,6 +130,15 @@
         <item quantity="other">Не вдалося: %d</item>
     </plurals>
     <string name="downloads_retry">Повторити</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Видалити %1$d завантажену пісню?</item>
+        <item quantity="few">Видалити %1$d завантажені пісні?</item>
+        <item quantity="many">Видалити %1$d завантажених пісень?</item>
+        <item quantity="other">Видалити %1$d завантажені пісні?</item>
+    </plurals>
+    <string name="downloads_ask_text">На сервері їх більше немає в тому, що ви завантажили. Якщо музика зникла лише на якийсь час, залиште їх.</string>
+    <string name="downloads_ask_from">З: %1$s</string>
+    <string name="downloads_ask_keep">Залишити</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d зміна плейлистів чекає</item>
         <item quantity="few">%d зміни плейлистів чекають</item>

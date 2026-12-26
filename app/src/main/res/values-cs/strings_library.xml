@@ -130,6 +130,15 @@
         <item quantity="other">Nezdařilo se: %d</item>
     </plurals>
     <string name="downloads_retry">Zkusit znovu</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Smazat %1$d staženou skladbu?</item>
+        <item quantity="few">Smazat %1$d stažené skladby?</item>
+        <item quantity="many">Smazat %1$d stažené skladby?</item>
+        <item quantity="other">Smazat %1$d stažených skladeb?</item>
+    </plurals>
+    <string name="downloads_ask_text">Server už je v tom, co máš stažené, nemá. Pokud mu hudba chybí jen dočasně, nech si je.</string>
+    <string name="downloads_ask_from">Z: %1$s</string>
+    <string name="downloads_ask_keep">Nechat</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d úprava playlistů čeká</item>
         <item quantity="few">%d úpravy playlistů čekají</item>

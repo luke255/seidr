@@ -57,6 +57,7 @@ fun PlaylistHistoryScreen(playlistId: String) {
     val earlier = if (current == null) emptyList() else versions.drop(1).filter {
         it.name != current.name || if (smart) rules(it) != rules(current) else it.songIds != current.songIds
     }
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         BackTopBar(stringResource(R.string.playlist_history))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = bottomContentPadding(24.dp)) {
@@ -72,7 +73,7 @@ fun PlaylistHistoryScreen(playlistId: String) {
                 val c = v.rules?.let(PlaylistHistory::parseRules)?.let(SmartRules::parse)
                 RulesVersionRow(v, playlistId,
                     // In a folder its name has the folder's in it, which may be another by now.
-                    name = v.name.takeIf { it != current?.name && graph.library.folders.value.parent(playlistId) == null },
+                    name = v.name.takeIf { it != current?.name && folders.parent(playlistId) == null },
                     title = whenText(v.savedAt), detail = listOfNotNull(
                     v.name.takeIf { it != current?.name },
                     c?.let { rulesSummary(it, playlists.orEmpty()) } ?: rulesText(v),

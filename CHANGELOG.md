@@ -33,6 +33,7 @@ them, not how.
 - Fixed: search could show an error while you were still typing, and albums and artists were missing from Downloaded, or in it before their songs were.
 - Fixed: with a phone in Arabic or Persian, lyrics timing didn't reach your other devices.
 - A new phone set up from your old one's backup no longer takes over its Wi-Fi only, Save mobile data and update choices. Sharing a log now says that song and playlist names are still in it.
+- Safer: if your server suddenly no longer has most of what you've downloaded (say, its music drive isn't connected), Seiðr asks before deleting anything.
 
 ## 1.21.0
 

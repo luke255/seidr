@@ -118,6 +118,13 @@
         <item quantity="other">%d fehlgeschlagen</item>
     </plurals>
     <string name="downloads_retry">Erneut versuchen</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">%1$d heruntergeladenen Song löschen?</item>
+        <item quantity="other">%1$d heruntergeladene Songs löschen?</item>
+    </plurals>
+    <string name="downloads_ask_text">Der Server hat sie nicht mehr in dem, was du heruntergeladen hast. Falls seine Musik nur vorübergehend fehlt, behalte sie.</string>
+    <string name="downloads_ask_from">Aus: %1$s</string>
+    <string name="downloads_ask_keep">Behalten</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d Playlist-Änderung wartet</item>
         <item quantity="other">%d Playlist-Änderungen warten</item>

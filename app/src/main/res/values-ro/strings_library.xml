@@ -124,6 +124,14 @@
         <item quantity="other">%d eșuate</item>
     </plurals>
     <string name="downloads_retry">Reîncearcă</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Ștergi %1$d melodie descărcată?</item>
+        <item quantity="few">Ștergi %1$d melodii descărcate?</item>
+        <item quantity="other">Ștergi %1$d de melodii descărcate?</item>
+    </plurals>
+    <string name="downloads_ask_text">Serverul nu le mai are în ce ai descărcat. Dacă muzica lui lipsește doar temporar, păstrează-le.</string>
+    <string name="downloads_ask_from">Din: %1$s</string>
+    <string name="downloads_ask_keep">Păstrează-le</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d modificare de playlist în așteptare</item>
         <item quantity="few">%d modificări de playlist în așteptare</item>

@@ -124,6 +124,14 @@
         <item quantity="other">%d fallaron</item>
     </plurals>
     <string name="downloads_retry">Reintentar</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">¿Eliminar %1$d canción descargada?</item>
+        <item quantity="many">¿Eliminar %1$d canciones descargadas?</item>
+        <item quantity="other">¿Eliminar %1$d canciones descargadas?</item>
+    </plurals>
+    <string name="downloads_ask_text">El servidor ya no las tiene en lo que descargaste. Si su música solo falta por ahora, consérvalas.</string>
+    <string name="downloads_ask_from">De: %1$s</string>
+    <string name="downloads_ask_keep">Conservarlas</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d cambio de playlist en espera</item>
         <item quantity="many">%d cambios de playlists en espera</item>

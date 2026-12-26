@@ -2,6 +2,8 @@ package eu.bradshaw.seidr.sync
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -16,12 +18,14 @@ import eu.bradshaw.seidr.data.db.OfflineDao
 import eu.bradshaw.seidr.data.db.OfflineSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 data class SyncStatus(
@@ -39,6 +43,7 @@ data class SyncStatus(
 class SyncCoordinator(
     private val context: Context,
     private val logins: Logins,
+    private val losses: LossStore,
     private val dao: OfflineDao,
     private val companions: Companions,
     private val settings: Settings,
@@ -67,9 +72,11 @@ class SyncCoordinator(
             logins.letGo()
             // Replay offline playlist edits first so the mirror reflects them.
             runCatching { logins.catchUp(me); beforeSync() }.onFailure { Log.w("Sync", "pending replay failed: $it") }
+            val was = losses.load(me.id)
             val report = logins.engine(me).sync(force)
+            tell(me, was)
             Log.i("Sync", "pass: ok=${report.ok.size} unchanged=${report.unchanged.size} failed=${report.failed} " +
-                "gone=${report.gone} queued=${report.queued} redl=${report.redownload} deleted=${report.deleted.size} deferred=${report.deferred}")
+                "gone=${report.gone} queued=${report.queued} redl=${report.redownload} deleted=${report.deleted.size} deferred=${report.deferred} held=${report.held}")
             // The download run also catches up on downloads' covers and lyrics.
             val reached = report.ok.isNotEmpty() || report.unchanged.isNotEmpty()
             if (downloadable() || (reached && companions.missing())) enqueueDownloads()
@@ -87,6 +94,24 @@ class SyncCoordinator(
     /** Anything queued that someone signed in here wants. */
     private suspend fun downloadable(): Boolean =
         dao.pendingDownloads().any { logins.oneOf(dao.claimants(it.pool, it.trackId)) != null }
+
+    /** What the last pass would have deleted is asked about on screen, or here while there's nobody looking. Once for each question. */
+    private suspend fun tell(me: Profile, was: DeletionRules.Held?) {
+        val held = losses.load(me.id)?.takeIf { it.answer == null && !me.config.isKid } ?: return Notifications.clearDeleteAsk(context)
+        val asked = was != null && was.answer == null && was.songs.containsAll(held.songs)
+        val looking = withContext(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        if (!asked && !looking) Notifications.deleteAsk(context, held.songs.size)
+    }
+
+    /** What the account in use says to [asked]: done, or not, by the pass that follows. */
+    fun answer(asked: DeletionRules.Held, answer: DeletionRules.Answer) {
+        val me = settings.active.value ?: return
+        Notifications.clearDeleteAsk(context)
+        scope.launch {
+            losses.answer(me.id, asked, answer)
+            if (settings.active.value?.id == me.id) runNow()
+        }
+    }
 
     /**
      * A pass for every other account signed in here, each as itself: their
@@ -125,7 +150,11 @@ class SyncCoordinator(
             switches.withLock {
                 if (enabled) dao.upsertSource(source.copy(owner = me.id, pool = me.pool)) else dao.deleteSource(me.id, source.id)
             }
-            if (!enabled) logins.sweep(me.pool)
+            if (!enabled) {
+                logins.sweep(me.pool)
+                // It may have been what's being asked about.
+                if (losses.load(me.id) != null && settings.active.value?.id == me.id) runNow()
+            }
             else if (settings.active.value?.id == me.id) runNow(setOf(source.id))
         }
     }

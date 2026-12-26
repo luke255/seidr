@@ -118,6 +118,13 @@
         <item quantity="other">%d απέτυχαν</item>
     </plurals>
     <string name="downloads_retry">Επανάληψη</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Διαγραφή %1$d κατεβασμένου τραγουδιού;</item>
+        <item quantity="other">Διαγραφή %1$d κατεβασμένων τραγουδιών;</item>
+    </plurals>
+    <string name="downloads_ask_text">Ο διακομιστής δεν τα έχει πια σε όσα έχεις κατεβάσει. Αν η μουσική του λείπει μόνο προσωρινά, κράτησέ τα.</string>
+    <string name="downloads_ask_from">Από: %1$s</string>
+    <string name="downloads_ask_keep">Να μείνουν</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d αλλαγή σε playlist σε αναμονή</item>
         <item quantity="other">%d αλλαγές σε playlist σε αναμονή</item>

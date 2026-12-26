@@ -112,6 +112,12 @@
         <item quantity="other">%d 項失敗</item>
     </plurals>
     <string name="downloads_retry">重試</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="other">要刪除 %1$d 首已下載的歌曲嗎？</item>
+    </plurals>
+    <string name="downloads_ask_text">在你下載的內容中，伺服器上已沒有這些歌曲。如果伺服器的音樂只是暫時不見，請保留它們。</string>
+    <string name="downloads_ask_from">來自：%1$s</string>
+    <string name="downloads_ask_keep">保留</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="other">%d 項播放清單編輯等待中</item>
     </plurals>

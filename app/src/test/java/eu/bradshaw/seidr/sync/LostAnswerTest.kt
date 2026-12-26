@@ -47,7 +47,8 @@ class LostAnswerTest {
         override suspend fun deleteEdit(id: Long) { list.removeAll { it.id == id } }
     }
     private val client = server.client()
-    private val editor = PlaylistEditor({ client.strict }, queue) {}
+    private val taken = mutableListOf<Pair<String, List<String>?>>()
+    private val editor = PlaylistEditor({ client.strict }, queue, onTaken = { id, s -> taken += id to s }) {}
 
     @Test fun `an add that got there isn't sent again`() = runBlocking {
         mute = true
@@ -76,6 +77,16 @@ class LostAnswerTest {
         editor.replayPending()
         assertEquals(listOf("a", "b"), songs)
         assertEquals(0, queue.list.size)
+    }
+
+    @Test fun `what they took out themselves is said, now or once it's sent`() = runBlocking {
+        editor.add("p", listOf("c"))
+        editor.remove("p", "b", 1)
+        queue.insertEdit(PendingEdit(playlistId = "p", type = EditType.REMOVE, songId = "a"))
+        editor.replayPending()
+        editor.undoAdd("p", listOf("c"))
+        editor.delete("p")
+        assertEquals(listOf("p" to listOf("b"), "p" to listOf("a"), "p" to listOf("c"), "p" to null), taken)
     }
 
     @Test fun `edits that never got there all go, in order`() = runBlocking {

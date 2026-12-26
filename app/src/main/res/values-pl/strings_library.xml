@@ -130,6 +130,15 @@
         <item quantity="other">Nieudane: %d</item>
     </plurals>
     <string name="downloads_retry">Ponów</string>
+    <plurals name="downloads_ask_title">
+        <item quantity="one">Usunąć %1$d pobrany utwór?</item>
+        <item quantity="few">Usunąć %1$d pobrane utwory?</item>
+        <item quantity="many">Usunąć %1$d pobranych utworów?</item>
+        <item quantity="other">Usunąć %1$d pobrane utwory?</item>
+    </plurals>
+    <string name="downloads_ask_text">Serwer nie ma ich już w tym, co pobrano. Jeśli jego muzyki brakuje tylko chwilowo, zachowaj je.</string>
+    <string name="downloads_ask_from">Z: %1$s</string>
+    <string name="downloads_ask_keep">Zachowaj</string>
     <plurals name="downloads_edits_waiting">
         <item quantity="one">%d zmiana w playlistach czeka</item>
         <item quantity="few">%d zmiany w playlistach czekają</item>
