@@ -91,14 +91,15 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
     // An http:// server on the open internet: confirm before signing in.
     var exposed by remember { mutableStateOf<ServerConfig?>(null) }
 
-    fun connect() {
+    fun connect(config: ServerConfig = ServerConfig(Settings.normaliseUrl(url), user.trim(), pass), anyway: Boolean = false) {
         busy = true; error = null
-        val config = ServerConfig(Settings.normaliseUrl(url), user.trim(), pass)
         scope.launch {
-            error = Account.probe(graph, context, config)
-            if (error == null) {
-                if (withContext(Dispatchers.IO) { PlainHttp.exposed(config.url) }) exposed = config
-                else graph.accounts.signIn(config)
+            // Before anything's sent: the first ping has the login in it.
+            if (!anyway && withContext(Dispatchers.IO) { PlainHttp.exposed(config.url) }) exposed = config
+            else {
+                error = Account.probe(graph, context, config)
+                // Not this screen's scope: signing in takes the screen away.
+                if (error == null) graph.scope.launch { graph.accounts.signIn(config) }.join()
             }
             busy = false
         }
@@ -122,7 +123,7 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
             text = {
                 Text(stringResource(R.string.login_unencrypted_message))
             },
-            confirmButton = { TextButton(onClick = { exposed = null; graph.scope.launch { graph.accounts.signIn(config) } }) { Text(stringResource(R.string.login_connect_anyway)) } },
+            confirmButton = { TextButton(onClick = { exposed = null; connect(config, anyway = true) }) { Text(stringResource(R.string.login_connect_anyway)) } },
             dismissButton = { TextButton(onClick = { exposed = null }) { Text(stringResource(R.string.login_go_back)) } },
         )
     }
