@@ -126,7 +126,13 @@ class ShareSession(
     fun sweep() {
         val login = login ?: return
         sweeping = graph.scope.launch {
-            runCatching { ShareBox.sweep(graph.client.strictFor(login), login.username, connect.deviceId) }.onFailure { untidy = true }
+            val api = graph.client.strictFor(login)
+            val blank = runCatching { ShareBox.sweep(api, login.username, connect.deviceId) }.onFailure { untidy = true }.getOrNull()
+            // Not part of [sweeping]: nothing waits for this.
+            if (!blank.isNullOrEmpty()) graph.scope.launch {
+                delay(ShareBox.JUST_MADE_MS)
+                if (this@ShareSession.login == login) runCatching { ShareBox.sweepBlank(api, login.username, blank) }
+            }
         }
     }
 
@@ -331,19 +337,19 @@ class ShareSession(
         }
         try {
             withContext(Dispatchers.IO) {
+                var known = shown
                 while (true) {
                     val said = ch.receive()
-                    if (said is ConnectMessage.Ended) {
-                        if (hosted) withContext(Dispatchers.Main) { left += session; gone(session) }
-                        break
-                    }
-                var known = shown
-                    val note = (said as? ConnectMessage.Shared)?.note ?: continue
-                    withContext(Dispatchers.Main) {
                     if (!known) {
                         if (!withContext(Dispatchers.Main) { wanted().also { if (it) open() } }) break
                         known = true
                     }
+                    if (said is ConnectMessage.Ended) {
+                        if (hosted) withContext(Dispatchers.Main) { left += session; gone(session) }
+                        break
+                    }
+                    val note = (said as? ConnectMessage.Shared)?.note ?: continue
+                    withContext(Dispatchers.Main) {
                         if (hosted) {
                             heardFrom[session] = SystemClock.elapsedRealtime()
                             members.find { it.session == session && it.ok }?.let { m -> note.ask?.let { carryOut(m, it.ops) } }
@@ -461,13 +467,13 @@ class ShareSession(
         if (share._requests.value.any { it.session == r.session }) return true
         requests(share._requests.value + r)
         if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
+        return true
     }
 
     /** In the car the driver can't answer; and some queues are anyone's (Home Assistant's). */
     private val unasked get() = inCar() || graph.guest.value?.open == true
 
     /** A kid this grown-up looks after. */
-        return true
     private fun ownKid(user: String) = settings.server.value != null && settings.kidLogins.value.any { !it.guest && ShareRules.same(it.username, user) }
 
     /** Guest: queues near enough to join, by what they're advertised as. */
@@ -1144,12 +1150,6 @@ class ShareSession(
         if (PlayerPrefs.shuffle(context) != g.shuffle) { PlayerPrefs.setShuffle(context, g.shuffle); graph.player.syncShuffle(g.shuffle) }
     }
 
-    /** Music is about to play on this device for another reason: it isn't anyone's guest any more. */
-    fun playsHere() { if (guest != null) leave() }
-
-    companion object {
-        const val TAG = "SeidrShare"
-        /** Several changes often come together. */
     /**
      * Android Auto has just connected: whatever's pressed there is for the car, so this device goes back to its own
      * queue, as Leave does (and isn't let into anyone's a moment later). Others in this device's queue stay.
@@ -1159,6 +1159,12 @@ class ShareSession(
         if (guest != null) { Log.i(TAG, "in the car now: leaving their queue"); leave() }
     }
 
+    /** Music is about to play on this device for another reason: it isn't anyone's guest any more. */
+    fun playsHere() { if (guest != null) leave() }
+
+    companion object {
+        const val TAG = "SeidrShare"
+        /** Several changes often come together. */
         private const val GATHER_MS = 250L
         private const val SOON_MS = 40L
         /** The server's copy, while everyone has a line: in case one drops. */

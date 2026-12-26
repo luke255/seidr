@@ -57,13 +57,30 @@ internal class ShareBox(private val api: SubsonicApi, private val public: Boolea
             if (e.code == NOT_FOUND) null else throw e
         }
 
-        /** Removes what this device ([deviceId]) left behind if it was cut off part-way. */
-        suspend fun sweep(api: SubsonicApi, me: String, deviceId: String) {
-            for (p in api.getPlaylists().ok().playlists?.playlist.orEmpty()) {
-                if (!ShareRules.isShareList(p.name) || !ShareRules.same(p.owner, me)) continue
+        /** A list that has said nothing for this long was left by a device that stopped there. */
+        const val JUST_MADE_MS = 60_000L
+
+        private suspend fun listsOf(api: SubsonicApi, me: String) =
+            api.getPlaylists().ok().playlists?.playlist.orEmpty().filter { ShareRules.isShareList(it.name) && ShareRules.same(it.owner, me) }
+
+        /**
+         * Removes what this device ([deviceId]) left behind if it was cut off part-way. A list is made before
+         * it says anything, so one that says nothing may be another of their devices' that's doing that right now:
+         * those are left, and returned (when each last changed, by id) for [sweepBlank] in a while.
+         */
+        suspend fun sweep(api: SubsonicApi, me: String, deviceId: String): Map<String, String?> {
+            val blank = mutableMapOf<String, String?>()
+            for (p in listsOf(api, me)) {
+                if (p.comment.isNullOrBlank()) { blank[p.id] = p.changed; continue }
                 val note = ShareRules.decode(p.comment)
-                if (p.comment.isNullOrBlank() || (note?.ask?.device ?: note?.room?.device) == deviceId) api.deletePlaylist(p.id).ok()
+                if ((note?.ask?.device ?: note?.room?.device) == deviceId) api.deletePlaylist(p.id).ok()
             }
+            return blank
+        }
+
+        /** Removes those of [blank] that nothing's come of since. */
+        suspend fun sweepBlank(api: SubsonicApi, me: String, blank: Map<String, String?>) {
+            for (p in listsOf(api, me)) if (p.comment.isNullOrBlank() && p.id in blank && p.changed == blank[p.id]) runCatching { api.deletePlaylist(p.id).ok() }
         }
     }
 }
