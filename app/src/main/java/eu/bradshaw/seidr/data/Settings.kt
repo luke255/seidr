@@ -37,7 +37,7 @@ data class KidLogin(val username: String, val password: String, val guest: Boole
  * a Keystore key ([Secrets]).
  *
  * Several accounts can be signed in ([profiles]), one of them in use
- * ([active]). How things look is each person's own ([own], by username);
+ * ([active]). How things look is each person's own ([own], by [Profile.userKey]);
  * what this device does (Wi-Fi only, updates) is shared.
  */
 class Settings(context: Context) {
@@ -63,16 +63,54 @@ class Settings(context: Context) {
     /** [active]'s login. */
     val server: StateFlow<ServerConfig?> = _server.asStateFlow()
 
-    private val user: String? get() = _active.value?.username?.trim()?.lowercase()
+    private val user: String? get() = _active.value?.userKey
 
     /** The active person's own copy of preference [name]. Nobody in use: a name nothing is saved under. */
     private fun own(name: String, user: String? = this.user) = "$name:${user.orEmpty()}"
 
-    init { _active.value?.let { adoptShared(it) } }
+    init {
+        _active.value?.let { adoptShared(it) }
+        keyByServer(context)
+    }
+
+    /**
+     * Once: the same username on two servers was one set of settings. Those on the second get a copy of what there is,
+     * and go their own way from here.
+     */
+    private fun keyByServer(context: Context) {
+        if (device.getBoolean("keyed_by_server", false)) return
+        for (p in _profiles.value) {
+            for (file in listOf("settings", "device", "stock_stars", "loved_star", "wrapped", "playlist_plays", "album_plays")) {
+                val saved = context.getSharedPreferences(file, Context.MODE_PRIVATE)
+                copy(saved.all.mapNotNull { (k, v) -> ProfileRules.ownName(p, k)?.let { it to v } }, saved)
+            }
+            if (p.userKey != p.username.trim().lowercase()) {
+                fun file(user: String) = context.getSharedPreferences(eu.bradshaw.seidr.vis.VisPrefs.fileOf(user), Context.MODE_PRIVATE)
+                copy(file(p.username.trim().lowercase()).all.toList(), file(p.userKey))
+            }
+        }
+        // Not while some can't be read: theirs would be left behind.
+        if (!secrets.unread("profiles")) device.edit().putBoolean("keyed_by_server", true).apply()
+    }
+
+    private fun copy(all: List<Pair<String, Any?>>, to: android.content.SharedPreferences) {
+        val new = all.filter { !to.contains(it.first) }
+        if (new.isEmpty()) return
+        val edit = to.edit()
+        for ((k, v) in new) when (v) {
+            is Boolean -> edit.putBoolean(k, v)
+            is String -> edit.putString(k, v)
+            is Int -> edit.putInt(k, v)
+            is Long -> edit.putLong(k, v)
+            is Float -> edit.putFloat(k, v)
+            is Set<*> -> edit.putStringSet(k, v.filterIsInstance<String>().toSet())
+        }
+        edit.apply()
+    }
 
     /** Before several accounts, these were one set for the device: they're the first person's. */
     private fun adoptShared(p: Profile) {
-        val u = p.username.trim().lowercase()
+        val u = p.userKey
         val edit = prefs.edit()
         val all = prefs.all
         for (name in OWN) {
@@ -112,7 +150,7 @@ class Settings(context: Context) {
     private fun readTheme(): String = if (_active.value == null) SIGNED_OUT_THEME else prefs.getString(own("theme"), null) ?: "system"
 
     /** The colour someone chose, for drawing them on the account picker. */
-    fun themeOf(p: Profile): String = prefs.getString(own("theme", p.username.trim().lowercase()), null) ?: "system"
+    fun themeOf(p: Profile): String = prefs.getString(own("theme", p.userKey), null) ?: "system"
 
     private val _playlistsSort = MutableStateFlow(readPlaylistsSort())
     /** How playlists are ordered, on Home's shelves and in Library alike. */
@@ -347,7 +385,7 @@ class Settings(context: Context) {
 
     // --- Settings that follow a person between devices (see `SettingsSync`) ---------
 
-    /** What [user] (lowercased) has chosen here, by its synced name. Only choices: what's still the default isn't there. */
+    /** What [user] (a [Profile.userKey]) has chosen here, by its synced name. Only choices: what's still the default isn't there. */
     fun chosen(user: String): Map<String, JsonElement> {
         val all = prefs.all
         val out = mutableMapOf<String, JsonElement>()

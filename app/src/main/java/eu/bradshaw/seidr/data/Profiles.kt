@@ -29,6 +29,12 @@ data class Profile(
     /** Who this is to everything kept per account: the same person on the same server, whatever address it's reached at. */
     val id: String get() = idOf(pool, username)
 
+    /**
+     * Whose settings and favourites (`Settings.own`) are whose on this device: the username, as it was before one could
+     * have accounts of the same name on two servers. Anyone's on a server added after the first has the server in it.
+     */
+    val userKey: String get() = if (pool == Pools.MAIN) username.trim().lowercase() else id
+
     /** [id] as a file name. */
     val key: String get() = keyOf(id)
 
@@ -56,6 +62,17 @@ object ProfileRules {
     fun under(all: List<Profile>, grownUp: Profile): List<Profile> =
         if (grownUp.kidOf != null) emptyList()
         else all.filter { it.pool == grownUp.pool && it.kidOf?.trim().equals(grownUp.username.trim(), ignoreCase = true) && it.id != grownUp.id }
+
+    /**
+     * Where the pref called [name] belongs now, if it was [p]'s by username alone ("theme:sam", "sam", "sam/<playlist>")
+     * and theirs has the server in it ([Profile.userKey]). Null: it stays as it is.
+     */
+    fun ownName(p: Profile, name: String): String? {
+        val was = p.username.trim().lowercase()
+        if (p.userKey == was) return null
+        val m = Regex("(^|.*?:)${Regex.escape(was)}($|[:/].*)").matchEntire(name) ?: return null
+        return m.groupValues[1] + p.userKey + m.groupValues[2]
+    }
 
     /** Grown-ups first, then kids, then the guest; otherwise in the order they were added. */
     fun shown(all: List<Profile>): List<Profile> = all.sortedBy { if (it.guest) 2 else if (it.kidOf != null) 1 else 0 }

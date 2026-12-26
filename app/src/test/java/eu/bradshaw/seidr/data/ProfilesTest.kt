@@ -102,4 +102,17 @@ class LockRulesTest {
         assertFalse(LockRules.hash("1234", a).contentEquals(LockRules.hash("1234", b)))
         assertFalse(LockRules.hash("1234", a).contentEquals(LockRules.hash("1235", a)))
     }
+
+    @Test fun `the same name on a second server has settings of its own`() {
+        val first = Profile(url = "http://a", username = "Sam", password = "x")
+        val second = first.copy(pool = "s2", url = "http://b")
+        assertEquals("sam", first.userKey)
+        assertEquals("s2|sam", second.userKey)
+        assertNull(ProfileRules.ownName(first, "theme:sam"))
+        assertEquals("theme:s2|sam", ProfileRules.ownName(second, "theme:sam"))
+        assertEquals("clean_mode:s2|sam:for_kids", ProfileRules.ownName(second, "clean_mode:sam:for_kids"))
+        assertEquals("s2|sam", ProfileRules.ownName(second, "sam"))
+        assertEquals("s2|sam/list", ProfileRules.ownName(second, "sam/list"))
+        for (other in listOf("theme:samuel", "theme:s2|sam", "wifi_only", "x/sam", "listening_owed:s2|sam")) assertNull(other, ProfileRules.ownName(second, other))
+    }
 }

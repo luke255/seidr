@@ -35,6 +35,8 @@ import java.io.IOException
 class Kids(
     /** The login in use right now: signed in, else the guest's. */
     private val loginNow: () -> ServerConfig?,
+    /** Whose settings apply (`Graph.userNow`). */
+    private val userNow: () -> String?,
     logins: Flow<ServerConfig?>,
     private val apiFor: (ServerConfig) -> SubsonicApi,
     private val dir: File,
@@ -59,7 +61,7 @@ class Kids(
 
     private val device = context.getSharedPreferences("device", Context.MODE_PRIVATE)
     /** Each person's own choice: switching to someone else and back leaves it as they had it. */
-    private fun cleanKey() = loginNow()?.let { "clean_mode:" + it.username.trim().lowercase() } ?: "clean_mode"
+    private fun cleanKey() = userNow()?.let { "clean_mode:$it" } ?: "clean_mode"
     private val _clean = MutableStateFlow(run {
         // Before several accounts it was the device's.
         if (device.contains("clean_mode") && loginNow() != null) {
@@ -224,6 +226,8 @@ class Kids(
         val c = loginNow()?.takeIf { !it.isKid } ?: return false
         val known = read(keyOf(c)) != null
         if (!known) runCatching { lock.withLock { loadClean(c) } }.onFailure { Log.w(TAG, "clean lists: $it"); return false }
+        // Somebody else is in use by now: they didn't ask for it.
+        if (loginNow() != c) return false
         device.edit().putBoolean(cleanKey(), true).putBoolean(cleanKey() + FOR_KIDS, forKids).apply()
         _clean.value = true
         _cleanRules.value = cleanCurrent()

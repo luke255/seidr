@@ -35,7 +35,7 @@ class VisPrefs(private val context: Context, user: StateFlow<String?>, scope: Co
     @Volatile private var mine = userPrefs(user.value)
 
     private fun userPrefs(user: String?): SharedPreferences {
-        val name = user?.let { u -> "visualiser_user_" + u.toByteArray().joinToString("") { "%02x".format(it) }.take(64) } ?: "visualiser_nobody"
+        val name = user?.let(::fileOf) ?: "visualiser_nobody"
         val p = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         // Once: these were the device's before they were per user; the first user to sign in keeps them.
         if (user != null && prefs.contains(MIGRATED).not()) {
@@ -222,11 +222,14 @@ class VisPrefs(private val context: Context, user: StateFlow<String?>, scope: Co
         }
     }
 
-    private companion object {
+    companion object {
         const val SHOW_INFO = "show_info"
         const val SHOW_STATS = "show_stats"
         const val BANNED = "banned"
         const val LOVED = "loved"
+
+        /** The prefs file of one user's own. */
+        fun fileOf(user: String) = "visualiser_user_" + user.toByteArray().joinToString("") { "%02x".format(it) }.take(64)
         const val TOO_HEAVY = "too_heavy"
         const val TARGET = "target_fps"
         const val LEVEL = "level"

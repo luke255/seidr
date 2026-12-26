@@ -50,10 +50,14 @@ class Graph(val app: Application) {
     /** Playing what another device sent (see `ConnectProtocol.kt`). */
     val receiving: Boolean get() = settings.server.value == null && guest.value != null
 
-    /** Whose preferences apply: the signed-in user, else the guest one. Lowercased username. */
+    private fun userKey(p: eu.bradshaw.seidr.data.Profile?, g: eu.bradshaw.seidr.connect.GuestLogin?) = p?.userKey ?: g?.config?.username?.trim()?.lowercase()
+    /** [user], as of this moment. */
+    private val userNow: String? get() = userKey(settings.active.value, guest.value)
+
+    /** Whose preferences apply: the signed-in user (`Profile.userKey`), else the guest one (their username, lowercased). */
     val user: kotlinx.coroutines.flow.StateFlow<String?> =
-        kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> (s ?: g?.config)?.username?.trim()?.lowercase() }
-            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.server.value?.username?.trim()?.lowercase())
+        kotlinx.coroutines.flow.combine(settings.active, guest, ::userKey)
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.active.value?.userKey)
 
     /** A client certificate, for servers behind a proxy that asks for one. */
     val clientCert = eu.bradshaw.seidr.data.ClientCert(app)
@@ -98,6 +102,7 @@ class Graph(val app: Application) {
     /** Kid mode's rules, while the login in use is a kid's (see `Kids`). */
     val kids = eu.bradshaw.seidr.data.Kids(
         loginNow = { settings.server.value ?: guest.value?.config },
+        userNow = { userNow },
         logins = kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> s ?: g?.config }
             .distinctUntilChanged(),
         apiFor = { client.strictFor(it) },

@@ -103,7 +103,7 @@ class SettingsSync(private val graph: Graph) {
     }
 
     private fun current(): Profile? = settings.active.value?.takeIf { !it.guest }
-    private val Profile.user: String get() = username.trim().lowercase()
+    private val Profile.user: String get() = userKey
 
     // --- What's synced -----------------------------------------------------------
 
