@@ -173,19 +173,33 @@ class Connect(
         }
     }
 
+    private val keys = HostKeys({ prefs.getString("host:$it", null) }, { id, key -> prefs.edit().putString("host:$id", key).apply() })
+
     /**
-     * Whether [peer] isn't who it was: its key isn't the one it had last time, so something
-     * may be posing as it to be sent a login. One never met is taken on trust, as a code
-     * to compare every time anyone plays on a new TV was more than it's worth.
+     * [peer] is one of this person's own, and at [at] has just shown it knows the account: asks it
+     * for its key, which that handshake doesn't say. While it plays for this one it's called as
+     * a guest ([whereabouts]), and then only its key tells it from anything else near. [there]: it still plays for this one.
      */
-    private fun changed(peer: Peer, hostKey: ByteArray): Boolean {
-        val known = prefs.getString(keyOf(peer), null) ?: return false
-        return known != ConnectKeys.fingerprint(hostKey)
+    internal suspend fun learnKey(peer: Peer, at: InetSocketAddress, there: () -> Boolean) {
+        for (attempt in 1..LEARN_TRIES) {
+            if (keys.knows(peer.id) || !there()) return
+            val key = withContext(Dispatchers.IO) {
+                try {
+                    Socket().use { s ->
+                        s.connect(at, CONNECT_TIMEOUT_MS)
+                        s.soTimeout = READ_TIMEOUT_MS
+                        ConnectChannel.dialGuest(s).guest?.hostKey
+                    }
+                } catch (e: IOException) {
+                    // It may still be putting away whoever was using it.
+                    Log.i(TAG, "couldn't ask ${peer.name} for its key: $e")
+                    null
+                }
+            }
+            if (key != null && there()) return keys.learn(peer.id, key)
+            kotlinx.coroutines.delay(LEARN_AGAIN_MS)
+        }
     }
-
-    private fun remember(peer: Peer, hostKey: ByteArray) = prefs.edit().putString(keyOf(peer), ConnectKeys.fingerprint(hostKey)).apply()
-
-    private fun keyOf(peer: Peer) = "host:${peer.id}"
 
     private val _devices = MutableStateFlow<List<Peer>>(emptyList())
     /** Other devices on the same network: signed in as this user, or signed out ([Peer.guest]). */
@@ -293,7 +307,8 @@ class Connect(
 
     /**
      * Connects to [peer] and says hello. A code is compared (with [ask]) if a
-     * guest host's key has [changed], and always when [signingIn]; null if the user cancels.
+     * guest host's key has [changed][HostKeys.changed], and always when [signingIn]; null if the user cancels.
+     * Without [ask], a guest host has to have the key it's known by.
      * Throws IOException when it can't get through.
      */
     internal suspend fun dial(peer: Peer, ask: Boolean, signingIn: Boolean = false, signingInAs: String? = null, visit: Boolean = false): Dialled? {
@@ -308,8 +323,8 @@ class Connect(
                     else -> ConnectChannel.open(socket, account, isHost = false)
                 }
                 // Signing in always shows the code: it leaves the password there for good.
-                val check = ch.guest?.let { signingIn || changed(peer, it.hostKey) } ?: false
-                if (check && !ask) throw IOException("its key has changed")
+                val check = ch.guest?.let { signingIn || keys.changed(peer.id, it.hostKey) } ?: false
+                if (!ask && ch.guest?.let { keys.isIt(peer.id, it.hostKey) } == false) throw IOException("its key isn't the one it's known by")
                 ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, visit = visit))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
                 Triple(socket, ch, hello)
@@ -319,7 +334,7 @@ class Connect(
             }
         }
         val g = ch.guest
-        if (g != null && (signingIn || changed(peer, g.hostKey))) {
+        if (g != null && (signingIn || keys.changed(peer.id, g.hostKey))) {
             val c = Check(peer, g.code, signingIn, signingInAs)
             _check.value = c
             val ok = try {
@@ -329,7 +344,7 @@ class Connect(
             }
             if (!ok) { ch.close(); return null }
         }
-        if (g != null) remember(peer, g.hostKey)
+        if (g != null) keys.remember(peer.id, g.hostKey)
         return Dialled(socket, ch, hello)
     }
 
@@ -370,8 +385,11 @@ class Connect(
         }
     }
 
-    /** Where [peer] is now. With a session on it, nobody's signed in there, whoever's it is. */
-    internal fun whereabouts(peer: Peer): Peer = (nearby[peer.id]?.copy(name = peer.name) ?: peer).copy(guest = true)
+    /**
+     * Where [peer] is now. With a session on it, nobody's signed in there, whoever's it is, so it's
+     * called as a guest. With no key to know it by, it has to show it knows the account instead.
+     */
+    internal fun whereabouts(peer: Peer): Peer = (nearby[peer.id]?.copy(name = peer.name) ?: peer).copy(guest = keys.knows(peer.id))
 
     /** What this device was last playing on, and the session: to pick up again after a restart. */
     @kotlinx.serialization.Serializable
@@ -620,6 +638,8 @@ class Connect(
         internal const val CONNECT_TIMEOUT_MS = 3_000
         /** Three missed heartbeats. */
         internal const val READ_TIMEOUT_MS = 15_000
+        private const val LEARN_TRIES = 5
+        private const val LEARN_AGAIN_MS = 2_000L
         /** Long enough for the other device to ping the server (8 s connect, a slow reply). */
         /** How long a signed-out device waits for someone to allow a sign-in. */
         internal const val ASK_TIMEOUT_MS = 90_000L

@@ -706,7 +706,8 @@ class ConnectSession(
 
     /**
      * Connects to [peer] to play there as [session], which gets this login (a code
-     * checked first if its key has changed; with [resume], that's a failure).
+     * checked first if its key has changed). With [resume] it's playing it already: nothing's
+     * asked of anyone, and the login isn't sent again.
      * Failures go to [onError] when it takes them, else to a toast; never with [resume].
      */
     private suspend fun openLink(peer: Peer, session: String, resume: Boolean = false, members: List<eu.bradshaw.seidr.share.Member> = emptyList(), onError: ((String) -> Boolean)? = null): Opened {
@@ -716,8 +717,8 @@ class ConnectSession(
             connect.dial(peer, ask = !resume) ?: return Opened.No
         } catch (e: IOException) {
             Log.i(Connect.TAG, "couldn't connect to ${peer.name}: $e")
-            // Someone's signed in there since, so it's not playing this any more.
-            if (resume && e is SignedInOrOutException) return Opened.Over("")
+            // Someone's signed in there since, so it's not playing this any more. (Refusing the account's handshake says nothing: whoever plays for this one would.)
+            if (resume && peer.guest && e is SignedInOrOutException) return Opened.Over("")
             return fail(connect.dialError(peer, e))
         }
         if (d.hello.version < SESSION_VERSION) {
@@ -725,8 +726,12 @@ class ConnectSession(
             return fail(connect.str(R.string.connect_update_first, peer.name))
         }
         val sent = withContext(Dispatchers.IO) {
-            runCatching { d.ch.send(ConnectMessage.Guest(config.url, config.username, config.password, session, resume,
-                eu.bradshaw.seidr.ui.theme.portableTheme(graph.settings.theme.value, context), config.kidOf, private = !graph.listening.sharing.value, members = members)) }.isSuccess
+            val private = !graph.listening.sharing.value
+            // Coming back, only the session counts: whoever's playing it has the login.
+            val guest = if (resume) ConnectMessage.Guest("", "", "", session, resume = true, private = private) else ConnectMessage.Guest(
+                config.url, config.username, config.password, session,
+                theme = eu.bradshaw.seidr.ui.theme.portableTheme(graph.settings.theme.value, context), kidOf = config.kidOf, private = private, members = members)
+            runCatching { d.ch.send(guest) }.isSuccess
         }
         if (!sent) { d.ch.close(); return fail(connect.str(R.string.connect_lost_connection, peer.name)) }
         val l = Link(peer, session, d.ch, d.socket, d.hello.version)
@@ -734,6 +739,7 @@ class ConnectSession(
         val first = withTimeoutOrNull(FIRST_STATE_TIMEOUT_MS) { l.first.await() }
         l.over?.let { l.close(); if (!resume) fail(it); return Opened.Over(it) }
         if (first == null) { l.close(); return fail(connect.str(R.string.connect_no_answer, peer.name)) }
+        if (!peer.guest) (d.socket.remoteSocketAddress as? java.net.InetSocketAddress)?.let { at -> scope.launch { connect.learnKey(peer, at) { !l.gone } } }
         return Opened.Yes(l)
     }
 

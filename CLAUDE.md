@@ -356,7 +356,8 @@ and "Rules that must hold" before changing sync or playback.
   - **Sender**: a `RemotePlayer` (a `SimpleBasePlayer` sending `RemoteOp`s) goes in the
     media session, so app, notification and volume keys drive the remote. It may sleep or
     vanish: nothing stops there, and it comes back by session id (`Guest.resume`,
-    `Connect.casting`, after a restart too). `Ended` means it's over: the queue comes back here, paused.
+    `Connect.casting`, after a restart too), without the login, and only to the key the device is
+    known by (`HostKeys`; an own one's is asked for once it has shown it knows the account). `Ended` means it's over: the queue comes back here, paused.
   - Picker: `ui/player/DevicesDialog`, only with something queued. Playing on a device always replaces what's there.
 
   `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI

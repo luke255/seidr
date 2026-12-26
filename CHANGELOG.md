@@ -11,6 +11,7 @@ them, not how.
 - Every year's Wrapped! now has a look of its own: its colours, ribbons, confetti and lettering all come from the year, on the cover, its page, the story and the card you share.
 - Wrapped! covers show in Android Auto and other apps too. Seiðr adds one to any Wrapped! without a picture (it needs Navidrome 0.61 or later).
 - Fixed: with your server behind a proxy, plays could be lost while it restarted, including those saved from when you were offline, and so could playlist changes made just then. They're now kept and sent once it's back.
+- Safer: if the connection to a device playing your music drops, Seiðr makes sure it's the same device before reconnecting, and never sends your login again to do it.
 
 ## 1.21.0
 
