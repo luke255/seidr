@@ -104,7 +104,7 @@
     <string name="playlist_save">Desa</string>
     <string name="playlist_cancel">Cancel·la</string>
     <string name="playlist_delete_title">Vols suprimir «%1$s»?</string>
-    <string name="playlist_delete_body">Se suprimeix al servidor. Les baixades que només mantenia aquesta llista es treuen del telèfon.</string>
+    <string name="playlist_delete_body">Se suprimeix al servidor. Les baixades que només mantenia aquesta llista es treuen d\'aquest dispositiu.</string>
     <string name="playlist_deleted">S\'ha suprimit %1$s</string>
     <string name="playlist_delete_confirm">Suprimeix</string>
 

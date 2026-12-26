@@ -61,7 +61,7 @@ object LogExport {
     private val JWT = Regex("""eyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]+""")
     private val URL_HOST = Regex("""(?i)\b((?:https?|wss?)://)([^\s/"'<>?#]+)""")
     private val EMAIL = Regex("""[\w.+-]+@[\w-]+(?:\.[\w-]+)+""")
-    private val IPV4 = Regex("""(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])""")
+    private val IPV4 = Regex("""(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)""")
     // Four or more colons, or a "::": a log's own timestamps (12:34:56) have two.
     private val IPV6_FULL = Regex("""(?i)(?<![\w:])(?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}(?![\w:])""")
     private val IPV6_SHORT = Regex("""(?i)(?<![\w:])(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?(?![\w:])""")

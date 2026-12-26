@@ -104,7 +104,7 @@
     <string name="playlist_save">Guardar</string>
     <string name="playlist_cancel">Cancelar</string>
     <string name="playlist_delete_title">Eliminar «%1$s»?</string>
-    <string name="playlist_delete_body">É eliminada no servidor. As transferências que só ela mantinha são removidas do telemóvel.</string>
+    <string name="playlist_delete_body">É eliminada no servidor. As transferências que só ela mantinha são removidas deste dispositivo.</string>
     <string name="playlist_deleted">%1$s eliminada</string>
     <string name="playlist_delete_confirm">Eliminar</string>
 

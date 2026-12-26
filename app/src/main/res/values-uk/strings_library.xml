@@ -108,7 +108,7 @@
     <string name="playlist_save">Зберегти</string>
     <string name="playlist_cancel">Скасувати</string>
     <string name="playlist_delete_title">Видалити «%1$s»?</string>
-    <string name="playlist_delete_body">Плейлист буде видалено на сервері. Завантажені пісні, які зберігалися лише через нього, зникнуть із телефона.</string>
+    <string name="playlist_delete_body">Плейлист буде видалено на сервері. Завантажені пісні, які зберігалися лише через нього, зникнуть із цього пристрою.</string>
     <string name="playlist_deleted">Плейлист %1$s видалено</string>
     <string name="playlist_delete_confirm">Видалити</string>
 

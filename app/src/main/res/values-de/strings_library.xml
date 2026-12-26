@@ -100,7 +100,7 @@
     <string name="playlist_save">Speichern</string>
     <string name="playlist_cancel">Abbrechen</string>
     <string name="playlist_delete_title">„%1$s“ löschen?</string>
-    <string name="playlist_delete_body">Die Playlist wird auf dem Server gelöscht. Downloads, die nur sie behalten hat, werden vom Handy entfernt.</string>
+    <string name="playlist_delete_body">Die Playlist wird auf dem Server gelöscht. Downloads, die nur sie behalten hat, werden von diesem Gerät entfernt.</string>
     <string name="playlist_deleted">%1$s gelöscht</string>
     <string name="playlist_delete_confirm">Löschen</string>
 

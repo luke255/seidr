@@ -100,7 +100,7 @@
     <string name="playlist_save">Gem</string>
     <string name="playlist_cancel">Annuller</string>
     <string name="playlist_delete_title">Slet »%1$s«?</string>
-    <string name="playlist_delete_body">Den bliver slettet på serveren. Downloads, som kun den holdt på, fjernes fra telefonen.</string>
+    <string name="playlist_delete_body">Den bliver slettet på serveren. Downloads, som kun den holdt på, fjernes fra denne enhed.</string>
     <string name="playlist_deleted">%1$s er slettet</string>
     <string name="playlist_delete_confirm">Slet</string>
 

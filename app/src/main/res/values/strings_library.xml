@@ -117,7 +117,7 @@
     <string name="playlist_cancel">Cancel</string>
     <!-- %1$s is the playlist name -->
     <string name="playlist_delete_title">Delete \"%1$s\"?</string>
-    <string name="playlist_delete_body">This deletes it on the server. Downloads only it was keeping are removed from the phone.</string>
+    <string name="playlist_delete_body">This deletes it on the server. Downloads only it was keeping are removed from this device.</string>
     <!-- Toast after deleting. %1$s is the playlist name. -->
     <string name="playlist_deleted">Deleted %1$s</string>
     <string name="playlist_delete_confirm">Delete</string>

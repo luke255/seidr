@@ -96,7 +96,7 @@
     <string name="playlist_save">저장</string>
     <string name="playlist_cancel">취소</string>
     <string name="playlist_delete_title">“%1$s” 플레이리스트를 삭제할까요?</string>
-    <string name="playlist_delete_body">서버에서 삭제돼요. 이 플레이리스트 때문에만 보관하던 다운로드는 휴대전화에서도 삭제돼요.</string>
+    <string name="playlist_delete_body">서버에서 삭제돼요. 이 플레이리스트 때문에만 보관하던 다운로드는 이 기기에서도 삭제돼요.</string>
     <string name="playlist_deleted">%1$s 플레이리스트를 삭제했어요</string>
     <string name="playlist_delete_confirm">삭제</string>
 

@@ -104,7 +104,7 @@
     <string name="playlist_save">Salva</string>
     <string name="playlist_cancel">Annulla</string>
     <string name="playlist_delete_title">Eliminare «%1$s»?</string>
-    <string name="playlist_delete_body">Verrà eliminata sul server. I download conservati solo grazie a lei vengono rimossi dal telefono.</string>
+    <string name="playlist_delete_body">Verrà eliminata sul server. I download conservati solo grazie a lei vengono rimossi da questo dispositivo.</string>
     <string name="playlist_deleted">%1$s eliminata</string>
     <string name="playlist_delete_confirm">Elimina</string>
 

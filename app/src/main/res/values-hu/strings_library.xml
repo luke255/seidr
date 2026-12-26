@@ -100,7 +100,7 @@
     <string name="playlist_save">Mentés</string>
     <string name="playlist_cancel">Mégse</string>
     <string name="playlist_delete_title">Törlöd ezt: „%1$s”?</string>
-    <string name="playlist_delete_body">Ezzel a szerverről is törlődik. Azok a letöltések, amelyeket csak ez a lista tartott meg, lekerülnek a telefonról.</string>
+    <string name="playlist_delete_body">Ezzel a szerverről is törlődik. Azok a letöltések, amelyeket csak ez a lista tartott meg, lekerülnek erről az eszközről.</string>
     <string name="playlist_deleted">Törölve: %1$s</string>
     <string name="playlist_delete_confirm">Törlés</string>
 

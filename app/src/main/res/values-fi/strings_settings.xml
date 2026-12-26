@@ -145,6 +145,7 @@
     <string name="settings_share_log_hint">Vikailmoitusta varten, ilman kirjautumistietoja ja osoitteita</string>
     <string name="log_title">Jaa loki</string>
     <string name="log_intro">Seiðrin tuore loki vikailmoituksen liitteeksi. Palvelinosoitteet, käyttäjänimet, salasanat ja laitteiden nimet on poistettu. Lue se läpi ennen kuin jaat sen.</string>
+    <string name="log_names_stay">Kappaleiden ja soittolistojen nimet ovat siinä yhä.</string>
     <string name="common_share">Jaa</string>
     <string name="log_copy">Kopioi</string>
     <string name="log_copied">Loki kopioitu</string>

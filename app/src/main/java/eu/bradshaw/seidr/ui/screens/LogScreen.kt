@@ -64,7 +64,7 @@ fun LogScreen() {
     Column(Modifier.fillMaxSize()) {
         BackTopBar(stringResource(R.string.log_title))
         Text(
-            stringResource(R.string.log_intro),
+            stringResource(R.string.log_intro) + " " + stringResource(R.string.log_names_stay),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )

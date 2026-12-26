@@ -100,7 +100,7 @@
     <string name="playlist_save">Opslaan</string>
     <string name="playlist_cancel">Annuleren</string>
     <string name="playlist_delete_title">‘%1$s’ verwijderen?</string>
-    <string name="playlist_delete_body">De playlist wordt op de server verwijderd. Downloads die alleen hierdoor bewaard bleven, gaan van de telefoon af.</string>
+    <string name="playlist_delete_body">De playlist wordt op de server verwijderd. Downloads die alleen hierdoor bewaard bleven, gaan van dit apparaat af.</string>
     <string name="playlist_deleted">%1$s verwijderd</string>
     <string name="playlist_delete_confirm">Verwijderen</string>
 

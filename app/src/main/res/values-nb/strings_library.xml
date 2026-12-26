@@ -100,7 +100,7 @@
     <string name="playlist_save">Lagre</string>
     <string name="playlist_cancel">Avbryt</string>
     <string name="playlist_delete_title">Slette «%1$s»?</string>
-    <string name="playlist_delete_body">Den slettes på serveren. Nedlastinger som bare den holdt på, fjernes fra telefonen.</string>
+    <string name="playlist_delete_body">Den slettes på serveren. Nedlastinger som bare den holdt på, fjernes fra denne enheten.</string>
     <string name="playlist_deleted">Slettet %1$s</string>
     <string name="playlist_delete_confirm">Slett</string>
 

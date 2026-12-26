@@ -77,6 +77,9 @@ object Updater {
     /** What `UpdateDialog` offers, for as long as it's unanswered. */
     val ready: StateFlow<Ready?> = _ready.asStateFlow()
 
+    /** There's one, held back for being on mobile data: looked at again as soon as it isn't, whatever the throttle. */
+    @Volatile private var held = false
+
     // Main thread only.
     private var declined = 0L // "Later" holds until a newer version or a new process
     private var refreshing = false
@@ -90,7 +93,9 @@ object Updater {
         if (!Graph.get(activity).settings.autoUpdate.value) return
         if (_ready.value != null) return
         val now = SystemClock.elapsedRealtime()
-        if (busy || (lastCheck != 0L && now - lastCheck < THROTTLE_MS)) return
+        val freed = held && !activity.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
+        if (busy || (lastCheck != 0L && now - lastCheck < THROTTLE_MS && !freed)) return
+        held = false
         lastCheck = now
         busy = true
         val app = activity.applicationContext
@@ -99,6 +104,7 @@ object Updater {
                 run(app)
             } catch (e: Exception) {
                 Log.w(TAG, "update check failed: $e") // offline is normal; the next resume tries again
+                lastCheck = 0L
             } finally {
                 busy = false
             }
@@ -155,6 +161,8 @@ object Updater {
                 refreshing = false
                 // Only from the front may it open another screen: otherwise it's offered next time.
                 if (update != null && isTv(app)) { if (MainActivity.inForeground) hand(app, update) else _ready.value = update }
+                // It's still there to be had.
+                else if (!installing && waiting != null) _ready.value = waiting
                 done(if (installing) update?.versionName else null)
             }
         }
@@ -174,7 +182,7 @@ object Updater {
         // The star on the Settings icon, which stays through "Later".
         available.value = versionName
         if (code == skip) return null
-        if (!asked && context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) return null
+        if (!asked && context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) { held = true; return null }
         Log.i(TAG, "update available: $versionName ($code)")
 
         // Required: a version.json without a checksum is refused, not trusted.

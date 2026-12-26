@@ -100,7 +100,7 @@
     <string name="playlist_save">Spara</string>
     <string name="playlist_cancel">Avbryt</string>
     <string name="playlist_delete_title">Radera ”%1$s”?</string>
-    <string name="playlist_delete_body">Den raderas på servern. Nedladdningar som bara den höll kvar tas bort från telefonen.</string>
+    <string name="playlist_delete_body">Den raderas på servern. Nedladdningar som bara den höll kvar tas bort från den här enheten.</string>
     <string name="playlist_deleted">%1$s har raderats</string>
     <string name="playlist_delete_confirm">Radera</string>
 

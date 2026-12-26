@@ -96,7 +96,7 @@
     <string name="playlist_save">儲存</string>
     <string name="playlist_cancel">取消</string>
     <string name="playlist_delete_title">要刪除「%1$s」嗎？</string>
-    <string name="playlist_delete_body">這會將它從伺服器上刪除。僅因它而保留的下載內容也會從手機中移除。</string>
+    <string name="playlist_delete_body">這會將它從伺服器上刪除。僅因它而保留的下載內容也會從此裝置中移除。</string>
     <string name="playlist_deleted">已刪除 %1$s</string>
     <string name="playlist_delete_confirm">刪除</string>
 

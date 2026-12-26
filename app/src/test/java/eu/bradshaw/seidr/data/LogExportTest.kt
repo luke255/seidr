@@ -49,4 +49,9 @@ class LogExportTest {
         for (secret in listOf("alice", "music.example.org", "7365637265", "10.0.0.5")) assertFalse(secret, secret in out)
         assertTrue(out.contains("error on 42"))
     }
+
+    @Test fun `an address at the end of a sentence goes too`() {
+        assertEquals("connected to <ip>.", LogExport.redact("connected to 192.168.1.20.", emptyMap()))
+        assertEquals("version 1.2.3.4.5", LogExport.redact("version 1.2.3.4.5", emptyMap()))
+    }
 }

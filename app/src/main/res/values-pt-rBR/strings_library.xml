@@ -104,7 +104,7 @@
     <string name="playlist_save">Salvar</string>
     <string name="playlist_cancel">Cancelar</string>
     <string name="playlist_delete_title">Excluir “%1$s”?</string>
-    <string name="playlist_delete_body">Ela será excluída no servidor. Os downloads que só ela mantinha serão removidos do celular.</string>
+    <string name="playlist_delete_body">Ela será excluída no servidor. Os downloads que só ela mantinha serão removidos deste dispositivo.</string>
     <string name="playlist_deleted">%1$s excluída</string>
     <string name="playlist_delete_confirm">Excluir</string>
 

@@ -145,6 +145,7 @@
     <string name="settings_share_log_hint">Til en fejlrapport, uden login og adresser</string>
     <string name="log_title">Del en log</string>
     <string name="log_intro">Seiðrs seneste log, til at vedhæfte en fejlrapport. Serveradresser, brugernavne, adgangskoder og enhedsnavne er fjernet. Læs den igennem, før du deler den.</string>
+    <string name="log_names_stay">Navnene på sange og playlister står der stadig.</string>
     <string name="common_share">Del</string>
     <string name="log_copy">Kopiér</string>
     <string name="log_copied">Log kopieret</string>

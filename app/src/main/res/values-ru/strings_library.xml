@@ -108,7 +108,7 @@
     <string name="playlist_save">Сохранить</string>
     <string name="playlist_cancel">Отмена</string>
     <string name="playlist_delete_title">Удалить «%1$s»?</string>
-    <string name="playlist_delete_body">Плейлист будет удалён на сервере. Скачанные треки, которые хранились только из-за него, удалятся с телефона.</string>
+    <string name="playlist_delete_body">Плейлист будет удалён на сервере. Скачанные треки, которые хранились только из-за него, удалятся с этого устройства.</string>
     <string name="playlist_deleted">Плейлист %1$s удалён</string>
     <string name="playlist_delete_confirm">Удалить</string>
 

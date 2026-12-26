@@ -108,7 +108,7 @@
     <string name="playlist_save">Zapisz</string>
     <string name="playlist_cancel">Anuluj</string>
     <string name="playlist_delete_title">Usunąć „%1$s”?</string>
-    <string name="playlist_delete_body">Playlista zostanie usunięta z serwera. Pobrane utwory, które były w telefonie tylko dzięki niej, też znikną.</string>
+    <string name="playlist_delete_body">Playlista zostanie usunięta z serwera. Pobrane utwory, które były na tym urządzeniu tylko dzięki niej, też znikną.</string>
     <string name="playlist_deleted">Usunięto playlistę %1$s</string>
     <string name="playlist_delete_confirm">Usuń</string>
 

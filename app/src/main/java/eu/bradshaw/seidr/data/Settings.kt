@@ -128,7 +128,16 @@ class Settings(context: Context) {
         edit.apply()
     }
 
-    private val _wifiOnly = MutableStateFlow(prefs.getBoolean("wifi_only", true))
+    // Each device's own: a new phone that takes over the old one's backup starts from the defaults.
+    init {
+        val moving = prefs.all.filterKeys { it in HERE }
+        if (moving.isNotEmpty()) {
+            copy(moving.toList(), device)
+            prefs.edit().apply { moving.keys.forEach(::remove) }.apply()
+        }
+    }
+
+    private val _wifiOnly = MutableStateFlow(device.getBoolean("wifi_only", true))
     /** Downloads only run on unmetered networks while this is set (the default). */
     val wifiOnly: StateFlow<Boolean> = _wifiOnly.asStateFlow()
 
@@ -136,7 +145,7 @@ class Settings(context: Context) {
     /** Even out volume as the user set it; null until they do, and `LoudnessCoverage` decides. */
     val replayGainChoice: StateFlow<Boolean?> = _replayGainChoice.asStateFlow()
 
-    private val _saveMobileData = MutableStateFlow(prefs.getBoolean("save_mobile_data", false))
+    private val _saveMobileData = MutableStateFlow(device.getBoolean("save_mobile_data", false))
     /** Stream lower-bitrate MP3 on metered networks (`StreamQuality`); off by default. */
     val saveMobileData: StateFlow<Boolean> = _saveMobileData.asStateFlow()
 
@@ -184,7 +193,7 @@ class Settings(context: Context) {
     fun playlistSort(playlistId: String, sorts: Map<String, String> = _playlistSorts.value, default: TrackOrder = _playlistSortDefault.value): TrackOrder =
         TrackOrder.of(sorts[playlistId], default)
 
-    private val _autoUpdate = MutableStateFlow(prefs.getBoolean("auto_update", true))
+    private val _autoUpdate = MutableStateFlow(device.getBoolean("auto_update", true))
     /** Check GitHub for a newer release when the app comes to the front (`Updater`). */
     val autoUpdate: StateFlow<Boolean> = _autoUpdate.asStateFlow()
 
@@ -501,7 +510,7 @@ class Settings(context: Context) {
     private fun readSortDefault() = TrackOrder.of(prefs.getString(own("playlist_sort_default"), null), TrackOrder(TrackSort.ARTIST))
 
     fun setWifiOnly(value: Boolean) {
-        prefs.edit().putBoolean("wifi_only", value).apply()
+        device.edit().putBoolean("wifi_only", value).apply()
         _wifiOnly.value = value
     }
 
@@ -511,7 +520,7 @@ class Settings(context: Context) {
     }
 
     fun setSaveMobileData(value: Boolean) {
-        prefs.edit().putBoolean("save_mobile_data", value).apply()
+        device.edit().putBoolean("save_mobile_data", value).apply()
         _saveMobileData.value = value
     }
 
@@ -565,7 +574,7 @@ class Settings(context: Context) {
     }
 
     fun setAutoUpdate(value: Boolean) {
-        prefs.edit().putBoolean("auto_update", value).apply()
+        device.edit().putBoolean("auto_update", value).apply()
         _autoUpdate.value = value
     }
 
@@ -659,6 +668,8 @@ class Settings(context: Context) {
         internal fun badReportsKey(server: ServerConfig) =
             "bad_reports:" + server.url.trim().trimEnd('/').lowercase() + "|" + server.username.trim().lowercase()
         /** Accepts "192.168.1.20:4533" or a full URL; strips trailing slashes and a trailing /rest. */
+        private val HERE = setOf("wifi_only", "save_mobile_data", "auto_update")
+
         fun normaliseUrl(input: String): String {
             var u = input.trim().trimEnd('/')
             val scheme = Regex("(?i)^https?://").find(u)?.value

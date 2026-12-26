@@ -100,7 +100,7 @@
     <string name="playlist_save">Kaydet</string>
     <string name="playlist_cancel">İptal</string>
     <string name="playlist_delete_title">“%1$s” silinsin mi?</string>
-    <string name="playlist_delete_body">Liste sunucudan silinir. Yalnızca bu liste yüzünden tutulan indirmeler telefondan kaldırılır.</string>
+    <string name="playlist_delete_body">Liste sunucudan silinir. Yalnızca bu liste yüzünden tutulan indirmeler bu cihazdan kaldırılır.</string>
     <string name="playlist_deleted">Silindi: %1$s</string>
     <string name="playlist_delete_confirm">Sil</string>
 

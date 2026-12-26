@@ -108,7 +108,7 @@
     <string name="playlist_save">Uložit</string>
     <string name="playlist_cancel">Zrušit</string>
     <string name="playlist_delete_title">Smazat „%1$s“?</string>
-    <string name="playlist_delete_body">Smaže se na serveru. Stažené skladby, které v telefonu držel jen tenhle playlist, se odstraní.</string>
+    <string name="playlist_delete_body">Smaže se na serveru. Stažené skladby, které na tomhle zařízení držel jen tenhle playlist, se odstraní.</string>
     <string name="playlist_deleted">Playlist %1$s smazán</string>
     <string name="playlist_delete_confirm">Smazat</string>
 

@@ -145,6 +145,7 @@
     <string name="settings_share_log_hint">For en feilrapport, uten pålogging og adresser</string>
     <string name="log_title">Del en logg</string>
     <string name="log_intro">Seiðrs nylige logg, til å legge ved en feilrapport. Serveradresser, brukernavn, passord og enhetsnavn er fjernet. Les gjennom den før du deler den.</string>
+    <string name="log_names_stay">Navnene på sanger og spillelister står der fortsatt.</string>
     <string name="common_share">Del</string>
     <string name="log_copy">Kopier</string>
     <string name="log_copied">Logg kopiert</string>

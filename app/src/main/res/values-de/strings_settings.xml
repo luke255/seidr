@@ -145,6 +145,7 @@
     <string name="settings_share_log_hint">Für einen Fehlerbericht, ohne Anmeldedaten und Adressen</string>
     <string name="log_title">Protokoll teilen</string>
     <string name="log_intro">Das aktuelle Protokoll von Seiðr, zum Anhängen an einen Fehlerbericht. Serveradressen, Benutzernamen, Passwörter und Gerätenamen wurden entfernt. Lies es durch, bevor du es teilst.</string>
+    <string name="log_names_stay">Die Namen von Songs und Playlists stehen noch darin.</string>
     <string name="common_share">Teilen</string>
     <string name="log_copy">Kopieren</string>
     <string name="log_copied">Protokoll kopiert</string>

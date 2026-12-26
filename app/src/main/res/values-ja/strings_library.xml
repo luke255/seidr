@@ -96,7 +96,7 @@
     <string name="playlist_save">保存</string>
     <string name="playlist_cancel">キャンセル</string>
     <string name="playlist_delete_title">「%1$s」を削除しますか？</string>
-    <string name="playlist_delete_body">サーバーから削除されます。このプレイリストのためだけに残していたダウンロードは、スマートフォンからも削除されます。</string>
+    <string name="playlist_delete_body">サーバーから削除されます。このプレイリストのためだけに残していたダウンロードは、このデバイスからも削除されます。</string>
     <string name="playlist_deleted">%1$sを削除しました</string>
     <string name="playlist_delete_confirm">削除</string>
 

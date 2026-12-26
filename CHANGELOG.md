@@ -32,6 +32,7 @@ them, not how.
 - Fixed: in a smart playlist's rules, 1,000 was read as 1, and an earlier version that only had another name couldn't be restored. See-through playlist pictures no longer turn black.
 - Fixed: search could show an error while you were still typing, and albums and artists were missing from Downloaded, or in it before their songs were.
 - Fixed: with a phone in Arabic or Persian, lyrics timing didn't reach your other devices.
+- A new phone set up from your old one's backup no longer takes over its Wi-Fi only, Save mobile data and update choices. Sharing a log now says that song and playlist names are still in it.
 
 ## 1.21.0
 

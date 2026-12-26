@@ -104,7 +104,7 @@
     <string name="playlist_save">Enregistrer</string>
     <string name="playlist_cancel">Annuler</string>
     <string name="playlist_delete_title">Supprimer « %1$s » ?</string>
-    <string name="playlist_delete_body">Elle sera supprimée sur le serveur. Les téléchargements qu\'elle était seule à conserver seront retirés du téléphone.</string>
+    <string name="playlist_delete_body">Elle sera supprimée sur le serveur. Les téléchargements qu\'elle était seule à conserver seront retirés de cet appareil.</string>
     <string name="playlist_deleted">%1$s supprimée</string>
     <string name="playlist_delete_confirm">Supprimer</string>
 

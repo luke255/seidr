@@ -100,7 +100,7 @@
     <string name="playlist_save">Tallenna</string>
     <string name="playlist_cancel">Peruuta</string>
     <string name="playlist_delete_title">Poistetaanko ”%1$s”?</string>
-    <string name="playlist_delete_body">Soittolista poistetaan palvelimelta. Lataukset, joita vain se piti tallessa, poistetaan puhelimesta.</string>
+    <string name="playlist_delete_body">Soittolista poistetaan palvelimelta. Lataukset, joita vain se piti tallessa, poistetaan tältä laitteelta.</string>
     <string name="playlist_deleted">%1$s poistettu</string>
     <string name="playlist_delete_confirm">Poista</string>
 

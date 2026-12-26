@@ -100,7 +100,7 @@
     <string name="playlist_save">Αποθήκευση</string>
     <string name="playlist_cancel">Άκυρο</string>
     <string name="playlist_delete_title">Διαγραφή «%1$s»;</string>
-    <string name="playlist_delete_body">Διαγράφεται από τον διακομιστή. Οι λήψεις που κρατούσε μόνο αυτή αφαιρούνται από το τηλέφωνο.</string>
+    <string name="playlist_delete_body">Διαγράφεται από τον διακομιστή. Οι λήψεις που κρατούσε μόνο αυτή αφαιρούνται από αυτή τη συσκευή.</string>
     <string name="playlist_deleted">Διαγράφηκε: %1$s</string>
     <string name="playlist_delete_confirm">Διαγραφή</string>
 

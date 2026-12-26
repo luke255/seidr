@@ -145,6 +145,7 @@
     <string name="settings_share_log_hint">Per segnalare un problema, senza credenziali né indirizzi</string>
     <string name="log_title">Condividi un registro</string>
     <string name="log_intro">Il registro recente di Seiðr, da allegare a una segnalazione. Indirizzi del server, nomi utente, password e nomi dei dispositivi sono stati tolti. Leggilo prima di condividerlo.</string>
+    <string name="log_names_stay">I nomi dei brani e delle playlist ci sono ancora.</string>
     <string name="common_share">Condividi</string>
     <string name="log_copy">Copia</string>
     <string name="log_copied">Registro copiato</string>
