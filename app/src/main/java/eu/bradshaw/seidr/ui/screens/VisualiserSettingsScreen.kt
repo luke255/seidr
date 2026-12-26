@@ -1,5 +1,9 @@
 package eu.bradshaw.seidr.ui.screens
 
+import eu.bradshaw.seidr.vis.VisWarning
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import eu.bradshaw.seidr.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
@@ -52,7 +56,16 @@ fun VisualiserSettingsScreen() {
     val qualityFirst by prefs.qualityFirst.collectAsStateWithLifecycle()
     val loved by prefs.loved.collectAsStateWithLifecycle()
     val hidden by prefs.hidden.collectAsStateWithLifecycle()
-    val preview = { p: VisPrefs.Preset -> VisualiserActivity.preview(context, p.path) }
+    // It flashes as the visualiser does, so it's the same warning, for whoever hasn't had it yet.
+    var warn by remember { mutableStateOf<VisPrefs.Preset?>(null) }
+    val preview = { p: VisPrefs.Preset -> if (prefs.warned(immersive = false)) VisualiserActivity.preview(context, p.path) else warn = p }
+    warn?.let { p ->
+        VisWarning(immersive = false, onCancel = { warn = null }, onContinue = {
+            warn = null
+            prefs.setWarned(immersive = false)
+            VisualiserActivity.preview(context, p.path)
+        })
+    }
 
     Column(Modifier.fillMaxSize()) {
         BackTopBar(stringResource(R.string.vissettings_title))

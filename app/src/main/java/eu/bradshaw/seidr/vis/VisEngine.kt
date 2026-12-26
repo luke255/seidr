@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import java.io.File
+import java.io.IOException
 
 /**
  * projectM and everything that decides what it shows: the shuffled run of
@@ -39,6 +40,7 @@ class VisEngine(
 
     private val demo = Demo.presets
     private var demoAt = 0
+    private val inPack = presets.toHashSet()
     private var handle = 0L
     private var index = -1
     private var current: String? = null
@@ -83,7 +85,7 @@ class VisEngine(
         ProjectM.nativeAddPcm(handle, pcm, n)
         val events = ProjectM.nativeRender(handle)
         sprite.draw(logo, luke255, now, width, height, pcm, n, VisAudio.sampleRate)
-        if (events and ProjectM.LOAD_FAILED != 0) judged = true
+        if (events and ProjectM.LOAD_FAILED != 0) { judged = true; current = null } // not one to come back to
         if (events and (ProjectM.LOAD_FAILED or ProjectM.SWITCH_REQUESTED) != 0) next(hardCut = events and ProjectM.HARD_CUT != 0)
 
         when (tune.onFrame(now)) {
@@ -195,9 +197,17 @@ class VisEngine(
         if (current != null && !judged) verdict(heavy = false)
         judged = false
         remember()
+        val data = try {
+            eu.bradshaw.seidr.Graph.get(context).presetPack.read(path)
+        } catch (e: IOException) {
+            // Gone from the pack, or the pack is gone. What's showing stays, and projectM asks for another.
+            Log.w(TAG, "couldn't read $path: $e")
+            judged = true
+            current = null
+            return
+        }
         current = path
         host.presetShown(path)
-        val data = eu.bradshaw.seidr.Graph.get(context).presetPack.read(path)
         val start = SystemClock.elapsedRealtime()
         ProjectM.nativeLoadPreset(handle, data, tune.current.transitions && !hardCut)
         Log.i(TAG, "preset $path (load ${SystemClock.elapsedRealtime() - start} ms${if (hardCut) ", hard cut" else ""})")
@@ -214,7 +224,7 @@ class VisEngine(
      */
     private fun pick(): String? {
         if (preview != null) return presets.first()
-        val loved = (prefs.lovedPaths - setOfNotNull(current)).toList()
+        val loved = (prefs.lovedPaths - setOfNotNull(current)).filter { it in inPack && it !in prefs.hiddenPaths }
         if (loved.isNotEmpty()) {
             // Loved presets are already in the shuffled run once; this adds
             // the other LOVED_WEIGHT - 1 shares.

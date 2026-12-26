@@ -23,6 +23,7 @@ them, not how.
 - Safer: the warning about an unencrypted server on the internet now comes before your login is sent, not after.
 - Fixed: a song on repeat on a Cast speaker counted as played only once.
 - Fixed: undoing the delete of a smart playlist could bring it back as an ordinary one.
+- Fixed: the visualiser could close if a preset you love was no longer in its pack, or keep stuttering on one too heavy for your device. Previewing a preset now shows the flashing lights warning first, if you haven't seen it.
 
 ## 1.21.0
 
