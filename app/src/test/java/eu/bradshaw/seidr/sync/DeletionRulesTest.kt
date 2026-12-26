@@ -44,8 +44,9 @@ class DeletionRulesTest {
 
     @Test fun `what they took out themselves isn't asked about`() {
         assertEquals(60, judge(100, 60, byHand = songs(0, 60)).went())
-        assertEquals(60, judge(100, 60, byHand = setOf("")).went())
-        assertNull(judge(100, 60, byHand = setOf("")).held)
+        assertNull(judge(100, 60, byHand = songs(0, 60)).held)
+        // Only those: the rest is asked about.
+        assertEquals(10, judge(100, 70, byHand = songs(0, 10)).went())
     }
 
     @Test fun `songs without a file here aren't lost`() {

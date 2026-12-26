@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.sync.EditResult
+import eu.bradshaw.seidr.sync.notingTaken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,10 @@ class SmartPlaylists(
     private val api: NavidromeApi,
     private val history: PlaylistHistory,
     private val text: (Int) -> String,
+    /** A playlist's songs as the server has them now, if a sync may have to know what a change takes out of it. */
+    private val songsOf: suspend (playlistId: String) -> List<String>?,
+    /** A change made here took these out. */
+    private val onTaken: (playlistId: String, songIds: List<String>) -> Unit,
     /** After any change: the playlist reloads everywhere, and a downloaded one syncs. */
     private val afterEdit: (playlistId: String) -> Unit,
     /** A playlist this device made: Recent puts it first. */
@@ -106,10 +111,13 @@ class SmartPlaylists(
     suspend fun guard(block: suspend () -> Unit): EditResult = attempt { block(); Saved(EditResult.Applied) }.result
 
     private suspend fun write(id: String, rules: JsonObject, name: String?): Saved {
-        api.updatePlaylist(id, buildJsonObject {
-            put("rules", rules)
-            if (name != null) put("name", JsonPrimitive(name))
-        })
+        // Navidrome works its songs out afresh the first time it's fetched after this.
+        notingTaken({ songsOf(id) }, { onTaken(id, it) }) {
+            api.updatePlaylist(id, buildJsonObject {
+                put("rules", rules)
+                if (name != null) put("name", JsonPrimitive(name))
+            })
+        }
         val after = load(id)
         afterEdit(id)
         if (after.rules == null) throw IOException("rules didn't stick")

@@ -89,7 +89,7 @@ class LostAnswerTest {
         editor.replayPending()
         editor.undoAdd("p", listOf("c"))
         editor.delete("p")
-        assertEquals(listOf("p" to listOf("b"), "p" to listOf("a"), "p" to listOf("c"), "p" to null), taken)
+        assertEquals(listOf("p" to listOf("b"), "p" to listOf("a"), "p" to listOf("c"), "p" to listOf("a")), taken)
     }
 
     @Test fun `edits that never got there all go, in order`() = runBlocking {

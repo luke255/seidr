@@ -162,8 +162,8 @@ class Graph(val app: Application) {
     /** What syncs would delete, and wait to be told ([eu.bradshaw.seidr.sync.DeletionRules]). */
     val losses = eu.bradshaw.seidr.sync.LossStore(java.io.File(app.noBackupFilesDir, "losses"))
 
-    /** [owner] took [songs] (null: any) out of a playlist here, and so out of the folders it's in. */
-    private fun tookOut(owner: String, playlistId: String, songs: List<String>?) {
+    /** [owner] took [songs] out of a playlist here, and so out of the folders it's in, which the server may show only later. */
+    private fun tookOut(owner: String, playlistId: String, songs: List<String>) {
         for (id in listOf(playlistId) + library.folders.value.ancestors(playlistId)) losses.tookOut(owner, PlaylistEditor.sourceId(id), songs)
     }
 
@@ -241,8 +241,12 @@ class Graph(val app: Application) {
         eu.bradshaw.seidr.data.SmartPlaylists(
             app, navidrome, history,
             text = { app.getString(it) },
+            songsOf = { id ->
+                val followed = (listOf(id) + library.folders.value.ancestors(id)).any { PlaylistEditor.sourceId(it) in downloads.sources.value }
+                if (followed) editor.songsOf(id) else null
+            },
+            onTaken = { id, songs -> tookOut(owner, id, songs) },
             afterEdit = { id ->
-                tookOut(owner, id, null)
                 library.notifyPlaylistEdited(id)
                 scope.launch { runCatching { library.refreshPlaylists() } }
             },

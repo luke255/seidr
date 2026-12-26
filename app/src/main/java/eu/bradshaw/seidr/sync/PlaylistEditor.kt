@@ -57,8 +57,8 @@ class PlaylistEditor(
     private val onCreated: (playlistId: String) -> Unit = {},
     /** What others see listed changed (shared, renamed, gone), which the server tells nobody. */
     private val onListing: () -> Unit = {},
-    /** They took these songs out themselves (null: deleted the playlist), so no sync need ask about them ([DeletionRules]). */
-    private val onTaken: (playlistId: String, songIds: List<String>?) -> Unit = { _, _ -> },
+    /** They took these songs out themselves (all of them: deleted the playlist), so no sync need ask about them ([DeletionRules]). */
+    private val onTaken: (playlistId: String, songIds: List<String>) -> Unit = { _, _ -> },
     private val afterEdit: (playlistId: String) -> Unit,
 ) {
     /** Whole, or it throws: a song past the cut would look already gone, and a place worked out from it be another song's. */
@@ -205,8 +205,9 @@ class PlaylistEditor(
     }
 
     suspend fun delete(playlistId: String): EditResult = attempt(playlistId, null) {
+        val had = songsOf(playlistId)
         api().deletePlaylist(playlistId).ok()
-        onTaken(playlistId, null)
+        if (had != null) onTaken(playlistId, had)
         onListing()
     }
 

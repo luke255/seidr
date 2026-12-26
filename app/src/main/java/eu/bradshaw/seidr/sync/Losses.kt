@@ -20,13 +20,13 @@ interface Losses {
     /** Songs passes took from them since then. */
     fun lostSince(since: Long): Set<String>
     fun noteLost(songs: Set<String>, now: Long)
-    /** Songs they took out of [source] on this device lately. An empty id: they changed the whole of it. */
+    /** Songs they took out of [source] on this device lately. */
     fun byHand(source: String, now: Long): Set<String>
     /**
-     * Those have now been let go of, and so has the mark on the whole source, unless it's just been made: Navidrome
-     * works a smart playlist's songs out again only some seconds after it last did, so what they changed may be still to come.
+     * Those have now been let go of. If the list has been [seen], so are any it still has a while after: Navidrome works a
+     * folder's songs out again only some seconds after it last did, but by then the change has arrived.
      */
-    fun byHandDone(source: String, songs: Set<String>, now: Long)
+    fun byHandDone(source: String, songs: Set<String>, now: Long, seen: Boolean)
 }
 
 /**
@@ -43,7 +43,7 @@ class LossStore(private val dir: File) {
     )
 
     private companion object {
-        const val JUST_CHANGED_MS = 60_000L
+        const val ARRIVED_MS = 60_000L
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -90,9 +90,9 @@ class LossStore(private val dir: File) {
     /** Reads what an earlier run left for [owner], so it can be asked before the first pass. Returns what's held. */
     fun load(owner: String): Held? = look(owner) { it.held }
 
-    /** [owner] took [songs] out of [source] here themselves (null: changed the whole of it), so there's nothing to ask. */
-    fun tookOut(owner: String, source: String, songs: Collection<String>?, now: Long = System.currentTimeMillis()) = change(owner) { k ->
-        k.copy(byHand = k.byHand + (source to k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS } + (songs ?: listOf("")).associateWith { now }))
+    /** [owner] took [songs] out of [source] here themselves, so there's nothing to ask about those. */
+    fun tookOut(owner: String, source: String, songs: Collection<String>, now: Long = System.currentTimeMillis()) = change(owner) { k ->
+        k.copy(byHand = k.byHand + (source to k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS } + songs.associateWith { now }))
     }
 
     /** What [owner] said to [asked]. Nothing if it's another question by now. */
@@ -115,9 +115,23 @@ class LossStore(private val dir: File) {
             k.copy(lost = k.lost.filterValues { it >= now - DAY_MS } + songs.associateWith { now })
         }
         override fun byHand(source: String, now: Long) = look(owner) { k -> k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS }.keys.toSet() }
-        override fun byHandDone(source: String, songs: Set<String>, now: Long) = change(owner) { k ->
-            val left = k.byHand[source].orEmpty().filter { (id, at) -> if (id.isEmpty()) now - at in 0 until JUST_CHANGED_MS else id !in songs }
+        override fun byHandDone(source: String, songs: Set<String>, now: Long, seen: Boolean) = change(owner) { k ->
+            val left = k.byHand[source].orEmpty().filter { (id, at) -> id !in songs && !(seen && now - at >= ARRIVED_MS) }
             k.copy(byHand = if (left.isEmpty()) k.byHand - source else k.byHand + (source to left))
         }
+    }
+}
+
+/**
+ * Does [edit] to a list, and has [note] told which of its [songs] that took out: what else the server loses, a sync asks
+ * about. If they can't be had, nothing's noted. An edit that threw may have got there all the same.
+ */
+suspend fun <T> notingTaken(songs: suspend () -> List<String>?, note: (List<String>) -> Unit, edit: suspend () -> T): T {
+    val before = songs()
+    try {
+        return edit()
+    } finally {
+        val now = if (before != null) songs()?.toSet() else null
+        if (now != null) before?.filterNot { it in now }?.takeIf { it.isNotEmpty() }?.let(note)
     }
 }

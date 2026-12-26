@@ -81,25 +81,64 @@ class DeleteAskTest {
     @Test fun `deleting it here isn't asked about`() = runTest {
         start()
         fake.playlists.remove("p")
-        losses.tookOut("me", PlaylistEditor.sourceId("p"), null, clock)
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), names, clock)
         assertEquals(80, engine.sync().deleted.size)
         assertNull(held())
     }
 
     @Test fun `nor is a folder's change here that the server's list only shows a moment later`() = runTest {
         start()
-        losses.tookOut("me", PlaylistEditor.sourceId("p"), null, clock)
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), names - "s0", clock)
         fake.playlists.getValue("p").changed++ // its songs aren't worked out again yet
         engine.sync()
         clock += 7_000
         fake.edit("p") { retainAll { it.id == "s0" } }
         assertEquals(79, engine.sync().deleted.size)
         assertNull(held())
-        // What the server loses later is another matter.
-        clock += 60_000
+        assertEquals(emptySet<String>(), losses.of("me").byHand(PlaylistEditor.sourceId("p"), clock))
+    }
+
+    @Test fun `what the server loses at the same time as a change here is asked about`() = runTest {
+        start()
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), names.take(10), clock)
+        fake.edit("p") { clear() }
+        assertEquals(10, engine.sync().deleted.size)
+        assertEquals(names.drop(10).toSet(), held()!!.songs)
+    }
+
+    @Test fun `a change that has arrived excuses nothing the server loses later`() = runTest {
+        start()
+        // They're in another of the folder's playlists too, so they stay.
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), names.take(60), clock)
+        clock += 61_000
         fake.playlists.getValue("p").changed++
         engine.sync()
-        assertEquals(emptySet<String>(), losses.of("me").byHand(PlaylistEditor.sourceId("p"), clock))
+        // The app's closed and opened again, and the server has lost its music.
+        val again = LossStore(folder.root)
+        assertEquals(emptySet<String>(), again.of("me").byHand(PlaylistEditor.sourceId("p"), clock))
+        fake.edit("p") { clear() }
+        val next = SyncEngine(fake.server, store, FakeFiles(), now = { clock }, gate = { null }, losses = again.of("me"))
+        assertEquals(0, next.sync().deleted.size)
+        assertEquals(80, again.held.value["me"]!!.songs.size)
+    }
+
+    @Test fun `a change to a list notes what it takes out, and nothing else`() = runTest {
+        var list: List<String>? = listOf("a", "b", "c")
+        val noted = mutableListOf<List<String>>()
+        assertEquals("done", notingTaken({ list }, { noted += it }) { list = listOf("a", "x"); "done" })
+        assertEquals(listOf(listOf("b", "c")), noted)
+        // One moved into a folder takes nothing out; a list that can't be had says nothing.
+        notingTaken({ list }, { noted += it }) { list = listOf("a", "x", "y") }
+        notingTaken({ list }, { noted += it }) { list = null }
+        assertEquals(1, noted.size)
+    }
+
+    @Test fun `the version before's mark on a whole list excuses nothing`() = runTest {
+        start()
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), listOf(""), clock)
+        fake.edit("p") { clear() }
+        assertEquals(0, engine.sync().deleted.size)
+        assertEquals(80, held()!!.songs.size)
     }
 
     @Test fun `a kid's approvals lost wait a day, as there's nobody to ask`() = runTest {

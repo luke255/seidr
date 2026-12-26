@@ -87,7 +87,7 @@ and "Rules that must hold" before changing sync or playback.
     take most of somebody's downloads (50 or more) takes none and asks (`ui/components/DeleteAsk`, or a
     notification). `LossStore` keeps the question and the answer, per account, on this device.
     What people take out here themselves isn't asked about, so an edit made any new way must say
-    so (`Graph.tookOut`). A kid's or the guest's waits a day instead.
+    which songs (`Graph.tookOut`; for changed rules, `notingTaken` compares before and after). A kid's or the guest's waits a day instead.
   - `SyncCoordinator` owns the triggers and WorkManager: periodic sync every
     45 min, retry on reconnect, and the downloads queue.
   - `DownloadWorker` downloads with Range resume, pauses on low storage, and

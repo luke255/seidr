@@ -42,7 +42,7 @@ object DeletionRules {
         val names: Map<String, String>,
         /** Songs whose file is here. */
         val here: Set<String>,
-        /** By source: songs they took out of it on this device themselves. An empty id is the whole source. */
+        /** By source: songs they took out of it on this device themselves. */
         val byHand: Map<String, Set<String>> = emptyMap(),
         /** What passes took from them in the last day without asking. */
         val lately: Set<String> = emptySet(),
@@ -66,7 +66,7 @@ object DeletionRules {
 
     fun judge(wanted: List<Wanted>, t: Theirs): Verdict {
         fun claims(source: String) = t.claims[source].orEmpty()
-        fun byHand(source: String, song: String) = t.byHand[source]?.let { song in it || "" in it } == true
+        fun byHand(source: String, song: String) = song in t.byHand[source].orEmpty()
 
         // What nothing of theirs would claim any more, though the file's here, and which they didn't see to themselves.
         val after = t.claims.mapValuesTo(HashMap()) { it.value }
@@ -114,7 +114,8 @@ object DeletionRules {
                 if (remove.size != w.remove.size) waiting += w.source
                 changes += w.copy(remove = remove)
             }
-            is Wanted.Gone -> if (hold && !byHand(w.source, "")) waiting += w.source else gone += w.source
+            // Unless they deleted it here.
+            is Wanted.Gone -> if (hold && claims(w.source).let { c -> c.isEmpty() || c.any { !byHand(w.source, it) } }) waiting += w.source else gone += w.source
         }
         return Verdict(changes, gone, waiting, held, lost = if (most || keptBack) emptySet() else losing)
     }
