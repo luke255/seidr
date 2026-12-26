@@ -13,6 +13,7 @@ import androidx.media3.common.util.UnstableApi
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import eu.bradshaw.seidr.playback.PlayerPrefs
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.connect.Peer
@@ -124,7 +125,7 @@ class CastPlayer(
 
     /** Where playback has got to, to carry to the next device. */
     fun handoff(): RemoteOp.SetQueue? = queue.takeIf { it.isNotEmpty() }?.let {
-        RemoteOp.SetQueue(it, index, positionNow(), play = wantPlay && !ended, repeat = repeat)
+        RemoteOp.SetQueue(it, index, positionNow(), play = wantPlay && !ended, shuffle = PlayerPrefs.shuffle(app), repeat = repeat)
     }
 
     private var leaving = false
@@ -235,7 +236,17 @@ class CastPlayer(
     private fun retry() { errors = 0 }
 
     /** A recent command from here outranks the receiver's report for a moment. */
-    private fun settled() = SystemClock.elapsedRealtime() - wantSetAt > SETTLE_MS
+    private fun settled() = owed == null && SystemClock.elapsedRealtime() - wantSetAt > SETTLE_MS
+
+    /** Play or pause, pressed while a song was loading: told then, it would go to the session that's ending. */
+    private var owed: Boolean? = null
+
+    /** A load or a jump sent with [asked] has been answered: what's been pressed since can go. */
+    private fun settle(asked: Boolean) {
+        val play = owed ?: return
+        owed = null
+        if (play != asked) { want(play); media(if (play) "PLAY" else "PAUSE") }
+    }
 
     private fun want(play: Boolean) { wantPlay = play; wantSetAt = SystemClock.elapsedRealtime() }
 
@@ -270,11 +281,15 @@ class CastPlayer(
         itemKeys.clear()
         invalidateState()
         // The reply comes once the song has started, which can take a while; statuses arrive meanwhile.
-        val reply = link.media(LOAD_TIMEOUT_MS) { CastProtocol.queueLoad(it, window, wantPlay, startMs / 1000.0, repeat == Player.REPEAT_MODE_ONE) }
+        val asked = wantPlay
+        val reply = link.media(LOAD_TIMEOUT_MS) { CastProtocol.queueLoad(it, window, asked, startMs / 1000.0, repeat == Player.REPEAT_MODE_ONE) }
+        // Emptied meanwhile: there was no session yet to stop.
+        if (queue.isEmpty()) { loadingKey = null; owed = null; media("STOP"); return }
+        if (loadingKey == null || loadingKey == cur.key) settle(asked)
         if (loadingKey != cur.key) return
         when (reply?.type()) {
-            "LOAD_FAILED", "INVALID_REQUEST", "INVALID_PLAYER_STATE" -> {
-                Log.w(TAG, "QUEUE_LOAD: ${reply.type()}")
+            in REFUSALS -> {
+                Log.w(TAG, "QUEUE_LOAD: ${reply?.type()}")
                 loadingKey = null
                 failed()
             }
@@ -456,6 +471,7 @@ class CastPlayer(
         want(playWhenReady)
         if (playWhenReady && gaveUp()) { retry(); scope.launch { load() }; return done() }
         when {
+            loadingKey != null -> owed = playWhenReady
             playWhenReady && (ended || status == null) -> {
                 if (ended) startMs = 0
                 ended = false
@@ -569,7 +585,12 @@ class CastPlayer(
             loadingKey = target
             startMs = pos
             invalidateState()
-            scope.launch { link.media { CastProtocol.queueJump(it, session, held, pos / 1000.0) } }
+            val asked = wantPlay
+            scope.launch {
+                val reply = link.media { CastProtocol.queueJump(it, session, held, pos / 1000.0) }
+                // It wouldn't: from here instead.
+                if (reply?.type() in REFUSALS && loadingKey == target) load() else if (loadingKey == null || loadingKey == target) settle(asked)
+            }
         } else if (mediaItemIndex == index && session != null && status != null && !ended && loadingKey == null) {
             // Shown at once; the receiver's next report confirms it.
             status = status?.copy(currentTimeS = pos / 1000.0)
@@ -595,6 +616,8 @@ class CastPlayer(
 
     private companion object {
         const val TAG = "Cast"
+        /** How the receiver says no. */
+        val REFUSALS = setOf("LOAD_FAILED", "INVALID_REQUEST", "INVALID_PLAYER_STATE")
         const val DEFAULT_STEP = 0.05
         const val SETTLE_MS = 2_500L
         const val MAX_ERRORS = 5
