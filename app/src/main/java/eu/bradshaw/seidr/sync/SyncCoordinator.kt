@@ -15,6 +15,7 @@ import eu.bradshaw.seidr.data.Settings
 import eu.bradshaw.seidr.data.db.OfflineDao
 import eu.bradshaw.seidr.data.db.OfflineSource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -110,17 +111,22 @@ class SyncCoordinator(
         if (pool != null) scope.launch { runCatching { logins.sweep(pool) } }
     }
 
-    /** The Download toggle. Switching on fetches straight away; switching off removes now-unclaimed files. */
+    private val switches = Mutex()
+
+    /**
+     * The Download toggle. Switching on fetches straight away; switching off removes now-unclaimed files.
+     * The source comes or goes at once, in the order it was asked for (a pass under way puts up with that):
+     * if off waited for a slow server and on didn't, off would be done last. Only the files wait.
+     */
     fun setOffline(source: OfflineSource, enabled: Boolean) {
         val me = settings.active.value ?: return
-        scope.launch {
-            if (enabled) {
-                dao.upsertSource(source.copy(owner = me.id, pool = me.pool))
-                if (settings.active.value?.id == me.id) runNow(setOf(source.id))
-            } else {
-                logins.lock.withLock { dao.deleteSource(me.id, source.id) }
-                logins.sweep(me.pool)
+        // Undispatched: in line for [switches] before this returns.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            switches.withLock {
+                if (enabled) dao.upsertSource(source.copy(owner = me.id, pool = me.pool)) else dao.deleteSource(me.id, source.id)
             }
+            if (!enabled) logins.sweep(me.pool)
+            else if (settings.active.value?.id == me.id) runNow(setOf(source.id))
         }
     }
 

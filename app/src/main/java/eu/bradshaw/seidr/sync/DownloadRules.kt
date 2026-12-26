@@ -26,10 +26,11 @@ object DownloadRules {
         else -> Start.Write(append = code == 206 && have > 0)
     }
 
-    /** A Subsonic response envelope rather than media. */
+    /** A Subsonic response envelope, or a web page (a proxy's, a captive portal's), rather than media. */
     fun isEnvelope(contentType: String?): Boolean {
         val t = contentType?.substringBefore(';')?.trim()?.lowercase() ?: return false
         return t == "application/json" || t == "application/xml" || t == "text/xml" ||
+            t == "text/html" ||
             t.endsWith("+json") || t.endsWith("+xml")
     }
 
@@ -37,6 +38,17 @@ object DownloadRules {
     fun envelopeMessage(body: String): String? =
         Regex("\"message\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(body)?.groupValues?.get(1)
             ?: Regex("message=\"([^\"]*)\"").find(body)?.groupValues?.get(1)
+
+    /**
+     * Whether a file that isn't the size the song's listed with ([finish]) is the song all the same: all there by its own
+     * account, music, and as long as the last time ([before]). It has changed since the server last looked at it, and
+     * would be fetched again for ever.
+     */
+    fun settles(total: Long, length: Long, contentType: String?, before: Long?): Boolean {
+        val t = contentType?.substringBefore(';')?.trim()?.lowercase().orEmpty()
+        return total > 0 && length == total && length == before &&
+            (t.startsWith("audio/") || t.startsWith("video/") || t == "application/ogg" || t == "application/octet-stream")
+    }
 
     /**
      * Checks a finished part file of [length] bytes. [total] is what this

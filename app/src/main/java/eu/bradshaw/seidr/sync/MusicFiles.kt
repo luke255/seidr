@@ -15,12 +15,10 @@ class MusicFiles(context: Context) {
     val musicDir = File(context.filesDir, "music").apply { mkdirs() }
     val coverDir = File(context.filesDir, "covers").apply { mkdirs() }
 
-    private fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
-
     private fun dir(pool: String) = if (pool == Pools.MAIN) musicDir else File(musicDir, safe(pool)).apply { mkdirs() }
 
-    fun trackFile(pool: String, id: String, suffix: String) = File(dir(pool), "${safe(id)}.${safe(suffix)}")
-    fun partFile(pool: String, id: String) = File(dir(pool), "${safe(id)}.part")
+    fun trackFile(pool: String, id: String, suffix: String) = File(dir(pool), "${stem(id)}.${safe(suffix)}")
+    fun partFile(pool: String, id: String) = File(dir(pool), "${stem(id)}.part")
     fun coverFile(coverId: String) = File(coverDir, "${safe(coverId)}.jpg")
 
     // Saved covers by [stableCoverId], so a cover id that has moved on (or an old one
@@ -70,9 +68,7 @@ class MusicFiles(context: Context) {
     fun delete(pool: String, trackId: String, path: String?) {
         android.util.Log.i("Downloads", "deleting $trackId")
         path?.let { File(it).delete() }
-        partFile(pool, trackId).delete()
-        val prefix = safe(trackId) + "."
-        dir(pool).listFiles { f -> f.isFile && f.name.startsWith(prefix) }?.forEach { it.delete() }
+        dir(pool).listFiles { f -> f.isFile && isOf(f.name, trackId) }?.forEach { it.delete() }
     }
 
     /**
@@ -83,6 +79,20 @@ class MusicFiles(context: Context) {
         .getOrElse { musicDir.freeSpace }
 
     fun usedBytes(): Long = musicDir.walk().filter { it.isFile }.sumOf { it.length() }
+}
+
+private fun safe(id: String) = id.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+
+/**
+ * The name of [id]'s files, without the ending. An id that can't be used as it is (another server's) gets some of its
+ * hash, or two such could share a file, and deleting one would take the other.
+ */
+internal fun stem(id: String): String = safe(id).let { if (it == id) it else "$it~" + eu.bradshaw.seidr.data.api.SubsonicClient.md5(id).take(12) }
+
+/** Whether the file [name] is [id]'s: the song in whatever format, or part of it. Not `a.b.flac` for `a`: ids can have dots. */
+internal fun isOf(name: String, id: String): Boolean {
+    val ending = name.removePrefix(stem(id) + ".")
+    return ending != name && ('.' !in ending || ending.startsWith("part."))
 }
 
 /**

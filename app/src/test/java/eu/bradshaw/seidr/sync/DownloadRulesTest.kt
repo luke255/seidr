@@ -2,7 +2,10 @@ package eu.bradshaw.seidr.sync
 
 import eu.bradshaw.seidr.sync.DownloadRules.Start
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DownloadRulesTest {
@@ -41,5 +44,30 @@ class DownloadRulesTest {
         assertEquals("incomplete: 900 of 1000 bytes", DownloadRules.finish(1000, 1000, 900))
         assertEquals("got 229 bytes, expected 1000", DownloadRules.finish(1000, 229, 229))
         assertEquals("got 229 bytes, expected 1000", DownloadRules.finish(1000, -1, 229))
+    }
+
+    @Test fun `a web page is never saved as a track`() {
+        assertEquals(Start.Fail("server sent an error, not the file"), DownloadRules.start(200, "text/html; charset=utf-8", 0))
+    }
+
+    @Test fun `a file that's twice the same other size is what the song is now`() {
+        assertFalse(DownloadRules.settles(900, 900, "audio/flac", null))
+        assertFalse(DownloadRules.settles(900, 900, "audio/flac", 800))
+        assertTrue(DownloadRules.settles(900, 900, "audio/flac", 900))
+        // Cut short, of no known length, or not music.
+        assertFalse(DownloadRules.settles(900, 800, "audio/flac", 800))
+        assertFalse(DownloadRules.settles(-1, 900, "audio/flac", 900))
+        assertFalse(DownloadRules.settles(900, 900, "text/plain", 900))
+        assertFalse(DownloadRules.settles(900, 900, null, 900))
+    }
+
+    @Test fun `no two songs share a file, and deleting one's leaves the others'`() {
+        assertEquals("3fa9", stem("3fa9"))
+        assertNotEquals(stem("a/b"), stem("a:b"))
+        assertNotEquals(stem("a/b"), stem("a_b"))
+        for (n in listOf("a.flac", "a.part", "a.part.since", "a.part.odd")) assertTrue(n, isOf(n, "a"))
+        for (n in listOf("a.b.flac", "a.b.part", "ab.flac", "a")) assertFalse(n, isOf(n, "a"))
+        assertTrue(isOf("a.b.part.since", "a.b"))
+        assertTrue(isOf(stem("a/b") + ".mp3", "a/b"))
     }
 }

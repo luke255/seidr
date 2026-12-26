@@ -12,6 +12,12 @@ import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.db.Download
 import eu.bradshaw.seidr.data.db.DownloadState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -54,7 +60,18 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
     )
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+    // One at a time: a run that was cancelled (Wi-Fi only switched on, say) may not have let go of its file yet.
+    override suspend fun doWork(): Result = running.withLock {
+        try {
+            run()
+        } catch (e: CancellationException) {
+            // Or it would say it's downloading until the next run, which may have to wait for Wi-Fi.
+            withContext(NonCancellable) { g.db.offline().resetInterrupted() }
+            throw e
+        }
+    }
+
+    private suspend fun run(): Result = withContext(Dispatchers.IO) {
         val dao = g.db.offline()
         dao.resetInterrupted()
         Notifications.clearStorageFull(applicationContext)
@@ -119,6 +136,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 doneBytes += next.size.coerceAtLeast(0)
                 if (login == g.settings.server.value) runCatching { g.companions.fillFor(next) }
             } catch (e: IOException) {
+                // Stopped, not failed.
+                ensureActive()
                 Log.w(TAG, "download ${next.trackId} failed: $e")
                 val noSpace = e.message?.contains("ENOSPC") == true || e.message?.contains("No space") == true
                 dao.setState(next.pool, next.trackId, DownloadState.FAILED, if (noSpace) "Storage full" else e.message)
@@ -150,14 +169,17 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val url = g.client.downloadUrl(d.trackId, login)
         // The first response's Last-Modified/ETag, so a resume only continues the same file.
         val since = File(part.path + ".since")
+        // How long it was, the last time it wasn't what the server's list said.
+        val odd = File(part.path + ".odd")
         if (!part.exists()) since.delete()
-        val have = part.length()
-        val validator = if (have > 0) since.takeIf { it.isFile }?.readText()?.takeIf { it.isNotBlank() } else null
+        val validator = since.takeIf { it.isFile }?.readText()?.takeIf { it.isNotBlank() }
+        // With nothing to tell the versions of a file apart, the rest could be another one's: from the start, then.
+        val have = if (validator != null) part.length() else 0L
         val req = Request.Builder().url(url).apply {
             if (have > 0) header("Range", "bytes=$have-")
             if (validator != null) header("If-Range", validator)
         }.build()
-        g.client.mediaHttpFor(login).newCall(req).execute().use { resp ->
+        val again = stoppable(g.client.mediaHttpFor(login).newCall(req)) { resp ->
             val append = when (val start = DownloadRules.start(resp.code, resp.header("Content-Type"), have)) {
                 DownloadRules.Start.Restart -> null
                 is DownloadRules.Start.Fail -> {
@@ -172,7 +194,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (append == null) {
                 // A part at or past full size: throw it away and start again (have is 0 next time).
                 part.delete(); since.delete()
-                return fetch(d, login, part, progress)
+                return@stoppable true
             }
             if (!append) (resp.header("ETag") ?: resp.header("Last-Modified"))
                 ?.let { since.writeText(it) } ?: since.delete()
@@ -201,17 +223,32 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             DownloadRules.finish(d.size, total, part.length())?.let { why ->
                 // A short read can resume; anything else (wrong size, wrong body) starts clean.
                 val len = part.length()
+                if (DownloadRules.settles(total, len, resp.header("Content-Type"), runCatching { odd.readText().toLong() }.getOrNull())) {
+                    Log.w(TAG, "${d.trackId}: $why, twice, so that's what it is")
+                    return@let
+                }
+                if (len == total) odd.writeText("$len")
                 if (len >= total || (d.size > 0 && len >= d.size)) { part.delete(); since.delete() }
                 throw IOException(why)
             }
+            false
         }
+        if (again) return fetch(d, login, part, progress)
         since.delete()
+        odd.delete()
         val dest = g.files.trackFile(d.pool, d.trackId, d.suffix)
         if (!part.renameTo(dest)) throw IOException("could not move ${part.name} into place")
         return dest
     }
 
+    /** [call]'s answer, for [use], hanging up as soon as this run is cancelled: a read can block for a minute. */
+    private suspend fun <T> stoppable(call: okhttp3.Call, use: suspend (okhttp3.Response) -> T): T = coroutineScope {
+        val watch = launch { try { awaitCancellation() } finally { call.cancel() } }
+        try { call.execute().use { use(it) } } finally { watch.cancel() }
+    }
+
     companion object {
+        private val running = Mutex()
         /** Always leave this much free for the system and other apps. */
         const val RESERVE_BYTES = 300L * 1024 * 1024
         /** How often progress is written for the UI and the notification. */

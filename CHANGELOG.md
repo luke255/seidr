@@ -18,6 +18,7 @@ them, not how.
 - Fixed: pausing music just after sending it to another device could send it back to the first one, and music moved on to a third device could come straight back.
 - Fixed: songs hidden by clean mode or a report could come back in the wrong queue, in the wrong order, or not at all.
 - Fixed: after a wrong answer from the server, a wrong clock or Seiðr closing mid-sync, a playlist's downloads could wait up to a day. And one bad answer could delete all of a kid's downloads.
+- Fixed: a song whose file had changed on the server could download over and over, and switching Download off and on again quickly could leave it off.
 
 ## 1.21.0
 

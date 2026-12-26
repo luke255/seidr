@@ -55,10 +55,10 @@ class DownloadIndex(dao: OfflineDao, private val active: StateFlow<Profile?>, sc
     val byOwner: Flow<List<OwnerUsage>> = dao.ownerUsageFlow()
 
     /**
-     * The downloads under way, as one batch: from the first queued until the
+     * Their downloads under way, as one batch: from the first queued until the
      * queue empties, including those finished meanwhile. Null when idle.
      */
-    val batch: StateFlow<DownloadBatch?> = all
+    val batch: StateFlow<DownloadBatch?> = mine
         .map(BatchTracker()::update)
         .stateIn(scope, SharingStarted.Eagerly, null)
 
