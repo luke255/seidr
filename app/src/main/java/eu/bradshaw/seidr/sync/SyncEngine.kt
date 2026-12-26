@@ -246,7 +246,7 @@ class SyncEngine(
         }
         for (c in verdict.changes) {
             if (c.add.isNotEmpty() || c.remove.isNotEmpty()) store.applyClaims(c.source, c.add, c.remove)
-            if (!byHand[c.source].isNullOrEmpty()) losses?.byHandDone(c.source, c.remove)
+            if (!byHand[c.source].isNullOrEmpty()) losses?.byHandDone(c.source, c.remove, at)
         }
         // What was kept back is to be fetched again, not to look up to date.
         fetched.removeAll { it.id in verdict.waiting }

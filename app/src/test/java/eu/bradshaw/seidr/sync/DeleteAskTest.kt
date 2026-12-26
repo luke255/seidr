@@ -86,6 +86,22 @@ class DeleteAskTest {
         assertNull(held())
     }
 
+    @Test fun `nor is a folder's change here that the server's list only shows a moment later`() = runTest {
+        start()
+        losses.tookOut("me", PlaylistEditor.sourceId("p"), null, clock)
+        fake.playlists.getValue("p").changed++ // its songs aren't worked out again yet
+        engine.sync()
+        clock += 7_000
+        fake.edit("p") { retainAll { it.id == "s0" } }
+        assertEquals(79, engine.sync().deleted.size)
+        assertNull(held())
+        // What the server loses later is another matter.
+        clock += 60_000
+        fake.playlists.getValue("p").changed++
+        engine.sync()
+        assertEquals(emptySet<String>(), losses.of("me").byHand(PlaylistEditor.sourceId("p"), clock))
+    }
+
     @Test fun `a kid's approvals lost wait a day, as there's nobody to ask`() = runTest {
         start()
         val kid = engine { TrackGate(setOf("x")) }

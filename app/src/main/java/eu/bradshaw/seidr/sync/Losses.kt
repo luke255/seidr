@@ -22,8 +22,11 @@ interface Losses {
     fun noteLost(songs: Set<String>, now: Long)
     /** Songs they took out of [source] on this device lately. An empty id: they changed the whole of it. */
     fun byHand(source: String, now: Long): Set<String>
-    /** Those have now been let go of, and so has the mark on the whole source. */
-    fun byHandDone(source: String, songs: Set<String>)
+    /**
+     * Those have now been let go of, and so has the mark on the whole source, unless it's just been made: Navidrome
+     * works a smart playlist's songs out again only some seconds after it last did, so what they changed may be still to come.
+     */
+    fun byHandDone(source: String, songs: Set<String>, now: Long)
 }
 
 /**
@@ -38,6 +41,10 @@ class LossStore(private val dir: File) {
         /** By source, then song: when. */
         val byHand: Map<String, Map<String, Long>> = emptyMap(),
     )
+
+    private companion object {
+        const val JUST_CHANGED_MS = 60_000L
+    }
 
     private val json = Json { ignoreUnknownKeys = true }
     private val kept = HashMap<String, Kept>()
@@ -108,8 +115,8 @@ class LossStore(private val dir: File) {
             k.copy(lost = k.lost.filterValues { it >= now - DAY_MS } + songs.associateWith { now })
         }
         override fun byHand(source: String, now: Long) = look(owner) { k -> k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS }.keys.toSet() }
-        override fun byHandDone(source: String, songs: Set<String>) = change(owner) { k ->
-            val left = k.byHand[source].orEmpty() - songs - ""
+        override fun byHandDone(source: String, songs: Set<String>, now: Long) = change(owner) { k ->
+            val left = k.byHand[source].orEmpty().filter { (id, at) -> if (id.isEmpty()) now - at in 0 until JUST_CHANGED_MS else id !in songs }
             k.copy(byHand = if (left.isEmpty()) k.byHand - source else k.byHand + (source to left))
         }
     }
