@@ -306,17 +306,22 @@ class ShareSession(
     /** Host: a guest has got through. Returns when they've gone. */
     suspend fun serve(session: String, ch: ConnectChannel) = carry(session, ch, hosted = true)
 
-    /** Runs a line until it drops; [session]'s notes go out on it and theirs come in. */
-    private suspend fun carry(session: String, ch: ConnectChannel, hosted: Boolean) {
+    /**
+     * Runs a line until it drops; [session]'s notes go out on it and theirs come in. Host: anyone on
+     * the server can read a session's name and call as it, so until something they've sent can be read,
+     * which takes their key ([shown]), it isn't their line, and one they have already stays.
+     */
+    private suspend fun carry(session: String, ch: ConnectChannel, hosted: Boolean, shown: Boolean = !hosted) {
         val line = Line(ch)
-        val ok = withContext(Dispatchers.Main) {
-            val wanted = if (hosted) members.any { it.session == session && it.ok } || session in knocks
-                else guest?.ask?.session == session || asking?.ask?.session == session
-            if (wanted) { lines.put(session, line)?.close(); if (hosted) heardFrom[session] = SystemClock.elapsedRealtime(); dirty.trySend(Unit) }
-            wanted
+        fun wanted() = if (hosted) members.any { it.session == session && it.ok } || session in knocks
+            else guest?.ask?.session == session || asking?.ask?.session == session
+        fun open() {
+            lines.put(session, line)?.close()
+            if (hosted) heardFrom[session] = SystemClock.elapsedRealtime()
+            dirty.trySend(Unit)
+            Log.i(TAG, "direct line open")
         }
-        if (!ok) { ch.close(); return }
-        Log.i(TAG, "direct line open")
+        if (!withContext(Dispatchers.Main) { wanted().also { if (it && shown) open() } }) { ch.close(); return }
         val writer = scope.launch(Dispatchers.IO) {
             try {
                 for (n in line.out) ch.send(ConnectMessage.Shared(n))
@@ -332,8 +337,13 @@ class ShareSession(
                         if (hosted) withContext(Dispatchers.Main) { left += session; gone(session) }
                         break
                     }
+                var known = shown
                     val note = (said as? ConnectMessage.Shared)?.note ?: continue
                     withContext(Dispatchers.Main) {
+                    if (!known) {
+                        if (!withContext(Dispatchers.Main) { wanted().also { if (it) open() } }) break
+                        known = true
+                    }
                         if (hosted) {
                             heardFrom[session] = SystemClock.elapsedRealtime()
                             members.find { it.session == session && it.ok }?.let { m -> note.ask?.let { carryOut(m, it.ops) } }
@@ -351,7 +361,8 @@ class ShareSession(
             withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
                 writer.cancel()
                 ch.close()
-                if (lines[session] === line) lines -= session
+                if (lines[session] !== line) return@withContext
+                lines -= session
                 // Worth trying again at once.
                 dialledAt = 0
                 misses = 0
@@ -417,9 +428,9 @@ class ShareSession(
                 knock.ask?.let { knock.user to it }
             } ?: return
             val (user, a) = ask
-            withContext(Dispatchers.Main) { knocked(user, a, Base64.getEncoder().encodeToString(m.key)) }
+            if (!withContext(Dispatchers.Main) { knocked(user, a, Base64.getEncoder().encodeToString(m.key)) }) { ch.close(); return }
             try {
-                serve(a.session, ch)
+                carry(a.session, ch, hosted = true, shown = true)
             } finally {
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
                     // Gave up before anyone answered, or has read that the answer's no.
@@ -435,15 +446,19 @@ class ShareSession(
     /** Asked over Bluetooth, and not answered yet. By session. */
     private val knocks = mutableMapOf<String, Ask>()
 
-    private fun knocked(user: String, a: Ask, key: String) {
-        if (private || guest != null || members.any { it.session == a.session }) return
+    /** False: it isn't who that session is, or nobody's to come in. */
+    private fun knocked(user: String, a: Ask, key: String): Boolean {
+        val here = members.any { it.session == a.session }
+        if (!ShareRules.mayKnock(keys[a.session], here || a.session in knocks, key)) return false
+        if (here) return true
+        if (private || guest != null) return false
         knocks[a.session] = a
         keys[a.session] = key
         val mine = ownKid(user)
         val r = Sharing.Request(a.session, user, mine || a.kidOf != null)
         // In the car, as [heard] does.
-        if (unasked) { admit(r, a.device, a.kidOf); return }
-        if (share._requests.value.any { it.session == r.session }) return
+        if (unasked) { admit(r, a.device, a.kidOf); return true }
+        if (share._requests.value.any { it.session == r.session }) return true
         requests(share._requests.value + r)
         if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) Notifications.joinRequest(context, r)
     }
@@ -452,6 +467,7 @@ class ShareSession(
     private val unasked get() = inCar() || graph.guest.value?.open == true
 
     /** A kid this grown-up looks after. */
+        return true
     private fun ownKid(user: String) = settings.server.value != null && settings.kidLogins.value.any { !it.guest && ShareRules.same(it.username, user) }
 
     /** Guest: queues near enough to join, by what they're advertised as. */

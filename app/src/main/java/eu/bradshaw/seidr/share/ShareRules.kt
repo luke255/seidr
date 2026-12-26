@@ -210,6 +210,12 @@ object ShareRules {
     fun rooms(lists: List<Playlist>, now: Long): List<Pair<String, Room>> =
         posts(lists).mapNotNull { p -> p.note.room?.takeIf { it.movedTo == null && now - it.beat < QUIET_MS }?.let { p.owner to it } }
 
+    /**
+     * Whether someone with [key] may knock as a session: the one it's known by ([known]), or any if
+     * nobody's come as it yet ([taken]: someone's in or waiting as that). A name alone is easily copied.
+     */
+    fun mayKnock(known: String?, taken: Boolean, key: String): Boolean = if (known != null) known == key else !taken
+
     /** Nothing from the other side for this long: they're gone. Longer than a tunnel. */
     const val QUIET_MS = 8 * 60_000L
     /** As [QUIET_MS], for someone in the queue: they're listening to it, and their phone may well be asleep. */
