@@ -577,7 +577,12 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         val ids = serverSongs()
                         val shared = playlist.public
                         // A smart playlist comes back from its rules (and they go into its history).
-                        val rules = if (playlist.readonly) runCatching { graph.smart.load(playlist.id).rules }.getOrNull() else null
+                        val rules = if (playlist.readonly) try {
+                            graph.smart.rulesToKeep(playlist.id)
+                        } catch (_: java.io.IOException) {
+                            actions.report(eu.bradshaw.seidr.sync.EditResult.Failed(graph.app.getString(R.string.sync_cant_reach)), deleted)
+                            return@launch
+                        } else null
                         // Its folder forgets it too, and going back into it is part of Undo.
                         val before = folders.takeIf { it.parent(playlist.id) != null }
                         val place = graph.folders.placeOf(playlist.id)

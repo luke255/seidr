@@ -144,4 +144,13 @@ class PlaylistHistoryTest {
     @Test fun diffCountsDuplicates() {
         assertEquals(2 to 1, PlaylistHistory.diff(listOf("a", "a", "b"), listOf("a", "c")))
     }
+
+    @Test fun `a smart playlist's rules can be had again, an ordinary one has none`() = runTest {
+        val rules = kotlinx.serialization.json.Json.parseToJsonElement("""{"all":[{"is":{"loved":true}}]}""") as kotlinx.serialization.json.JsonObject
+        history.seenRules("s", "Loved ones", rules)
+        assertEquals(rules, history.rulesOf("s"))
+        history.seen(pl("a"))
+        assertNull(history.rulesOf("p"))
+        assertNull(history.rulesOf("nobody"))
+    }
 }

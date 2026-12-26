@@ -62,6 +62,16 @@ class SmartPlaylists(
         p.rules?.let { history.seenRules(p.id, p.name, it) }
     }
 
+    /**
+     * What to make smart playlist [id] again from, before it's deleted: its rules now or, out of reach, as last seen.
+     * Null: it's an ordinary one. Throws if it can't be said: undoing would bring it back without its rules.
+     */
+    suspend fun rulesToKeep(id: String): JsonObject? = try {
+        load(id).rules
+    } catch (e: IOException) {
+        history.rulesOf(id) ?: if (e is NotNavidromeException) null else throw e
+    }
+
     /** What a save wrote: its [result], and on success the rules as the server now has them (for Undo). */
     data class Saved(val result: EditResult, val rules: JsonObject? = null, val name: String? = null)
 

@@ -22,6 +22,7 @@ them, not how.
 - Fixed: on a poor connection, a song could be added to a playlist twice, or a play counted twice.
 - Safer: the warning about an unencrypted server on the internet now comes before your login is sent, not after.
 - Fixed: a song on repeat on a Cast speaker counted as played only once.
+- Fixed: undoing the delete of a smart playlist could bring it back as an ordinary one.
 
 ## 1.21.0
 

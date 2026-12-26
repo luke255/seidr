@@ -79,6 +79,9 @@ class PlaylistHistory(
     /** Deleted playlist [from] was brought back as a new playlist, [to]: it's no longer deleted, and keeps its history. */
     suspend fun restored(from: String, to: String, owner: String = ownerNow()) = lock.withLock { dao.move(owner, from, to) }
 
+    /** Smart playlist [playlistId]'s rules as last seen, if they ever were. */
+    suspend fun rulesOf(playlistId: String, owner: String = ownerNow()): JsonObject? = lock.withLock { dao.newest(owner, playlistId)?.rules?.let(::parseRules) }
+
     /** [owner] signed out of this device for good. */
     suspend fun clear(owner: String) = lock.withLock { dao.clear(owner) }
 
