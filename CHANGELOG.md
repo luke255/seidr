@@ -24,6 +24,7 @@ them, not how.
 - Fixed: a song on repeat on a Cast speaker counted as played only once.
 - Fixed: undoing the delete of a smart playlist could bring it back as an ordinary one.
 - Fixed: the visualiser could close if a preset you love was no longer in its pack, or keep stuttering on one too heavy for your device. Previewing a preset now shows the flashing lights warning first, if you haven't seen it.
+- Fixed: leaving Seiðr with a request to join your queue still open left you without a notification for it.
 
 ## 1.21.0
 

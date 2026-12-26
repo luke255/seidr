@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.share
 
+import androidx.lifecycle.LifecycleEventObserver
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.net.ConnectivityManager
@@ -115,7 +116,13 @@ class ShareSession(
         // Back in touch with the server: it hears what's happened meanwhile.
         scope.launch { graph.status.online.collect { if (it) { changed(); if (untidy && box == null) { untidy = false; sweep() } } } }
         scope.launch { share.looking.map { (all, hard) -> if (all > 0) hard > 0 else null }.distinctUntilChanged().collectLatest { if (it != null) look(it) else share._near.value = emptyList() } }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(leaving)
         sweep()
+    }
+
+    /** Whoever asked while the app was on screen, and hasn't had an answer, is asked about in a notification instead. */
+    private val leaving = LifecycleEventObserver { _, event ->
+        if (event == Lifecycle.Event.ON_STOP) share._requests.value.forEach { Notifications.joinRequest(context, it) }
     }
 
     private var sweeping: Job? = null
@@ -138,6 +145,7 @@ class ShareSession(
 
     /** The service is going, or another account's coming in. */
     fun close() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(leaving)
         knocks.clear()
         near.close()
         leave()
