@@ -32,6 +32,15 @@ object Account {
         }
     }
 
+    /** Whether the server takes [config]'s password; null if it couldn't be asked. */
+    suspend fun accepted(graph: Graph, context: Context, config: ServerConfig): Boolean? = try {
+        SubsonicClient({ config }, "", graph.baseHttp, ResponseStore(File(context.cacheDir, "login-probe")), graph.status).strict.ping().ok()
+        true
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        if (e is SubsonicException) false else null
+    }
+
     /** Subsonic's and OpenSubsonic's codes for a login that won't do. */
     private val LOGIN_REFUSED = setOf(40, 41, 42, 44)
 

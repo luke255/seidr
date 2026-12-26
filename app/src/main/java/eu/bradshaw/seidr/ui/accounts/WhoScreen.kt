@@ -233,24 +233,30 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
     var pass by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
+    var unasked by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { if (!busy) onDone(false) },
         title = { Text(stringResource(R.string.accounts_forgot)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.accounts_forgot_message, p.name))
-                OutlinedTextField(pass, { pass = it; wrong = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
+                OutlinedTextField(pass, { pass = it; wrong = false; unasked = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
                     visualTransformation = PasswordVisualTransformation(), isError = wrong,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().selectToEdit())
                 if (wrong) Text(stringResource(R.string.accounts_wrong_password), color = MaterialTheme.colorScheme.error)
+                else if (unasked) Text(stringResource(R.string.sync_cant_reach), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
             TextButton(enabled = !busy && pass.isNotEmpty(), onClick = {
                 busy = true
                 scope.launch {
-                    val ok = graph.accounts.locks.waitUntil(p.id) == null &&
-                        (pass == p.password || Account.probe(graph, context, p.config.copy(password = pass)) == null)
+                    val ok = if (graph.accounts.locks.waitUntil(p.id) != null) false
+                        else pass == p.password || (Account.accepted(graph, context, p.config.copy(password = pass)) ?: run {
+                            // Nobody to ask: not a wrong one.
+                            busy = false; unasked = true
+                            return@launch
+                        })
                     busy = false
                     if (ok) {
                         if (pass != p.password) graph.settings.saveProfile(p.copy(password = pass))

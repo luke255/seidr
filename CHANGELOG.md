@@ -27,6 +27,7 @@ them, not how.
 - Fixed: leaving Seiðr with a request to join your queue still open left you without a notification for it.
 - Fixed: with the same username on two servers, their settings, stars and playlist order were shared between them.
 - Fixed: one wrong answer from a server could mean no Wrapped! that year, and one cover it wouldn't take could keep others from getting theirs.
+- Fixed: taking a lock off with your password said it was wrong when the server couldn't be reached. Adding a kid could say their account already exists after a check that didn't get through, and an address typed as HTTPS:// didn't connect.
 
 ## 1.21.0
 

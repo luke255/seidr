@@ -661,7 +661,8 @@ class Settings(context: Context) {
         /** Accepts "192.168.1.20:4533" or a full URL; strips trailing slashes and a trailing /rest. */
         fun normaliseUrl(input: String): String {
             var u = input.trim().trimEnd('/')
-            if (!u.startsWith("http://") && !u.startsWith("https://")) u = "http://$u"
+            val scheme = Regex("(?i)^https?://").find(u)?.value
+            u = if (scheme == null) "http://$u" else scheme.lowercase() + u.substring(scheme.length)
             if (u.endsWith("/rest")) u = u.removeSuffix("/rest")
             return u
         }

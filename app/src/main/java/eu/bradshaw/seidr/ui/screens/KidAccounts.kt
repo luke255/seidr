@@ -158,6 +158,7 @@ private fun AddKidDialog(guest: Boolean, admin: Boolean, onDone: () -> Unit) {
     var create by remember { mutableStateOf(admin) }
     // It's there already, and the question is whether to take it over.
     var exists by remember { mutableStateOf(false) }
+    var created by remember { mutableStateOf<ServerConfig?>(null) }
     val protect = stringResource(R.string.accounts_protect_yours)
     var pass by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -200,8 +201,11 @@ private fun AddKidDialog(guest: Boolean, admin: Boolean, onDone: () -> Unit) {
                 busy = true; error = null
                 scope.launch {
                     var login = ServerConfig(server.url, name, pass)
-                    if (create) when (val made = Account.createLogin(graph, name, takeOver = exists)) {
-                        is Account.Created.Done -> login = made.config
+                    // Made a moment ago, and the check after it didn't get through: the same one, not "already exists".
+                    val before = created?.takeIf { it.username.equals(name, ignoreCase = true) && it.url == server.url }
+                    if (create && before != null) login = before
+                    else if (create) when (val made = Account.createLogin(graph, name, takeOver = exists)) {
+                        is Account.Created.Done -> { login = made.config; created = login }
                         Account.Created.Exists -> { exists = true; busy = false; return@launch }
                         is Account.Created.Failed -> { error = made.message; busy = false; return@launch }
                     }
