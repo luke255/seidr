@@ -228,7 +228,8 @@ class PlaylistEditor(
                     EditType.ADD, EditType.REMOVE -> {
                         val songId = edit.songId ?: ""
                         val adding = edit.type == EditType.ADD
-                        val list = lists[edit.playlistId] ?: fresh(edit.playlistId).toMutableList().also { lists[edit.playlistId] = it }
+                        // An add only counts by it, but a remove goes by place: another device may have moved things since the last one.
+                        val list = lists[edit.playlistId]?.takeIf { adding } ?: fresh(edit.playlistId).toMutableList().also { lists[edit.playlistId] = it }
                         val now = list.count { it == songId }
                         val index = if (adding) null else EditResolver.removeIndex(list, songId, edit.indexHint)
                         if (!EditResolver.arrived(adding, edit.before, now) && (adding || index != null)) {

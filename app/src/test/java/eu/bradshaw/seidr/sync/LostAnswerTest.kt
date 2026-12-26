@@ -20,6 +20,8 @@ class LostAnswerTest {
     /** Does it, and hangs up. */
     private var mute = false
     private var refusal: Int? = null
+    /** What somebody else does right after the next edit. */
+    private var meanwhile: (() -> Unit)? = null
     private val scrobbles = mutableListOf<String>()
 
     private val server = TinyServer { call, params ->
@@ -29,6 +31,7 @@ class LostAnswerTest {
             "updatePlaylist" -> {
                 params["songIdToAdd"]?.let { songs += it }
                 params["songIndexToRemove"]?.forEach { songs.removeAt(it.toInt()) }
+                meanwhile?.invoke(); meanwhile = null
                 if (mute) null else ok()
             }
             "scrobble" -> { scrobbles += params.getValue("id"); ok() }
@@ -96,7 +99,16 @@ class LostAnswerTest {
         editor.replayPending()
         assertEquals(listOf("b", "a", "c"), songs)
         assertEquals(0, queue.list.size)
-        assertEquals("one fetch does", 1, server.asked.count { it == "getPlaylist" })
+        assertEquals("one fetch does for the adds", 3, server.asked.count { it == "getPlaylist" })
+    }
+
+    @Test fun `a remove goes by the list as it is by then, not as it was for the last one`() = runBlocking {
+        songs.clear(); songs += listOf("x", "a", "b", "c")
+        for (id in listOf("a", "b")) queue.insertEdit(PendingEdit(playlistId = "p", type = EditType.REMOVE, songId = id))
+        // Another device takes one out just after the first.
+        meanwhile = { songs.remove("x") }
+        editor.replayPending()
+        assertEquals(listOf("c"), songs)
     }
 
     @Test fun `a list that came cut short decides nothing`() = runBlocking {
