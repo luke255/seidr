@@ -5,6 +5,7 @@ import eu.bradshaw.seidr.connect.RemoteOp
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.QueueEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -166,5 +167,23 @@ class ShareRulesTest {
         // What gives a private playlist away, or is gone in a minute, isn't used.
         assertEquals(emptyList<String>(), ShareRules.places(listOf(Playlist("a", "Private"), Playlist("b", ShareRules.NAME, public = true)), salt))
         assertTrue(ShareRules.places(hosts, salt).size <= 80)
+    }
+
+    @Test fun aSessionsNameAloneLetsNobodyIn() {
+        assertTrue(ShareRules.mayKnock(null, taken = false, key = "k"))
+        assertTrue(ShareRules.mayKnock("k", taken = true, key = "k"))
+        assertFalse(ShareRules.mayKnock("k", taken = true, key = "other"))
+        assertFalse(ShareRules.mayKnock(null, taken = true, key = "other"))
+    }
+
+    @Test fun gettingInTheCarIsOnceADrive() {
+        val g = GettingIn()
+        assertTrue(g.connected(0))
+        // Android Auto's second controller, and a wobble of the cable: whoever joined a queue since meant to.
+        assertFalse(g.connected(1_000))
+        g.gone(5_000)
+        assertFalse(g.connected(20_000))
+        g.gone(30_000)
+        assertTrue(g.connected(30_000 + 10 * 60_000))
     }
 }

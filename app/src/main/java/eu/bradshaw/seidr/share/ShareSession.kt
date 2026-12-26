@@ -1150,6 +1150,15 @@ class ShareSession(
     companion object {
         const val TAG = "SeidrShare"
         /** Several changes often come together. */
+    /**
+     * Android Auto has just connected: whatever's pressed there is for the car, so this device goes back to its own
+     * queue, as Leave does (and isn't let into anyone's a moment later). Others in this device's queue stay.
+     */
+    fun arrivedInCar() {
+        stopAsking()
+        if (guest != null) { Log.i(TAG, "in the car now: leaving their queue"); leave() }
+    }
+
         private const val GATHER_MS = 250L
         private const val SOON_MS = 40L
         /** The server's copy, while everyone has a line: in case one drops. */

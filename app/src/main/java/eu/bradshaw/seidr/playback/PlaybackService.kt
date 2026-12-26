@@ -566,6 +566,7 @@ class PlaybackService : MediaLibraryService() {
     /** Car controllers connected now (Android Auto, Automotive), kept from connect/disconnect callbacks. */
     private val cars = mutableSetOf<MediaSession.ControllerInfo>()
 
+    private val gettingIn = eu.bradshaw.seidr.share.GettingIn()
     /** Clean mode's switch, shown as on or off; none for a kid's login (always approved-only). */
     private fun cleanButton(): CommandButton? {
         if (graph.kids.isKid) return null
@@ -637,11 +638,20 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
-            if (isCar(controller) && cars.add(controller)) { updateLikeButton(); listening.changed(); own.arrivedInCar() }
+            if (isCar(controller) && cars.add(controller)) {
+                updateLikeButton()
+                listening.changed()
+                if (gettingIn.connected(SystemClock.elapsedRealtime())) share.arrivedInCar()
+                own.arrivedInCar()
+            }
         }
 
         override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
-            if (cars.remove(controller)) { updateLikeButton(); listening.changed() }
+            if (cars.remove(controller)) {
+                if (cars.isEmpty()) gettingIn.gone(SystemClock.elapsedRealtime())
+                updateLikeButton()
+                listening.changed()
+            }
         }
 
         // --- Browsing (Android Auto) ---
