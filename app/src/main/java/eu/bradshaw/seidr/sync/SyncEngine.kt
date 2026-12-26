@@ -152,6 +152,7 @@ class SyncEngine(
         val gone = mutableListOf<String>()
         val known = mutableMapOf<String, ServerTrack>()
         val fetched = mutableListOf<OfflineSource>()
+        val lists = mutableMapOf<String, List<String>>()
         // What this pass would change, once it's been judged as a whole.
         val wanted = mutableListOf<DeletionRules.Wanted>()
         // A list that's asked about is fetched whole each time, though its own time hasn't moved: songs can leave the
@@ -202,8 +203,7 @@ class SyncEngine(
                 }
                 is Outcome.Complete -> {
                     val tracks = if (gate == null) outcome.tracks else outcome.tracks.filter { it.id in gate.allowed }
-                    val diff = SyncPlanner.diffClaims(tracks.map { it.id }, store.claimsFor(source.id))
-                    wanted += DeletionRules.Wanted.Change(source.id, diff.add, diff.remove)
+                    lists[source.id] = tracks.map { it.id }
                     tracks.associateByTo(known) { it.id }
                     fetched += outcome.updated
                     ok += source.id
@@ -213,6 +213,11 @@ class SyncEngine(
 
         val all = store.sources()
         val claims = all.associate { it.id to store.claimsFor(it.id) }
+        // Against the claims as they are by now: one switched off and on again while the rest were fetched has none left.
+        for ((id, songs) in lists) claims[id]?.let { had ->
+            val diff = SyncPlanner.diffClaims(songs, had)
+            wanted += DeletionRules.Wanted.Change(id, diff.add, diff.remove)
+        }
         if (gate != null) {
             // Whatever the gate no longer allows loses its claims, fetched this pass or not.
             val settled = wanted.mapTo(HashSet()) { it.source }

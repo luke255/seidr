@@ -32,6 +32,9 @@ class FakeServer {
     /** Next N starred calls return an empty list. */
     var emptyStarredCalls = 0
 
+    /** What happens on the device while a playlist is being fetched. */
+    var onPlaylist: suspend (id: String) -> Unit = {}
+
     val calls = mutableListOf<String>()
 
     private fun net(call: String) {
@@ -65,6 +68,7 @@ class FakeServer {
 
         override suspend fun playlist(id: String): PlaylistFetch {
             net("playlist:$id")
+            onPlaylist(id)
             val p = playlists[id] ?: throw GoneException(id)
             if (emptyPlaylistCalls > 0) { emptyPlaylistCalls--; return PlaylistFetch(emptyList(), 0, "v${p.changed}", p.name) }
             val list = truncateTo?.let { p.tracks.take(it) } ?: p.tracks.toList()

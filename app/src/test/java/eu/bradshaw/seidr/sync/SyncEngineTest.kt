@@ -594,4 +594,26 @@ class SyncEngineTest {
         kid.sync()
         assertEquals(emptySet<String>(), onDisk())
     }
+
+    @Test fun `switched off and on again during a pass, its downloads stay`() = runTest {
+        fake.playlist("p", "a", "b")
+        fake.playlist("q", "c")
+        enablePlaylist("p"); enablePlaylist("q")
+        syncAndDownload()
+        fake.edit("p") { add(track("d")) }
+        fake.edit("q") { add(track("e")) }
+        // While the pass waits for q, having had p.
+        fake.onPlaylist = { id ->
+            if (id == "q") {
+                val p = store.sources.getValue(PlaylistEditor.sourceId("p"))
+                store.removeSource(p.id)
+                store.sources[p.id] = p.copy(changed = null, lastFullFetch = 0)
+            }
+        }
+        syncAndDownload()
+        fake.onPlaylist = {}
+        syncAndDownload()
+        assertEquals(setOf("a", "b", "c", "d", "e"), onDisk())
+        assertEquals(emptyList<String>(), files.deleted)
+    }
 }
