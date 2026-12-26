@@ -24,6 +24,16 @@ object CastQueue {
         return out
     }
 
+    /**
+     * Whether a song that was at [was] and is now at [now] has ended and begun again (repeat one, or repeat all with
+     * nothing else queued), rather than been wound back: that's a play of its own.
+     */
+    fun wentRound(was: Long, now: Long, durationMs: Long): Boolean =
+        was >= durationMs - EDGE_MS && now <= EDGE_MS && was - now > durationMs / 2
+
+    /** The receiver is looked at once a second, and its answers can take a few. */
+    private const val EDGE_MS = 10_000L
+
     /** What to send so the receiver's queue reads current + [upcoming]. */
     data class Plan(val remove: List<Int>, val insert: List<String>) {
         val empty get() = remove.isEmpty() && insert.isEmpty()

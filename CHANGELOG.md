@@ -21,6 +21,7 @@ them, not how.
 - Fixed: a song whose file had changed on the server could download over and over, and switching Download off and on again quickly could leave it off.
 - Fixed: on a poor connection, a song could be added to a playlist twice, or a play counted twice.
 - Safer: the warning about an unencrypted server on the internet now comes before your login is sent, not after.
+- Fixed: a song on repeat on a Cast speaker counted as played only once.
 
 ## 1.21.0
 

@@ -3,6 +3,8 @@ package eu.bradshaw.seidr.cast
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -92,5 +94,16 @@ class CastTest {
         assert(items.contains("\"autoplay\":false")) { items }
         assert(items.contains("\"startTime\":30.0")) { items }
         assertEquals(1, Regex("startTime").findAll(items).count())
+    }
+
+    @Test fun `a song that begins again is another play, one wound back isn't`() {
+        assertTrue(CastQueue.wentRound(199_000, 500, 200_000))
+        assertTrue(CastQueue.wentRound(195_000, 4_000, 200_000))
+        assertFalse(CastQueue.wentRound(120_000, 0, 200_000))
+        assertFalse(CastQueue.wentRound(199_000, 150_000, 200_000))
+        assertFalse(CastQueue.wentRound(1_000, 2_000, 200_000))
+        // Shorter than both ends together.
+        assertTrue(CastQueue.wentRound(11_000, 1_000, 12_000))
+        assertFalse(CastQueue.wentRound(3_000, 4_000, 12_000))
     }
 }

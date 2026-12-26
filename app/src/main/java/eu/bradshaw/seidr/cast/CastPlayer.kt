@@ -87,6 +87,8 @@ class CastPlayer(
     // Scrobbling, as PlaybackService does it.
     private var currentKey: String? = null
     private var playedMs = 0L
+    /** Where it was a second ago. */
+    private var lastAt = 0L
     private var startedAt = 0L
     private var scrobbled = false
     private var tick: Job? = null
@@ -337,6 +339,10 @@ class CastPlayer(
                 delay(1_000)
                 locks(wantPlay && !ended)
                 if (status?.playerState == "PLAYING" && loadingKey == null) {
+                    val at = positionNow()
+                    val e = queue.firstOrNull { it.key == currentKey }
+                    if (e != null && e == queue.getOrNull(index) && CastQueue.wentRound(lastAt, at, e.duration * 1000L)) began(e)
+                    lastAt = at
                     playedMs += 1_000
                     maybeScrobble()
                 }
@@ -359,6 +365,12 @@ class CastPlayer(
         val e = queue.getOrNull(index) ?: return
         if (e.key == currentKey || status?.playerState !in PLAYING_STATES) return
         currentKey = e.key
+        began(e)
+    }
+
+    /** [e] starts from its beginning: a play to count. */
+    private fun began(e: QueueEntry) {
+        lastAt = 0
         playedMs = 0; scrobbled = false; startedAt = System.currentTimeMillis()
         graph.scope.launch(Dispatchers.IO) { NowPlaying.nowPlaying(graph, e.songId) }
     }
