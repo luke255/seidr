@@ -407,7 +407,7 @@ object ConnectKeys {
     fun code(controllerKey: ByteArray, hostKey: ByteArray, cNonce: ByteArray, hNonce: ByteArray): String {
         val h = sha256(join("seidr-guest/code".toByteArray(), controllerKey, hostKey, cNonce, hNonce))
         val n = ((h[0].toLong() and 0xff) shl 24) or ((h[1].toLong() and 0xff) shl 16) or ((h[2].toLong() and 0xff) shl 8) or (h[3].toLong() and 0xff)
-        return "%06d".format(n % 1_000_000)
+        return "%06d".format(java.util.Locale.ROOT, n % 1_000_000) // both screens in the same digits
     }
 
     private fun sha256(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(data)

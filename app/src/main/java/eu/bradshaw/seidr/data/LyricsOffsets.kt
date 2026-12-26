@@ -124,7 +124,8 @@ class LyricsOffsets(
         private const val TAG = "LyricsOffsets"
         private val PATTERN = Regex("""^Seidr lyrics offset: ([+-]?\d+)ms$""")
 
-        fun format(ms: Long) = "Seidr lyrics offset: %+dms".format(ms)
-        fun parse(comment: String?): Long? = comment?.trim()?.let { PATTERN.matchEntire(it) }?.groupValues?.get(1)?.toLongOrNull()
+        fun format(ms: Long) = "Seidr lyrics offset: %+dms".format(java.util.Locale.ROOT, ms)
+        // Earlier versions wrote them in the phone's own digits.
+        fun parse(comment: String?): Long? = comment?.trim()?.map { if (it.isDigit()) '0' + Character.digit(it, 10) else it }?.joinToString("")?.let { PATTERN.matchEntire(it) }?.groupValues?.get(1)?.toLongOrNull()
     }
 }

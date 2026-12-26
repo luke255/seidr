@@ -16,4 +16,13 @@ class LyricsOffsetsTest {
         assertNull(LyricsOffsets.parse("Chapter 3"))
         assertNull(LyricsOffsets.parse("Seidr lyrics offset: lots"))
     }
+
+    @Test fun readsAnyDigitsAndWritesOurs() {
+        assertEquals(650L, LyricsOffsets.parse("Seidr lyrics offset: +٦٥٠ms"))
+        val was = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"))
+            assertEquals("Seidr lyrics offset: +650ms", LyricsOffsets.format(650))
+        } finally { java.util.Locale.setDefault(was) }
+    }
 }

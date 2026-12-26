@@ -31,6 +31,7 @@ them, not how.
 - Fixed: pressing pause while a song was still loading on a Cast speaker did nothing.
 - Fixed: in a smart playlist's rules, 1,000 was read as 1, and an earlier version that only had another name couldn't be restored. See-through playlist pictures no longer turn black.
 - Fixed: search could show an error while you were still typing, and albums and artists were missing from Downloaded, or in it before their songs were.
+- Fixed: with a phone in Arabic or Persian, lyrics timing didn't reach your other devices.
 
 ## 1.21.0
 
