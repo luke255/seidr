@@ -128,15 +128,16 @@ class AppActions(
      */
     fun addTo(playlistId: String, name: String, songIds: List<String>, anyway: Boolean = false) {
         scope.launch {
+            var seen: List<String>? = null
             if (!anyway && songIds.size == 1) {
-                val now = withTimeoutOrNull(3_000) { graph.editor.songsOf(playlistId) }
-                    ?: graph.library.playlistSongs.value[playlistId]
+                seen = withTimeoutOrNull(3_000) { graph.editor.songsOf(playlistId) }
+                val now = seen ?: graph.library.playlistSongs.value[playlistId]
                 if (now != null && songIds[0] in now) {
                     alreadyAdded = PendingAdd(playlistId, name, songIds)
                     return@launch
                 }
             }
-            val r = graph.editor.add(playlistId, songIds)
+            val r = graph.editor.add(playlistId, songIds, seen)
             report(r, graph.app.getString(R.string.menu_added_to, name)) {
                 report(graph.editor.undoAdd(playlistId, songIds), graph.app.getString(R.string.playlist_removed_from, name))
             }

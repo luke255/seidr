@@ -36,6 +36,15 @@ class StockSource(
     /** For working out several lists at once: what they have in common is fetched once. */
     fun open(config: ServerConfig) = Fetch(apis.getOrPut(config) { NavidromeApi(http) { config } }, strict(config), now())
 
+    /** Every play [config]'s owner has in the server's log from [since] on; null if it can't say. */
+    suspend fun plays(config: ServerConfig, since: Long): List<Play>? = try {
+        apis.getOrPut(config) { NavidromeApi(http) { config } }.playsSince(since).map { Play(it.songId, it.at) }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     class Fetch internal constructor(private val navidrome: NavidromeApi, private val api: SubsonicApi, private val now: Long) {
         /** Songs by plays, most first, as far down as anyone has needed. */
         private val ranking = mutableListOf<Played>()

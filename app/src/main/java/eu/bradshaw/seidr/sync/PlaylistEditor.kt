@@ -35,6 +35,8 @@ sealed interface EditResult {
 interface EditQueue {
     suspend fun insertEdit(edit: PendingEdit)
     suspend fun edits(): List<PendingEdit>
+    /** It's about to be sent, to a playlist with [before] of its song in it. */
+    suspend fun noteEdit(id: Long, before: Int)
     suspend fun deleteEdit(id: Long)
 }
 
@@ -42,6 +44,7 @@ interface EditQueue {
 fun OfflineDao.asEditQueue(owner: String) = object : EditQueue {
     override suspend fun insertEdit(edit: PendingEdit) = this@asEditQueue.insertEdit(edit.copy(owner = owner))
     override suspend fun edits() = this@asEditQueue.edits(owner)
+    override suspend fun noteEdit(id: Long, before: Int) = this@asEditQueue.noteEdit(id, before)
     override suspend fun deleteEdit(id: Long) = this@asEditQueue.deleteEdit(id)
 }
 
@@ -56,9 +59,16 @@ class PlaylistEditor(
     private val onListing: () -> Unit = {},
     private val afterEdit: (playlistId: String) -> Unit,
 ) {
-    private suspend fun fresh(playlistId: String): List<String> =
-        api().getPlaylist(playlistId).ok().playlist?.entry.orEmpty().map { it.id }
+    /** Whole, or it throws: a song past the cut would look already gone, and a place worked out from it be another song's. */
+    private suspend fun fresh(playlistId: String): List<String> {
+        val p = api().getPlaylist(playlistId).ok().playlist ?: throw IOException("no playlist in response")
+        if (p.entry.size != p.songCount) throw Incomplete("incomplete playlist (${p.entry.size} of ${p.songCount})")
+        return p.entry.map { it.id }
+    }
 
+    private class Incomplete(message: String) : IOException(message)
+
+    /** [queued]: what to keep for later if the server can't be reached, as it is by then. */
     private suspend fun attempt(playlistId: String, queued: List<PendingEdit>?, block: suspend () -> Unit): EditResult = try {
         block()
         afterEdit(playlistId)
@@ -79,9 +89,12 @@ class PlaylistEditor(
         } else EditResult.Failed(text(R.string.sync_server_error))
     }
 
-    /** Several songs are queued as one intent each. */
-    suspend fun add(playlistId: String, songIds: List<String>): EditResult =
-        attempt(playlistId, songIds.map { PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = it) }) {
+    /** Several songs are queued as one intent each. [seen]: the playlist's songs, if the server was asked just now. */
+    suspend fun add(playlistId: String, songIds: List<String>, seen: List<String>? = null): EditResult =
+        attempt(playlistId, songIds.mapIndexed { i, id ->
+            // One that's in here twice comes after its other self.
+            PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = id, before = seen?.let { s -> s.count { it == id } + songIds.take(i).count { it == id } })
+        }) {
             api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok()
         }
 
@@ -102,11 +115,15 @@ class PlaylistEditor(
         null
     }
 
-    suspend fun remove(playlistId: String, songId: String, indexHint: Int?): EditResult =
-        attempt(playlistId, listOf(PendingEdit(playlistId = playlistId, type = EditType.REMOVE, songId = songId, indexHint = indexHint))) {
-            val index = EditResolver.removeIndex(fresh(playlistId), songId, indexHint)
+    suspend fun remove(playlistId: String, songId: String, indexHint: Int?): EditResult {
+        val waits = mutableListOf(PendingEdit(playlistId = playlistId, type = EditType.REMOVE, songId = songId, indexHint = indexHint))
+        return attempt(playlistId, waits) {
+            val now = fresh(playlistId)
+            waits[0] = waits[0].copy(before = now.count { it == songId })
+            val index = EditResolver.removeIndex(now, songId, indexHint)
             if (index != null) api().updatePlaylist(playlistId, songIndexesToRemove = listOf(index)).ok()
         }
+    }
 
     /**
      * Undo for [remove]: the song goes back, in its place if the playlist is
@@ -190,27 +207,42 @@ class PlaylistEditor(
 
     /**
      * Replays offline edits in order. Each is resolved by song id against a
-     * fresh fetch; one whose target is already gone is dropped. Stops at the
+     * fresh fetch; one whose target is already gone, or that got there though its
+     * answer was lost, is dropped. Stops at the
      * first failure that isn't the server's own refusal and keeps the rest for next time.
      */
     suspend fun replayPending() {
+        // Each playlist as it was fetched just now, with what's been done to it since.
+        val lists = mutableMapOf<String, MutableList<String>>()
+        // The ones that wouldn't come whole: their edits wait, in order, and nobody else's do.
+        val partial = mutableSetOf<String>()
         for (edit in dao.edits()) {
+            if (edit.playlistId in partial) continue
             try {
                 when (edit.type) {
-                    EditType.ADD -> api().updatePlaylist(edit.playlistId, songIdsToAdd = listOfNotNull(edit.songId)).ok()
-                    EditType.REMOVE -> {
-                        val index = EditResolver.removeIndex(fresh(edit.playlistId), edit.songId ?: "", edit.indexHint)
-                        if (index != null) api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok()
+                    EditType.ADD, EditType.REMOVE -> {
+                        val songId = edit.songId ?: ""
+                        val adding = edit.type == EditType.ADD
+                        val list = lists[edit.playlistId] ?: fresh(edit.playlistId).toMutableList().also { lists[edit.playlistId] = it }
+                        val now = list.count { it == songId }
+                        val index = if (adding) null else EditResolver.removeIndex(list, songId, edit.indexHint)
+                        if (!EditResolver.arrived(adding, edit.before, now) && (adding || index != null)) {
+                            if (edit.before != now) dao.noteEdit(edit.id, now)
+                            if (index == null) { api().updatePlaylist(edit.playlistId, songIdsToAdd = listOf(songId)).ok(); list += songId }
+                            else { api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok(); list.removeAt(index) }
+                        }
                     }
                     EditType.RENAME -> { api().updatePlaylist(edit.playlistId, name = edit.name).ok(); onListing() }
                 }
                 dao.deleteEdit(edit.id)
             } catch (e: SubsonicException) {
                 // A login that needs putting right isn't the edit's fault.
-                if (e.code == 40) return
+                if (e.code in LOGIN_ERRORS) return
                 // The server rejected it (playlist deleted, song gone): nothing to retry.
                 Log.w("Editor", "dropping edit $edit: ${e.message}")
                 dao.deleteEdit(edit.id)
+            } catch (e: Incomplete) {
+                partial += edit.playlistId
             } catch (e: IOException) {
                 return
             } catch (e: HttpException) {
@@ -221,6 +253,9 @@ class PlaylistEditor(
     }
 
     companion object {
+        /** Subsonic's and OpenSubsonic's ways of refusing a login (a key that's no longer valid is 44). */
+        private val LOGIN_ERRORS = 40..49
+
         fun sourceId(playlistId: String) = SourceType.sourceId(SourceType.PLAYLIST, playlistId)
     }
 }

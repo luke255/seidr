@@ -66,6 +66,7 @@ class ServerAwayTest {
         var next = 1L
         override suspend fun insertEdit(edit: PendingEdit) { list += edit.copy(id = next++) }
         override suspend fun edits() = list.toList()
+        override suspend fun noteEdit(id: Long, before: Int) { list.replaceAll { if (it.id == id) it.copy(before = before) else it } }
         override suspend fun deleteEdit(id: Long) { list.removeAll { it.id == id } }
     }
     private val editor = PlaylistEditor({ client.strict }, queue) {}
@@ -115,7 +116,7 @@ class ServerAwayTest {
             editor.replayPending()
             assertEquals("$a", 5, queue.list.size)
         }
-        answer = 200 to fine
+        answer = 200 to """{"subsonic-response":{"status":"ok","playlist":{"id":"p","name":"n","songCount":0}}}"""
         editor.replayPending()
         assertTrue(queue.list.isEmpty())
     }

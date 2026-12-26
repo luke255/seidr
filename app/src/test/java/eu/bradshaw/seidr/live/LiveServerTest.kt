@@ -165,6 +165,7 @@ class LiveServerTest {
             var next = 1L
             override suspend fun insertEdit(edit: PendingEdit) { list += edit.copy(id = next++) }
             override suspend fun edits() = list.toList()
+            override suspend fun noteEdit(id: Long, before: Int) {}
             override suspend fun deleteEdit(id: Long) { list.removeAll { it.id == id } }
         }
         val synced = mutableListOf<String>()

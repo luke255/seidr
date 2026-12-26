@@ -82,7 +82,7 @@ class Logins(
     suspend fun catchUp(p: Profile) {
         replayEdits(p)
         val api = client.strictFor(login(p.id))
-        Plays.replay(api, dao.scrobbles(p.id)) { dao.deleteScrobble(it) }
+        Plays.replay(api, dao.scrobbles(p.id), logged = { stock.plays(login(p.id), it) }) { dao.deleteScrobble(it) }
     }
 
     fun forget(id: String) { engines.remove(id) }

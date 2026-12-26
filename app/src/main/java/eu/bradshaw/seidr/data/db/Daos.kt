@@ -117,6 +117,7 @@ interface OfflineDao {
     @Insert suspend fun insertEdit(edit: PendingEdit)
     @Query("SELECT * FROM pending_edit WHERE owner = :owner ORDER BY id") suspend fun edits(owner: String): List<PendingEdit>
     @Query("SELECT COUNT(*) FROM pending_edit WHERE owner = :owner") fun editCount(owner: String): Flow<Int>
+    @Query("UPDATE pending_edit SET before = :before WHERE id = :id") suspend fun noteEdit(id: Long, before: Int)
     @Query("DELETE FROM pending_edit WHERE id = :id") suspend fun deleteEdit(id: Long)
     @Query("DELETE FROM pending_edit WHERE owner = :owner") suspend fun deleteEdits(owner: String)
 

@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.sync
 
 import android.util.Log
+import eu.bradshaw.seidr.data.StockRules.Play
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
@@ -24,11 +25,20 @@ object Plays {
         if (refused) Sent.REFUSED else Sent.LATER
     }
 
-    /** Sends waiting [plays] in order, up to the first that has to wait: the rest would too. */
-    suspend fun replay(api: SubsonicApi, plays: List<PendingScrobble>, delete: suspend (id: Long) -> Unit) {
+    /**
+     * Sends waiting [plays] in order, up to the first that has to wait: the rest would too. The server may have had one
+     * already, if only its answer was lost: [logged] says what it has from a time on (null: it can't), so none counts twice.
+     */
+    suspend fun replay(api: SubsonicApi, plays: List<PendingScrobble>, logged: suspend (since: Long) -> List<Play>? = { null }, delete: suspend (id: Long) -> Unit) {
+        if (plays.isEmpty()) return
+        val has = logged(plays.minOf { it.time } - SAME_MS)?.groupBy({ it.songId }, { it.at }).orEmpty()
         for (p in plays) {
+            // The log's times are in whole seconds.
+            if (has[p.songId]?.any { kotlin.math.abs(it - p.time) < SAME_MS } == true) { delete(p.id); continue }
             if (send(api, p.songId, p.time) == Sent.LATER) return
             delete(p.id)
         }
     }
+
+    private const val SAME_MS = 2_000L
 }

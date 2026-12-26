@@ -19,6 +19,9 @@ object EditResolver {
         return if (hint == null) positions.first() else positions.minBy { kotlin.math.abs(it - hint) }
     }
 
+    /** Whether an add ([adding]) or a remove got there after all: [before] and [now] are how often its song was in the playlist. */
+    fun arrived(adding: Boolean, before: Int?, now: Int): Boolean = before != null && if (adding) now > before else now < before
+
     /**
      * Undo for an add: the indexes to remove, the last copy of each added song
      * (an add appends), so a song that was already there keeps its first place.

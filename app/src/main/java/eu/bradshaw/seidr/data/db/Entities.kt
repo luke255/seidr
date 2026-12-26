@@ -122,6 +122,11 @@ data class PendingEdit(
     val indexHint: Int? = null,
     val name: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    /**
+     * For adds and removes: how often the song was in the playlist before this was sent, if it was. The answer can
+     * be lost after the server has done it, and by this it can tell (`EditResolver.arrived`).
+     */
+    val before: Int? = null,
     /** Whose it is: a `Profile`'s id. */
     @ColumnInfo(defaultValue = "") val owner: String = "",
 )
