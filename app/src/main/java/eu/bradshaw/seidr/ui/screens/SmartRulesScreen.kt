@@ -180,9 +180,9 @@ fun SmartRulesScreen(id: String?, initialName: String) {
         vm.saving = true
         actions.launch {
             if (vm.id == null) {
-                val newId = graph.smart.create(name, vm.criteria.toJson())
+                val (newId, how) = graph.smart.make(name, vm.criteria.toJson())
                 vm.saving = false
-                if (newId == null) return@launch actions.toast(createFailed)
+                if (newId == null) return@launch actions.report(how, createFailed)
                 runCatching { graph.library.refreshPlaylists() }
                 actions.nav.pop()
                 actions.open(Route.Playlist(newId))
@@ -506,7 +506,7 @@ private fun RuleDialog(start: Rule, playlists: List<Playlist>, onDismiss: () -> 
 
     fun built(): Rule? {
         val v = SmartValue.read(field.type, op, rule.value)
-        fun num(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.let(SmartValue::Number)
+        fun num(s: String) = SmartValue.number(s, java.text.DecimalFormatSymbols.getInstance().decimalSeparator == ',')?.let(SmartValue::Number)
         val value: SmartValue? = when {
             field.type == FieldType.TEXT -> SmartValue.Text(a)
             field.type == FieldType.NUMBER && op.shape == ValueShape.RANGE ->

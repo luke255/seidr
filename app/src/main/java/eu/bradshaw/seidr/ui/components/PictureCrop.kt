@@ -102,7 +102,8 @@ suspend fun renderPicture(picture: PickedPicture, frame: PictureFrame): ByteArra
     val f = frame.resized(size)
     val out = Bitmap.createBitmap(PICTURE_SIZE, PICTURE_SIZE, Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(out)
-    if (f.hasGap) {
+    // See-through parts are gaps too: a JPEG has them black.
+    if (f.hasGap || picture.bitmap.hasAlpha()) {
         val colours = picture.gradient.map { it.toArgb() }.toIntArray()
         canvas.drawRect(0f, 0f, size, size, Paint().apply {
             shader = LinearGradient(0f, 0f, 0f, size, colours, null, Shader.TileMode.CLAMP)

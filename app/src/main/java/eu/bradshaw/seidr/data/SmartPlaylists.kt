@@ -124,12 +124,22 @@ class SmartPlaylists(
     } catch (e: NavidromeRefusedException) {
         Saved(EditResult.Failed(text(R.string.smart_refused).format(e.code)))
     } catch (e: IOException) {
-        Log.w(TAG, "save failed: $e")
+        Log.w(TAG, "couldn't write: $e")
         Saved(EditResult.Failed(text(R.string.sync_cant_reach)))
     }
 
     /** A new smart playlist, private unless [shared], named [name], with [rules]. Its id, or null if it couldn't be made. */
-    suspend fun create(name: String, rules: JsonObject, comment: String = "", shared: Boolean = false): String? = try {
+    suspend fun create(name: String, rules: JsonObject, comment: String = "", shared: Boolean = false): String? =
+        make(name, rules, comment, shared).first
+
+    /** As [create], with why not. */
+    suspend fun make(name: String, rules: JsonObject, comment: String = "", shared: Boolean = false): Pair<String?, EditResult> {
+        var made: String? = null
+        val how = guard { made = tryToMake(name, rules, comment, shared) }
+        return made to how
+    }
+
+    private suspend fun tryToMake(name: String, rules: JsonObject, comment: String, shared: Boolean): String =
         api.createPlaylist(buildJsonObject {
             put("name", JsonPrimitive(name))
             put("comment", JsonPrimitive(comment))
@@ -146,10 +156,6 @@ class SmartPlaylists(
             history.seenRules(id, name, rules)
             onCreated(id)
         }
-    } catch (e: IOException) {
-        Log.w(TAG, "create failed: $e")
-        null
-    }
 
     private companion object {
         const val TAG = "SmartPlaylists"

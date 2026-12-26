@@ -137,4 +137,18 @@ class SmartRulesTest {
         assertEquals(JsonObject(mapOf("all" to SmartRules.groupItems(RuleGroup(false, listOf(s))))),
             SmartCriteria(RuleGroup(false, listOf(s))).toJson())
     }
+
+    @Test fun numbersAsTyped() {
+        for ((s, n) in listOf("1,000" to 1000.0, "2,5" to 2.5, "2.5" to 2.5, "1,234,567.5" to 1234567.5, " 80 " to 80.0, "-3" to -3.0)) assertEquals(s, n, SmartValue.number(s, false))
+        assertEquals(1.0, SmartValue.number("1,000", true))
+        for (s in listOf("NaN", "Infinity", "1e5", "1,00,0", "", "ten")) assertEquals(s, null, SmartValue.number(s, false))
+    }
+
+    @Test fun anOddLimitStaysUntilOneIsChosen() {
+        val odd = kotlinx.serialization.json.Json.parseToJsonElement("""{"all":[{"is":{"loved":true}}],"limit":0,"sort":["title"]}""") as JsonObject
+        val c = SmartRules.parse(odd)!!
+        assertEquals(null, SmartRules.problem(c))
+        assertEquals(odd, c.toJson())
+        assertEquals("25", c.copy(limit = 25).toJson()["limit"].toString())
+    }
 }

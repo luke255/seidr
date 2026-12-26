@@ -29,6 +29,7 @@ them, not how.
 - Fixed: one wrong answer from a server could mean no Wrapped! that year, and one cover it wouldn't take could keep others from getting theirs.
 - Fixed: taking a lock off with your password said it was wrong when the server couldn't be reached. Adding a kid could say their account already exists after a check that didn't get through, and an address typed as HTTPS:// didn't connect.
 - Fixed: pressing pause while a song was still loading on a Cast speaker did nothing.
+- Fixed: in a smart playlist's rules, 1,000 was read as 1, and an earlier version that only had another name couldn't be restored. See-through playlist pictures no longer turn black.
 
 ## 1.21.0
 

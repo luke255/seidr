@@ -70,7 +70,10 @@ fun PlaylistHistoryScreen(playlistId: String) {
             }
             if (smart) itemsIndexed(earlier, key = { _, v -> v.id }) { i, v ->
                 val c = v.rules?.let(PlaylistHistory::parseRules)?.let(SmartRules::parse)
-                RulesVersionRow(v, playlistId, title = whenText(v.savedAt), detail = listOfNotNull(
+                RulesVersionRow(v, playlistId,
+                    // In a folder its name has the folder's in it, which may be another by now.
+                    name = v.name.takeIf { it != current?.name && graph.library.folders.value.parent(playlistId) == null },
+                    title = whenText(v.savedAt), detail = listOfNotNull(
                     v.name.takeIf { it != current?.name },
                     c?.let { rulesSummary(it, playlists.orEmpty()) } ?: rulesText(v),
                 ).joinToString(" · "), first = i == 0)
@@ -172,7 +175,7 @@ private fun rulesText(v: PlaylistVersion): String {
  * the playlist itself. Safe, as whatever it has now is kept here first.
  */
 @Composable
-private fun RulesVersionRow(version: PlaylistVersion, playlistId: String, title: String, detail: String, first: Boolean) {
+private fun RulesVersionRow(version: PlaylistVersion, playlistId: String, title: String, detail: String, first: Boolean, /** Its name then, if that was another. */ name: String?) {
     val actions = LocalActions.current
     val graph = actions.graph
     val restored = stringResource(R.string.smart_restored)
@@ -190,7 +193,7 @@ private fun RulesVersionRow(version: PlaylistVersion, playlistId: String, title:
             onClick = {
                 saving = true
                 actions.launch {
-                    val r = graph.smart.restore(playlistId, rules ?: return@launch)
+                    val r = graph.smart.restore(playlistId, rules ?: return@launch, name)
                     saving = false
                     actions.report(r.result, restored)
                     if (r.result == EditResult.Applied) actions.nav.pop()

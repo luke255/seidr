@@ -151,10 +151,11 @@ data class SmartCriteria(
     )
 
     fun toJson(): JsonObject = JsonObject(buildMap {
+        // First, so an odd limit or sort it came with gives way to one that's been chosen since.
+        putAll(extra)
         put(if (root.any) "any" else "all", SmartRules.groupItems(root))
         sort?.let { put("sort", JsonPrimitive(it)) }
         limit?.let { put("limit", JsonPrimitive(it)) }
-        putAll(extra)
     })
 
     /** Every rule, at any depth, counting ones kept as they came. */
@@ -167,7 +168,7 @@ object SmartRules {
         val roots = json.keys.filter { it == "all" || it == "any" }
         if (roots.size != 1) return null
         val items = json[roots[0]] as? JsonArray ?: return null
-        val limit = (json["limit"] as? JsonPrimitive)?.takeIf { it.isNumber() }?.intOrNull
+        val limit = (json["limit"] as? JsonPrimitive)?.takeIf { it.isNumber() }?.intOrNull?.takeIf { it > 0 }
         val sort = (json["sort"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val known = buildSet {
             add(roots[0])
@@ -288,6 +289,14 @@ sealed interface SmartValue {
                 FieldType.BOOL -> (p.booleanOrNull ?: p.contentOrNull?.lowercase()?.toBooleanStrictOrNull())?.let(::Bool)
                 FieldType.PLAYLIST -> p.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() }?.let(::PlaylistRef)
             }
+        }
+
+        /** A number as it's typed: "1,000" is a thousand, but one where a comma is the decimal point ([decimalComma]). */
+        fun number(typed: String, decimalComma: Boolean): Double? {
+            val s = typed.trim()
+            val plain = if (!decimalComma && Regex("""-?\d{1,3}(,\d{3})+(\.\d+)?""").matches(s)) s.replace(",", "") else s.replace(',', '.')
+            // Nothing else Java would take: "NaN", "1e5", "0x1p3".
+            return plain.takeIf { Regex("""[+-]?(\d+\.?\d*|\.\d+)""").matches(it) }?.toDoubleOrNull()?.takeIf { it.isFinite() }
         }
 
         fun write(v: SmartValue): JsonElement = when (v) {
