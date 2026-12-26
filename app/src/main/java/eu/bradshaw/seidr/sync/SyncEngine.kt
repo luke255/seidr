@@ -110,6 +110,14 @@ class SyncEngine(
     /** The gate the last clean pass applied in full. */
     private var lastGateKey: Any? = null
 
+    /** This pass's gate. An empty one is asked for twice before it takes anything away: one listing without the list looks just the same. */
+    private suspend fun askGate(): TrackGate? {
+        val first = gate() ?: return null
+        if (first.allowed.isNotEmpty() || store.sources().all { store.claimsFor(it.id).isEmpty() }) return first
+        val second = gate() ?: throw IllegalStateException("not a kid's login any more")
+        return second.takeIf { it.allowed.isEmpty() } ?: throw IllegalStateException("the approved list came back empty, then not")
+    }
+
     private sealed interface Outcome {
         data class Complete(val tracks: List<ServerTrack>, val updated: OfflineSource) : Outcome
         data object Unchanged : Outcome
@@ -124,7 +132,7 @@ class SyncEngine(
     suspend fun sync(force: Set<String> = emptySet()): SyncReport = lock.withLock {
         val sources = store.sources().filter { it.enabled }
         val gate = try {
-            gate()
+            askGate()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -138,6 +146,7 @@ class SyncEngine(
         val failed = mutableMapOf<String, String>()
         val gone = mutableListOf<String>()
         val known = mutableMapOf<String, ServerTrack>()
+        val fetched = mutableListOf<OfflineSource>()
 
         // One cheap call gives every playlist's change timestamp.
         var listingError: String? = null
@@ -187,7 +196,7 @@ class SyncEngine(
                     val diff = SyncPlanner.diffClaims(tracks.map { it.id }, store.claimsFor(source.id))
                     if (!diff.isEmpty) store.applyClaims(source.id, diff.add, diff.remove)
                     tracks.associateByTo(known) { it.id }
-                    store.updateSource(outcome.updated)
+                    fetched += outcome.updated
                     ok += source.id
                 }
             }
@@ -199,12 +208,16 @@ class SyncEngine(
                 val drop = store.claimsFor(source.id).filterNot { it in gate.allowed }.toSet()
                 if (drop.isNotEmpty()) store.applyClaims(source.id, emptySet(), drop)
             }
-            if (failed.isEmpty()) lastGateKey = gate.key
+            // Not even the one before if it's incomplete: this one's losses are gone, so going back to it means fetching again.
+            if (failed.isEmpty()) lastGateKey = gate.key else if (forceAll) lastGateKey = null
         } else lastGateKey = null
 
         // A full pass is a good moment to give failed downloads another go.
         store.retryFailed()
-        filePass(known).copy(ok = ok, unchanged = unchanged, failed = failed, gone = gone)
+        val report = filePass(known).copy(ok = ok, unchanged = unchanged, failed = failed, gone = gone)
+        // Only now: a pass cut short before its downloads were queued has to fetch these again, or they'd look up to date.
+        fetched.forEach { store.updateSource(it) }
+        report
     }
 
     /**
@@ -260,7 +273,8 @@ class SyncEngine(
                 Outcome.Gone
             }
         }
-        val stale = now() - source.lastFullFetch > FULL_RECHECK_MS
+        // One in the future means the clock was wrong then: it says nothing about how old it is.
+        val stale = now() - source.lastFullFetch !in 0..FULL_RECHECK_MS
         if (!force && !stale && info.changed != null && info.changed == source.changed) return Outcome.Unchanged
 
         val fetch = try {
@@ -278,9 +292,12 @@ class SyncEngine(
             emptyConfirmed = info.songCount == 0 && fetch.songCount == 0,
         )
         if (!trusted) return Outcome.Failed("incomplete playlist response (${fetch.tracks.size} of ${fetch.songCount}, listing ${info.songCount})")
+        // Empty with nothing to lose is let through. If the listing says otherwise, or is of another moment, the
+        // next pass asks again, rather than in a day.
+        val odd = fetch.tracks.isEmpty() && (info.songCount != 0 || fetch.changed != info.changed)
         return Outcome.Complete(
             fetch.tracks,
-            source.copy(changed = fetch.changed ?: info.changed, name = fetch.name, lastFullFetch = now()),
+            source.copy(changed = (fetch.changed ?: info.changed).takeIf { !odd }, name = fetch.name, lastFullFetch = now()),
         )
     }
 

@@ -530,4 +530,68 @@ class SyncEngineTest {
         kid.sync()
         assertEquals(setOf("b"), store.claimsFor(hot))
     }
+
+    // --- Wrong answers and passes cut short ------------------------------------------
+
+    @Test fun `a playlist just switched on that wrongly comes back empty is asked for again`() = runTest {
+        fake.playlist("p", "a", "b")
+        enablePlaylist("p")
+        fake.emptyPlaylistCalls = 1
+        syncAndDownload()
+        assertEquals(emptySet<String>(), onDisk())
+        syncAndDownload()
+        assertEquals(setOf("a", "b"), onDisk())
+    }
+
+    @Test fun `a pass cut short before its downloads are queued fetches them again`() = runTest {
+        fake.playlist("p", "a")
+        enablePlaylist("p")
+        store.dieOnce = true
+        assertTrue(runCatching { engine.sync() }.isFailure)
+        assertEquals(1, syncAndDownload().queued)
+    }
+
+    @Test fun `a fetch dated in the future doesn't stop the daily look`() = runTest {
+        fake.playlist("p", "a")
+        enablePlaylist("p")
+        clock += 1000 * SyncEngine.FULL_RECHECK_MS
+        syncAndDownload()
+        clock -= 1000 * SyncEngine.FULL_RECHECK_MS
+        fake.calls.clear()
+        syncAndDownload()
+        assertTrue("playlist:p" in fake.calls)
+    }
+
+    @Test fun `an approved list that changes and changes back while something fails lets its songs back in`() = runTest {
+        fake.playlist("p", "a", "b")
+        enablePlaylist("p"); enableAlbum("x")
+        fake.albums["x"] = mutableListOf(track("a"))
+        gate = TrackGate(setOf("a", "b"))
+        val gated = kidEngine()
+        gated.sync(); store.completeAll()
+        gate = TrackGate(setOf("a"))
+        fake.albums["x"]!!.clear() // which isn't believed
+        assertTrue(gated.sync().failed.isNotEmpty())
+        assertEquals(setOf("a"), onDisk())
+        fake.albums["x"]!!.add(track("a"))
+        gate = TrackGate(setOf("a", "b"))
+        gated.sync(); store.completeAll()
+        assertEquals(setOf("a", "b"), onDisk())
+    }
+
+    @Test fun `an approved list missing once takes nothing away`() = runTest {
+        fake.playlist("p", "a", "b")
+        enablePlaylist("p")
+        val answers = ArrayDeque<Set<String>>()
+        val kid = SyncEngine(fake.server, store, files, now = { clock }, gate = { TrackGate(answers.removeFirst()) })
+        answers += setOf("a", "b")
+        kid.sync(); store.completeAll()
+        answers += listOf(emptySet(), setOf("a", "b"))
+        assertTrue(kid.sync().failed.isNotEmpty())
+        assertEquals(setOf("a", "b"), onDisk())
+        // Twice: they've all been taken off it.
+        answers += listOf(emptySet(), emptySet())
+        kid.sync()
+        assertEquals(emptySet<String>(), onDisk())
+    }
 }

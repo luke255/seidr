@@ -23,6 +23,8 @@ class FakeServer {
     var offline = false
     /** Return only the first N tracks of a playlist while still reporting the full count. */
     var truncateTo: Int? = null
+    /** Next N playlist calls say it's empty. */
+    var emptyPlaylistCalls = 0
     /** Leave this playlist out of the listing although it still exists. */
     var hideFromListing: String? = null
     /** Next N album calls report not-found even though the album exists. */
@@ -64,6 +66,7 @@ class FakeServer {
         override suspend fun playlist(id: String): PlaylistFetch {
             net("playlist:$id")
             val p = playlists[id] ?: throw GoneException(id)
+            if (emptyPlaylistCalls > 0) { emptyPlaylistCalls--; return PlaylistFetch(emptyList(), 0, "v${p.changed}", p.name) }
             val list = truncateTo?.let { p.tracks.take(it) } ?: p.tracks.toList()
             return PlaylistFetch(list, p.tracks.size, "v${p.changed}", p.name)
         }
@@ -110,7 +113,10 @@ class FakeStore(private val pool: MutableList<FakeStore> = mutableListOf()) : Sy
     override suspend fun downloads() = downloads.values.toList()
     override suspend fun upsertDownloads(rows: List<Download>) { rows.forEach { downloads[it.trackId] = it } }
     override suspend fun deleteDownload(trackId: String) { downloads.remove(trackId) }
+    /** The app's killed as this pass gets to its files. */
+    var dieOnce = false
     override suspend fun retryFailed() {
+        if (dieOnce) { dieOnce = false; throw IOException("killed") }
         downloads.replaceAll { _, d -> if (d.state == DownloadState.FAILED) d.copy(state = DownloadState.QUEUED) else d }
     }
 
