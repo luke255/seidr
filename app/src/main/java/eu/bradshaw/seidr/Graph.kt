@@ -181,8 +181,9 @@ class Graph(val app: Application) {
     private suspend fun makeWrapped(p: eu.bradshaw.seidr.data.Profile) {
         if (app.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return
         try {
-            val made = wrappedMaker.run(p)
-            if ((wrappedMaker.picture(p) || made) && p.id == settings.active.value?.id) library.refreshPlaylists()
+            var changed = wrappedMaker.run(p)
+            // One just made shows, whatever comes of the covers.
+            try { if (wrappedMaker.picture(p)) changed = true } finally { if (changed && p.id == settings.active.value?.id) library.refreshPlaylists() }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {

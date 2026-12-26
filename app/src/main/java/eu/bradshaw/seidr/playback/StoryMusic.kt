@@ -204,7 +204,7 @@ class StoryMusic(private val context: Context, private val graph: Graph) {
         const val QUEUE_OUT_MS = 700
         const val QUEUE_IN_MS = 1500
         const val IN_MS = 700
-        const val OUT_MS = 500
+        const val OUT_MS = 300 // the story's own fade, after which it's cut off
         const val SKIP_OUT_MS = 200
         const val SKIP_IN_MS = 350
     }

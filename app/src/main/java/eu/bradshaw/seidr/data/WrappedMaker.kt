@@ -1,5 +1,7 @@
 package eu.bradshaw.seidr.data
 
+import java.util.concurrent.ConcurrentHashMap
+import android.util.Log
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.isNotFound
@@ -108,7 +110,9 @@ object WrappedMaking {
             }))
             put("topGenres", rows(genres.take(WrappedRules.TOP).map { (g, _, n) -> buildJsonObject { put("name", g); put("plays", n) } }))
             put("months", buildJsonArray { for (m in 1..12) add(JsonPrimitive(byMonth[m]?.let(::minutes) ?: 0)) })
-            put("topDay", buildJsonObject { put("date", topDay.key.toString()); put("minutes", topDay.value) })
+            // A day of music at most, as whoever reads it allows no more: several devices may have played at once.
+            val most = topDay.value.coerceAtMost(24 * 60)
+            if (most > 0) put("topDay", buildJsonObject { put("date", topDay.key.toString()); put("minutes", most) })
         }
         return Made(songs.map { it.songId }, stats.toString())
     }
@@ -136,6 +140,10 @@ class WrappedMaker(
     /** A year's cover, as a JPEG. */
     private val cover: (Int) -> ByteArray,
 ) {
+    /** One per login, so each keeps its session. */
+    private val apis = ConcurrentHashMap<ServerConfig, NavidromeApi>()
+    private fun navidrome(p: Profile) = apis.getOrPut(p.config) { NavidromeApi(http) { p.config } }
+
     /** Looks after [p]'s, making it if it's time. True when the server's playlists changed. Throws when the server can't be reached. */
     suspend fun run(p: Profile): Boolean {
         // The guest account changes nothing.
@@ -145,7 +153,7 @@ class WrappedMaker(
         val verdict = last?.get(1)
         val since = now() - (last?.get(2)?.toLongOrNull() ?: 0L)
         // A clock put back doesn't stop it for good.
-        if (verdict == NEVER || (since >= 0 && since < (if (verdict == THERE) DAY_MS else HOUR_MS))) return false
+        if (verdict == NEVER || (since >= 0 && since < (if (verdict == THERE || verdict?.startsWith(NO_LOG) == true) DAY_MS else HOUR_MS))) return false
         // Noted first, so a server that fails part-way isn't asked for a year of plays on every sync.
         note(p.key, "$year ${verdict ?: TRYING} ${now()}")
 
@@ -161,11 +169,12 @@ class WrappedMaker(
         }
         val made = try {
             workOut(p, year)
-        } catch (e: NotNavidromeException) {
-            null
-        } catch (e: NavidromeRefusedException) {
-            // No log on this server.
-            if (e.code == 404 || e.code == 403) null else throw e
+        } catch (e: IOException) {
+            if (e !is NotNavidromeException && (e as? NavidromeRefusedException)?.code !in listOf(403, 404)) throw e
+            // No log on this server, or something else answered for it just then (a proxy, a hotel's Wi-Fi): only a few days running say which.
+            val days = (verdict?.removePrefix(NO_LOG)?.toIntOrNull() ?: 0) + 1
+            note(p.key, "$year ${if (days < NO_LOG_DAYS) "$NO_LOG$days" else NEVER} ${now()}")
+            return tidied
         }
         // The year has closed, so the answer won't change.
         if (made == null) { note(p.key, "$year $NEVER ${now()}"); return tidied }
@@ -177,8 +186,8 @@ class WrappedMaker(
 
     /**
      * Gives each of [p]'s Wrapped!s, whoever made it, its year's cover on the server, for Android Auto
-     * and other apps. Never over a picture it already has, and once each from here, so one taken off
-     * stays off. True when any changed.
+     * and other apps. Never over a picture it already has, and once each from this device, so it doesn't put
+     * back one that's been taken off (another device, or this one installed afresh, would). True when any changed.
      */
     suspend fun picture(p: Profile): Boolean {
         if (p.guest) return false
@@ -190,7 +199,7 @@ class WrappedMaker(
         fun noted(ids: Set<String>) = note(key, (listOf("${now()}") + ids).joinToString(" "))
         noted(done)
 
-        val nd = NavidromeApi(http) { p.config }
+        val nd = navidrome(p)
         val (all, supported) = try {
             nd.playlists()
         } catch (e: NotNavidromeException) {
@@ -201,16 +210,24 @@ class WrappedMaker(
         val list = listing(strict(p.config))
         val extra = WrappedRules.extras(list, p.username)
         val today = Instant.ofEpochMilli(now()).atZone(zone()).toLocalDate()
-        var given = done
+        var given = false
+        var tried = done
         for (l in list) {
             if (l.id !in bare || l.id in extra) continue
             val year = WrappedRules.yearOf(l, p.username) ?: continue
             if (WrappedRules.read(l, today) == null) continue
-            nd.setPlaylistPicture(l.id, cover(year))
-            given = given + l.id
-            noted(given)
+            val drawn = cover(year)
+            try {
+                // Someone may have chosen one since the listing.
+                if (!nd.playlist(l.id).hasPicture) { nd.setPlaylistPicture(l.id, drawn); given = true }
+            } catch (e: NavidromeRefusedException) {
+                // Turned down, and it would be again. The others may not be.
+                Log.w("Wrapped", "no cover for ${l.id}: $e")
+            }
+            tried = tried + l.id
+            noted(tried)
         }
-        return given != done
+        return given
     }
 
     private suspend fun listing(api: SubsonicApi): List<Playlist> = api.getPlaylists().ok().playlists?.playlist.orEmpty()
@@ -245,7 +262,7 @@ class WrappedMaker(
 
     /** Null when the log doesn't cover the year, or there's too little in it. */
     private suspend fun workOut(p: Profile, year: Int): WrappedMaking.Made? {
-        val nd = NavidromeApi(http) { p.config }
+        val nd = navidrome(p)
         val start = WrappedMaking.start(year, zone())
         val first = nd.firstPlay() ?: return null
         // Counted before the log is, so a play meanwhile can only add to the log.
@@ -276,7 +293,7 @@ class WrappedMaker(
 
     /** The stats go on last: until then it's marked as unfinished, and nothing shows it. */
     private suspend fun write(api: SubsonicApi, p: Profile, year: Int, made: WrappedMaking.Made) {
-        val id = NavidromeApi(http) { p.config }.createPlaylist(buildJsonObject {
+        val id = navidrome(p).createPlaylist(buildJsonObject {
             put("name", WrappedRules.nameFor(year, p.name))
             put("comment", WrappedRules.UNFINISHED)
             put("public", false)
@@ -301,5 +318,8 @@ class WrappedMaker(
         const val TRYING = "trying"
         const val THERE = "there"
         const val NEVER = "never"
+        /** The log couldn't be had, and on how many days running so far. */
+        const val NO_LOG = "nolog"
+        const val NO_LOG_DAYS = 4
     }
 }

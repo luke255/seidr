@@ -26,6 +26,7 @@ them, not how.
 - Fixed: the visualiser could close if a preset you love was no longer in its pack, or keep stuttering on one too heavy for your device. Previewing a preset now shows the flashing lights warning first, if you haven't seen it.
 - Fixed: leaving Seiðr with a request to join your queue still open left you without a notification for it.
 - Fixed: with the same username on two servers, their settings, stars and playlist order were shared between them.
+- Fixed: one wrong answer from a server could mean no Wrapped! that year, and one cover it wouldn't take could keep others from getting theirs.
 
 ## 1.21.0
 

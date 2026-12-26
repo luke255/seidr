@@ -125,6 +125,10 @@ class WrappedMakerTest {
     private val lists = mutableListOf<Playlist>()
     private var asked = 0
     private val pictures = mutableMapOf<String, String>()
+    /** Playlists the server won't have a picture for. */
+    private val refused = mutableSetOf<String>()
+    /** Pictures someone chooses between the listing and the upload. */
+    private val chosen = mutableMapOf<String, String>()
     /** Fails the call to this path. */
     private var broken: String? = null
     /** Run when the year's songs are asked for: another device at work. */
@@ -159,6 +163,11 @@ class WrappedMakerTest {
             path == "/api/playlist" && req.method == "GET" -> reply(200, lists.joinToString(",", "[", "]") {
                 """{"id":"${it.id}","name":"${it.name}","ownerName":"${it.owner}","uploadedImage":"${if (it.id in pictures) "x.jpg" else ""}"}"""
             })
+            path.endsWith("/image") && path.split('/')[3] in refused -> reply(413, "{}")
+            path.startsWith("/api/playlist/") && req.method == "GET" -> path.split('/')[3].let { id ->
+                chosen.remove(id)?.let { pictures[id] = it }
+                lists.first { it.id == id }.let { reply(200, """{"id":"${it.id}","name":"${it.name}","ownerName":"${it.owner}","uploadedImage":"${if (it.id in pictures) "x.jpg" else ""}"}""") }
+            }
             path.endsWith("/image") -> {
                 pictures[path.split('/')[3]] = Buffer().also { req.body!!.writeTo(it) }.readUtf8().lines().first { it.startsWith("cover") }
                 reply(200, "{}")
@@ -313,5 +322,40 @@ class WrappedMakerTest {
         assertTrue(run(d))
         assertNotNull(shown().single())
         assertFalse(lists.any { it.id == "half" })
+    }
+
+    @Test fun `the biggest day is a day at most, and left out if it rounds to nothing`() {
+        fun day(l: List<Play>, seconds: Double) = WrappedMaking.make(2026, l, tracks.mapValues { it.value.copy(seconds = seconds) }, true, zone)!!
+        val oneDay = plays.map { it.copy(at = at("2026-03-01T12:00:00Z")) }
+        assertEquals(1440L, read(day(oneDay, 3000.0)).topDay?.second?.toLong())
+        assertNull(read(day(plays, 0.5)).topDay)
+    }
+
+    @Test fun `a cover that's refused stops no other, and one chosen meanwhile stays`() {
+        lists += pl("bad", script); lists += pl("mine", script); lists += pl("a", script)
+        refused += "bad"; chosen["mine"] = "theirs"
+        val d = device()
+        assertTrue(runBlocking { d.picture(sam) })
+        assertEquals(mapOf("mine" to "theirs", "a" to "cover 2026"), pictures)
+        refused.clear(); hours(2)
+        assertFalse("it was turned down: not drawn and sent for ever", runBlocking { d.picture(sam) })
+    }
+
+    @Test fun `one bad answer about the log doesn't settle the year`() {
+        log = null
+        val d = device()
+        assertFalse(run(d))
+        hours(2); asked = 0
+        assertFalse(run(d))
+        assertEquals("once a day is enough", 0, asked)
+        log = plays; hours(25)
+        assertTrue(run(d))
+        // A server that never has one is left alone after a few days.
+        lists.clear(); log = null
+        val other = device()
+        repeat(4) { assertFalse(run(other)); hours(25) }
+        asked = 0
+        assertFalse(run(other))
+        assertEquals(0, asked)
     }
 }
