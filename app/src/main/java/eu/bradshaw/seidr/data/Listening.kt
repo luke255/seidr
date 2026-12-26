@@ -112,25 +112,45 @@ class Listening(private val graph: Graph) {
     // --- This device's status ---------------------------------------------------
 
     private val writeLock = Mutex()
-    /** This user's status list, once found or made. */
-    @Volatile private var statusId: String? = null
+    private val lists = StatusLists()
     /** What this device last wrote; null before the first write. */
     private var sent: DeviceStatus? = null
     /** The latest wanted, kept to retry once the server's back. */
     @Volatile private var wanted: DeviceStatus? = null
 
+    private val prefs = graph.app.getSharedPreferences("device", android.content.Context.MODE_PRIVATE)
+    /** [owed] for someone whose music plays here: gone when their login is. */
+    private var owedForGuest: String? = null
+    /**
+     * They went private, and the server hasn't been told yet: the song it may still name (or ""),
+     * for each account, so it's told once it's back or at the next start.
+     */
+    private var owed: String?
+        get() = graph.settings.active.value?.let { prefs.getString("listening_owed:${it.id}", null) } ?: owedForGuest
+        set(song) {
+            val p = graph.settings.active.value
+            if (p == null) owedForGuest = song
+            else if (song != null || prefs.contains("listening_owed:${p.id}")) prefs.edit().putString("listening_owed:${p.id}", song).apply()
+        }
+
     init {
         graph.scope.launch {
-            graph.status.online.drop(1).collect { online -> if (online) wanted?.let { publish(it) } }
+            graph.status.online.collect { online -> if (online) { wanted?.let { publish(it) }; settle() } }
         }
-        // Opted out (or signed out): take this device off the list.
+        // Opted out: the list goes.
         graph.scope.launch {
             sharing.drop(1).collect { on -> if (!on) withdraw() }
         }
         graph.scope.launch {
-            combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect { writeLock.withLock { statusId = null; sent = null; wanted = null } }
+            combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect {
+                writeLock.withLock { lists.forget(); sent = null; wanted = null; owedForGuest = null }
+                settle()
+            }
         }
     }
+
+    /** Takes the list down if that's still owed from before. */
+    private suspend fun settle() { if (owed != null) withdraw() }
 
     /** Tells everyone this device's state. Same song, same state and a position where it's expected: nothing's sent. */
     suspend fun publish(status: DeviceStatus) {
@@ -138,12 +158,15 @@ class Listening(private val graph: Graph) {
         wanted = status
         if (!graph.status.online.value) return
         writeLock.withLock {
+            // They may have gone private while this waited.
+            if (!sharing.value) return
+            owed = null
             val was = sent
             if (unchanged(was, status)) return
             val login = graph.login ?: return
             // Nothing played yet (a queue restored at start, say) is no reason to make a list.
             val create = status.state != DeviceStatus.STOP || sent != null
-            if (write(login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) }) {
+            if (attempt { lists.write(graph.client.strict, login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) } }) {
                 sent = status
                 (status.song ?: was?.song)?.let { announce(it, status) }
             }
@@ -175,7 +198,7 @@ class Listening(private val graph: Graph) {
             // It hasn't got the call, rather than being out of reach.
             silent += login.url
         }
-        if (status.state == DeviceStatus.STOP || login.url in silent) statusId?.let { HiddenLists.ring(graph.client.strict, it) }
+        if (status.state == DeviceStatus.STOP || login.url in silent) lists.id?.let { HiddenLists.ring(graph.client.strict, it) }
     }
 
     private fun unchanged(a: DeviceStatus?, b: DeviceStatus): Boolean {
@@ -186,55 +209,36 @@ class Listening(private val graph: Graph) {
         return b.state == DeviceStatus.STOP || abs(b.position - expected) < 5_000
     }
 
-    /** Removes this device from the list; the list goes once no device is on it. */
+    /**
+     * Private: that goes for all their devices, so the whole list is deleted. Two of them each taking
+     * just itself off it would put the other back. And the server's own now playing is told it's over.
+     */
     private suspend fun withdraw() = writeLock.withLock {
+        val login = graph.login?.takeIf { !it.guest } ?: return@withLock
+        // Back on meanwhile. [sharing] may be a moment behind a change of account.
+        if (sharing.value) return@withLock
         wanted = null
-        val login = graph.login ?: return@withLock
-        if (write(login.username, create = false, removeIfEmpty = true) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, null, now) }) sent = null
-    }
-
-    /** Read, change, write back; [create] the list if there's none. True once the server has it (or there's no list to change). */
-    private suspend fun write(me: String, create: Boolean, removeIfEmpty: Boolean = false, change: (StatusList?, Long) -> StatusList): Boolean {
-        val api = graph.client.strict
-        return try {
-            for (attempt in 0..1) {
-                val id = statusId ?: (if (create) findOrCreate(api, me) else find(api, me)) ?: return true
-                val pl = try {
-                    api.getPlaylist(id).ok().playlist
-                } catch (e: SubsonicException) {
-                    if (e.code == NOT_FOUND) null else throw e
-                }
-                if (pl == null) { statusId = null; continue }
-                statusId = id
-                val list = change(ListeningRules.parse(pl.comment), System.currentTimeMillis())
-                if (removeIfEmpty && list.devices.isEmpty()) {
-                    api.deletePlaylist(id).ok()
-                    statusId = null
-                } else {
-                    api.updatePlaylist(id, comment = ListeningRules.encode(list), public = if (pl.public) null else true).ok()
-                }
-                return true
-            }
-            false
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.i("Listening", "couldn't update the status list: $e")
-            false
+        val song = sent?.takeIf { it.state != DeviceStatus.STOP }?.song ?: owed.orEmpty()
+        // Before it's tried: the app may be gone by the time it could be.
+        owed = song
+        if (!graph.status.online.value || !attempt { lists.takeDown(graph.client.strict, login.username) }) return@withLock
+        sent = null
+        owed = null
+        if (song.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            announce(song, DeviceStatus(graph.connect.name, graph.connect.kind, state = DeviceStatus.STOP, at = now, until = now))
         }
     }
 
-    /** The user's status list. Two devices making one at once leaves two: the oldest is kept. */
-    private suspend fun find(api: SubsonicApi, me: String): String? {
-        val own = api.getPlaylists().ok().playlists?.playlist.orEmpty()
-            .filter { ListeningRules.isStatusList(it.name) && it.owner.equals(me, ignoreCase = true) }
-            .sortedBy { it.created.orEmpty() }
-        for (extra in own.drop(1)) runCatching { api.deletePlaylist(extra.id).ok() }
-        return own.firstOrNull()?.id
+    /** Whether the server has it. */
+    private suspend fun attempt(work: suspend () -> Boolean): Boolean = try {
+        work()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.i("Listening", "couldn't update the status list: $e")
+        false
     }
-
-    private suspend fun findOrCreate(api: SubsonicApi, me: String): String? =
-        find(api, me) ?: api.createPlaylist(ListeningRules.NAME, emptyList()).ok().playlist?.id
 
     /**
      * This account is about to be put away: nothing plays here for it any more.
@@ -248,7 +252,7 @@ class Listening(private val graph: Graph) {
             val now = System.currentTimeMillis()
             val stopped = DeviceStatus(graph.connect.name, graph.connect.kind, state = DeviceStatus.STOP, at = now, until = now)
             runCatching {
-                val id = find(api, login.username) ?: return@launch
+                val id = StatusLists().find(api, login.username) ?: return@launch
                 val pl = api.getPlaylist(id).ok().playlist ?: return@launch
                 api.updatePlaylist(id, comment = ListeningRules.encode(ListeningRules.withDevice(ListeningRules.parse(pl.comment), graph.connect.deviceId, stopped, now))).ok()
             }
@@ -264,6 +268,59 @@ class Listening(private val graph: Graph) {
         /** In case no word comes: the server may not be Navidrome. */
         const val POLL_MS = 30_000L
         const val GATHER_MS = 300L
+    }
+}
+
+/** A user's `Seidr: Listening` list on the server. */
+internal class StatusLists {
+    /** Once found or made. */
+    @Volatile var id: String? = null
+        private set
+
+    fun forget() { id = null }
+
+    /** Read, change, write back; [create] the list if there's none. True once the server has it (or there's no list to change). */
+    suspend fun write(api: SubsonicApi, me: String, create: Boolean, change: (StatusList?, Long) -> StatusList): Boolean {
+        for (attempt in 0..1) {
+            val at = id ?: (find(api, me) ?: if (create) api.createPlaylist(ListeningRules.NAME, emptyList()).ok().playlist?.id else null) ?: return true
+            val pl = try {
+                api.getPlaylist(at).ok().playlist
+            } catch (e: SubsonicException) {
+                if (e.code == NOT_FOUND) null else throw e
+            }
+            if (pl == null) { id = null; continue }
+            id = at
+            val list = change(ListeningRules.parse(pl.comment), System.currentTimeMillis())
+            api.updatePlaylist(at, comment = ListeningRules.encode(list), public = if (pl.public) null else true).ok()
+            return true
+        }
+        return false
+    }
+
+    /** Deletes it, looked up afresh. Nothing's read back, so whichever of their devices is last, it stays gone. */
+    suspend fun takeDown(api: SubsonicApi, me: String): Boolean {
+        id = null
+        for (list in mine(api, me)) try {
+            api.deletePlaylist(list.id).ok()
+        } catch (e: SubsonicException) {
+            // Another of their devices was first.
+            if (e.code != NOT_FOUND) throw e
+        }
+        return true
+    }
+
+    private suspend fun mine(api: SubsonicApi, me: String) = api.getPlaylists().ok().playlists?.playlist.orEmpty()
+        .filter { ListeningRules.isStatusList(it.name) && it.owner.equals(me, ignoreCase = true) }
+        .sortedBy { it.created.orEmpty() }
+
+    /** Two devices making one at once leaves two: the oldest is kept. */
+    suspend fun find(api: SubsonicApi, me: String): String? {
+        val own = mine(api, me)
+        for (extra in own.drop(1)) runCatching { api.deletePlaylist(extra.id).ok() }
+        return own.firstOrNull()?.id
+    }
+
+    private companion object {
         /** Subsonic's "the requested data was not found". */
         const val NOT_FOUND = 70
     }
