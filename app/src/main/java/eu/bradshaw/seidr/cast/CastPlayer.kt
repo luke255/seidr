@@ -469,6 +469,8 @@ class CastPlayer(
 
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         want(playWhenReady)
+        // This is the last word: one from while it loaded mustn't be sent after it.
+        owed = null
         if (playWhenReady && gaveUp()) { retry(); scope.launch { load() }; return done() }
         when {
             loadingKey != null -> owed = playWhenReady
