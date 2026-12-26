@@ -117,9 +117,9 @@ fun AlbumScreen(id: String) {
         ) {
             var lastDisc: Int? = null
             songs.forEachIndexed { i, song ->
-                if (discs && song.discNumber != lastDisc) {
+                if (discs && song.discNumber != null && song.discNumber != lastDisc) {
                     lastDisc = song.discNumber
-                    item(key = "disc:${song.discNumber}") { SectionHeader(stringResource(R.string.album_disc, song.discNumber.toString())) }
+                    item(key = "disc:$i") { SectionHeader(stringResource(R.string.album_disc, song.discNumber.toString())) }
                 }
                 item(key = "$i:${song.id}") {
                     TrackRow(

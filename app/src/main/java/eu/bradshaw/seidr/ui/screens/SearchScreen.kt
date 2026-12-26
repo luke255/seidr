@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.ui.screens
 
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,9 @@ import eu.bradshaw.seidr.ui.components.ListRow
 import eu.bradshaw.seidr.ui.components.SearchField
 import eu.bradshaw.seidr.ui.components.SectionHeader
 import eu.bradshaw.seidr.ui.components.TabHeader
+import eu.bradshaw.seidr.ui.components.TrackOffline
 import eu.bradshaw.seidr.ui.components.TrackRow
+import eu.bradshaw.seidr.ui.components.rememberTrackOffline
 import eu.bradshaw.seidr.ui.components.bottomContentPadding
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
@@ -95,7 +98,10 @@ class SearchVm(private val graph: Graph) : ViewModel() {
                 val pls = graph.library.playlists.value ?: runCatching { graph.library.refreshPlaylists() }.getOrDefault(emptyList())
                 playlists = pls.filter { it.name.contains(q.trim(), ignoreCase = true) }
                 error = null
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e // the next letter was typed
             } catch (e: Exception) {
+                result = null // what's there is for something else
                 error = e.message ?: "" // blank: the screen shows its own "Search failed"
             }
         }
@@ -249,6 +255,11 @@ private fun TopResult(top: Top, r: SearchResult, vm: SearchVm) {
             else pluralStringResource(R.plurals.search_kind_playlist, top.playlist.songCount, top.playlist.songCount)
     }
     val context = stringResource(R.string.search_context, vm.query)
+    // As its row would be (`TrackRow`): one that can't play would start another song.
+    val online by actions.graph.status.online.collectAsStateWithLifecycle()
+    val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
+    val playable = top !is Top.OfSong || !top.song.locked &&
+        (online || joined != null || rememberTrackOffline(top.song.id) == TrackOffline.DONE)
     val open = {
         vm.remember()
         when (top) {
@@ -263,7 +274,7 @@ private fun TopResult(top: Top, r: SearchResult, vm: SearchVm) {
         Column(
             Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(HighlightCorner)).background(cs.surfaceContainer)
-                .rememberedFocus().highlightClickable(onClick = open)
+                .alpha(if (playable) 1f else 0.38f).rememberedFocus().highlightClickable(enabled = playable, onClick = open)
                 .padding(16.dp),
         ) {
             val art = Modifier.size(92.dp)

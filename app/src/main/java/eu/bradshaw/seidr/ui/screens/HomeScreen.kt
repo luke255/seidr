@@ -174,7 +174,9 @@ fun HomeScreen() {
         graph.share.look(true, hard = false)
         onPauseOrDispose { graph.share.look(false, hard = false) }
     }
-    val joinable = graph.share.allowed && (near.isNotEmpty() || listeners.any { graph.share.someone(it) != null })
+    // Only who the dialog would show.
+    val around by graph.connect.around.collectAsStateWithLifecycle()
+    val joinable = graph.share.allowed && (near.isNotEmpty() || listeners.any { l -> graph.share.someone(l)?.deviceId?.let { it in around } == true })
     Column(Modifier.fillMaxSize()) {
         RefreshBox(vm.refreshing && vm.data != null, onRefresh = vm::load, modifier = Modifier.weight(1f)) {
             // With a remote, a shelf comes into view along with its title; for the first one, that's the top of the page.

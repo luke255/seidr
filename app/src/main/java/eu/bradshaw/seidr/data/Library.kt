@@ -521,6 +521,8 @@ class Library(
         return try {
             if (starred) api.star(id).ok() else api.unstar(id).ok()
             true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             ifStill(began) { _starredSongs.update { if (starred) it - id else it + id } }
             false

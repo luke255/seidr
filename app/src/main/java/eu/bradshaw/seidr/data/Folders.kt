@@ -69,7 +69,7 @@ class Folders(
 
     /** Where a playlist was, so deleting it can be undone: the folders that went with it, and the one that stayed. */
     data class Place(val gone: List<Gone>, val folder: String?)
-    data class Gone(val name: String, val shared: Boolean, val combined: Boolean)
+    data class Gone(val id: String, val name: String, val shared: Boolean, val combined: Boolean)
 
     private suspend fun fresh(): FolderTree {
         val (list, _) = api.playlists()
@@ -198,7 +198,7 @@ class Folders(
     /** Where [id] is, to be asked before it's deleted. */
     fun placeOf(id: String): Place = library.folders.value.let { t ->
         val gone = t.emptied(id)
-        Place(gone.map { Gone(t.short(it), t[it]?.public == true, !t.isPlain(it)) }, t.parent(gone.lastOrNull() ?: id))
+        Place(gone.map { Gone(it, t.short(it), t[it]?.public == true, !t.isPlain(it)) }, t.parent(gone.lastOrNull() ?: id))
     }
 
     /** The playlist [id], just deleted, leaves its folder's rules too. [before]: the folders as they were. */
@@ -209,7 +209,12 @@ class Folders(
     /** [id], a deleted playlist made again, goes back to its [place]. */
     suspend fun putBack(id: String, place: Place): EditResult = edit(id) {
         var last = id
-        for (f in place.gone) last = make(f.name, listOf(last), f.combined, null, f.shared)
+        val now = fresh()
+        for (f in place.gone) {
+            // It stayed after all: another device had just put something in it.
+            if (now.isFolder(f.id)) { place(last, f.id); return@edit }
+            last = make(f.name, listOf(last), f.combined, null, f.shared)
+        }
         if (place.folder != null) place(last, place.folder)
     }
 

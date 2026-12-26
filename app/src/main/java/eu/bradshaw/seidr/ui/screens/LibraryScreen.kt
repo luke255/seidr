@@ -259,6 +259,9 @@ fun LibraryScreen() {
     val lastLoved by graph.library.lastLoved.collectAsStateWithLifecycle()
     val offlinePlaylists = rememberOfflinePlaylists()
     val folders by graph.library.folders.collectAsStateWithLifecycle()
+    // Songs that are here, by album: one that's here whole counts as downloaded, whatever claims it, as playlists do.
+    val hereByAlbum = remember(downloads) { downloads.values.filter { it.state == DownloadState.DONE }.groupingBy { it.albumId }.eachCount() }
+    fun isHere(a: Album) = SourceType.sourceId(SourceType.ALBUM, a.id) in sources || a.songCount > 0 && (hereByAlbum[a.id] ?: 0) >= a.songCount
     val offlineStock = remember(sources, downloads, stock) {
         stock.filter { (s, songs) -> s.sourceId in sources || songs?.all { downloads[it]?.state == DownloadState.DONE } == true }.keys
     }
@@ -368,7 +371,10 @@ fun LibraryScreen() {
                 LibTab.ARTISTS -> LoadContent(
                     if (artistSort == ArtistSort.PLAYS && vm.albums is Load.Loading) Load.Loading else vm.artists, { vm.load(true) },
                 ) { all ->
-                    val withDownloads = if (downloadedOnly) downloads.values.mapNotNull { it.artistId }.toSet() else emptySet()
+                    val withDownloads = if (!downloadedOnly) emptySet() else
+                        downloads.values.filter { it.state == DownloadState.DONE }.mapNotNullTo(HashSet()) { it.artistId } +
+                            // Whoever the album's by may be on none of its songs.
+                            (vm.albums as? Load.Ready)?.value.orEmpty().filter { it.id in hereByAlbum }.mapNotNull { it.artistId }
                     val items = all.filter { (!downloadedOnly || it.id in withDownloads) && matches(it.name) }
                         .let { l -> artistSort.sort(l) { ArtistSort.plays((vm.albums as? Load.Ready)?.value.orEmpty()) } }
                         .map { a ->
@@ -379,12 +385,12 @@ fun LibraryScreen() {
                 }
                 LibTab.ALBUMS -> LoadContent(vm.albums, { vm.load(true) }) { all ->
                     val items = all
-                        .filter { (!downloadedOnly || SourceType.sourceId(SourceType.ALBUM, it.id) in sources) && matches(it.name, it.artistLine) }
+                        .filter { (!downloadedOnly || isHere(it)) && matches(it.name, it.artistLine) }
                         .let { albumSort.sort(it) }
                         .map { a ->
                             LibItem(a.id, a.name, listOfNotNull(a.artistLine.takeIf { it.isNotBlank() }, a.year?.toString()).joinToString(" · "),
                                 gridSubtitle = a.artistLine,
-                                badge = if (SourceType.sourceId(SourceType.ALBUM, a.id) in sources) Badge.DOWNLOADED else null,
+                                badge = if (isHere(a)) Badge.DOWNLOADED else null,
                                 art = { m -> Cover(a.coverArt, m, size = 300) }, onClick = { actions.open(Route.Album(a.id)) })
                         }
                     LibContent(items, grid, empty = emptyText(q, downloadedOnly), order = albumSort.key)
