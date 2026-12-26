@@ -73,12 +73,72 @@ class HiddenQueueTest {
         val songs = listOf("a", "x", "b", "y", "c")
         val (left, hidden) = hide(songs, setOf("x", "y"))
         // The whole queue's put back behind its back, and hidden again.
-        val twice = HiddenQueue.add(hidden, hide(songs, setOf("x", "y")).second)
+        val twice = HiddenQueue.add(songs.map { "$it|0" }, hidden, hide(songs, setOf("x", "y")).second)
         assertEquals(2, twice.size)
         assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(left, twice, emptySet()).keys)
         // Or it's still there as they're restored; and a list saved by an older version.
         assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(keys("a", "x", "b", "y", "c"), hidden, emptySet()).keys)
         assertEquals(keys("a", "x", "b", "y", "c"), HiddenQueue.restore(left, hidden + hidden, emptySet()).keys)
+    }
+
+    /** [hide] again, on a queue that's lost some already. */
+    private fun more(left: List<String>, hidden: List<HiddenEntry>, bad: String): Pair<List<String>, List<HiddenEntry>> {
+        val (l, h) = hide(left.map(::songIdOf), setOf(bad))
+        return l to HiddenQueue.add(left, hidden, h)
+    }
+
+    @Test fun oneWhoseNeighbourIsHiddenTooStillGoesBack() {
+        // The first reported, then the next; and the same from the end. Only the first of the two is fixed.
+        for ((first, then) in listOf("a" to "b", "d" to "c", "b" to "c", "c" to "b")) {
+            val (l1, h1) = hide(listOf("a", "b", "c", "d"), setOf(first))
+            val (l2, h2) = more(l1, h1, then)
+            val r = HiddenQueue.restore(l2, h2, setOf(then))
+            assertEquals("$first, $then", keys("a", "b", "c", "d") - "$then|0", r.keys)
+            assertEquals("$first, $then", keys("a", "b", "c", "d"), HiddenQueue.restore(r.keys, r.hidden, emptySet()).keys)
+        }
+    }
+
+    @Test fun aQueueHiddenWholeDoesntComeBackIntoALaterOne() {
+        val (left, first) = hide(listOf("a", "b"), setOf("a", "b"))
+        assertEquals(emptyList<String>(), left)
+        // Another is started, and that's hidden whole too.
+        val kept = HiddenQueue.ofThis(keys("x", "y"), first)
+        val all = HiddenQueue.add(keys("x", "y"), kept, hide(listOf("x", "y"), setOf("x", "y")).second)
+        assertEquals(keys("x", "y"), HiddenQueue.restore(emptyList(), all, emptySet()).keys)
+        // Still there while nothing's taken its place.
+        assertEquals(first, HiddenQueue.ofThis(emptyList(), first))
+    }
+
+    @Test fun aQueueHiddenWholeComesBackAPieceAtATime() {
+        val (_, hidden) = hide(listOf("a", "b", "c"), setOf("a", "b", "c"))
+        val r = HiddenQueue.restore(emptyList(), hidden, setOf("a", "c"))
+        assertEquals(keys("b"), r.keys)
+        assertEquals(keys("a", "b", "c"), HiddenQueue.restore(r.keys, HiddenQueue.ofThis(r.keys, r.hidden), emptySet()).keys)
+    }
+
+    @Test fun anyOrderOfHidingAndFixingEndsUpAsItWas() {
+        val random = java.util.Random(3)
+        repeat(2_000) { n ->
+            val songs = (0 until 1 + random.nextInt(7)).map { "s$it" }
+            var left = songs.map { "$it|0" }
+            var hidden = emptyList<HiddenEntry>()
+            val bad = mutableSetOf<String>()
+            fun hideNow() {
+                val plan = HiddenQueue.hide(left, bad)
+                hidden = HiddenQueue.add(left, HiddenQueue.ofThis(left, hidden), plan.map { (i, p, q) -> HiddenEntry(e(songIdOf(left[i])), p, q) })
+                left = left - plan.map { left[it.first] }.toSet()
+            }
+            repeat(3) { bad += songs.filter { random.nextInt(3) == 0 }; hideNow() }
+            // A few at a time, then all.
+            while (bad.isNotEmpty()) {
+                bad -= bad.filter { random.nextInt(2) == 0 }.toSet()
+                val r = HiddenQueue.restore(left, hidden, bad)
+                left = r.keys
+                hidden = r.hidden
+                assertEquals("$n", songs.filter { it !in bad }.map { "$it|0" }, left)
+                hideNow()
+            }
+        }
     }
 
     /** As PlaybackService does: out, then in, at the same place. */

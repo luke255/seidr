@@ -32,13 +32,60 @@ object HiddenQueue {
     }
 
     /**
-     * [hidden] with [more]. An entry is hidden once, however often it was found in the queue:
-     * one can come back while it's hidden (a queue returning from another device, or a change
-     * made from a screen that was behind), and would then be restored twice.
+     * [hidden] with [more] of the queue [keys], which still has those in it, in the queue's order. An entry is hidden
+     * once, however often it was found there: one can come back while it's hidden (a queue returning from another
+     * device, or a change made from a screen that was behind), and would then be restored twice.
      */
-    fun add(hidden: List<HiddenEntry>, more: List<HiddenEntry>): List<HiddenEntry> {
-        val keys = more.mapTo(HashSet()) { it.entry.key }
-        return hidden.filter { it.entry.key !in keys } + more.distinctBy { it.entry.key }
+    fun add(keys: List<String>, hidden: List<HiddenEntry>, more: List<HiddenEntry>): List<HiddenEntry> {
+        if (more.isEmpty()) return hidden
+        val here = keys.toSet()
+        val all = hidden.filter { it.entry.key !in here }
+        val order = place(keys, all)
+        val out = (all + more).associateBy { it.entry.key }
+        // Those with no place just now keep what they know: the queue may be half built.
+        val placed = order.toSet()
+        return all.filter { it.entry.key !in placed } + between(order, out)
+    }
+
+    /** [hidden] without the queues hidden whole before the one that's here now ([keys]). */
+    fun ofThis(keys: List<String>, hidden: List<HiddenEntry>): List<HiddenEntry> =
+        if (keys.isEmpty()) hidden else hidden.filterNot { it.prevKey == null && it.nextKey == null }
+
+    /** Those of [out] in [order], each with its nearest neighbours that aren't. */
+    private fun between(order: List<String>, out: Map<String, HiddenEntry>): List<HiddenEntry> {
+        val next = arrayOfNulls<String>(order.size)
+        var last: String? = null
+        for (i in order.indices.reversed()) { next[i] = last; if (order[i] !in out) last = order[i] }
+        last = null
+        return order.mapIndexedNotNull { i, key -> out[key]?.copy(prevKey = last, nextKey = next[i]).also { if (it == null) last = key } }
+    }
+
+    /** [keys] with [hidden] back where they were, as far as that can be told. */
+    private fun place(keys: List<String>, hidden: List<HiddenEntry>): List<String> {
+        val out = keys.toMutableList()
+        val pending = hidden.toMutableList()
+        // The last entry put back after each anchor (START for the queue's start), so siblings stay in order.
+        val chain = mutableMapOf<String, String>()
+        var progress = true
+        while (progress) {
+            progress = false
+            for (h in pending.toList()) {
+                val anchor = h.prevKey ?: START
+                val after = chain[anchor]?.takeIf { it in out } ?: h.prevKey
+                val pos = when {
+                    after != null && out.indexOf(after) >= 0 -> out.indexOf(after) + 1
+                    // Was at the start: before its old successor, or into a queue that's otherwise empty.
+                    h.prevKey == null && (h.nextKey in out || (h.nextKey == null && keys.isEmpty())) -> 0
+                    h.nextKey != null && out.indexOf(h.nextKey) >= 0 -> out.indexOf(h.nextKey)
+                    else -> continue
+                }
+                out.add(pos, h.entry.key)
+                chain[anchor] = h.entry.key
+                pending.remove(h)
+                progress = true
+            }
+        }
+        return out
     }
 
     /** Swap [from] until [to] in the queue for that part ([newFrom] until [newTo]) of the new one. */
@@ -91,40 +138,14 @@ object HiddenQueue {
     fun restore(keys: List<String>, hidden: List<HiddenEntry>, bad: Set<String>) = restore(keys, hidden) { it in bad }
 
     fun restore(keys: List<String>, hidden: List<HiddenEntry>, bad: (String) -> Boolean): Restore {
-        val out = keys.toMutableList()
         val here = keys.toSet()
-        val pending = hidden.filter { it.entry.key !in here }.distinctBy { it.entry.key }.toMutableList()
-        val restored = linkedMapOf<String, QueueEntry>()
-        // The last entry put back after each anchor (START for the queue's start), so siblings stay in order.
-        val chain = mutableMapOf<String, String>()
-        var progress = true
-        while (progress) {
-            progress = false
-            for (h in pending.toList()) {
-                if (bad(h.entry.songId)) continue
-                val anchor = h.prevKey ?: START
-                val after = chain[anchor]?.takeIf { it in out } ?: h.prevKey
-                val pos = when {
-                    after != null && out.indexOf(after) >= 0 -> out.indexOf(after) + 1
-                    // Was at the start: before its old successor, or into a queue that's otherwise empty.
-                    h.prevKey == null && (h.nextKey in out || (h.nextKey == null && keys.isEmpty())) -> 0
-                    h.nextKey != null && out.indexOf(h.nextKey) >= 0 -> out.indexOf(h.nextKey)
-                    else -> continue
-                }
-                out.add(pos, h.entry.key)
-                restored[h.entry.key] = h.entry
-                chain[anchor] = h.entry.key
-                pending.remove(h)
-                progress = true
-            }
-        }
-        // Keep what can still find its place: a neighbour in the queue, or in another hidden entry.
-        val live = out.toSet() + pending.map { it.entry.key }
-        val kept = pending.filter { h ->
-            bad(h.entry.songId) &&
-                ((h.prevKey == null && h.nextKey == null && keys.isEmpty()) || h.prevKey in live || h.nextKey in live)
-        }
-        return Restore(out, restored, kept)
+        val pending = hidden.filter { it.entry.key !in here }.distinctBy { it.entry.key }
+        // All of them have a place, whether they go back or not: a neighbour may be hidden too.
+        val order = place(keys, pending)
+        val (stay, back) = pending.partition { bad(it.entry.songId) }
+        val out = stay.associateBy { it.entry.key }
+        val placed = order.toSet()
+        return Restore(order.filter { it !in out }, back.filter { it.entry.key in placed }.associate { it.entry.key to it.entry }, between(order, out))
     }
 
     private const val START = "\u0000start"

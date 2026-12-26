@@ -16,6 +16,7 @@ them, not how.
 - Safer: nobody else on your server or nearby can cut someone off from a queue they've joined.
 - When your phone connects to Android Auto while you're in someone else's queue, it now leaves that queue, so the car has your own. Anyone in your queue stays in it.
 - Fixed: pausing music just after sending it to another device could send it back to the first one, and music moved on to a third device could come straight back.
+- Fixed: songs hidden by clean mode or a report could come back in the wrong queue, in the wrong order, or not at all.
 
 ## 1.21.0
 

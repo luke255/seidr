@@ -259,9 +259,10 @@ class PlaybackService : MediaLibraryService() {
     private fun hideBadSongs() {
         if (!anyBlocked()) return
         val q = queuePlayer()
+        hidden = HiddenQueue.ofThis(timelineKeys(q), hidden)
         val plan = HiddenQueue.hide(timelineKeys(q), ::blocked)
         if (plan.isEmpty()) return
-        hidden = HiddenQueue.add(hidden, plan.map { (i, prev, next) -> HiddenEntry(q.getMediaItemAt(i).toEntry(), prev, next) })
+        hidden = HiddenQueue.add(timelineKeys(q), hidden, plan.map { (i, prev, next) -> HiddenEntry(q.getMediaItemAt(i).toEntry(), prev, next) })
             .takeLast(MAX_HIDDEN)
         val current = q.currentMediaItemIndex
         val out = plan.mapTo(HashSet()) { it.first }
@@ -565,8 +566,8 @@ class PlaybackService : MediaLibraryService() {
 
     /** Car controllers connected now (Android Auto, Automotive), kept from connect/disconnect callbacks. */
     private val cars = mutableSetOf<MediaSession.ControllerInfo>()
-
     private val gettingIn = eu.bradshaw.seidr.share.GettingIn()
+
     /** Clean mode's switch, shown as on or off; none for a kid's login (always approved-only). */
     private fun cleanButton(): CommandButton? {
         if (graph.kids.isKid) return null
