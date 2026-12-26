@@ -101,4 +101,14 @@ class OwnRulesTest {
         assertFalse(OwnRules.took(listOf(m), hold(1, true)))
         assertFalse(OwnRules.took(emptyList(), hold(1, true)))
     }
+
+    @Test fun aPauseLeavesTheMusicWhereItWasSent() {
+        // The phone sent it here; its last note, from before that, still says it's playing.
+        val phone = listOf(note("phone", hold(5, true)))
+        fun here(chosen: Long) = OwnRules.decide(Mine("tv", chosen, playing = false, where = Where.AWAY), OwnRules.rivals(chosen, true, phone), now)
+        assertEquals(Verdict.Lead, here(6))
+        // Played there since: that's another matter.
+        assertEquals(Verdict.Quiet, here(4))
+        assertEquals(phone, OwnRules.rivals(6, false, phone))
+    }
 }

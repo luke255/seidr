@@ -147,6 +147,14 @@ object OwnRules {
     fun best(notes: Collection<OwnNote>, now: Long): OwnNote? = notes.filter { it.hold != null }
         .maxWithOrNull(compareBy({ it.hold!!.playing(now) }, { it.hold!!.chosen }, { it.device }))
 
+    /**
+     * The [notes] that count against a queue [chosen] here. With [sentHere], it came from another device and was
+     * chosen after every queue there was, which may not have been heard to let go: only one chosen since is another.
+     * Else a pause here would send the music back to where a note still says it's playing.
+     */
+    fun rivals(chosen: Long, sentHere: Boolean, notes: Collection<OwnNote>): List<OwnNote> =
+        notes.filter { n -> !sentHere || n.hold == null || n.hold.chosen > chosen }
+
     fun decide(me: Mine, notes: Collection<OwnNote>, now: Long): Verdict {
         val best = best(notes.filter { it.device != me.device }, now) ?: return Verdict.Lead
         val theirs = best.hold!!

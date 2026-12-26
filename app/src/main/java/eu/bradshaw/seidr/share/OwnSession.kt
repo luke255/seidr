@@ -300,13 +300,16 @@ class OwnSession(
         if (shareSession.inAnothers) return
         // In the car, what's pressed is for the car: what it sent elsewhere carries on there, unless it's played here.
         if (connectSession.sentOn && !(inCar() && connectSession.letGoQuietly())) return
+        // Someone's sending their queue here, and it isn't in yet: the last device's is meant to go on here, not win.
+        if (graph.receiving && chosen == 0L) return
         val now = System.currentTimeMillis()
-        val v = OwnRules.decide(OwnRules.Mine(connect.deviceId, chosen, playing, where()), notes.values, now)
+        val rivals = OwnRules.rivals(chosen, graph.receiving, notes.values)
+        val v = OwnRules.decide(OwnRules.Mine(connect.deviceId, chosen, playing, where()), rivals, now)
         val was = outranked
         outranked = v != OwnRules.Verdict.Lead
         if (outranked != was) changed()
         if (v == OwnRules.Verdict.Lead) { step(aside = true); carryOut(); return }
-        val winner = OwnRules.best(notes.values, now)
+        val winner = OwnRules.best(rivals, now)
         // It was paused here while that one played on: when that stops too, it's still the later of the two.
         winner?.hold?.let { if (chosen > it.chosen) { chosen = it.chosen - 1; remember() } }
         // A paused queue here needn't go anywhere, unless it's on a speaker, or is the music someone sent.
@@ -679,7 +682,10 @@ class OwnSession(
         val watched = watched()
         // Played lately enough to be controlled from elsewhere.
         val live = holder() != null && chosen > 0 && !outranked && !copied && (playing || System.currentTimeMillis() - pausedAt < ListeningRules.PAUSED_MS)
+        val was = wanted
         wanted = login != null && (following || live || inCar() || onScreen)
+        // Whatever was said up to now went by unheard.
+        if (wanted && !was) news.trySend(Unit)
         graph.live.keep(this, login != null && (following || inCar() || (live && (watched || shareSession.cheap()))))
         val every = when {
             login == null -> Long.MAX_VALUE
