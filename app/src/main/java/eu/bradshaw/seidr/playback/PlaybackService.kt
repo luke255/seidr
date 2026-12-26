@@ -80,6 +80,16 @@ class PlaybackService : MediaLibraryService() {
 
     // Scrobble bookkeeping for the current track.
     private var playedMs = 0L
+    /** Up to when [playedMs] has been counted (elapsed time); 0 while nothing plays. */
+    private var countedAt = 0L
+    private var ticks = 0
+
+    private fun count(on: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        if (countedAt != 0L) playedMs += now - countedAt
+        countedAt = if (on) now else 0L
+    }
+
     private var scrobbled = false
     private var startedAt = 0L
     private var consecutiveErrors = 0
@@ -342,6 +352,7 @@ class PlaybackService : MediaLibraryService() {
             val songId = mediaItem?.mediaId?.let(::songIdOf)
             NowPlaying.currentSongId = songId
             playedMs = 0; scrobbled = false; startedAt = System.currentTimeMillis()
+            if (countedAt != 0L) countedAt = SystemClock.elapsedRealtime()
             if (songId != null) scope.launch(Dispatchers.IO) { NowPlaying.nowPlaying(graph, songId) }
             // A track removed from its offline playlist while playing can go now.
             if (previous != null && previous != songId) { graph.sync.sweep(); graph.streamQuality.forget(previous) }
@@ -351,6 +362,8 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             tickJob?.cancel()
+            // The part of a second since the last tick.
+            count(on = isPlaying)
             if (isPlaying) {
                 consecutiveErrors = 0
                 // A restored queue "starts" its track at app launch; the play really starts now.
@@ -358,9 +371,9 @@ class PlaybackService : MediaLibraryService() {
                 tickJob = scope.launch {
                     while (isActive) {
                         delay(1000)
-                        playedMs += 1000
+                        count(on = true)
                         maybeScrobble()
-                        if (playedMs % 10_000 == 0L) checkpointPosition()
+                        if (++ticks % 10 == 0) checkpointPosition()
                     }
                 }
             } else saveQueue()
