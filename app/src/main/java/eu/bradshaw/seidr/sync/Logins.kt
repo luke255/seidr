@@ -5,7 +5,6 @@ import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.Settings
 import eu.bradshaw.seidr.data.StockSource
 import eu.bradshaw.seidr.data.api.SubsonicClient
-import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.data.db.OfflineDao
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -83,20 +82,7 @@ class Logins(
     suspend fun catchUp(p: Profile) {
         replayEdits(p)
         val api = client.strictFor(login(p.id))
-        for (s in dao.scrobbles(p.id)) {
-            try {
-                api.scrobble(s.songId, s.time, true).ok()
-                dao.deleteScrobble(s.id)
-            } catch (e: IOException) {
-                // Turned down for good goes; out of reach, or a login that needs putting right, waits.
-                if (e !is eu.bradshaw.seidr.data.api.SubsonicException || e.code in 40..50) return
-                dao.deleteScrobble(s.id)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                dao.deleteScrobble(s.id)
-            }
-        }
+        Plays.replay(api, dao.scrobbles(p.id)) { dao.deleteScrobble(it) }
     }
 
     fun forget(id: String) { engines.remove(id) }

@@ -10,6 +10,7 @@ them, not how.
 - Other apps see folders too, as smart playlists: what's in one is named with its path there ("Decades - 90s - Alt"), and with just its own name in Seiðr.
 - Every year's Wrapped! now has a look of its own: its colours, ribbons, confetti and lettering all come from the year, on the cover, its page, the story and the card you share.
 - Wrapped! covers show in Android Auto and other apps too. Seiðr adds one to any Wrapped! without a picture (it needs Navidrome 0.61 or later).
+- Fixed: with your server behind a proxy, plays could be lost while it restarted, including those saved from when you were offline, and so could playlist changes made just then. They're now kept and sent once it's back.
 
 ## 1.21.0
 

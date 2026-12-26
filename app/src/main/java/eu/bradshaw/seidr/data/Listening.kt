@@ -5,6 +5,7 @@ import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.data.api.NowPlayingEntry
 import eu.bradshaw.seidr.data.api.Song
 import eu.bradshaw.seidr.data.api.SubsonicApi
+import eu.bradshaw.seidr.data.api.NotSubsonicException
 import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
 import kotlinx.coroutines.channels.Channel
@@ -165,6 +166,9 @@ class Listening(private val graph: Graph) {
             graph.client.strict.reportPlayback(songId, status.position.coerceAtLeast(0), state).ok()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
+        } catch (e: NotSubsonicException) {
+            // Some servers send their web page for a call they haven't got.
+            silent += login.url
         } catch (e: java.io.IOException) {
             Log.i("Listening", "couldn't announce: $e")
         } catch (e: Exception) {

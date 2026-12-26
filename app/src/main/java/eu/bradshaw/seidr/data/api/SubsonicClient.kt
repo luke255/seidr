@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.data.api
 import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.ServerStatus
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -11,15 +12,24 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Converter
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.IOException
+import java.lang.reflect.Type
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
 
 class SubsonicException(val code: Int, message: String) : IOException(message)
+
+/** A proxy answered for a server that's down behind it: as out of reach as no answer at all. */
+class ServerAwayException(code: Int) : IOException("HTTP $code")
+
+/** Something answered, but not in Subsonic: a captive portal's page, or a server without that call (LMS sends its web page). */
+class NotSubsonicException(cause: Throwable) : IOException("not a Subsonic answer", cause)
 
 /** Thrown when there is no server configured yet. */
 class NotLoggedInException : IOException("Not logged in")
@@ -30,7 +40,9 @@ class AccountChangedException : IOException("signed in as someone else")
 /**
  * Builds the two API instances:
  *  - [api] for screens: falls back to the last-seen response when offline.
- *  - [strict] for sync and edits: a network failure is always an exception.
+ *  - [strict] for sync and edits: a network failure is always an exception, and an
+ *    [IOException] even when a proxy or a captive portal answers in the server's place.
+ *    Any other HTTP error is still Retrofit's `HttpException`, which isn't one.
  *
  * Both are bound to the login in use when they're read ([Bound]), not when a
  * request goes out: something made of several requests should read it once and
@@ -114,7 +126,15 @@ class SubsonicClient(
             resp
         }
 
+        /** Outermost for [strict], once [statusInterceptor] has seen the answer. */
+        private val awayInterceptor = Interceptor { chain ->
+            val resp = chain.proceed(chain.request())
+            if (resp.code in UNAVAILABLE) { resp.close(); throw ServerAwayException(resp.code) }
+            resp
+        }
+
         private val strictHttp = baseClient.newBuilder()
+            .addInterceptor(awayInterceptor)
             .addInterceptor(statusInterceptor)
             .addInterceptor(authInterceptor)
             .readTimeout(60, TimeUnit.SECONDS)
@@ -128,7 +148,7 @@ class SubsonicClient(
             .build()
 
         val api: SubsonicApi = retrofit(lenientHttp)
-        val strict: SubsonicApi = retrofit(strictHttp)
+        val strict: SubsonicApi = retrofit(strictHttp, StrictConverter(converter))
 
         val mediaHttp: OkHttpClient = baseClient.newBuilder()
             .addInterceptor(statusInterceptor)
@@ -187,11 +207,23 @@ class SubsonicClient(
     /** [config] signed out: it would start from nothing. */
     fun forget(config: ServerConfig) { synchronized(bounds) { bounds.remove(config) } }
 
-    private fun retrofit(client: OkHttpClient) = Retrofit.Builder()
+    private val converter get() = json.asConverterFactory("application/json".toMediaType())
+
+    /** [json]'s converter, with an answer it can't read as a [NotSubsonicException]. */
+    private class StrictConverter(private val json: Converter.Factory) : Converter.Factory() {
+        override fun responseBodyConverter(type: Type, annotations: Array<out Annotation>, retrofit: Retrofit): Converter<ResponseBody, *>? {
+            val read = json.responseBodyConverter(type, annotations, retrofit) ?: return null
+            return Converter<ResponseBody, Any?> { body ->
+                try { read.convert(body) } catch (e: SerializationException) { throw NotSubsonicException(e) }
+            }
+        }
+    }
+
+    private fun retrofit(client: OkHttpClient, converter: Converter.Factory = this.converter) = Retrofit.Builder()
         // Placeholder; authInterceptor swaps in the configured server.
         .baseUrl("http://seidr.invalid/rest/")
         .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .addConverterFactory(converter)
         .build()
         .create(SubsonicApi::class.java)
 

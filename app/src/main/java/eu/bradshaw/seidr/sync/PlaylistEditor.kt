@@ -9,6 +9,7 @@ import eu.bradshaw.seidr.data.db.EditType
 import eu.bradshaw.seidr.data.db.OfflineDao
 import eu.bradshaw.seidr.data.db.PendingEdit
 import eu.bradshaw.seidr.data.db.SourceType
+import retrofit2.HttpException
 import java.io.IOException
 
 sealed interface EditResult {
@@ -58,7 +59,7 @@ class PlaylistEditor(
     private suspend fun fresh(playlistId: String): List<String> =
         api().getPlaylist(playlistId).ok().playlist?.entry.orEmpty().map { it.id }
 
-    private suspend fun attempt(playlistId: String, queued: PendingEdit?, block: suspend () -> Unit): EditResult = try {
+    private suspend fun attempt(playlistId: String, queued: List<PendingEdit>?, block: suspend () -> Unit): EditResult = try {
         block()
         afterEdit(playlistId)
         EditResult.Applied
@@ -66,28 +67,22 @@ class PlaylistEditor(
         EditResult.Failed(e.message ?: text(R.string.sync_server_error))
     } catch (e: IOException) {
         if (queued != null) {
-            dao.insertEdit(queued)
+            queued.forEach { dao.insertEdit(it) }
             EditResult.Queued
         } else EditResult.Failed(text(R.string.sync_cant_reach))
+    } catch (e: HttpException) {
+        // An error that isn't Subsonic's own (a proxy's, mostly) turns nothing down for good.
+        Log.w("Editor", "edit of $playlistId: $e")
+        if (queued != null) {
+            queued.forEach { dao.insertEdit(it) }
+            EditResult.Queued
+        } else EditResult.Failed(text(R.string.sync_server_error))
     }
 
+    /** Several songs are queued as one intent each. */
     suspend fun add(playlistId: String, songIds: List<String>): EditResult =
-        if (songIds.size == 1) {
-            attempt(playlistId, PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = songIds[0])) {
-                api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok()
-            }
-        } else {
-            // Multi-song adds are queued one intent per song if offline.
-            try {
-                api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok()
-                afterEdit(playlistId)
-                EditResult.Applied
-            } catch (e: SubsonicException) {
-                EditResult.Failed(e.message ?: text(R.string.sync_server_error))
-            } catch (e: IOException) {
-                songIds.forEach { dao.insertEdit(PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = it)) }
-                EditResult.Queued
-            }
+        attempt(playlistId, songIds.map { PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = it) }) {
+            api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok()
         }
 
     /** Undo for [add]: the last copy of each of [songIds] comes off again. */
@@ -103,10 +98,12 @@ class PlaylistEditor(
         null
     } catch (_: IOException) {
         null
+    } catch (_: HttpException) {
+        null
     }
 
     suspend fun remove(playlistId: String, songId: String, indexHint: Int?): EditResult =
-        attempt(playlistId, PendingEdit(playlistId = playlistId, type = EditType.REMOVE, songId = songId, indexHint = indexHint)) {
+        attempt(playlistId, listOf(PendingEdit(playlistId = playlistId, type = EditType.REMOVE, songId = songId, indexHint = indexHint))) {
             val index = EditResolver.removeIndex(fresh(playlistId), songId, indexHint)
             if (index != null) api().updatePlaylist(playlistId, songIndexesToRemove = listOf(index)).ok()
         }
@@ -127,7 +124,7 @@ class PlaylistEditor(
         create(name, songIds)?.also { id -> if (shared) runCatching { api().updatePlaylist(id, public = true).ok(); onListing() } }
 
     suspend fun rename(playlistId: String, name: String): EditResult =
-        attempt(playlistId, PendingEdit(playlistId = playlistId, type = EditType.RENAME, name = name)) {
+        attempt(playlistId, listOf(PendingEdit(playlistId = playlistId, type = EditType.RENAME, name = name))) {
             api().updatePlaylist(playlistId, name = name).ok()
             onListing()
         }
@@ -194,7 +191,7 @@ class PlaylistEditor(
     /**
      * Replays offline edits in order. Each is resolved by song id against a
      * fresh fetch; one whose target is already gone is dropped. Stops at the
-     * first network failure and keeps the rest for next time.
+     * first failure that isn't the server's own refusal and keeps the rest for next time.
      */
     suspend fun replayPending() {
         for (edit in dao.edits()) {
@@ -215,6 +212,9 @@ class PlaylistEditor(
                 Log.w("Editor", "dropping edit $edit: ${e.message}")
                 dao.deleteEdit(edit.id)
             } catch (e: IOException) {
+                return
+            } catch (e: HttpException) {
+                Log.w("Editor", "edits wait: $e")
                 return
             }
         }
