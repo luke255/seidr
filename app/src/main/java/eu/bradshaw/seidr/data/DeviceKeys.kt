@@ -43,6 +43,13 @@ object DeviceKeys {
         if (!isOne(name) || fingerprint == null || now - v.at >= COUNTS_MS) null else name.removePrefix(PREFIX) to fingerprint
     }.toMap()
 
+    /** Everyone whose list has [key], going by the server's [lists]: the accounts signed in on that device. */
+    fun owners(lists: List<Playlist>, key: ByteArray, now: Long): Set<String> {
+        val fingerprint = ConnectKeys.fingerprint(key)
+        return lists.filter { SyncedList.of(it.name) == SyncedList.PROFILE && fingerprint in read(SyncedRules.read(SyncedList.PROFILE, it.comment), now).values }
+            .mapNotNullTo(LinkedHashSet()) { it.owner }
+    }
+
     /** Whether [key] is one of [user]'s devices', going by the server's [lists]: the one called [device], if it's said which. */
     fun isTheirs(lists: List<Playlist>, user: String, device: String?, key: ByteArray, now: Long): Boolean {
         val fingerprint = ConnectKeys.fingerprint(key)
