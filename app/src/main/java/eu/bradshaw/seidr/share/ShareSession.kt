@@ -321,15 +321,15 @@ class ShareSession(
     fun keyOf(session: String): ByteArray? = keys[session]?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
     private val keys = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** Host: a guest has got through. Returns when they've gone. */
-    suspend fun serve(session: String, ch: ConnectChannel) = carry(session, ch, hosted = true)
+    /** Host: a guest has got through. Returns when they've gone. [shown]: it's really them. */
+    suspend fun serve(session: String, ch: ConnectChannel, shown: () -> Unit = {}) = carry(session, ch, hosted = true, onShown = shown)
 
     /**
      * Runs a line until it drops; [session]'s notes go out on it and theirs come in. Host: anyone on
      * the server can read a session's name and call as it, so until something they've sent can be read,
      * which takes their key ([shown]), it isn't their line, and one they have already stays.
      */
-    private suspend fun carry(session: String, ch: ConnectChannel, hosted: Boolean, shown: Boolean = !hosted) {
+    private suspend fun carry(session: String, ch: ConnectChannel, hosted: Boolean, shown: Boolean = !hosted, onShown: () -> Unit = {}) {
         val line = Line(ch)
         fun wanted() = if (hosted) members.any { it.session == session && it.ok } || session in knocks
             else guest?.ask?.session == session || asking?.ask?.session == session
@@ -355,6 +355,7 @@ class ShareSession(
                     if (!known) {
                         if (!withContext(Dispatchers.Main) { wanted().also { if (it) open() } }) break
                         known = true
+                        onShown()
                     }
                     if (said is ConnectMessage.Ended) {
                         if (hosted) withContext(Dispatchers.Main) { left += session; gone(session) }

@@ -178,7 +178,8 @@ class Nearby(private val context: Context, private val scope: CoroutineScope) {
 
         /** Bluetooth sockets have no read timeout: [line] is closed under [block] if it takes too long. */
         suspend fun <T> inTime(line: java.io.Closeable, block: suspend () -> T): T = coroutineScope {
-            val watch = launch { delay(TIMEOUT_MS); runCatching { line.close() } }
+            // Not on the threads that may all be waiting for somebody to speak.
+            val watch = launch(Dispatchers.Default) { delay(TIMEOUT_MS); runCatching { line.close() } }
             try { block() } finally { watch.cancel() }
         }
     }

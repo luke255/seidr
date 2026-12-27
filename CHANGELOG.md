@@ -39,7 +39,7 @@ them, not how.
 - In Play on, a device you haven't played on before now says New under its name. If one you've used for years says it, check it's really yours before playing there.
 - Fixed: something else on your Wi-Fi could make Seiðr think a device had stopped playing your music.
 - Fixed: a TV playing someone else's music disappeared from its owner's Play on list, and could stay missing from everyone's afterwards.
-- Forgotten your PIN or button combination? As well as with the password, the lock can now be taken off from another device signed in as you, or as the grown-up who added you: open "Forgot your code?", then on the other device go to Settings → Sign in a device.
+- Forgotten your PIN or button combination? As well as with the password, the lock can now be taken off from another device signed in as you, or as the grown-up who added you: open "Forgot your code?", then on the other device go to Settings → Sign in a device. A TV, or any device that asks who's listening, wants your password for it.
 - Fixed: a device on your Wi-Fi could make Seiðr close by sending it something it couldn't read.
 - Fixed: a server address with a mistake in it, like http://[, could close Seiðr.
 

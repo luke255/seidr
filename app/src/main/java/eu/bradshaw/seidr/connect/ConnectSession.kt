@@ -69,6 +69,7 @@ class ConnectSession(
     private var server: ServerSocket? = null
     private var port = 0
     private val clients = mutableListOf<Client>()
+    private val door = Door(CoroutineScope(scope.coroutineContext + Dispatchers.Default))
     private var link: Link? = null
     /** The Cast device playing, while one is (never at the same time as [link]). */
     private var cast: eu.bradshaw.seidr.cast.CastPlayer? = null
@@ -105,7 +106,7 @@ class ConnectSession(
             withContext(Dispatchers.Main) { server = s; port = s.localPort; connect.advertise(port) }
             while (true) {
                 val socket = try { s.accept() } catch (_: IOException) { return@launch }
-                launch { serve(socket) }
+                launch(door.threads) { serve(socket) }
             }
         }
         // Asking who's listening, this device is anyone's, as when nobody's signed in.
@@ -376,8 +377,10 @@ class ConnectSession(
         override fun onEvents(player: Player, events: Player.Events) { scheduleBroadcast(); watchEnd() }
     }
 
+    /** On a thread of the [door]'s until they're let in. */
     private suspend fun serve(socket: Socket) {
         var client: Client? = null
+        val caller = door.come(socket.inetAddress, socket, DOOR_MS)
         try {
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
@@ -388,14 +391,14 @@ class ConnectSession(
             ch.share?.let { session ->
                 socket.soTimeout = 0
                 socket.keepAlive = true
-                graph.share.session?.serve(session, ch)
+                graph.share.session?.serve(session, ch, shown = caller::letIn)
                 return
             }
             if (ch.met != null) {
                 val f = connect.forgotten ?: return
                 val off = LockCall.answer(ch, f, connect.deviceId, connect.name, { graph.accounts.listing(f.profile) }, System::currentTimeMillis,
                     notTheirs = connect.str(R.string.connect_lock_not_theirs, connect.name), tooLate = connect.str(R.string.connect_lock_closed, connect.name),
-                    answered = { socket.soTimeout = (Connect.LOCK_ASK_TIMEOUT_MS + 10_000).toInt() }) { withContext(Dispatchers.Main) { graph.accounts.takeLockOff(f) } }
+                    answered = { caller.within(Connect.LOCK_ASK_TIMEOUT_MS + 10_000); socket.soTimeout = (Connect.LOCK_ASK_TIMEOUT_MS + 10_000).toInt() }) { withContext(Dispatchers.Main) { graph.accounts.takeLockOff(f) } }
                 Log.i(Connect.TAG, "a forgotten code: ${if (off) "the lock's off" else "not theirs to take off"}")
                 return
             }
@@ -417,7 +420,10 @@ class ConnectSession(
             run {
                 val shown = handshake?.let { Connect.ShownCode(it.code, hello.name) }
                 if (hello.verify && shown != null) withContext(Dispatchers.Main) { connect._shown.value = shown }
-                socket.soTimeout = (Connect.CHECK_TIMEOUT_MS + 10_000).toInt()
+                // Somebody's comparing the code. (A sender from before SESSION_VERSION always has them do it, and doesn't say.)
+                val patience = if (hello.verify || hello.version < SESSION_VERSION) Connect.CHECK_TIMEOUT_MS + 10_000 else DOOR_MS
+                caller.within(patience)
+                socket.soTimeout = patience.toInt()
                 val wants = try {
                     ch.receive()
                 } finally {
@@ -439,6 +445,7 @@ class ConnectSession(
                         val req = Connect.SignInRequest(hello.name, config.username, host, config.isKid)
                         withContext(Dispatchers.Main) { connect._signInRequest.value = req }
                         val wait = if (hello.version >= SIGN_IN_PROMPT_VERSION) Connect.ASK_TIMEOUT_MS else Connect.OLD_ASK_TIMEOUT_MS
+                        caller.within(wait + SIGN_IN_CHECK_MS)
                         val allowed = try {
                             withTimeoutOrNull(wait) { req.answer.await() }
                         } finally {
@@ -483,16 +490,23 @@ class ConnectSession(
                     else -> throw IOException("Expected guest or sign-in")
                 }
             }
+            caller.letIn()
             // A quiet controller is fine; a dead one fails our next write.
             socket.soTimeout = 0
             socket.keepAlive = true
             val c = Client(ch, hello, session)
             client = c
-            withContext(Dispatchers.Main) { clients += c; c.start(); sendState(c) }
+            withContext(Dispatchers.Main) {
+                // Coming back, a sender's last line may not have been missed yet; but nobody needs many.
+                clients.filter { it.session == session }.dropLast(LINES - 1).forEach { it.drop() }
+                clients += c; c.start(); sendState(c)
+            }
             Log.i(Connect.TAG, "${hello.name} connected")
-            while (true) {
-                val msg = ch.receive()
-                withContext(Dispatchers.Main) { onClientMessage(c, msg) }
+            withContext(Dispatchers.IO) {
+                while (true) {
+                    val msg = ch.receive()
+                    withContext(Dispatchers.Main) { onClientMessage(c, msg) }
+                }
             }
         } catch (e: CancellationException) {
             throw e
@@ -501,6 +515,7 @@ class ConnectSession(
             Log.i(Connect.TAG, "controller ${client?.hello?.name ?: socket.inetAddress} gone: $e")
         } finally {
             withContext(NonCancellable + Dispatchers.Main) { client?.let { clients -= it; it.close() } }
+            caller.letIn()
             runCatching { socket.close() }
         }
     }
@@ -713,6 +728,9 @@ class ConnectSession(
 
         /** Sends what's queued, then hangs up. */
         fun close() { outbox.close() }
+
+        /** Hangs up at once. */
+        fun drop() { outbox.close(); scope.launch(Dispatchers.IO) { ch.close() } }
     }
 
     // --- Sender: links to other devices ----------------------------------------------
@@ -953,6 +971,12 @@ class ConnectSession(
     private companion object {
         const val HEARTBEAT_MS = 5_000L
         const val HANDSHAKE_TIMEOUT_MS = 5_000
+        /** For the whole of what a caller has to say before it's let in; a slow TV may still be working out its key. */
+        const val DOOR_MS = 15_000L
+        /** The server's answer to a sign-in, once it's allowed. */
+        const val SIGN_IN_CHECK_MS = 90_000L
+        /** For one session at once. */
+        const val LINES = 4
         const val FIRST_STATE_TIMEOUT_MS = 5_000L
         const val REQUEST_TIMEOUT_MS = 3_000L
         val SKIPS = setOf(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)

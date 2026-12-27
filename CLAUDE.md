@@ -363,7 +363,8 @@ and "Rules that must hold" before changing sync or playback.
   is nobody's own (Cast and other people's devices still work); only the guest account, or the server's own refusal, means the
   password alone. Versions before it aren't answered as own devices, only listed (`Peer.old`: "Update Seiðr on it first").
   **The device making the sound runs the session; whoever sends a song checks it's allowed.**
-  `ConnectSession` (in `PlaybackService`) is both ends:
+  `ConnectSession` (in `PlaybackService`) is both ends. Anyone near can call it: until they're let in they're the `Door`'s (threads, places and time of
+  their own; tested), and whatever they send may only ever end their line, so nothing they say goes to a player or a screen unchecked (`sound`, `apart`):
   - **Receiver**: the sender's login comes with the music (`Guest`, held only in
     `Graph.guest`, which the client falls back to; sync never uses it), its own account's
     devices included. It holds the queue, logs the plays, announces Listening now and takes
