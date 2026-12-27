@@ -467,8 +467,11 @@ class MetHandshake(val key: ByteArray, val salt: ByteArray)
 /** Thrown when a peer's first frame doesn't decrypt: it's signed in as someone else. */
 class WrongAccountException : IOException("not the same account")
 
-/** The peer wanted the other handshake: it signed in or out since it was found. */
+/** The peer wanted the other handshake: it signed in or out since it was found. Anything near could have said so, so it decides nothing but what the user's told. */
 class SignedInOrOutException : IOException("signed in or out since it was found")
+
+/** The peer takes no guests now, and says so under its own long-term key: it's true if that's the key it's known by ([HostKeys.isIt]). */
+class RefusedException : IOException("it takes no guests any more")
 
 /** It's one of this person's own, but too old to be called ([Peer.old]). */
 class OldDeviceException : IOException("it needs updating first")
@@ -519,7 +522,7 @@ class ConnectChannel private constructor(
     private fun readMagic(expected: ByteArray) {
         val magic = ByteArray(expected.size).also(input::readFully)
         if (magic.contentEquals(expected)) return
-        throw if (magic.contentEquals(MAGIC) || magic.contentEquals(GUEST_MAGIC)) SignedInOrOutException() else IOException("Not a Seiðr device")
+        throw if (magic.contentEquals(MAGIC) || magic.contentEquals(GUEST_MAGIC) || magic.contentEquals(OLD_MAGIC)) SignedInOrOutException() else IOException("Not a Seiðr device")
     }
 
     private fun writeBlob(b: ByteArray) { output.writeShort(b.size); output.write(b) }
@@ -621,6 +624,13 @@ class ConnectChannel private constructor(
         output.flush()
     }
 
+    /** Controller, after saying hello: the other's. */
+    fun hello(): ConnectMessage.Hello = when (val m = receive()) {
+        is ConnectMessage.Hello -> m
+        is ConnectMessage.Ended -> throw RefusedException()
+        else -> throw IOException("Expected hello")
+    }
+
     fun receive(): ConnectMessage {
         val len = input.readInt()
         // Checked before anything's set aside for it: nobody unproven gets to fill a TV's memory.
@@ -682,22 +692,34 @@ class ConnectChannel private constructor(
         /**
          * Host: takes whichever handshake the controller started: the same person's devices, with
          * [own] set; anyone's, with [guests]; and people in its queue ([sharer]: their key, by session).
-         * The rest are told it isn't so, which is all there is to say to a device from before [OwnKeys] too.
+         * With no guests taken, theirs is finished all the same, so that it can be refused in a way
+         * nobody else can ([RefusedException]). One of the account's (or from before [OwnKeys]) can only be told to call as a guest.
+         * Either throws [SignedInOrOutException].
          */
         fun accept(
-            socket: Socket, own: OwnKeys?, guests: Boolean = own == null, sharer: (String) -> ByteArray? = { null }, identity: () -> KeyPair,
+            socket: Socket, own: OwnKeys?, guests: Boolean = own == null, sharer: (String) -> ByteArray? = { null },
+            /** What to tell guests while there's no taking them. */
+            refusal: () -> String = { "" }, identity: () -> KeyPair,
         ): ConnectChannel {
             val ch = ConnectChannel(socket, isHost = true)
             val magic = ByteArray(MAGIC.size).also(ch.input::readFully)
             when {
                 magic.contentEquals(MAGIC) && own != null -> ch.meetOwn(own, magicRead = true)
-                magic.contentEquals(GUEST_MAGIC) && guests -> ch.guestAsHost(identity())
+                magic.contentEquals(GUEST_MAGIC) -> {
+                    ch.guestAsHost(identity())
+                    if (!guests) {
+                        ch.receive() // their hello
+                        ch.send(ConnectMessage.Ended(refusal()))
+                        throw SignedInOrOutException()
+                    }
+                }
                 magic.contentEquals(SHARE_MAGIC) -> ch.shareAsHost(identity(), sharer)
                 magic.contentEquals(MAGIC) || magic.contentEquals(OLD_MAGIC) -> {
+                    // All they've sent, first: closing on something unread can lose the answer.
+                    if (magic.contentEquals(MAGIC)) ch.readBlob() else ch.input.readFully(ByteArray(NONCE_BYTES))
                     ch.output.write(GUEST_MAGIC); ch.output.flush()
                     throw SignedInOrOutException()
                 }
-                magic.contentEquals(GUEST_MAGIC) -> throw SignedInOrOutException()
                 else -> throw IOException("Not a Seiðr device")
             }
             return ch

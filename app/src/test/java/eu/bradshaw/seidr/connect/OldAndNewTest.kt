@@ -74,6 +74,18 @@ class OldAndNewTest {
         assertEquals("TV", (controller.getOrThrow() as ConnectMessage.Hello).name)
     }
 
+    /** An old sender takes a refusal for a device it couldn't reach, as it did when these only hung up. */
+    @Test
+    fun anOldSenderIsRefusedWithoutHarm() {
+        val (host, controller) = pair({ ConnectChannel.accept(it, own, guests = false) { tv } }, { s ->
+            val ch = OldChannel.dialGuest(s)
+            ch.send(OldMessage.Hello("fold", "Fold"))
+            ch.receive()
+        })
+        assertTrue(host.exceptionOrNull() is SignedInOrOutException)
+        assertTrue(controller.getOrThrow() is OldMessage.Ended)
+    }
+
     @Test
     fun aSharedQueuesLineWorksEitherWay() {
         val note = eu.bradshaw.seidr.share.ShareNote(ask = eu.bradshaw.seidr.share.Ask("visit", "tab", "robin", "fold"))

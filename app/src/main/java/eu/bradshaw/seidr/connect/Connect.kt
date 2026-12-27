@@ -328,7 +328,7 @@ class Connect(
                 val check = ch.guest?.let { signingIn || keys.changed(peer.id, it.hostKey) } ?: false
                 if (!ask && ch.guest?.let { keys.isIt(peer.id, it.hostKey) } == false) throw IOException("its key isn't the one it's known by")
                 ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, visit = visit, key = publicKey.takeIf { ch.guest == null }))
-                val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
+                val hello = ch.hello()
                 // While it plays for this one it's called as a guest ([whereabouts]), and then only its key tells it from anything else near.
                 if (ch.guest == null && !keys.heard(peer.id, hello)) throw IOException("it isn't the device its advert said")
                 Triple(socket, ch, hello)
@@ -418,7 +418,7 @@ class Connect(
     internal fun dialError(peer: Peer, e: IOException): String = when (e) {
         is WrongAccountException -> str(R.string.connect_peer_other_account, peer.name)
         is OldDeviceException -> str(R.string.connect_update_first, peer.name)
-        is SignedInOrOutException -> str(R.string.connect_peer_changed, peer.name)
+        is SignedInOrOutException, is RefusedException -> str(R.string.connect_peer_changed, peer.name)
         else -> str(R.string.connect_peer_unreachable, peer.name)
     }
 

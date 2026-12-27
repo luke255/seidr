@@ -380,7 +380,8 @@ class ConnectSession(
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
             val ch = connect.awaitOwn().let { own ->
-                ConnectChannel.accept(socket, own, guests = graph.settings.server.value == null || connect.open, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
+                ConnectChannel.accept(socket, own, guests = graph.settings.server.value == null || connect.open, sharer = { graph.share.session?.keyOf(it) },
+                    refusal = { connect.str(R.string.connect_peer_signed_in, connect.name) }) { connect.identity }
             }
             ch.share?.let { session ->
                 socket.soTimeout = 0
@@ -717,8 +718,9 @@ class ConnectSession(
             connect.dial(peer, ask = !resume) ?: return Opened.No
         } catch (e: IOException) {
             Log.i(Connect.TAG, "couldn't connect to ${peer.name}: $e")
-            // Someone's signed in there since, so it's not playing this any more. (Refusing the account's handshake says nothing: whoever plays for this one would.)
-            if (resume && peer.guest && e is SignedInOrOutException) return Opened.Over("")
+            // Someone's signed in there since, so it's not playing this any more. Only if it's that device saying so: its key was checked,
+            // and anything near can hang up, or claim to want another handshake.
+            if (resume && e is RefusedException) return Opened.Over("")
             return fail(connect.dialError(peer, e))
         }
         if (d.hello.version < SESSION_VERSION) {

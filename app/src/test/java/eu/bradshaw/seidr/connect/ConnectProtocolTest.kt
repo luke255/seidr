@@ -299,13 +299,42 @@ class ConnectProtocolTest {
         val identity = ConnectKeys.newKeyPair()
         val account = own("luke", "pw")
         val signedIn = runCatching {
-            guestPair(host = { ConnectChannel.accept(it, account) { identity } }, controller = { runCatching { ConnectChannel.dialGuest(it) } })
+            guestPair(host = { ConnectChannel.accept(it, account) { identity } }, controller = { ConnectChannel.dialGuest(it).send(ConnectMessage.Hello("fold", "Fold")) })
         }.exceptionOrNull()
         assertTrue(signedIn is SignedInOrOutException)
         val signedOut = runCatching {
             guestPair(host = { ConnectChannel.accept(it, null) { identity } }, controller = { runCatching { ConnectChannel.open(it, account, isHost = false) } })
         }.exceptionOrNull()
         assertTrue(signedOut is SignedInOrOutException)
+    }
+
+    @Test
+    fun aRefusalComesFromTheDeviceItself() {
+        val identity = ConnectKeys.newKeyPair()
+        var key: ByteArray? = null
+        var said: Throwable? = null
+        runCatching {
+            guestPair(host = { ConnectChannel.accept(it, own("luke", "pw"), guests = false, refusal = { "TV signed in" }) { identity } }, controller = {
+                val ch = ConnectChannel.dialGuest(it)
+                key = ch.guest!!.hostKey
+                ch.send(ConnectMessage.Hello("fold", "Fold"))
+                said = runCatching { ch.hello() }.exceptionOrNull()
+            })
+        }
+        // Under its long-term key, so whoever knows that can tell it from anything else near.
+        assertTrue("$said", said is RefusedException)
+        assertTrue(key.contentEquals(identity.public.encoded))
+    }
+
+    /** A few bytes anything near could send mustn't pass for that. */
+    @Test
+    fun anotherHandshakesNameIsntARefusal() {
+        for (magic in listOf("SLC2", "SLC3", "SLG1", "????")) ServerSocket(0).use { server ->
+            val t = thread { server.accept().use { s -> s.getInputStream().read(); s.getOutputStream().write(magic.toByteArray()); s.getOutputStream().flush(); s.shutdownOutput(); while (s.getInputStream().read() >= 0) Unit } }
+            val e = Socket("127.0.0.1", server.localPort).use { s -> runCatching { ConnectChannel.dialGuest(s).also { it.send(ConnectMessage.Hello("fold", "Fold")) }.hello() }.exceptionOrNull() }
+            assertTrue("$magic: $e", e is java.io.IOException && e !is RefusedException)
+            t.join(5_000)
+        }
     }
 
     @Test
