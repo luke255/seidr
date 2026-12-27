@@ -144,6 +144,7 @@ class PlaybackService : MediaLibraryService() {
         connect.start()
         share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
         share.start()
+        carSignal.start()
         own = eu.bradshaw.seidr.share.OwnSession(this, graph, fading, connect, share, { session.player }, ::setSessionPlayer, { cars.isNotEmpty() }, ::blocked)
 
         if (isTv(this)) publicArt = PublicArt(graph, scope, player)
@@ -331,6 +332,7 @@ class PlaybackService : MediaLibraryService() {
         graph.widgets.follow(null)
         if (graph.accounts.playback === handover) graph.accounts.playback = null
         own.close()
+        carSignal.close()
         share.close()
         listening.stop()
         connect.close()
@@ -579,7 +581,12 @@ class PlaybackService : MediaLibraryService() {
 
     /** Car controllers connected now (Android Auto, Automotive), kept from connect/disconnect callbacks. */
     private val cars = mutableSetOf<MediaSession.ControllerInfo>()
-    private val gettingIn = eu.bradshaw.seidr.share.GettingIn()
+    private val carSignal = CarSignal(this, scope) { carSays = it; carMoved() }
+    private var carSays: Boolean? = null
+    private val arrivals = CarArrivals()
+
+    /** A car that's just connected takes this device out of anybody else's queue. */
+    private fun carMoved() { if (arrivals.arrived(carSays, cars.isNotEmpty())) share.arrivedInCar() }
 
     /** Clean mode's switch, shown as on or off; none for a kid's login (always approved-only). */
     private fun cleanButton(): CommandButton? {
@@ -652,17 +659,18 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
-            if (isCar(controller) && cars.add(controller)) {
+            if (!isCar(controller)) return
+            if (cars.add(controller)) {
                 updateLikeButton()
                 listening.changed()
-                if (gettingIn.connected(SystemClock.elapsedRealtime())) share.arrivedInCar()
+                carMoved()
                 own.arrivedInCar()
             }
         }
 
         override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
             if (cars.remove(controller)) {
-                if (cars.isEmpty()) gettingIn.gone(SystemClock.elapsedRealtime())
+                carMoved()
                 updateLikeButton()
                 listening.changed()
             }

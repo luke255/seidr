@@ -39,6 +39,8 @@
     <!-- Says who's joined a shared queue, in the car (share/Announcer). -->
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+        <!-- Whether Android Auto is connected (playback/CarSignal). -->
+        <provider android:authorities="androidx.car.app.connection" />
     </queries>
 
     <application

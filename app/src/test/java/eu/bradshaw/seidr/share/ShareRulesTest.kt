@@ -175,15 +175,4 @@ class ShareRulesTest {
         assertFalse(ShareRules.mayKnock("k", taken = true, key = "other"))
         assertFalse(ShareRules.mayKnock(null, taken = true, key = "other"))
     }
-
-    @Test fun gettingInTheCarIsOnceADrive() {
-        val g = GettingIn()
-        assertTrue(g.connected(0))
-        // Android Auto's second controller, and a wobble of the cable: whoever joined a queue since meant to.
-        assertFalse(g.connected(1_000))
-        g.gone(5_000)
-        assertFalse(g.connected(20_000))
-        g.gone(30_000)
-        assertTrue(g.connected(30_000 + 10 * 60_000))
-    }
 }
