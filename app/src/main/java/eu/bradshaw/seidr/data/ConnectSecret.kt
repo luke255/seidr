@@ -35,12 +35,20 @@ object ConnectSecret {
     fun of(guest: Boolean, known: Map<String, SyncedValue>, cant: Boolean): OwnSecret =
         if (guest) OwnSecret.None else read(known)?.let(OwnSecret::Kept) ?: if (cant) OwnSecret.None else OwnSecret.Unknown
 
-    /** [e] is the server's own answer that it can't keep one, not a line that failed or a login it won't have. */
-    fun refused(e: Exception): Boolean = when (e) {
-        is SubsonicException -> e.code !in 40..44
+    /**
+     * [e] is the server's own answer that it can't keep one, not a line that failed or a login it won't have. A code that
+     * only says something went wrong ([vague]) may be a busy moment, and counts if it was the same some time [before].
+     */
+    fun refused(e: Exception, before: Long?, now: Long): Boolean = when (e) {
+        is SubsonicException -> if (vague(e)) before != null && now - before >= AGAIN_MS else e.code !in 40..44
         is HttpException -> e.code() in setOf(404, 405, 410, 501)
         else -> false
     }
 
+    /** Subsonic's code 0, "a generic error": Navidrome's for any fault of its own. */
+    fun vague(e: Exception): Boolean = e is SubsonicException && e.code == 0
+
+    /** Long enough for whatever kept the server busy to be over. */
+    const val AGAIN_MS = 10 * 60_000L
     private const val BYTES = 32
 }

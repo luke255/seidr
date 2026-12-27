@@ -18,14 +18,25 @@ class ConnectSecretTest {
     @Test
     fun withNoneYetItWaitsRatherThanDoWithLess() {
         assertEquals(OwnSecret.Unknown, ConnectSecret.of(guest = false, emptyMap(), cant = false))
-        for (e in listOf(IOException("no signal"), ServerAwayException(503), SubsonicException(40, "wrong password"))) assertFalse("$e", ConnectSecret.refused(e))
+        for (e in listOf(IOException("no signal"), ServerAwayException(503), SubsonicException(40, "wrong password"))) assertFalse("$e", ConnectSecret.refused(e, before = 1, now = Long.MAX_VALUE))
     }
 
     @Test
     fun onlyTheServerCanSayThereIsNone() {
-        assertTrue(ConnectSecret.refused(SubsonicException(50, "not allowed")))
+        assertTrue(ConnectSecret.refused(SubsonicException(50, "not allowed"), before = null, now = 1))
         assertEquals(OwnSecret.None, ConnectSecret.of(guest = false, emptyMap(), cant = true))
         assertEquals(OwnSecret.None, ConnectSecret.of(guest = true, emptyMap(), cant = false))
+    }
+
+    /** Navidrome's code for any fault of its own: a busy database while the secret's first made mustn't leave the password to be guessed at. */
+    @Test
+    fun aPassingFaultIsntARefusal() {
+        val busy = SubsonicException(0, "database is locked")
+        assertFalse(ConnectSecret.refused(busy, before = null, now = 5_000))
+        // The same burst of tries.
+        assertFalse(ConnectSecret.refused(busy, before = 5_000, now = 6_000))
+        // Still so later: it can't, and waiting for good would be no better.
+        assertTrue(ConnectSecret.refused(busy, before = 5_000, now = 5_000 + ConnectSecret.AGAIN_MS))
     }
 
     @Test

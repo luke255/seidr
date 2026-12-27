@@ -158,6 +158,8 @@ class SettingsSync(private val graph: Graph) {
     fun secret(p: Profile): OwnSecret = ConnectSecret.of(p.guest, known(p, SyncedList.SETTINGS).orEmpty(), cantAt(p) > 0)
 
     private fun cantKey(p: Profile) = "${p.id}/connect/cant"
+    /** When the server first wouldn't have it without saying why. */
+    private fun vagueKey(p: Profile) = "${p.id}/connect/vague"
     /** When the server last lost the one it was given; 1: it wouldn't have it, so it's as well to ask each time; 0: neither. */
     private fun cantAt(p: Profile) = prefs.getLong(cantKey(p), 0)
     private fun cant(p: Profile, at: Long) {
@@ -251,9 +253,14 @@ class SettingsSync(private val graph: Graph) {
             api.updatePlaylist(id, comment = SyncedRules.encode(SyncedRules.next(was, out, at)), public = l.public).ok()
             id
         } catch (e: Exception) {
-            if (making && ConnectSecret.refused(e)) cant(p, 1)
+            if (making) {
+                val before = prefs.getLong(vagueKey(p), 0).takeIf { it in 1..at }
+                if (ConnectSecret.refused(e, before, at)) cant(p, 1)
+                else if (ConnectSecret.vague(e) && before == null) prefs.edit { putLong(vagueKey(p), at) }
+            }
             throw e
         }
+        if (making) prefs.edit { remove(vagueKey(p)) }
         sent(p, l, out)
         if (making) {
             // Used only once it's been seen there: another device may have made one in the same moment, or the server dropped it.
@@ -320,7 +327,7 @@ class SettingsSync(private val graph: Graph) {
     }
 
     /** [p] signed out of this device. */
-    fun forget(p: Profile) = prefs.edit { for (l in SyncedList.entries) { remove(key(p, l)); remove(sentKey(p, l)) }; remove(cantKey(p)) }
+    fun forget(p: Profile) = prefs.edit { for (l in SyncedList.entries) { remove(key(p, l)); remove(sentKey(p, l)) }; remove(cantKey(p)); remove(vagueKey(p)) }
 
     private companion object {
         const val TAG = "SettingsSync"
