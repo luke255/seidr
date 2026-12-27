@@ -346,7 +346,7 @@ class Connect(
             socket.soTimeout = LOCK_ANSWER_TIMEOUT_MS
             socket.tcpNoDelay = true
             val outcome = LockCall.ask(ConnectChannel.meet(socket, identity), me.username.trim(), known, System::currentTimeMillis) {
-                withTimeoutOrNull(CHECK_TIMEOUT_MS) { confirm(it) } ?: false
+                withTimeoutOrNull(LOCK_ASK_TIMEOUT_MS) { confirm(it) } ?: false
             }
             when (outcome) {
                 is LockCall.Outcome.Off -> LockResult.Off(outcome.account)
@@ -732,6 +732,8 @@ class Connect(
         internal const val OLD_ASK_TIMEOUT_MS = 20_000L
         /** The host's prompt, then its server ping. */
         private const val SIGN_IN_TIMEOUT_MS = (ASK_TIMEOUT_MS + 30_000).toInt()
+        /** How long somebody has to say a lock may come off, their password typed with a remote and all. */
+        internal const val LOCK_ASK_TIMEOUT_MS = 300_000L
         /** For what a locked device has to say ([takeLockOff]). */
         private const val LOCK_ANSWER_TIMEOUT_MS = 20_000
         /** How long the code waits for someone to compare it. */

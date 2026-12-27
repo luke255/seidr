@@ -155,7 +155,6 @@
     <string name="pair_forgot_code">コードを忘れた</string>
     <string name="pair_lock_ask">%2$sで%1$sのロックを解除しますか？</string>
     <string name="pair_lock_off">%2$sで%1$sのロックを解除しました。</string>
-    <string name="pair_lock_first">このデバイスは誰が聴いているかを確認するため、先にここで%1$sをロックしてください。そうすれば、ほかのデバイスのロックを解除できます。</string>
 
     <string name="theme_system">システム</string>
     <string name="theme_neutral">ニュートラル</string>

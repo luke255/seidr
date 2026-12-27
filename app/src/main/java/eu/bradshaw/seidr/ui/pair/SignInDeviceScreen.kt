@@ -53,6 +53,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.connect.Connect
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.data.Permissions
+import eu.bradshaw.seidr.ui.accounts.PasswordField
+import eu.bradshaw.seidr.ui.accounts.TypedPassword
+import eu.bradshaw.seidr.ui.accounts.waitLeft
 import eu.bradshaw.seidr.ui.components.rememberPermission
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.focusRing
@@ -70,7 +73,7 @@ import kotlinx.coroutines.launch
 private class Outcome(val text: String, val done: Boolean)
 
 /** A device where a code's been forgotten: whose, and whether whoever's here wants its lock off. */
-private class LockAsk(val account: String, val device: String) { val answer = CompletableDeferred<Boolean>() }
+private class LockAsk(val account: String, val device: String, val typed: TypedPassword?) { val answer = CompletableDeferred<Boolean>() }
 
 /**
  * Settings → Sign in a device: the signed-out devices Connect can see on this
@@ -114,14 +117,13 @@ fun SignInDeviceScreen() {
 
     fun takeLockOff(peer: Peer) {
         val p = me ?: return
-        when (actions.graph.accounts.mayAllow()) {
-            LockReset.May.NO -> return
-            LockReset.May.LOCK_FIRST -> { result = Outcome(res.getString(R.string.pair_lock_first, p.name), false); return }
-            LockReset.May.YES -> {}
-        }
+        val accounts = actions.graph.accounts
+        val may = accounts.mayAllow()
+        if (may == LockReset.May.NO) return
         run(res.getString(R.string.share_asking, peer.name)) {
             val r = connect.takeLockOff(peer, p, { actions.graph.accounts.listing(p) }) { account ->
-                val ask = LockAsk(account, peer.name)
+                // Tries of their own: a lock put on here, or taken off, forgives the lock's.
+                val ask = LockAsk(account, peer.name, if (may == LockReset.May.PASSWORD) TypedPassword(accounts, p, tries = "${p.id}/password") else null)
                 try { lockAsk = ask; ask.answer.await() } finally { lockAsk = null }
             }
             when (r) {
@@ -131,7 +133,7 @@ fun SignInDeviceScreen() {
             }
         }
     }
-    lockAsk?.let { LockAskDialog(it) }
+    lockAsk?.let { LockAskDialog(it, me?.name.orEmpty()) }
 
     Column(Modifier.fillMaxSize()) {
         BackTopBar(stringResource(R.string.pair_title))
@@ -197,18 +199,35 @@ fun SignInDeviceScreen() {
     }
 }
 
-/** With a remote, Cancel has focus first. */
+/** Asks [me], who's using this device, and for their password if it may be anyone ([LockReset.May.PASSWORD]). With a remote, that or Cancel has focus first. */
 @Composable
-private fun LockAskDialog(ask: LockAsk) {
-    val cancel = remember(ask) { FocusRequester() }
+private fun LockAskDialog(ask: LockAsk, me: String) {
+    val first = remember(ask) { FocusRequester() }
     val input = LocalInputModeManager.current
-    LaunchedEffect(ask) { if (input.keys) cancel.focusWhenReady() }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(ask) { if (input.keys) first.focusWhenReady() }
     fun answer(yes: Boolean) { ask.answer.complete(yes) }
+    val typed = ask.typed
+    val left = if (typed == null) 0 else waitLeft(LocalActions.current.graph.accounts.locks, typed.tries, typed.busy)
     AlertDialog(
         onDismissRequest = { answer(false) },
-        text = { Text(stringResource(R.string.pair_lock_ask, ask.account, ask.device), style = MaterialTheme.typography.titleMedium) },
-        confirmButton = { TextButton(onClick = { answer(true) }) { Text(stringResource(R.string.accounts_remove_lock)) } },
-        dismissButton = { TextButton(onClick = { answer(false) }, modifier = Modifier.focusRequester(cancel)) { Text(stringResource(R.string.common_cancel)) } },
+        text = {
+            // The room under it is for the password's focus ring, which scrolling would cut off.
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.pair_lock_ask, ask.account, ask.device), style = MaterialTheme.typography.titleMedium)
+                if (typed != null) {
+                    Text(stringResource(R.string.accounts_forgot_message, me))
+                    PasswordField(typed, left, Modifier.focusRequester(first))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = typed == null || (!typed.busy && typed.text.isNotEmpty() && left <= 0),
+                onClick = { if (typed == null) answer(true) else scope.launch { if (typed.check()) answer(true) } }) {
+                if (typed?.busy == true) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.accounts_remove_lock))
+            }
+        },
+        dismissButton = { TextButton(onClick = { answer(false) }, modifier = if (typed == null) Modifier.focusRequester(first) else Modifier) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 

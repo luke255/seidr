@@ -159,7 +159,6 @@
     <string name="pair_forgot_code">Unutulan kod</string>
     <string name="pair_lock_ask">%2$s cihazında %1$s hesabının kilidi kaldırılsın mı?</string>
     <string name="pair_lock_off">%2$s cihazında %1$s hesabının kilidi kaldırıldı.</string>
-    <string name="pair_lock_first">Bu cihaz kimin dinlediğini soruyor, bu yüzden önce burada %1$s hesabını kilitle. Sonra başka cihazlardaki kilitleri kaldırabilir.</string>
 
     <string name="theme_system">Sistem</string>
     <string name="theme_neutral">Nötr</string>

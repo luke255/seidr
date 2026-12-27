@@ -159,7 +159,6 @@
     <string name="pair_forgot_code">Ξεχασμένος κωδικός</string>
     <string name="pair_lock_ask">Να καταργηθεί το κλείδωμα του λογαριασμού %1$s στη συσκευή %2$s;</string>
     <string name="pair_lock_off">Το κλείδωμα του λογαριασμού %1$s στη συσκευή %2$s καταργήθηκε.</string>
-    <string name="pair_lock_first">Αυτή η συσκευή ρωτά ποιος ακούει, οπότε κλείδωσε πρώτα εδώ τον λογαριασμό %1$s. Μετά θα μπορεί να καταργεί κλειδώματα σε άλλες συσκευές.</string>
 
     <string name="theme_system">Σύστημα</string>
     <string name="theme_neutral">Ουδέτερο</string>

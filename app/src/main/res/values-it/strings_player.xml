@@ -163,7 +163,6 @@
     <string name="pair_forgot_code">Codice dimenticato</string>
     <string name="pair_lock_ask">Rimuovere il blocco di %1$s su %2$s?</string>
     <string name="pair_lock_off">Il blocco di %1$s su %2$s è stato rimosso.</string>
-    <string name="pair_lock_first">Questo dispositivo chiede chi sta ascoltando, quindi prima blocca qui l\'account di %1$s. Poi potrà rimuovere i blocchi su altri dispositivi.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutro</string>

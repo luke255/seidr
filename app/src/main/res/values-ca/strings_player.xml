@@ -163,7 +163,6 @@
     <string name="pair_forgot_code">Codi oblidat</string>
     <string name="pair_lock_ask">Vols treure el bloqueig de %1$s a %2$s?</string>
     <string name="pair_lock_off">S\'ha tret el bloqueig de %1$s a %2$s.</string>
-    <string name="pair_lock_first">Aquest dispositiu pregunta qui escolta, així que primer bloqueja aquí el compte de %1$s. Després podràs treure bloquejos d\'altres dispositius.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutre</string>

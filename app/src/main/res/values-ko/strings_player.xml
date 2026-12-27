@@ -155,7 +155,6 @@
     <string name="pair_forgot_code">코드를 잊음</string>
     <string name="pair_lock_ask">%2$s에서 %1$s의 잠금을 해제할까요?</string>
     <string name="pair_lock_off">%2$s에서 %1$s의 잠금을 해제했어요.</string>
-    <string name="pair_lock_first">이 기기는 누가 듣는지 물어보기 때문에, 먼저 여기에서 %1$s 계정을 잠가야 해요. 그러면 다른 기기의 잠금을 해제할 수 있어요.</string>
 
     <string name="theme_system">시스템</string>
     <string name="theme_neutral">뉴트럴</string>

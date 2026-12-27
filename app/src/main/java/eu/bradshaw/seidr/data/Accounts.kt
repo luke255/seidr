@@ -153,8 +153,18 @@ class Accounts(private val graph: Graph) {
     }
 
     /** Whether whoever's using this device may take a lock off on another. Main thread. */
-    fun mayAllow(): LockReset.May = settings.active.value.let { me ->
-        LockReset.mayAllow(me, asking = _asking.value != null, asks = asks(), locked = me != null && locks.of(me.id) != null)
+    fun mayAllow(): LockReset.May =
+        LockReset.mayAllow(settings.active.value, asking = _asking.value != null, anyones = LockReset.anyones(asksByItself = tv, settings.askWho.value))
+
+    /**
+     * Whether [pass] is [p]'s password: the one kept here or, if it's since changed, what the server says. Null: it couldn't
+     * be asked. Wrong ones count under [tries], and add up to a wait.
+     */
+    suspend fun isPassword(p: Profile, pass: String, tries: String): Boolean? {
+        if (locks.waitUntil(tries) != null) return false
+        val ok = pass == p.password || (Account.accepted(graph, graph.app, p.config.copy(password = pass)) ?: return null)
+        if (ok) locks.forgive(tries) else locks.wrong(tries)
+        return ok
     }
 
     /** Another device has taken the lock off for [f], if that's still being waited for. Main thread. */

@@ -159,7 +159,6 @@
     <string name="pair_forgot_code">Code vergessen</string>
     <string name="pair_lock_ask">Sperre von %1$s auf %2$s entfernen?</string>
     <string name="pair_lock_off">Die Sperre von %1$s auf %2$s ist entfernt.</string>
-    <string name="pair_lock_first">Dieses Gerät fragt, wer zuhört. Sperre deshalb zuerst hier das Konto von %1$s, dann kann es Sperren auf anderen Geräten entfernen.</string>
 
     <string name="theme_system">System</string>
     <string name="theme_neutral">Neutral</string>

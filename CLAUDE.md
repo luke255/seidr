@@ -395,7 +395,7 @@ and "Rules that must hold" before changing sync or playback.
     server, then saves it; `data/Account`).
   - **A forgotten code** (`LockCall`): while "Forgot your code?" is open the advert says `f=1`, and only then does the network take Bluetooth's
     handshake (`ConnectChannel.meet`). Settings → Sign in a device on the other one asks once, and no password goes over. The server's lists say
-    whose both devices are, so there are no digits. A device that asks who's listening may do it only for an account with a lock on it (Luke's decision, December 2026).
+    whose both devices are, so there are no digits. A device that asks who's listening, or ever has (`LockReset.anyones`), wants the account's password first: anyone may have picked them there, and put a lock on them too, so a lock there doesn't count.
   - The retro PC's bridge and Home Assistant (outside this repo) speak the same protocol.
     A kid-like login (`kidOf`, Home Assistant's too) sets what joiners may add (`Kids.visiting`).
   - On Android TV, `TvKeeper` (a "connected device" foreground service,

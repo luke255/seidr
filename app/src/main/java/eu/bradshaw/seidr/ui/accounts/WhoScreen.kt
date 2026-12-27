@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -31,14 +30,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,8 +53,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,10 +61,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
-import eu.bradshaw.seidr.data.Account
 import eu.bradshaw.seidr.data.Accounts
 import eu.bradshaw.seidr.data.LockReset
-import eu.bradshaw.seidr.data.Locks
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.ProfileRules
 import eu.bradshaw.seidr.share.ShareRules
@@ -77,7 +70,6 @@ import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.focusWhenReady
 import eu.bradshaw.seidr.ui.screens.ReadyPill
 import eu.bradshaw.seidr.ui.keys
-import eu.bradshaw.seidr.ui.selectToEdit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -229,17 +221,6 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
     if (forgot) ForgotDialog(graph, p, onDone = { opened -> forgot = false; if (opened) onOpen() else checking = false })
 }
 
-/** How much longer [id] has to wait to be tried again, in ms; looked at again when [keys] change. */
-@Composable
-private fun waitLeft(locks: Locks, id: String, vararg keys: Any?): Long {
-    var left by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(*keys) { while (true) { left = locks.waitUntil(id)?.let { it - System.currentTimeMillis() } ?: 0; if (left <= 0) break; delay(500) } }
-    return left
-}
-
-@Composable
-private fun waitText(left: Long) = stringResource(R.string.accounts_wait, android.text.format.DateUtils.formatElapsedTime((left + 999) / 1000))
-
 /**
  * The ways past a forgotten code: the account's own password, checked here or, if it's since changed, by the server; and,
  * while this is open, another device of theirs or of the grown-up who added them (`LockCall`), wrong tries or not. A kid's
@@ -247,13 +228,9 @@ private fun waitText(left: Long) = stringResource(R.string.accounts_wait, androi
  */
 @Composable
 private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    var pass by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var wrong by remember { mutableStateOf(false) }
-    var unasked by remember { mutableStateOf(false) }
-    val left = waitLeft(graph.accounts.locks, p.id, busy)
+    val typed = remember(p.id) { TypedPassword(graph.accounts, p, tries = p.id) }
+    val left = waitLeft(graph.accounts.locks, p.id, typed.busy)
     val done by rememberUpdatedState(onDone)
     val forgotten = remember(p.id) { graph.connect.forgot(p) }
     DisposableEffect(forgotten) { onDispose { graph.connect.forgetNoMore(forgotten) } }
@@ -264,7 +241,7 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
         else LockReset.who(p, here).map { u -> here.find { it.pool == p.pool && ShareRules.same(it.username, u) }?.name ?: u }
     }
     AlertDialog(
-        onDismissRequest = { if (!busy) onDone(false) },
+        onDismissRequest = { if (!typed.busy) onDone(false) },
         title = { Text(stringResource(R.string.accounts_forgot)) },
         text = {
             // The room under it is for the password's focus ring, which scrolling would cut off.
@@ -275,37 +252,21 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
                     else stringResource(R.string.accounts_forgot_device, who[0], graph.connect.name),
                 )
                 Text(stringResource(if (deviceFirst) R.string.accounts_forgot_or_password else R.string.accounts_forgot_message, p.name))
-                OutlinedTextField(pass, { pass = it; wrong = false; unasked = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true, enabled = left <= 0,
-                    visualTransformation = PasswordVisualTransformation(), isError = wrong,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().selectToEdit())
-                if (left > 0) Text(waitText(left), color = MaterialTheme.colorScheme.error)
-                else if (wrong) Text(stringResource(R.string.accounts_wrong_password), color = MaterialTheme.colorScheme.error)
-                else if (unasked) Text(stringResource(R.string.sync_cant_reach), color = MaterialTheme.colorScheme.error)
+                PasswordField(typed, left)
                 if (!deviceFirst && who.isNotEmpty()) Text(stringResource(R.string.accounts_forgot_or_device, who[0], graph.connect.name))
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && pass.isNotEmpty() && left <= 0, onClick = {
-                busy = true
+            TextButton(enabled = !typed.busy && typed.text.isNotEmpty() && left <= 0, onClick = {
                 scope.launch {
-                    val ok = if (graph.accounts.locks.waitUntil(p.id) != null) false
-                        else pass == p.password || (Account.accepted(graph, context, p.config.copy(password = pass)) ?: run {
-                            // Nobody to ask: not a wrong one.
-                            busy = false; unasked = true
-                            return@launch
-                        })
-                    busy = false
-                    if (ok) {
-                        if (pass != p.password) graph.settings.saveProfile(p.copy(password = pass))
-                        graph.accounts.locks.remove(p.id)
-                        onDone(true)
-                    } else {
-                        graph.accounts.locks.wrong(p.id)
-                        wrong = true
-                    }
+                    val pass = typed.text
+                    if (!typed.check()) return@launch
+                    if (pass != p.password) graph.settings.saveProfile(p.copy(password = pass))
+                    graph.accounts.locks.remove(p.id)
+                    onDone(true)
                 }
-            }) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.accounts_remove_lock)) }
+            }) { if (typed.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.accounts_remove_lock)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = { onDone(false) }) { Text(stringResource(R.string.common_cancel)) } },
+        dismissButton = { TextButton(enabled = !typed.busy, onClick = { onDone(false) }) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

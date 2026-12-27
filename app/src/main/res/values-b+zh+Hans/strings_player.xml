@@ -155,7 +155,6 @@
     <string name="pair_forgot_code">忘记了密码</string>
     <string name="pair_lock_ask">要取消 %1$s 在 %2$s 上的锁定吗？</string>
     <string name="pair_lock_off">已取消 %1$s 在 %2$s 上的锁定。</string>
-    <string name="pair_lock_first">此设备会询问谁在听，所以请先在这里锁定 %1$s 的账号，之后才能取消其他设备上的锁定。</string>
 
     <string name="theme_system">系统</string>
     <string name="theme_neutral">中性</string>

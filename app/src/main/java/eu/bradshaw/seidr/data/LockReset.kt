@@ -28,16 +28,24 @@ object LockReset {
         YES,
         /** Nobody's in use, or the picker or a lock is up, or it's the guest account. */
         NO,
-        /** It asks who's listening, and anyone could say they're this account: it has no lock here. */
-        LOCK_FIRST,
+        /** Once they've typed the account's password, there and then: it may be anyone ([anyones]). */
+        PASSWORD,
     }
 
-    /** Whether this device may take locks off elsewhere for [me], who's using it. [asks]: `Accounts.asks`; [locked]: [me] has a lock here. */
-    fun mayAllow(me: Profile?, asking: Boolean, asks: Boolean, locked: Boolean): May = when {
+    /** Whether this device may take locks off elsewhere for [me], who's using it. */
+    fun mayAllow(me: Profile?, asking: Boolean, anyones: Boolean): May = when {
         me == null || me.guest || asking -> May.NO
-        asks && !locked -> May.LOCK_FIRST
+        anyones -> May.PASSWORD
         else -> May.YES
     }
+
+    /**
+     * Whether whoever's using this device only says who they are, a kid as Luke, say. So it is where it asks who's
+     * listening ([asksByItself]: a TV does), or has ever been told whether to ([choice]): turning that off takes no more
+     * than picking somebody, and so does putting a lock on them, so neither makes any difference.
+     * Not, so far, a device several people share that has never asked: that would be `|| accounts > 1` here.
+     */
+    fun anyones(asksByItself: Boolean, choice: Boolean?): Boolean = asksByItself || choice != null
 
     /** The other device: whether [key] is one the server knows at all. If not, it isn't told who's asking. */
     fun isKnown(lists: List<Playlist>, key: ByteArray, now: Long): Boolean = DeviceKeys.owners(lists, key, now).isNotEmpty()

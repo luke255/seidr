@@ -159,7 +159,6 @@
     <string name="pair_forgot_code">Code vergeten</string>
     <string name="pair_lock_ask">Vergrendeling van %1$s op %2$s verwijderen?</string>
     <string name="pair_lock_off">De vergrendeling van %1$s op %2$s is verwijderd.</string>
-    <string name="pair_lock_first">Dit apparaat vraagt wie er luistert, dus vergrendel hier eerst het account van %1$s. Daarna kan het vergrendelingen op andere apparaten verwijderen.</string>
 
     <string name="theme_system">Systeem</string>
     <string name="theme_neutral">Neutraal</string>

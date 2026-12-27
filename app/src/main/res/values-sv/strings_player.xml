@@ -159,7 +159,6 @@
     <string name="pair_forgot_code">Glömd kod</string>
     <string name="pair_lock_ask">Ta bort låset för %1$s på %2$s?</string>
     <string name="pair_lock_off">Låset för %1$s på %2$s är borttaget.</string>
-    <string name="pair_lock_first">Den här enheten frågar vem som lyssnar, så lås %1$s här först. Sedan kan den ta bort lås på andra enheter.</string>
 
     <string name="theme_system">System</string>
     <string name="theme_neutral">Neutral</string>

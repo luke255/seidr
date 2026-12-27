@@ -78,20 +78,27 @@ class LockResetTest {
         assertTrue(opens(guest, "luke", lukesPhone))
         // A list somebody wrote for it by hand: everyone has its login.
         assertFalse(LockReset.mayOpen(guest, "guest", malloryPhone, lists + list("guest", malloryPhone), now))
-        assertEquals(May.NO, LockReset.mayAllow(guest, asking = false, asks = false, locked = true))
+        for (anyones in listOf(true, false)) assertEquals(May.NO, LockReset.mayAllow(guest, asking = false, anyones))
     }
 
     @Test fun `only who's using a device can allow anything from it`() {
-        assertEquals(May.YES, LockReset.mayAllow(luke, asking = false, asks = false, locked = false))
-        assertEquals(May.YES, LockReset.mayAllow(holly, asking = false, asks = false, locked = false))
-        assertEquals(May.NO, LockReset.mayAllow(null, asking = false, asks = false, locked = false))
+        assertEquals(May.YES, LockReset.mayAllow(luke, asking = false, anyones = false))
+        assertEquals(May.YES, LockReset.mayAllow(holly, asking = false, anyones = false))
+        assertEquals(May.NO, LockReset.mayAllow(null, asking = false, anyones = false))
         // At a lock, or the picker.
-        assertEquals(May.NO, LockReset.mayAllow(holly, asking = true, asks = false, locked = true))
+        assertEquals(May.NO, LockReset.mayAllow(holly, asking = true, anyones = false))
     }
 
-    @Test fun `where anyone can say they're Luke, it takes Luke's lock`() {
-        assertEquals(May.LOCK_FIRST, LockReset.mayAllow(luke, asking = false, asks = true, locked = false))
-        assertEquals(May.YES, LockReset.mayAllow(luke, asking = false, asks = true, locked = true))
+    @Test fun `where anyone can say they're Luke, it takes Luke's password`() {
+        assertEquals(May.PASSWORD, LockReset.mayAllow(luke, asking = false, anyones = true))
+        assertEquals(May.NO, LockReset.mayAllow(luke, asking = true, anyones = true))
+        // A TV asks unless told not to, and a phone or tablet once it's told to.
+        assertTrue(LockReset.anyones(asksByItself = true, choice = null))
+        assertTrue(LockReset.anyones(asksByItself = false, choice = true))
+        // Told not to by a kid who picked Luke, for all this device knows.
+        assertTrue(LockReset.anyones(asksByItself = true, choice = false))
+        assertTrue(LockReset.anyones(asksByItself = false, choice = false))
+        assertFalse(LockReset.anyones(asksByItself = false, choice = null))
     }
 
     @Test fun `the locked device has to be one the account's on`() {

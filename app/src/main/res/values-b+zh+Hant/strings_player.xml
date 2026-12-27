@@ -155,7 +155,6 @@
     <string name="pair_forgot_code">忘記了密碼</string>
     <string name="pair_lock_ask">要取消 %1$s 在 %2$s 上的鎖定嗎？</string>
     <string name="pair_lock_off">已取消 %1$s 在 %2$s 上的鎖定。</string>
-    <string name="pair_lock_first">此裝置會詢問誰在聽，所以請先在這裡鎖定 %1$s 的帳號，之後才能取消其他裝置上的鎖定。</string>
 
     <string name="theme_system">系統</string>
     <string name="theme_neutral">中性</string>

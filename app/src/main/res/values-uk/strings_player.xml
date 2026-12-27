@@ -167,7 +167,6 @@
     <string name="pair_forgot_code">Забутий код</string>
     <string name="pair_lock_ask">Зняти блокування %1$s на пристрої %2$s?</string>
     <string name="pair_lock_off">Блокування %1$s на пристрої %2$s знято.</string>
-    <string name="pair_lock_first">Цей пристрій запитує, хто слухає, тому спершу заблокуйте тут обліковий запис %1$s. Тоді з нього можна буде знімати блокування на інших пристроях.</string>
 
     <string name="theme_system">Системний</string>
     <string name="theme_neutral">Нейтральний</string>

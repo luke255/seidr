@@ -167,7 +167,6 @@
     <string name="pair_forgot_code">Zapomniany kod</string>
     <string name="pair_lock_ask">Usunąć blokadę konta %1$s na urządzeniu %2$s?</string>
     <string name="pair_lock_off">Blokada konta %1$s na urządzeniu %2$s została usunięta.</string>
-    <string name="pair_lock_first">To urządzenie pyta, kto słucha, więc najpierw zablokuj tu konto %1$s. Potem będzie można usuwać z niego blokady na innych urządzeniach.</string>
 
     <string name="theme_system">Systemowy</string>
     <string name="theme_neutral">Neutralny</string>

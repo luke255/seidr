@@ -163,7 +163,6 @@
     <string name="pair_forgot_code">Cod uitat</string>
     <string name="pair_lock_ask">Elimini blocarea pentru %1$s de pe %2$s?</string>
     <string name="pair_lock_off">Blocarea pentru %1$s de pe %2$s a fost eliminată.</string>
-    <string name="pair_lock_first">Acest dispozitiv întreabă cine ascultă, așa că blochează mai întâi aici contul %1$s. Apoi va putea elimina blocări de pe alte dispozitive.</string>
 
     <string name="theme_system">Sistem</string>
     <string name="theme_neutral">Neutru</string>

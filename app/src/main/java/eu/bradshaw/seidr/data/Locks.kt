@@ -103,7 +103,8 @@ class Locks(context: Context, private val now: () -> Long = System::currentTimeM
         device.edit().putInt("lock_wrong:$id", n).apply { if (wait > 0) putLong("lock_until:$id", now() + wait) }.apply()
     }
 
-    private fun forgive(id: String) { device.edit().remove("lock_wrong:$id").remove("lock_until:$id").apply() }
+    /** The right one, after all. */
+    fun forgive(id: String) { device.edit().remove("lock_wrong:$id").remove("lock_until:$id").apply() }
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
 }

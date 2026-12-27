@@ -163,7 +163,6 @@
     <string name="pair_forgot_code">Code oublié</string>
     <string name="pair_lock_ask">Retirer le verrouillage de %1$s sur %2$s ?</string>
     <string name="pair_lock_off">Le verrouillage de %1$s est retiré sur %2$s.</string>
-    <string name="pair_lock_first">Cet appareil demande qui écoute : verrouillez d\'abord le compte de %1$s ici. Il pourra ensuite retirer des verrouillages sur d\'autres appareils.</string>
 
     <string name="theme_system">Système</string>
     <string name="theme_neutral">Neutre</string>

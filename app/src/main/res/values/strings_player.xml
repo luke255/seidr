@@ -207,8 +207,6 @@
     <string name="pair_forgot_code">Forgotten code</string>
     <string name="pair_lock_ask">Take the lock for %1$s off %2$s?</string>
     <string name="pair_lock_off">The lock for %1$s is off on %2$s.</string>
-    <!-- %1$s: username -->
-    <string name="pair_lock_first">This device asks who\'s listening, so lock %1$s here first. Then it can take locks off other devices.</string>
 
     <!-- ===== Colour names in Settings → Colour ===== -->
     <string name="theme_system">System</string>
