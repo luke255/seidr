@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -40,6 +41,8 @@ class LossStore(private val dir: File) {
         val lost: Map<String, Long> = emptyMap(),
         /** By source, then song: when. */
         val byHand: Map<String, Map<String, Long>> = emptyMap(),
+        /** When a heart or a play from here last changed what the server's rules go by. */
+        val facts: Long = 0,
     )
 
     private companion object {
@@ -90,10 +93,34 @@ class LossStore(private val dir: File) {
     /** Reads what an earlier run left for [owner], so it can be asked before the first pass. Returns what's held. */
     fun load(owner: String): Held? = look(owner) { it.held }
 
-    /** [owner] took [songs] out of [source] here themselves, so there's nothing to ask about those. */
+    private val turns = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+    /** One write of [owner]'s playlists at a time, so what each takes out is worked out from what's there ([Taken]). */
+    fun turn(owner: String): Mutex = turns.getOrPut("lists $owner") { Mutex() }
+    /** And one heart, so the last to be sent is the last to say. */
+    fun hearts(owner: String): Mutex = turns.getOrPut("hearts $owner") { Mutex() }
+
+    /**
+     * [source] no longer has [songs], because of what [owner] did here, so there's nothing to ask about those. **Never for one
+     * it still has** ([Taken] sees to that): when the server loses that, nobody would be asked either.
+     */
     fun tookOut(owner: String, source: String, songs: Collection<String>, now: Long = System.currentTimeMillis()) = change(owner) { k ->
         k.copy(byHand = k.byHand + (source to k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS } + songs.associateWith { now }))
     }
+
+    /** These (null: any) are put back in the sources [into] picks: what goes from there now isn't [owner]'s doing any more. */
+    fun putIn(owner: String, songs: Collection<String>?, into: (source: String) -> Boolean) = change(owner) { it.putIn(songs, into) }
+
+    private fun Kept.putIn(songs: Collection<String>?, into: (String) -> Boolean): Kept {
+        val left = byHand.mapValues { (s, marks) -> if (into(s)) (if (songs == null) emptyMap() else marks - songs.toSet()) else marks }
+        return copy(byHand = left.filterValues { it.isNotEmpty() })
+    }
+
+    /** A heart or a play from here can put songs (null: any) in what goes by rules: the sources [ruled] picks. */
+    fun factsMoved(owner: String, songs: Collection<String>?, now: Long, ruled: (source: String) -> Boolean) =
+        change(owner) { it.putIn(songs, ruled).copy(facts = now) }
+
+    /** When that last was, or 0. */
+    fun factsMovedAt(owner: String): Long = look(owner) { it.facts }
 
     /** What [owner] said to [asked]. Nothing if it's another question by now. */
     fun answer(owner: String, asked: Held, answer: DeletionRules.Answer, now: Long = System.currentTimeMillis()) = change(owner) { k ->
@@ -119,19 +146,5 @@ class LossStore(private val dir: File) {
             val left = k.byHand[source].orEmpty().filter { (id, at) -> id !in songs && !(seen && now - at >= ARRIVED_MS) }
             k.copy(byHand = if (left.isEmpty()) k.byHand - source else k.byHand + (source to left))
         }
-    }
-}
-
-/**
- * Does [edit] to a list, and has [note] told which of its [songs] that took out: what else the server loses, a sync asks
- * about. If they can't be had, nothing's noted. An edit that threw may have got there all the same.
- */
-suspend fun <T> notingTaken(songs: suspend () -> List<String>?, note: (List<String>) -> Unit, edit: suspend () -> T): T {
-    val before = songs()
-    try {
-        return edit()
-    } finally {
-        val now = if (before != null) songs()?.toSet() else null
-        if (now != null) before?.filterNot { it in now }?.takeIf { it.isNotEmpty() }?.let(note)
     }
 }

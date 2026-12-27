@@ -81,7 +81,8 @@ object DeletionRules {
                 after -= w.source
             }
         }
-        val still = after.values.flatMapTo(HashSet()) { it }
+        // What they took out of a source is on its way out of it, so it doesn't make up for another's loss.
+        val still = after.flatMapTo(HashSet()) { (source, songs) -> songs.filterNot { byHand(source, it) } }
         val mine = t.claims.values.flatMapTo(HashSet()) { c -> c.filter { it in t.here } }
         val losing = mine.filterTo(HashSet()) { it !in still && it in taken }
         val lately = t.lately.count { it !in mine }

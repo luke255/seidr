@@ -136,4 +136,28 @@ class FolderRulesTest {
         assertEquals(7L, last["90"])
         assertNull(last["gym"])
     }
+
+    @Test fun `a folder's songs come from the playlists under it`() {
+        fun of(text: String) = kotlinx.serialization.json.Json.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject
+        val rules = mutableMapOf<String, kotlinx.serialization.json.JsonObject?>("alt" to null, "80" to null, "gym" to null)
+        rules["d"] = FolderRules.of(listOf("90", "80"))
+        rules["90"] = FolderRules.of(listOf("alt", "d", "gone"))
+        assertEquals(setOf("gym"), FolderRules.madeOf(rules, "gym"))
+        assertEquals(setOf("80", "alt", "gone"), FolderRules.madeOf(rules, "d"))
+        // A smart one is its own.
+        rules["80"] = of("""{"any":[{"is":{"loved":true}}],"limit":5}""")
+        assertEquals(setOf("80", "alt", "gone"), FolderRules.madeOf(rules, "d"))
+        // What these have now says nothing of later.
+        for (unsure in listOf(
+            """{"all":[{"notInPlaylist":{"id":"alt"}}]}""",
+            """{"any":[{"inPlaylist":{"id":"alt"}},{"is":{"loved":true}}]}""",
+            """{"any":[{"inPlaylist":{"id":"alt"}}],"limit":5}""",
+            """{"any":[{"inPlaylist":{"id":"alt"}}],"limitPercent":5}""",
+            """{"all":[{"is":{"loved":true}}],"sort":"random"}""",
+        )) {
+            rules["80"] = of(unsure)
+            assertEquals(unsure, null, FolderRules.madeOf(rules, "80"))
+            assertEquals(unsure, null, FolderRules.madeOf(rules, "d"))
+        }
+    }
 }

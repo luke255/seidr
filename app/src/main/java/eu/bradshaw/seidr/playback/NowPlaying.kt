@@ -14,7 +14,7 @@ object NowPlaying {
     suspend fun scrobble(graph: Graph, songId: String, timeMs: Long, keepForLater: Boolean = true) {
         // Whoever it was playing for, even if they switch before the server answers.
         val owner = graph.settings.active.value?.id
-        if (Plays.send(graph.client.strict, songId, timeMs) == Plays.Sent.LATER && keepForLater && owner != null)
+        if (Plays.send(graph.client.strict, songId, timeMs, owner?.let(graph::takenBy)) == Plays.Sent.LATER && keepForLater && owner != null)
             graph.db.offline().insertScrobble(PendingScrobble(songId = songId, time = timeMs, owner = owner))
     }
 

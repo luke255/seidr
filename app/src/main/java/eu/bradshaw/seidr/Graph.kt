@@ -153,7 +153,7 @@ class Graph(val app: Application) {
     val avatars by lazy { eu.bradshaw.seidr.data.Avatars(this) }
 
     /** Earlier versions of the user's playlists, and deleted ones (see `PlaylistHistory`). */
-    val history = eu.bradshaw.seidr.data.PlaylistHistory(db.history(), { owner }).also { library.history = it; library.historyOwner = { owner } }
+    val history = eu.bradshaw.seidr.data.PlaylistHistory(db.history(), { owner }).also { library.history = it; library.historyOwner = { owner }; library.taken = { if (owner.isEmpty()) null else takenBy(owner) } }
     val files = MusicFiles(app)
     val downloads = DownloadIndex(db.offline(), settings.active, scope)
     /** Covers and lyrics beside the downloads, for offline. */
@@ -162,9 +162,18 @@ class Graph(val app: Application) {
     /** What syncs would delete, and wait to be told ([eu.bradshaw.seidr.sync.DeletionRules]). */
     val losses = eu.bradshaw.seidr.sync.LossStore(java.io.File(app.noBackupFilesDir, "losses"))
 
-    /** [owner] took [songs] out of a playlist here, and so out of the folders it's in, which the server may show only later. */
-    private fun tookOut(owner: String, playlistId: String, songs: List<String>) {
-        for (id in listOf(playlistId) + library.folders.value.ancestors(playlistId)) losses.tookOut(owner, PlaylistEditor.sourceId(id), songs)
+    /** What [owner]'s edits, hearts and plays here take out of what they've downloaded, so no sync asks about that. */
+    fun takenBy(owner: String): eu.bradshaw.seidr.sync.Taken {
+        val login = settings.profile(owner)?.config
+        val native = if (login == null || login == settings.server.value) navidrome else eu.bradshaw.seidr.data.NavidromeApi(baseHttp) { login }
+        return eu.bradshaw.seidr.sync.Taken(
+            losses, owner,
+            api = { login?.let(client::strictFor) ?: client.strict },
+            sources = { db.offline().sources(owner).map { it.id } },
+            rules = { native.playlists().first.associate { it.id to it.rules } },
+            // Until a listing of theirs has said which are, any may be.
+            mayBeRuled = { id -> owner != this.owner || smart.ids.value.let { it.isEmpty() || id in it } },
+        )
     }
 
     /** Sync and downloads for each account signed in here, as that account. */
@@ -174,6 +183,7 @@ class Graph(val app: Application) {
         stock = stock,
         losses = losses,
         replayEdits = { editorFor(it).replayPending() },
+        taken = ::takenBy,
     )
 
     val playlistPlays = PlaylistPlays(app, user, scope)
@@ -217,7 +227,7 @@ class Graph(val app: Application) {
     private fun editorFor(p: eu.bradshaw.seidr.data.Profile?) = PlaylistEditor(
         api = { p?.let { client.strictFor((settings.profile(it.id) ?: it).config) } ?: client.strict },
         dao = db.offline().asEditQueue(p?.id.orEmpty()),
-        onTaken = { id, songs -> if (p != null) tookOut(p.id, id, songs) },
+        taking = p?.let { takenBy(it.id) } ?: eu.bradshaw.seidr.sync.Taking.None,
         afterEdit = { id ->
             if (p?.id == settings.active.value?.id) {
                 library.notifyPlaylistEdited(id)
@@ -241,11 +251,7 @@ class Graph(val app: Application) {
         eu.bradshaw.seidr.data.SmartPlaylists(
             app, navidrome, history,
             text = { app.getString(it) },
-            songsOf = { id ->
-                val followed = (listOf(id) + library.folders.value.ancestors(id)).any { PlaylistEditor.sourceId(it) in downloads.sources.value }
-                if (followed) editor.songsOf(id) else null
-            },
-            onTaken = { id, songs -> tookOut(owner, id, songs) },
+            taking = { takenBy(owner) },
             afterEdit = { id ->
                 library.notifyPlaylistEdited(id)
                 scope.launch { runCatching { library.refreshPlaylists() } }
@@ -283,10 +289,9 @@ class Graph(val app: Application) {
         _changes.tryEmit(change)
     }
 
-    /** Loves changed (here or elsewhere): a downloaded Loved list follows them. [unloved]: the song they took out of it here. */
-    fun lovedChanged(unloved: String? = null) {
+    /** Loves changed (here or elsewhere): a downloaded Loved list follows them. */
+    fun lovedChanged() {
         val id = eu.bradshaw.seidr.data.db.SourceType.STARRED_ID
-        if (unloved != null) losses.tookOut(owner, id, listOf(unloved))
         if (id in downloads.sources.value) sync.request(setOf(id))
     }
 

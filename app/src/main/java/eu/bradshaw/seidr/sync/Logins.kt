@@ -26,6 +26,8 @@ class Logins(
     private val protectedIds: () -> Set<String>,
     private val stock: StockSource,
     private val losses: LossStore,
+    /** What an account does here, so no pass asks about it. */
+    private val taken: (owner: String) -> Taken,
     /** Replays an account's waiting edits ([PlaylistEditor.replayPending]). */
     private val replayEdits: suspend (Profile) -> Unit,
 ) {
@@ -84,7 +86,7 @@ class Logins(
     suspend fun catchUp(p: Profile) {
         replayEdits(p)
         val api = client.strictFor(login(p.id))
-        Plays.replay(api, dao.scrobbles(p.id), logged = { stock.plays(login(p.id), it) }) { dao.deleteScrobble(it) }
+        Plays.replay(api, dao.scrobbles(p.id), logged = { stock.plays(login(p.id), it) }, taken = taken(p.id)) { dao.deleteScrobble(it) }
     }
 
     fun forget(id: String) { engines.remove(id) }

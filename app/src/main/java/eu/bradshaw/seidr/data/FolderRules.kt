@@ -55,6 +55,36 @@ object FolderRules {
         return if (next.isEmpty()) rules else c.copy(root = c.root.copy(items = next)).toJson()
     }
 
+    /**
+     * The playlists [id]'s songs come from: itself, unless its rules only name others. [rules]: every playlist's that's there,
+     * none for an ordinary one. Null if what's in it now doesn't say what will be: rules that go by playlists in some other
+     * way, a limit, or chance.
+     */
+    fun madeOf(rules: Map<String, JsonObject?>, id: String): Set<String>? {
+        val all = HashSet<String>()
+        val seen = HashSet<String>()
+        val next = ArrayDeque(listOf(id))
+        while (next.isNotEmpty()) {
+            val one = next.removeLast()
+            if (!seen.add(one)) continue
+            val own = rules[one]
+            val named = own?.let(::onlyNames)
+            if (named != null) { next += named; continue }
+            if (own != null) {
+                val text = own.toString().lowercase()
+                if ("inplaylist" in text || "random" in text) return null
+            }
+            all += one
+        }
+        return all
+    }
+
+    private fun onlyNames(rules: JsonObject): List<String>? {
+        val c = SmartRules.parse(rules)?.takeIf { it.root.any && it.limit == null } ?: return null
+        if (c.extra.keys.any { it !in setOf("order", "sort", "name", "comment") }) return null
+        return c.root.items.map { idOf(it) ?: return null }
+    }
+
     fun add(rules: JsonObject, id: String): JsonObject = replace(rules, null, listOf(id))
     fun remove(rules: JsonObject, id: String): JsonObject = replace(rules, id, emptyList())
 }

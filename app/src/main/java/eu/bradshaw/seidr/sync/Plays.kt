@@ -12,8 +12,10 @@ import kotlinx.coroutines.CancellationException
 object Plays {
     enum class Sent { DONE, REFUSED, LATER }
 
-    suspend fun send(api: SubsonicApi, songId: String, timeMs: Long): Sent = try {
-        api.scrobble(songId, timeMs, true).ok()
+    /** [taken]: whose play it is. Rules can go by plays, so what's played may be in a smart playlist again. */
+    suspend fun send(api: SubsonicApi, songId: String, timeMs: Long, taken: Taken? = null): Sent = try {
+        val report: suspend () -> Unit = { api.scrobble(songId, timeMs, true).ok() }
+        taken?.moving(listOf(songId), report) ?: report()
         Sent.DONE
     } catch (e: CancellationException) {
         throw e
@@ -29,13 +31,13 @@ object Plays {
      * Sends waiting [plays] in order, up to the first that has to wait: the rest would too. The server may have had one
      * already, if only its answer was lost: [logged] says what it has from a time on (null: it can't), so none counts twice.
      */
-    suspend fun replay(api: SubsonicApi, plays: List<PendingScrobble>, logged: suspend (since: Long) -> List<Play>? = { null }, delete: suspend (id: Long) -> Unit) {
+    suspend fun replay(api: SubsonicApi, plays: List<PendingScrobble>, logged: suspend (since: Long) -> List<Play>? = { null }, taken: Taken? = null, delete: suspend (id: Long) -> Unit) {
         if (plays.isEmpty()) return
         val has = logged(plays.minOf { it.time } - SAME_MS)?.groupBy({ it.songId }, { it.at }).orEmpty()
         for (p in plays) {
             // The log's times are in whole seconds.
             if (has[p.songId]?.any { kotlin.math.abs(it - p.time) < SAME_MS } == true) { delete(p.id); continue }
-            if (send(api, p.songId, p.time) == Sent.LATER) return
+            if (send(api, p.songId, p.time, taken) == Sent.LATER) return
             delete(p.id)
         }
     }

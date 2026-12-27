@@ -122,15 +122,19 @@ class DeleteAskTest {
         assertEquals(80, again.held.value["me"]!!.songs.size)
     }
 
-    @Test fun `a change to a list notes what it takes out, and nothing else`() = runTest {
-        var list: List<String>? = listOf("a", "b", "c")
-        val noted = mutableListOf<List<String>>()
-        assertEquals("done", notingTaken({ list }, { noted += it }) { list = listOf("a", "x"); "done" })
-        assertEquals(listOf(listOf("b", "c")), noted)
-        // One moved into a folder takes nothing out; a list that can't be had says nothing.
-        notingTaken({ list }, { noted += it }) { list = listOf("a", "x", "y") }
-        notingTaken({ list }, { noted += it }) { list = null }
-        assertEquals(1, noted.size)
+    @Test fun `a loss is asked about though another list still has what was taken out of it here`() = runTest {
+        start()
+        fake.edit("q") { addAll(names.map { track(it) }) }
+        engine.sync()
+        losses.tookOut("me", PlaylistEditor.sourceId("q"), names, clock)
+        fake.edit("p") { clear() }
+        engine.sync()
+        assertEquals(names.toSet(), held()!!.songs)
+        // It's gone from there too, and still nobody's been told to delete it.
+        fake.edit("q") { retainAll { it.id == "x" } }
+        engine.sync()
+        assertEquals(names.toSet(), held()!!.songs)
+        assertEquals(emptySet<String>(), names.toSet() - onDisk())
     }
 
     @Test fun `the version before's mark on a whole list excuses nothing`() = runTest {

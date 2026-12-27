@@ -57,18 +57,20 @@ class PlaylistEditor(
     private val onCreated: (playlistId: String) -> Unit = {},
     /** What others see listed changed (shared, renamed, gone), which the server tells nobody. */
     private val onListing: () -> Unit = {},
-    /** They took these songs out themselves (all of them: deleted the playlist), so no sync need ask about them ([DeletionRules]). */
-    private val onTaken: (playlistId: String, songIds: List<String>) -> Unit = { _, _ -> },
+    /** Whatever adds, takes out or deletes is done in this, so no sync asks about what they took out themselves ([Taken]). */
+    private val taking: Taking = Taking.None,
     private val afterEdit: (playlistId: String) -> Unit,
 ) {
-    /** Whole, or it throws: a song past the cut would look already gone, and a place worked out from it be another song's. */
-    private suspend fun fresh(playlistId: String): List<String> {
-        val p = api().getPlaylist(playlistId).ok().playlist ?: throw IOException("no playlist in response")
-        if (p.entry.size != p.songCount) throw Incomplete("incomplete playlist (${p.entry.size} of ${p.songCount})")
-        return p.entry.map { it.id }
-    }
+    private suspend fun fresh(playlistId: String): List<String> = api().wholePlaylist(playlistId)
 
-    private class Incomplete(message: String) : IOException(message)
+    private suspend fun addTo(playlistId: String, songIds: List<String>) =
+        taking.around(playlistId, PlaylistChange.Songs(emptyList(), songIds)) { api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok() }
+
+    /** Those at [indexes] of [had], which is what it has now. */
+    private suspend fun takeFrom(playlistId: String, had: List<String>, indexes: List<Int>) {
+        val left = had.filterIndexed { i, _ -> i !in indexes }
+        taking.around(playlistId, PlaylistChange.Songs(had, left)) { api().updatePlaylist(playlistId, songIndexesToRemove = indexes).ok() }
+    }
 
     /** [queued]: what to keep for later if the server can't be reached, as it is by then. */
     private suspend fun attempt(playlistId: String, queued: List<PendingEdit>?, block: suspend () -> Unit): EditResult = try {
@@ -97,14 +99,14 @@ class PlaylistEditor(
             // One that's in here twice comes after its other self.
             PendingEdit(playlistId = playlistId, type = EditType.ADD, songId = id, before = seen?.let { s -> s.count { it == id } + songIds.take(i).count { it == id } })
         }) {
-            api().updatePlaylist(playlistId, songIdsToAdd = songIds).ok()
+            addTo(playlistId, songIds)
         }
 
     /** Undo for [add]: the last copy of each of [songIds] comes off again. */
     suspend fun undoAdd(playlistId: String, songIds: List<String>): EditResult = attempt(playlistId, null) {
-        val indexes = EditResolver.undoAdd(fresh(playlistId), songIds)
-        if (indexes.isNotEmpty()) api().updatePlaylist(playlistId, songIndexesToRemove = indexes).ok()
-        onTaken(playlistId, songIds)
+        val now = fresh(playlistId)
+        val indexes = EditResolver.undoAdd(now, songIds)
+        if (indexes.isNotEmpty()) takeFrom(playlistId, now, indexes)
     }
 
     /** The playlist's songs as the server has them now, or null if it can't be asked. */
@@ -124,8 +126,7 @@ class PlaylistEditor(
             val now = fresh(playlistId)
             waits[0] = waits[0].copy(before = now.count { it == songId })
             val index = EditResolver.removeIndex(now, songId, indexHint)
-            if (index != null) api().updatePlaylist(playlistId, songIndexesToRemove = listOf(index)).ok()
-            onTaken(playlistId, listOf(songId))
+            if (index != null) takeFrom(playlistId, now, listOf(index))
         }
     }
 
@@ -136,7 +137,7 @@ class PlaylistEditor(
      * guard: a fresh fetch must hold exactly [before]'s songs.
      */
     suspend fun undoRemove(playlistId: String, songId: String, before: List<String>): EditResult = attempt(playlistId, null) {
-        api().updatePlaylist(playlistId, songIdsToAdd = listOf(songId)).ok()
+        addTo(playlistId, listOf(songId))
         EditResolver.undoRemove(fresh(playlistId), before)?.let { api().replacePlaylistSongs(playlistId, it).ok() }
     }
 
@@ -205,9 +206,7 @@ class PlaylistEditor(
     }
 
     suspend fun delete(playlistId: String): EditResult = attempt(playlistId, null) {
-        val had = songsOf(playlistId)
-        api().deletePlaylist(playlistId).ok()
-        if (had != null) onTaken(playlistId, had)
+        taking.around(playlistId, PlaylistChange.Deleted) { api().deletePlaylist(playlistId).ok() }
         onListing()
     }
 
@@ -235,8 +234,8 @@ class PlaylistEditor(
                         val index = if (adding) null else EditResolver.removeIndex(list, songId, edit.indexHint)
                         if (!EditResolver.arrived(adding, edit.before, now) && (adding || index != null)) {
                             if (edit.before != now) dao.noteEdit(edit.id, now)
-                            if (index == null) { api().updatePlaylist(edit.playlistId, songIdsToAdd = listOf(songId)).ok(); list += songId }
-                            else { api().updatePlaylist(edit.playlistId, songIndexesToRemove = listOf(index)).ok(); list.removeAt(index); onTaken(edit.playlistId, listOf(songId)) }
+                            if (index == null) { addTo(edit.playlistId, listOf(songId)); list += songId }
+                            else { takeFrom(edit.playlistId, list.toList(), listOf(index)); list.removeAt(index) }
                         }
                     }
                     EditType.RENAME -> { api().updatePlaylist(edit.playlistId, name = edit.name).ok(); onListing() }

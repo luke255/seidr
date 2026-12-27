@@ -56,6 +56,8 @@ class Library(
     var history: PlaylistHistory? = null
     /** Whose history a fetch starting now is for. */
     var historyOwner: () -> String = { "" }
+    /** Hearts and stars are sent in this, for whoever's in use (null: nobody signed in). */
+    var taken: () -> eu.bradshaw.seidr.sync.Taken? = { null }
 
     private val api get() = client.api
 
@@ -484,13 +486,16 @@ class Library(
         _stars.update { list -> list.filterNot { it.id == star.id }.let { if (on) listOf(now) + it else it } }
         return try {
             val api = client.strict
-            when (star) {
+            // Rules can go by an album's star or an artist's, and then it's any song of theirs.
+            val taken = if (star is Star.OfPlaylist) null else taken()
+            suspend fun send() = when (star) {
                 is Star.OfAlbum -> if (on) api.starAlbum(star.id) else api.unstarAlbum(star.id)
                 is Star.OfArtist -> if (on) api.starArtist(star.id) else api.unstarArtist(star.id)
                 // Navidrome finds what an id is, playlists included.
                 is Star.OfPlaylist -> if (on) api.star(star.id) else api.unstar(star.id)
-                is Star.OfStock -> return false
+                is Star.OfStock -> throw IllegalStateException()
             }.ok()
+            if (taken != null) taken.moving(null) { send() } else send()
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -519,7 +524,8 @@ class Library(
         val api = client.strict
         _starredSongs.update { if (starred) it + id else it - id }
         return try {
-            if (starred) api.star(id).ok() else api.unstar(id).ok()
+            val send: suspend () -> Unit = { if (starred) api.star(id).ok() else api.unstar(id).ok() }
+            taken()?.heart(id, starred, send) ?: send()
             true
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
