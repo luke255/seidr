@@ -34,12 +34,13 @@ them, not how.
 - Fixed: with a phone in Arabic or Persian, lyrics timing didn't reach your other devices.
 - A new phone set up from your old one's backup no longer takes over its Wi-Fi only, Save mobile data and update choices. Sharing a log now says that song and playlist names are still in it.
 - Safer: if your server suddenly no longer has most of what you've downloaded (say, its music drive isn't connected), Seiðr asks before deleting anything.
-- - Safer: what your devices show the Wi-Fi to find each other can no longer be used to guess at your password. For this, all of your devices need this version: one that hasn't been updated says Update Seiðr on it first.
-- - Fixed: a kid adding one song too many to a shared queue could see it vanish without a word. It now says to wait until one of theirs has played.
-- - In Play on, a device you haven't played on before now says New under its name. If one you've used for years says it, check it's really yours before playing there.
-- - Fixed: something else on your Wi-Fi could make Seiðr think a device had stopped playing your music.
-- - Fixed: a TV playing someone else's music disappeared from its owner's Play on list, and could stay missing from everyone's afterwards.
+- Safer: what your devices show the Wi-Fi to find each other can no longer be used to guess at your password. For this, all of your devices need this version: one that hasn't been updated says Update Seiðr on it first.
+- Fixed: a kid adding one song too many to a shared queue could see it vanish without a word. It now says to wait until one of theirs has played.
+- In Play on, a device you haven't played on before now says New under its name. If one you've used for years says it, check it's really yours before playing there.
+- Fixed: something else on your Wi-Fi could make Seiðr think a device had stopped playing your music.
+- Fixed: a TV playing someone else's music disappeared from its owner's Play on list, and could stay missing from everyone's afterwards.
 - Forgotten your PIN or button combination? As well as with the password, the lock can now be taken off from another device signed in as you, or as the grown-up who added you: open "Forgot your code?", then on the other device go to Settings → Sign in a device.
+- Fixed: a device on your Wi-Fi could make Seiðr close by sending it something it couldn't read.
 
 ## 1.21.0
 

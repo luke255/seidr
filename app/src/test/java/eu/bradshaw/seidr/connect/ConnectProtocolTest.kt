@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.connect
 
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.playback.apart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -84,6 +85,55 @@ class ConnectProtocolTest {
             }
             assertTrue("$error", error is java.io.IOException)
         }
+    }
+
+    /** Anyone near can get as far as sending a first message, and whatever's in it is only ever a line that's gone. */
+    @Test
+    fun whateverAStrangerSendsIsAnIOException() {
+        val json = { s: String -> ConnectChannel.deflate(s.toByteArray()) }
+        val deep = "[".repeat(300_000)
+        val said = mapOf(
+            "not deflated" to ByteArray(64) { 0x55 }, "nothing" to ByteArray(0), "cut short" to json("""{"type":"hello"}""").copyOf(5),
+            "a dictionary" to byteArrayOf(0x78, 0xBB.toByte(), 1, 2, 3, 4, 5, 6), "not JSON" to json("hello"), "no text at all" to json("\uD800"),
+            "an unknown message" to json("""{"type":"nonsense"}"""), "a number too large" to json("""{"type":"hello","id":"x","name":"y","version":99999999999999999999}"""),
+            "half an escape" to json("""{"type":"hello","id":"\u12"""),
+            "the wrong shape" to json("""{"type":"guest","url":{},"username":[]}"""), "null" to json("null"),
+            "deep" to json("""{"type":"hello","id":"x","name":"y","more":$deep"""), "deep, and its type last" to json("""{"more":$deep"""),
+        )
+        for ((what, plain) in said) {
+            // On a device that takes guests, and on one that takes none but hears them out.
+            for (guests in listOf(true, false)) ServerSocket(0).use { server ->
+                var error: Throwable? = null
+                val t = thread {
+                    server.accept().use { s ->
+                        s.soTimeout = 3_000
+                        try { ConnectChannel.accept(s, own("luke", "pw", secret), guests = guests) { ConnectKeys.newKeyPair() }.receive() } catch (e: Throwable) { error = e }
+                    }
+                }
+                Socket("127.0.0.1", server.localPort).use { s -> ConnectChannel.dialGuest(s).seal(plain); t.join(10_000) }
+                assertTrue("$what: $error", error is java.io.IOException)
+            }
+        }
+    }
+
+    @Test
+    fun aStateNoPlayerCouldHaveIsMadeOne() {
+        val s = ConnectMessage.State(ack = 0, version = 1, index = -4, positionMs = -5, bufferedMs = -1, durationMs = Long.MIN_VALUE,
+            playWhenReady = true, playbackState = 99, repeat = -7, shuffle = false, volume = -3, maxVolume = -1).sound()
+        assertEquals(listOf(0L, 0L, 0L), listOf(s.positionMs, s.bufferedMs, s.durationMs))
+        assertEquals(listOf(1, 0, 0, 0), listOf(s.playbackState, s.repeat, s.volume, s.maxVolume))
+        val real = ConnectMessage.State(ack = 0, version = 1, index = 2, positionMs = 5, bufferedMs = 9, durationMs = 10, playWhenReady = true, playbackState = 3, repeat = 2, shuffle = false, volume = 4, maxVolume = 15)
+        assertEquals(real, real.sound())
+    }
+
+    @Test
+    fun songsSentWithTheSameKeyAreToldApart() {
+        fun song(key: String) = QueueEntry(key, "s", "Song")
+        val got = listOf(song("a"), song("b"), song("a"), song("a")).apart(taken = listOf("b"))
+        assertEquals(5, (got.map { it.key } + "b").distinct().size)
+        assertEquals("a", got[0].key)
+        val real = listOf(song("a"), song("c"))
+        assertEquals(real, real.apart(taken = listOf("b")))
     }
 
     private fun pair(hostKey: OwnKeys, controllerKey: OwnKeys, host: (ConnectChannel) -> Unit, controller: (ConnectChannel) -> Unit) {

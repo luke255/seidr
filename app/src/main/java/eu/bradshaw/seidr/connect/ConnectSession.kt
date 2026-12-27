@@ -17,6 +17,8 @@ import eu.bradshaw.seidr.data.Settings
 import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.playback.PlayerPrefs
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.playback.apart
+import eu.bradshaw.seidr.playback.repeatMode
 import eu.bradshaw.seidr.playback.toEntry
 import eu.bradshaw.seidr.playback.toMediaItem
 import kotlinx.coroutines.CompletableDeferred
@@ -311,8 +313,8 @@ class ConnectSession(
 
     private fun adopt(h: RemoteOp.SetQueue) {
         if (h.entries.isEmpty()) return
-        local.setMediaItems(h.entries.map { it.toMediaItem(graph) }, h.index.coerceIn(0, h.entries.lastIndex), h.positionMs)
-        h.repeat?.let { local.repeatMode = it }
+        local.setMediaItems(h.entries.map { it.toMediaItem(graph) }, h.index.coerceIn(0, h.entries.lastIndex), h.positionMs.coerceAtLeast(0))
+        h.repeat?.let { local.repeatMode = repeatMode(it) }
         h.shuffle?.let(::setShuffleFlag)
         local.prepare()
         if (h.play == true) local.play()
@@ -345,8 +347,8 @@ class ConnectSession(
     }
 
     private fun adopt(state: ConnectMessage.State, queue: List<QueueEntry>, play: Boolean) {
-        local.setMediaItems(queue.map { it.toMediaItem(graph) }, state.index.coerceIn(0, queue.lastIndex), state.positionMs)
-        local.repeatMode = state.repeat
+        local.setMediaItems(queue.map { it.toMediaItem(graph) }, state.index.coerceIn(0, queue.lastIndex), state.positionMs.coerceAtLeast(0))
+        local.repeatMode = repeatMode(state.repeat)
         setShuffleFlag(state.shuffle)
         local.prepare()
         if (play) local.play()
@@ -489,7 +491,10 @@ class ConnectSession(
                 val msg = ch.receive()
                 withContext(Dispatchers.Main) { onClientMessage(c, msg) }
             }
-        } catch (e: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Not only a line that's gone: anyone near can call and say anything, and this scope has nobody else to catch it.
             Log.i(Connect.TAG, "controller ${client?.hello?.name ?: socket.inetAddress} gone: $e")
         } finally {
             withContext(NonCancellable + Dispatchers.Main) { client?.let { clients -= it; it.close() } }
@@ -527,8 +532,8 @@ class ConnectSession(
         when (op) {
             is RemoteOp.SetQueue -> {
                 if (op.entries.isEmpty()) { local.clearMediaItems(); return }
-                local.setMediaItems(op.entries.map { it.toMediaItem(graph) }, op.index.coerceIn(0, op.entries.lastIndex), op.positionMs)
-                op.repeat?.let { local.repeatMode = it }
+                local.setMediaItems(op.entries.apart().map { it.toMediaItem(graph) }, op.index.coerceIn(0, op.entries.lastIndex), op.positionMs.coerceAtLeast(0))
+                op.repeat?.let { local.repeatMode = repeatMode(it) }
                 op.shuffle?.let(::setShuffleFlag)
                 local.prepare()
                 graph.own.session?.chose()
@@ -536,7 +541,7 @@ class ConnectSession(
                 showOnTv()
             }
             is RemoteOp.Add -> {
-                local.addMediaItems(op.index.coerceIn(0, count), op.entries.map { it.toMediaItem(graph) })
+                local.addMediaItems(op.index.coerceIn(0, count), op.entries.apart((0 until count).map { local.getMediaItemAt(it).mediaId }).map { it.toMediaItem(graph) })
             }
             is RemoteOp.Move -> if (op.from in 0..op.to && op.to <= count && op.newIndex in 0..count - (op.to - op.from)) {
                 local.moveMediaItems(op.from, op.to, op.newIndex)
@@ -547,12 +552,12 @@ class ConnectSession(
                 Player.COMMAND_SEEK_TO_PREVIOUS -> local.seekToPrevious()
                 Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> local.seekToNextMediaItem()
                 Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> local.seekToPreviousMediaItem()
-                else -> if (op.index in 0 until count) local.seekTo(op.index, op.positionMs)
+                else -> if (op.index in 0 until count) local.seekTo(op.index, op.positionMs.coerceAtLeast(0))
             }
             is RemoteOp.Play -> if (op.play) { graph.share.session?.playsHere(); playLocal() } else local.pause()
             RemoteOp.Prepare -> if (local.playbackState == Player.STATE_IDLE) local.prepare()
             RemoteOp.Stop -> local.stop()
-            is RemoteOp.Repeat -> local.repeatMode = op.mode
+            is RemoteOp.Repeat -> local.repeatMode = repeatMode(op.mode)
             is RemoteOp.Shuffle -> setShuffleFlag(op.on)
             is RemoteOp.Volume -> volume.set(op.volume, op.step, told = from.sentVolume)
             is RemoteOp.Private -> graph.guest.value = graph.guest.value?.copy(private = op.on)
@@ -802,7 +807,9 @@ class ConnectSession(
                         val msg = ch.receive()
                         withContext(Dispatchers.Main) { onMessage(msg) }
                     }
-                } catch (e: IOException) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     withContext(NonCancellable + Dispatchers.Main) {
                         if (!closed) { Log.i(Connect.TAG, "lost ${peer.name}: $e"); closed = true; first.complete(null); lost(this@Link) }
                     }

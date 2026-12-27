@@ -91,7 +91,8 @@ class CastRelay(private val graph: Graph) {
                 else -> art(out, target.id, head)
             }
             out.flush()
-        } catch (e: IOException) {
+        } catch (e: Exception) {
+            // Or somebody else on the network, asking for anything.
             // The speaker hangs up on every seek and skip: nothing to report.
             Log.d(TAG, "relay: $e")
         }

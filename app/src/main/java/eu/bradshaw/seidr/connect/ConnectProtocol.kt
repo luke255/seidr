@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.connect
 
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.playback.repeatMode
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -22,6 +23,7 @@ import java.security.SecureRandom
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import javax.crypto.KeyAgreement
+import java.util.zip.DataFormatException
 import java.util.zip.Deflater
 import java.util.zip.Inflater
 import javax.crypto.Cipher
@@ -321,6 +323,13 @@ sealed interface ConnectMessage {
     ) : ConnectMessage
 }
 
+/** What another device says of itself, within what a player can show: a wrong number would only throw, on the main thread. */
+internal fun ConnectMessage.State.sound() = copy(
+    positionMs = positionMs.coerceAtLeast(0), bufferedMs = bufferedMs.coerceAtLeast(0), durationMs = durationMs.coerceAtLeast(0),
+    playbackState = if (playbackState in 1..4) playbackState else 1, repeat = repeatMode(repeat),
+    maxVolume = maxVolume.coerceAtLeast(0), volume = volume.coerceIn(0, maxVolume.coerceAtLeast(0)),
+)
+
 const val PROTOCOL_VERSION = 7
 
 /** The first version that tells this person's other devices what it plays (`share/OwnRules`). What plays on an older one, its sender tells them. */
@@ -439,7 +448,7 @@ object ConnectKeys {
         KeyAgreement.getInstance("ECDH").run { init(private); doPhase(theirs, true); generateSecret() }
     } catch (e: GeneralSecurityException) {
         throw IOException("Bad key", e)
-    } catch (e: IllegalArgumentException) {
+    } catch (e: RuntimeException) {
         throw IOException("Bad key", e)
     }
 
@@ -627,9 +636,10 @@ class ConnectChannel private constructor(
         guest = GuestHandshake(hKey, ConnectKeys.code(cKey, hKey, cNonce, hNonce))
     }
 
+    fun send(message: ConnectMessage) = seal(deflate(json.encodeToString(ConnectMessage.serializer(), message).toByteArray()))
+
     @Synchronized
-    fun send(message: ConnectMessage) {
-        val plain = deflate(json.encodeToString(ConnectMessage.serializer(), message).toByteArray())
+    internal fun seal(plain: ByteArray) {
         val nonce = ByteArray(GCM_NONCE).also(random::nextBytes)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, nonce))
@@ -648,6 +658,7 @@ class ConnectChannel private constructor(
         else -> throw IOException("Expected hello")
     }
 
+    /** Whatever's wrong with what they sent is an [IOException], as a line that's gone is: anyone near can send anything. */
     fun receive(): ConnectMessage {
         val len = input.readInt()
         // Checked before anything's set aside for it: nobody unproven gets to fill a TV's memory.
@@ -665,7 +676,7 @@ class ConnectChannel private constructor(
         greeted = true
         return try {
             json.decodeFromString(ConnectMessage.serializer(), inflate(plain, if (small) SMALL_PLAIN else MAX_PLAIN).decodeToString())
-        } catch (e: IllegalArgumentException) {
+        } catch (e: RuntimeException) {
             throw IOException("Unreadable message", e)
         }
     }
@@ -764,7 +775,7 @@ class ConnectChannel private constructor(
         private val random = SecureRandom()
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
-        private fun deflate(data: ByteArray): ByteArray {
+        internal fun deflate(data: ByteArray): ByteArray {
             val d = Deflater(Deflater.BEST_SPEED)
             d.setInput(data); d.finish()
             val out = ByteArrayOutputStream(data.size / 4 + 64)
@@ -776,17 +787,22 @@ class ConnectChannel private constructor(
 
         private fun inflate(data: ByteArray, max: Int): ByteArray {
             val i = Inflater()
-            i.setInput(data)
-            val out = ByteArrayOutputStream(data.size * 4)
-            val buf = ByteArray(16 * 1024)
-            while (!i.finished()) {
-                val n = i.inflate(buf)
-                if (n == 0 && (i.needsInput() || i.needsDictionary())) throw IOException("Truncated message")
-                out.write(buf, 0, n)
-                if (out.size() > max) throw IOException("Message too large")
+            try {
+                i.setInput(data)
+                val out = ByteArrayOutputStream(data.size * 4)
+                val buf = ByteArray(16 * 1024)
+                while (!i.finished()) {
+                    val n = i.inflate(buf)
+                    if (n == 0 && (i.needsInput() || i.needsDictionary())) throw IOException("Truncated message")
+                    out.write(buf, 0, n)
+                    if (out.size() > max) throw IOException("Message too large")
+                }
+                return out.toByteArray()
+            } catch (e: DataFormatException) {
+                throw IOException("Unreadable message", e)
+            } finally {
+                i.end()
             }
-            i.end()
-            return out.toByteArray()
         }
     }
 }

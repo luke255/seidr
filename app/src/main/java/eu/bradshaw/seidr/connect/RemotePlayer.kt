@@ -16,6 +16,8 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.playback.apart
+import eu.bradshaw.seidr.playback.repeatMode
 import eu.bradshaw.seidr.playback.toEntry
 import eu.bradshaw.seidr.playback.toMediaItem
 
@@ -69,13 +71,13 @@ class RemotePlayer(
     /** Called once, when it's no longer [behind]. */
     var caughtUp: (() -> Unit)? = null
 
-    fun update(s: ConnectMessage.State) {
+    fun update(said: ConnectMessage.State) {
+        val s = said.sound()
         s.queue?.let { q ->
-            queue = q
-            val seen = HashSet<String>()
             // Uids must be unique; keys are, but don't trust a peer with an assertion.
-            items = ImmutableList.copyOf(q.mapIndexed { i, e ->
-                MediaItemData.Builder(if (seen.add(e.key)) e.key else "${e.key}#$i")
+            queue = q.apart()
+            items = ImmutableList.copyOf(queue.map { e ->
+                MediaItemData.Builder(e.key)
                     .setMediaItem(e.toMediaItem(graph))
                     .setDurationUs(if (e.duration > 0) e.duration * 1_000_000L else C.TIME_UNSET)
                     .build()

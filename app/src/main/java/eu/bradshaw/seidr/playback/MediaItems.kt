@@ -48,6 +48,15 @@ data class QueueEntry(
     val by: String? = null,
 )
 
+/** From another device, which may send anything: each with a key of its own (a list on screen can't show two alike), as none [taken] has. */
+fun List<QueueEntry>.apart(taken: Collection<String> = emptyList()): List<QueueEntry> {
+    val seen = taken.toHashSet()
+    return map { e -> if (seen.add(e.key)) e else e.copy(key = newKey(e.songId).also(seen::add)) }
+}
+
+/** What another device says of the repeat mode: one there is, or players throw, later and elsewhere. */
+fun repeatMode(said: Int): Int = if (said in 0..2) said else 0
+
 private val counter = AtomicLong(System.currentTimeMillis())
 fun newKey(songId: String) = "$songId|${counter.incrementAndGet().toString(36)}"
 fun songIdOf(mediaId: String) = mediaId.substringBefore('|')
@@ -90,7 +99,7 @@ fun QueueEntry.toMediaItem(graph: Graph): MediaItem {
                 .setArtist(artist)
                 .setAlbumTitle(album)
                 .setArtworkUri(art)
-                .setDurationMs(duration * 1000L)
+                .setDurationMs(duration.coerceAtLeast(0) * 1000L)
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)

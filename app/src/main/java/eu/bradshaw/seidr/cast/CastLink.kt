@@ -6,6 +6,7 @@ import eu.bradshaw.seidr.cast.CastProtocol.NS_HEARTBEAT
 import eu.bradshaw.seidr.cast.CastProtocol.NS_MEDIA
 import eu.bradshaw.seidr.cast.CastProtocol.NS_RECEIVER
 import eu.bradshaw.seidr.cast.CastProtocol.PLATFORM
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -121,7 +122,10 @@ class CastLink(private val hosts: List<String>, private val port: Int, private v
                 body["requestId"]?.jsonPrimitive?.longOrNull?.takeIf { it != 0L }?.let { pending.remove(it)?.complete(body) }
                 withContext(Dispatchers.Main) { dispatch(m, type, body) }
             }
-        } catch (e: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Or it said something no speaker would: anything near can pass for one.
             if (ch === c) {
                 Log.i(TAG, "socket gone: $e")
                 withContext(Dispatchers.Main) {

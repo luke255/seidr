@@ -27,6 +27,8 @@ import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.NowPlaying
 import eu.bradshaw.seidr.playback.PlayerPrefs
 import eu.bradshaw.seidr.playback.QueueEntry
+import eu.bradshaw.seidr.playback.apart
+import eu.bradshaw.seidr.playback.repeatMode
 import eu.bradshaw.seidr.playback.songIdOf
 import eu.bradshaw.seidr.playback.toEntry
 import eu.bradshaw.seidr.playback.toMediaItem
@@ -371,8 +373,10 @@ class ShareSession(
                     }
                 }
             }
-        } catch (_: IOException) {
-            Log.i(TAG, "direct line closed")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "direct line closed: $e")
         } finally {
             withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
                 writer.cancel()
@@ -458,7 +462,9 @@ class ShareSession(
                     members.find { it.session == a.session && !it.ok }?.let { gone(it.session) }
                 }
             }
-        } catch (e: IOException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Log.i(TAG, "someone near went: ${e.message}")
         }
     }
@@ -922,12 +928,12 @@ class ShareSession(
                 op.shuffle?.let(::shuffleFlag)
                 // What they'd left in "Next in queue" keeps the name of whoever put it there.
                 val names = queueOf(p).associate { it.key to it.by }
-                p.setMediaItems(op.entries.take(most).map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }, 0, op.positionMs)
+                p.setMediaItems(op.entries.take(most).apart().map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }, 0, op.positionMs.coerceAtLeast(0))
                 p.prepare()
             }
             is ShareOp.Add -> {
                 val queue = queueOf(p)
-                val fresh = op.entries.filter { e -> queue.none { it.key == e.key } }
+                val fresh = op.entries.filter { e -> queue.none { it.key == e.key } }.distinctBy { it.key }
                 val empty = queue.isEmpty()
                 p.addMediaItems(ShareRules.placeAfter(queue, current, op.after), fresh.map { mark(it).toMediaItem(graph) })
                 if (empty) p.prepare()
@@ -942,14 +948,14 @@ class ShareSession(
                 }
             }
             is ShareOp.Remove -> for (key in op.keys) find(key)?.takeIf { it != p.currentMediaItemIndex }?.let(p::removeMediaItem)
-            is ShareOp.Go -> if (op.key == null) p.seekTo(current, op.positionMs) else find(op.key)?.let { p.seekTo(it, op.positionMs) }
+            is ShareOp.Go -> if (op.key == null) p.seekTo(current, op.positionMs.coerceAtLeast(0)) else find(op.key)?.let { p.seekTo(it, op.positionMs.coerceAtLeast(0)) }
             is ShareOp.Skip -> if (op.from == p.currentMediaItem?.mediaId) { if (op.next) p.seekToNext() else p.seekToPrevious() }
             is ShareOp.Play -> if (!op.play) p.pause() else {
                 if (p.playbackState == Player.STATE_IDLE) p.prepare()
                 if (p.playbackState == Player.STATE_ENDED) p.seekTo(current, 0)
                 p.play()
             }
-            is ShareOp.Repeat -> p.repeatMode = op.mode
+            is ShareOp.Repeat -> p.repeatMode = repeatMode(op.mode)
             is ShareOp.Shuffle -> if (op.on != PlayerPrefs.shuffle(context)) graph.player.toggleShuffle()
             is ShareOp.Volume -> {
                 val v = volume()

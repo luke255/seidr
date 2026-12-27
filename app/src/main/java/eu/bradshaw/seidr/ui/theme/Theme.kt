@@ -97,7 +97,7 @@ fun portableTheme(key: String, context: Context): String {
 
 /** A theme key from [portableTheme]: a choice, or "hue:<degrees>". */
 fun colorSchemeForKey(key: String, context: Context): ColorScheme =
-    key.removePrefix("hue:").takeIf { key.startsWith("hue:") }?.toDoubleOrNull()?.let { vividDarkScheme(it, lowestRed = RED_FLOOR) }
+    key.removePrefix("hue:").takeIf { key.startsWith("hue:") }?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let { vividDarkScheme(it, lowestRed = RED_FLOOR) }
         ?: colorSchemeFor(ThemeChoice.fromKey(key), context)
 
 fun colorSchemeFor(choice: ThemeChoice, context: Context): ColorScheme = when (choice) {
