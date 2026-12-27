@@ -85,15 +85,17 @@ class SmartPlaylists(
      * and nothing is written.
      */
     suspend fun save(id: String, seen: JsonObject, rules: JsonObject, name: String? = null): Saved = attempt {
+        val had = taking().songsBefore(id)
         val now = load(id)
         if (now.rules != seen) return@attempt Saved(EditResult.Conflict)
-        write(id, rules, name)
+        write(id, PlaylistChange.Rules(seen, rules, had), name)
     }
 
     /** Puts [rules] back on [id] (Earlier versions). Whatever it has now is noted in its history first. */
     suspend fun restore(id: String, rules: JsonObject, name: String? = null): Saved = attempt {
-        load(id).rules ?: throw NavidromeRefusedException(400)
-        write(id, rules, name)
+        val had = taking().songsBefore(id)
+        val now = load(id).rules ?: throw NavidromeRefusedException(400)
+        write(id, PlaylistChange.Rules(now, rules, had), name)
     }
 
     /**
@@ -103,16 +105,16 @@ class SmartPlaylists(
     suspend fun change(id: String, edit: (JsonObject) -> JsonObject) {
         val now = load(id).rules ?: throw NavidromeRefusedException(400)
         val next = edit(now)
-        if (next != now) write(id, next, null)
+        if (next != now) write(id, PlaylistChange.Rules(now, next), null)
     }
 
     /** Runs [block], which edits through this, and says how it went. */
     suspend fun guard(block: suspend () -> Unit): EditResult = attempt { block(); Saved(EditResult.Applied) }.result
 
-    private suspend fun write(id: String, rules: JsonObject, name: String?): Saved {
-        taking().around(id, PlaylistChange.Rules(rules)) {
+    private suspend fun write(id: String, change: PlaylistChange.Rules, name: String?): Saved {
+        taking().around(id, change) {
             api.updatePlaylist(id, buildJsonObject {
-                put("rules", rules)
+                put("rules", change.now)
                 if (name != null) put("name", JsonPrimitive(name))
             })
         }

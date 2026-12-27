@@ -109,6 +109,8 @@ class SyncEngine(
     private val gate: suspend () -> TrackGate? = { null },
     /** What [DeletionRules] goes by. Without it nothing is remembered, so what it would ask about just stays. */
     private val losses: Losses? = null,
+    /** Once the lists are here, and before what's gone from them is judged ([Taken.settled]). */
+    private val beforeJudging: suspend () -> Unit = {},
     /** Held for a whole pass, and by the downloader while it commits a file, so they never race. */
     val lock: Mutex = Mutex(),
 ) {
@@ -211,6 +213,7 @@ class SyncEngine(
             }
         }
 
+        if (wanted.isNotEmpty() || lists.isNotEmpty()) beforeJudging()
         val all = store.sources()
         val claims = all.associate { it.id to store.claimsFor(it.id) }
         // Against the claims as they are by now: one switched off and on again while the rest were fetched has none left.

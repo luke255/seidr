@@ -42,6 +42,14 @@ class DeletionRulesTest {
         assertEquals(0, judge(60, 30, lately = songs(100, 140)).went())
     }
 
+    @Test fun `what one list lost counts when another lets go of it later`() {
+        // "p" has lost 40, and half of those were still in "q", though taken out of it here.
+        val left = songs(0, 20) + songs(40, 60)
+        val v = DeletionRules.judge(listOf(Wanted.Change("q", emptySet(), left)),
+            Theirs(mapOf("p" to emptySet(), "q" to left), emptyMap(), left, mapOf("q" to songs(0, 20)), lately = songs(0, 40), now = now))
+        assertEquals(songs(40, 60), v.held?.songs)
+    }
+
     @Test fun `what they took out themselves isn't asked about`() {
         assertEquals(60, judge(100, 60, byHand = songs(0, 60)).went())
         assertNull(judge(100, 60, byHand = songs(0, 60)).held)

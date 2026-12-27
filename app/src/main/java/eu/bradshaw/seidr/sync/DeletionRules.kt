@@ -86,7 +86,9 @@ object DeletionRules {
         val mine = t.claims.values.flatMapTo(HashSet()) { c -> c.filter { it in t.here } }
         val losing = mine.filterTo(HashSet()) { it !in still && it in taken }
         val lately = t.lately.count { it !in mine }
-        val going = losing.size + lately
+        // One list lost those, and another that they were taken out of is only now letting go of them.
+        val late = t.lately.count { it in mine && it !in still && it !in losing }
+        val going = losing.size + lately + late
         val most = going >= MANY && going * 2 > mine.size + lately
 
         // With a source missing from the count, what's held is held on to, but for songs that have turned up.

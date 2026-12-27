@@ -94,10 +94,8 @@ class LossStore(private val dir: File) {
     fun load(owner: String): Held? = look(owner) { it.held }
 
     private val turns = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
-    /** One write of [owner]'s playlists at a time, so what each takes out is worked out from what's there ([Taken]). */
-    fun turn(owner: String): Mutex = turns.getOrPut("lists $owner") { Mutex() }
-    /** And one heart, so the last to be sent is the last to say. */
-    fun hearts(owner: String): Mutex = turns.getOrPut("hearts $owner") { Mutex() }
+    /** One heart of [owner]'s at a time, so the last to be sent is the last to say. */
+    fun hearts(owner: String): Mutex = turns.getOrPut(owner) { Mutex() }
 
     /**
      * [source] no longer has [songs], because of what [owner] did here, so there's nothing to ask about those. **Never for one
@@ -107,8 +105,18 @@ class LossStore(private val dir: File) {
         k.copy(byHand = k.byHand + (source to k.byHand[source].orEmpty().filterValues { now - it in 0 until DAY_MS } + songs.associateWith { now }))
     }
 
-    /** These (null: any) are put back in the sources [into] picks: what goes from there now isn't [owner]'s doing any more. */
-    fun putIn(owner: String, songs: Collection<String>?, into: (source: String) -> Boolean) = change(owner) { it.putIn(songs, into) }
+    /**
+     * These (null: any) are put back in the sources [into] picks: what goes from there now isn't [owner]'s doing any more. By
+     * source, those that were noted till now.
+     */
+    fun putIn(owner: String, songs: Collection<String>?, into: (source: String) -> Boolean): Map<String, Set<String>> {
+        var were = emptyMap<String, Set<String>>()
+        change(owner) { k ->
+            were = k.byHand.filterKeys(into).mapValues { (_, marks) -> if (songs == null) marks.keys else marks.keys.intersect(songs.toSet()) }.filterValues { it.isNotEmpty() }
+            k.putIn(songs, into)
+        }
+        return were
+    }
 
     private fun Kept.putIn(songs: Collection<String>?, into: (String) -> Boolean): Kept {
         val left = byHand.mapValues { (s, marks) -> if (into(s)) (if (songs == null) emptyMap() else marks - songs.toSet()) else marks }

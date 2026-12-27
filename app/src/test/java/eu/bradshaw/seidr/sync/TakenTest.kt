@@ -11,6 +11,10 @@ import eu.bradshaw.seidr.data.db.DownloadState
 import eu.bradshaw.seidr.data.db.OfflineSource
 import eu.bradshaw.seidr.data.db.PendingEdit
 import eu.bradshaw.seidr.data.db.SourceType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -33,19 +37,30 @@ private fun rules(text: String) = Json.parseToJsonElement(text).jsonObject
  * What's noted of the changes made here ([Taken]), against a server that works folders out some seconds late. "d" is a folder
  * of the folder "90" and "pop", and "alt" is in "90".
  */
-private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
+private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Random(1), patienceMs: Long = 15_000, pauseMs: Long = 1) : AutoCloseable {
     class Pl(var songs: List<String> = emptyList(), var rules: JsonObject? = null)
 
     val lists = linkedMapOf<String, Pl>()
     var music = setOf("a", "b", "c", "x", "y", "z")
     var loved = setOf<String>()
     /** Hangs up, or does as it's asked first and then hangs up. */
-    var away = false
-    var mute = false
-    var clock = 1_000_000_000_000L
+    @Volatile var away = false
+    @Volatile var mute = false
+    @Volatile var clock = 1_000_000_000_000L
+    /** Once this has been read, another device takes its first song out: before whatever's asked next, or after if that writes it. */
+    var meanwhile: String? = null
+    private var read = false
+    /** Replies take up to so long, some more than others; and one playlist's this long. */
+    @Volatile var slackMs = 0L
+    @Volatile var slow: Pair<String, Long>? = null
+    /** What's been asked, and of which playlist. */
+    val asked: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf<String>())
+    /** What each playlist had, when the app last saw it. */
+    var seen = emptyMap<String, List<String>>()
+    fun look() { seen = lists.keys.associateWith { nowIn(it).toList() } }
     private val worked = HashMap<String, Pair<Long, JsonObject?>>()
     /** By source: what requests took out of it, and none has put back. */
-    val took = HashMap<String, Set<String>>()
+    val took = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
     private var made = 0
 
     init {
@@ -73,8 +88,19 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
     }
 
     /** Does [change] on the server, and keeps what it took. */
-    @Synchronized private fun <T> does(change: () -> T): T {
+    @Synchronized private fun <T> does(what: String = "", id: String = "", change: () -> T): T {
         if (away) throw IOException("away")
+        if (what.isNotEmpty()) asked += "$what $id".trim()
+        val other = meanwhile.takeIf { read }
+        if (other == null) return doing(change).also { read = what == "getPlaylist" && id == meanwhile }
+        meanwhile = null; read = false
+        fun theirs() = lists.getValue(other).let { it.songs = it.songs.drop(1) }
+        val late = what == "updatePlaylist" && id == other
+        if (!late) theirs()
+        return doing(change).also { if (late) theirs() }
+    }
+
+    private fun <T> doing(change: () -> T): T {
         val before = allNow()
         val said = change()
         val now = allNow()
@@ -85,9 +111,12 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
 
     val server = TinyServer { call, params ->
         fun one(name: String) = params[name]?.first().orEmpty()
+        val id = one("playlistId").ifEmpty { one("id") }
+        if (slackMs > 0) Thread.sleep((System.nanoTime() / 1000) % slackMs)
+        slow?.let { (p, ms) -> if (call == "getPlaylist" && id == p) Thread.sleep(ms) }
         try {
-            does {
-                val l = lists[one("playlistId").ifEmpty { one("id") }]
+            does(call, id) {
+                val l = lists[id]
                 when (call) {
                     "getPlaylist" -> if (l == null) no(70) else {
                         workOut(one("id"))
@@ -123,8 +152,8 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
     }
     val losses = LossStore(dir)
     val store = FakeStore()
-    val taken = Taken(losses, "me", { client.strict }, { store.sources.keys.toList() }, { does { lists.mapValues { it.value.rules } } },
-        mayBeRuled = { lists[it]?.rules != null }, now = { clock })
+    val taken = Taken(losses, "me", scope, { client.strict }, { store.sources.keys.toList() }, { delay(slackMs / 2); does("rules") { lists.mapValues { it.value.rules } } },
+        mayBeRuled = { lists[it]?.rules != null }, seen = { seen }, now = { clock }, pauseMs = pauseMs, patienceMs = patienceMs)
     val editor = PlaylistEditor({ client.strict }, queue, taking = taken) {}
 
     fun follow(vararg ids: String) = ids.forEach { store.sources[PlaylistEditor.sourceId(it)] = OfflineSource(PlaylistEditor.sourceId(it), SourceType.PLAYLIST, it, it) }
@@ -133,12 +162,17 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
 
     // As `Folders` and `SmartPlaylists` do it: those need a Context.
 
-    suspend fun setRules(id: String, rules: JsonObject) = taken.around(id, PlaylistChange.Rules(rules)) {
-        does { lists[id]?.rules = rules }
+    private suspend fun write(id: String, change: PlaylistChange.Rules) = taken.around(id, change) { does("setRules", id) { lists[id]?.rules = change.now } }
+    suspend fun setRules(id: String, rules: JsonObject, inTime: Boolean = false) {
+        val had = taken.songsBefore(id)
+        if (inTime) had.await()
+        delay(slackMs)
+        val was = does("getRules", id) { lists[id]?.rules } ?: throw IOException("no rules")
+        write(id, PlaylistChange.Rules(was, rules, had))
     }
     private suspend fun change(id: String, edit: (JsonObject) -> JsonObject) {
-        val rules = does { lists[id]?.rules } ?: throw IOException("no rules")
-        edit(rules).let { if (it != rules) setRules(id, it) }
+        val was = does("getRules", id) { lists[id]?.rules } ?: throw IOException("no rules")
+        edit(was).let { if (it != was) write(id, PlaylistChange.Rules(was, it)) }
     }
     fun tree() = FolderTree(
         lists.map { (id, l) -> Playlist(id = id, name = id, comment = FolderRules.MARK, owner = "me", readonly = l.rules != null) },
@@ -178,20 +212,22 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
 
     private val engine = SyncEngine(object : SyncServer {
         private fun tracks(ids: Collection<String>) = ids.map { track(it) }
-        override suspend fun playlistListing() = does { lists.map { (id, l) -> PlaylistInfo(id, id, "${l.songs.hashCode()}", l.songs.size, null) } }
-        override suspend fun playlist(id: String) = does {
-            workOut(id)
-            val l = lists[id] ?: throw GoneException(id)
-            PlaylistFetch(tracks(l.songs), l.songs.size, "${l.songs.hashCode()}", id)
+        override suspend fun playlistListing() = delay(slackMs / 2).let { does { lists.map { (id, l) -> PlaylistInfo(id, id, "${l.songs.hashCode()}", l.songs.size, null) } } }
+        override suspend fun playlist(id: String) = delay(slackMs / 4).let {
+            does {
+                workOut(id)
+                val l = lists[id] ?: throw GoneException(id)
+                PlaylistFetch(tracks(l.songs), l.songs.size, "${l.songs.hashCode()}", id)
+            }
         }
         override suspend fun album(id: String) = throw GoneException(id)
         override suspend fun starredSongs() = does { tracks(loved) }
         override suspend fun stock(key: String, allowed: Set<String>?) = throw IOException("no plays")
-    }, store, FakeFiles(), now = { clock }, gate = { null }, losses = losses.of("me"))
+    }, store, FakeFiles(), now = { clock }, gate = { null }, losses = losses.of("me"), beforeJudging = taken::settled)
 
     suspend fun pass() { engine.sync(store.sources.keys.toSet()); store.completeAll() }
     fun here() = store.downloads.filterValues { it.state == DownloadState.DONE }.keys.toSet()
-    fun lose(songs: Set<String>) {
+    @Synchronized fun lose(songs: Set<String>) {
         music = music - songs
         loved = loved - songs
         lists.values.filter { it.rules == null }.forEach { l -> l.songs = l.songs.filter { it !in songs } }
@@ -204,11 +240,115 @@ private class Desk(dir: File, val random: Random = Random(1)) : AutoCloseable {
 class TakenTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private fun desk(alt: String, pop: String, test: suspend Desk.() -> Unit) = Desk(folder.newFolder()).use { d ->
-        d.lists.getValue("alt").songs = alt.map(Char::toString)
-        d.lists.getValue("pop").songs = pop.map(Char::toString)
-        d.follow("d", "90", "alt")
-        runBlocking { d.test() }
+    private fun desk(alt: String, pop: String, patienceMs: Long = 15_000, pauseMs: Long = 1, test: suspend Desk.() -> Unit) = runBlocking {
+        Desk(folder.newFolder(), this, patienceMs = patienceMs, pauseMs = pauseMs).use { d ->
+            d.lists.getValue("alt").songs = alt.map(Char::toString)
+            d.lists.getValue("pop").songs = pop.map(Char::toString)
+            d.follow("d", "90", "alt")
+            d.look()
+            d.test()
+        }
+    }
+
+    // One after another, as the person sees them.
+    private suspend fun Desk.settledOf(id: String): String { taken.settled(); return notedOf(id) }
+
+    /** Places in a playlist are only good till somebody else changes it. */
+    @Test fun `nothing is asked between an edit's reading a playlist and its writing it`() = desk("abc", "bcx", pauseMs = 200) {
+        suspend fun straight(id: String, read: String, write: String, times: Int = 1, edit: suspend () -> Unit) {
+            taken.settled()
+            asked.clear()
+            edit()
+            // Nor may the person wait for any of it.
+            val by = asked.toList()
+            val writes = by.indices.filter { by[it] == "$write $id" }
+            assertEquals("$by", times, writes.size)
+            assertTrue("$by", writes.all { it > 0 && by[it - 1] == "$read $id" })
+            assertEquals("$by", writes.last(), by.lastIndex)
+        }
+        straight("alt", "getPlaylist", "updatePlaylist") { editor.remove("alt", "b", 1) }
+        straight("alt", "getPlaylist", "updatePlaylist") { editor.undoAdd("alt", listOf("c")) }
+        straight("pop", "getPlaylist", "createPlaylist") { editor.reorder("pop", listOf("b", "c", "x"), listOf("x", "b", "c")) }
+        straight("90", "getRules", "setRules") { move("gym", "90") }
+        // Deleting reads nothing at all.
+        taken.settled(); asked.clear()
+        editor.delete("gym")
+        assertEquals(listOf("deletePlaylist gym"), asked.toList())
+        // Several made with the server away, and sent once it's back.
+        taken.settled()
+        away = true
+        for ((list, song) in listOf("pop" to "x", "pop" to "b")) assertEquals(EditResult.Queued, editor.remove(list, song, 0))
+        away = false
+        straight("pop", "getPlaylist", "updatePlaylist", 2) { editor.replayPending() }
+        assertEquals(listOf("c"), lists.getValue("pop").songs)
+    }
+
+    @Test fun `another device can change the playlist meanwhile, and the right song goes`() = desk("abcd", "bcx") {
+        meanwhile = "alt"
+        editor.remove("alt", "c", 2)
+        taken.settled()
+        assertNull(meanwhile)
+        assertEquals(listOf("b", "d"), lists.getValue("alt").songs)
+    }
+
+    /** Sixty songs downloaded by way of "d", all but one of them only in "alt". */
+    private fun sixty(patienceMs: Long, slowMs: Long, test: suspend Desk.() -> Unit) = desk("", "", patienceMs) {
+        music = (0 until 60).map { "s$it" }.toSet()
+        lists.getValue("alt").songs = music.toList()
+        lists.getValue("pop").songs = listOf("s0")
+        store.sources.clear()
+        follow("d")
+        look()
+        pass()
+        assertEquals(60, here().size)
+        slow = "pop" to slowMs
+        editor.delete("alt")
+        assertEquals("", notedOf("d"))
+        clock += 11_000
+        test()
+    }
+
+    @Test fun `a sync waits for what's being worked out`() = sixty(15_000, 150) {
+        pass()
+        assertNull(losses.held.value["me"])
+        assertEquals(setOf("s0"), here())
+    }
+
+    @Test fun `one that can't wait any longer asks`() = sixty(50, 600) {
+        pass()
+        assertEquals(59, losses.held.value["me"]?.songs?.size)
+        assertEquals(60, here().size)
+    }
+
+    /** What the server loses while it's being worked out isn't the edit's doing. */
+    @Test fun `a song lost elsewhere meanwhile isn't noted`() = desk("abc", "bcx") {
+        editor.delete("alt")
+        lists.getValue("pop").songs = listOf("c", "x")
+        assertEquals("a", settledOf("d"))
+    }
+
+    @Test fun `an app that closes before it's worked out has noted nothing`() = desk("abc", "x") {
+        editor.remove("alt", "b", 1)
+        assertEquals(listOf("", "", ""), listOf("alt", "90", "d").map(::notedOf))
+    }
+
+    @Test fun `of edits at once nothing's noted that's still there`() = desk("abc", "x") {
+        slackMs = 20
+        repeat(20) {
+            lists.getValue("alt").songs = listOf("a", "b", "c")
+            losses.putIn("me", null) { true }
+            listOf(scope.async { editor.remove("alt", "b", 1) }, scope.async { editor.add("alt", listOf("b")) }, scope.async { editor.add("pop", listOf("b")) }).awaitAll()
+            for (id in listOf("alt", "90", "d")) assertEquals(emptySet<String>(), settledOf(id).map(Char::toString).toSet().intersect(nowIn(id)))
+        }
+    }
+
+    @Test fun `other rules take songs out`() = desk("abc", "") {
+        lists["s"] = Desk.Pl(rules = LOVED)
+        loved = setOf("x", "y")
+        follow("s")
+        clock += 11_000
+        setRules("s", UNLOVED, inTime = true)
+        assertEquals("xy", settledOf("s"))
     }
 
     @Test fun `a playlist moved up in a downloaded folder takes nothing out of it`() {
@@ -217,19 +357,19 @@ class TakenTest {
             lists.getValue("90").rules = FolderRules.of(others)
             move("alt", "d")
             assertEquals(setOf("a", "b", "c", "x"), nowIn("d"))
-            assertEquals("", notedOf("d"))
+            assertEquals("", settledOf("d"))
         }
     }
 
     @Test fun `a song another playlist in the folder has isn't taken out of it`() = desk("abc", "bcx") {
         editor.remove("alt", "b", 1)
-        assertEquals(listOf("b", "b", ""), listOf("alt", "90", "d").map(::notedOf))
+        assertEquals(listOf("b", "b", ""), listOf("alt", "90", "d").map { settledOf(it) })
         delete("alt")
-        assertEquals(listOf("abc", "a"), listOf("alt", "d").map(::notedOf))
+        assertEquals(listOf("abc", "a"), listOf("alt", "d").map { settledOf(it) })
     }
 
     @Test fun `a song put back isn't taken out any more`() = desk("abc", "x") {
-        val all = { listOf("alt", "90", "d").map(::notedOf) }
+        val all = suspend { listOf("alt", "90", "d").map { settledOf(it) } }
         editor.remove("alt", "a", 0)
         assertEquals(listOf("a", "a", "a"), all())
         editor.undoRemove("alt", "a", listOf("a", "b", "c"))
@@ -243,9 +383,9 @@ class TakenTest {
         assertEquals(listOf("c", "c", ""), all())
         // Moved out, and in again.
         move("pop", null)
-        assertEquals("cx", notedOf("d"))
+        assertEquals("cx", settledOf("d"))
         move("pop", "d")
-        assertEquals("", notedOf("d"))
+        assertEquals("", settledOf("d"))
     }
 
     @Test fun `a heart puts a song back in what goes by hearts`() = desk("abc", "x") {
@@ -264,7 +404,7 @@ class TakenTest {
 
     @Test fun `any edits, and then a server that loses its music, is asked about`() {
         val seeds = 200
-        val enough = (0 until seeds).count { seed -> Desk(folder.newFolder(), Random(seed)).use { runBlocking { it.run(seed) } } }
+        val enough = (0 until seeds).toList().parallelStream().filter { seed -> runBlocking { Desk(folder.newFolder(), this, Random(seed)).use { it.run(seed) } } }.count()
         assertTrue("only $enough of $seeds had something to lose", enough * 2 >= seeds)
     }
 
@@ -281,7 +421,9 @@ class TakenTest {
         }
         val ids = lists.keys.filter { random.nextInt(3) == 0 }.ifEmpty { listOf("gym") }
         follow(*ids.toTypedArray())
+        slackMs = listOf(0L, 4L, 12L).random(random)
         if (!calm && random.nextBoolean()) store.sources[SourceType.STARRED_ID] = OfflineSource(SourceType.STARRED_ID, SourceType.STARRED, "starred", "Loved")
+        look()
         pass()
         val done = mutableListOf<String>()
         var removed: Triple<String, String, List<String>>? = null
@@ -320,14 +462,22 @@ class TakenTest {
             clock += random.nextLong(4_000)
             if (random.nextInt(6) == 0) pass()
             // Not much, and nothing here had to do with it. By the next edit the server's lists show it.
-            if (random.nextInt(8) == 0) { lose(some(music, 2).toSet()); clock += 11_000 }
+            if (random.nextInt(8) == 0) { taken.settled(); lose(some(music, 2).toSet()); clock += 11_000; look() }
+            if (random.nextInt(3) == 0) look()
+            // Under way when the edit's made.
+            val passing = if (random.nextInt(3) == 0) scope.async { pass() } else null
+            if (passing != null) delay(random.nextLong(6))
             val how = random.nextInt(6)
+            // What can't be asked for isn't noted, and then it does ask.
+            if (how == 0 && calm) taken.settled()
             away = how == 0
             mute = !calm && how == 1
             var said = tried()
             if (away) said = "away, $said, ${tried()}"
             away = false; mute = false
             editor.replayPending()
+            passing?.await()
+            if (random.nextBoolean()) taken.settled()
             done += "$n: $said"
             val now = allNow()
             for (s in store.sources.keys) {
@@ -337,9 +487,10 @@ class TakenTest {
             }
         }
         // Straight after the last edit sometimes, and with all of it seen at others.
-        val seen = random.nextBoolean()
-        if (seen) repeat(3) { clock += 11_000; pass() }
-        if (seen && calm) assertNull("asked for nothing (seed $seed)\n${done.joinToString("\n")}", losses.held.value["me"])
+        val waits = random.nextBoolean()
+        if (waits) repeat(3) { clock += 11_000; pass() }
+        if (waits && calm) assertNull("asked for nothing (seed $seed)\n${done.joinToString("\n")}", losses.held.value["me"])
+        taken.settled()
         val keep = some(music, 5).toSet()
         val now = allNow()
         // Those a pass hasn't seen there yet aren't its to lose.
@@ -352,7 +503,7 @@ class TakenTest {
         val asked = losses.held.value["me"]?.songs.orEmpty()
         // As few as it doesn't ask about may go first, from a list that isn't late, and count towards the question.
         assertEquals("unasked (seed $seed)\n${done.joinToString("\n")}\n", emptySet<String>(), lost - asked - losses.of("me").lostSince(0))
-        assertTrue("not asked (seed $seed)", asked.isNotEmpty() && few((lost - asked).size))
+        assertTrue("not asked (seed $seed): ${asked.size} of ${lost.size}, here $before then ${here().size}, lately ${losses.of("me").lostSince(0).size}, sources ${store.sources.keys} claims ${store.sources.keys.map { store.claimsFor(it).size }} ${losses.held.value["me"]?.answer}\n${done.takeLast(5).joinToString("\n")}", asked.isNotEmpty() && few((lost - asked).size))
         assertEquals("gone (seed $seed)", emptySet<String>(), asked.intersect(lost) - here())
         return true
     }

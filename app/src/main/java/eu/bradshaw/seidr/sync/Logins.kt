@@ -54,6 +54,7 @@ class Logins(
                 }
             },
             losses = losses.of(p.id),
+            beforeJudging = { taken(p.id).settled() },
             lock = lock,
         )
     }

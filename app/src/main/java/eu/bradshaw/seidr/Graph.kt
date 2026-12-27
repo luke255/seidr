@@ -162,17 +162,24 @@ class Graph(val app: Application) {
     /** What syncs would delete, and wait to be told ([eu.bradshaw.seidr.sync.DeletionRules]). */
     val losses = eu.bradshaw.seidr.sync.LossStore(java.io.File(app.noBackupFilesDir, "losses"))
 
+    private val takens = java.util.concurrent.ConcurrentHashMap<String, eu.bradshaw.seidr.sync.Taken>()
+
     /** What [owner]'s edits, hearts and plays here take out of what they've downloaded, so no sync asks about that. */
-    fun takenBy(owner: String): eu.bradshaw.seidr.sync.Taken {
-        val login = settings.profile(owner)?.config
-        val native = if (login == null || login == settings.server.value) navidrome else eu.bradshaw.seidr.data.NavidromeApi(baseHttp) { login }
-        return eu.bradshaw.seidr.sync.Taken(
-            losses, owner,
-            api = { login?.let(client::strictFor) ?: client.strict },
+    fun takenBy(owner: String): eu.bradshaw.seidr.sync.Taken = takens.computeIfAbsent(owner) {
+        // As they are at the time: it outlives a change of password, and of who's in use.
+        fun login() = settings.profile(owner)?.config ?: throw java.io.IOException("signed out")
+        eu.bradshaw.seidr.sync.Taken(
+            losses, owner, scope,
+            api = { client.strictFor(login()) },
             sources = { db.offline().sources(owner).map { it.id } },
-            rules = { native.playlists().first.associate { it.id to it.rules } },
+            rules = {
+                val login = login()
+                val native = if (login == settings.server.value) navidrome else eu.bradshaw.seidr.data.NavidromeApi(baseHttp) { login }
+                native.playlists().first.associate { it.id to it.rules }
+            },
             // Until a listing of theirs has said which are, any may be.
             mayBeRuled = { id -> owner != this.owner || smart.ids.value.let { it.isEmpty() || id in it } },
+            seen = { if (owner == this.owner) library.playlistSongs.value else emptyMap() },
         )
     }
 
