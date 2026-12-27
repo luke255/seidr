@@ -97,6 +97,8 @@ data class Ask(
     val beat: Long = 0,
     /** This device's long-term public key (`Connect.publicKey`), for a direct line. */
     val key: String? = null,
+    /** This device knows [ShareRules.NO_TURNS]. */
+    val turns: Boolean = false,
 )
 
 @Serializable
@@ -299,6 +301,8 @@ object ShareRules {
     const val NO_SIGNAL = "signal"
     /** Not on the kids' list of whoever's queue it is. */
     const val NO_APPROVAL = "approval"
+    /** A kid who has as many waiting as they may ([KidAnswer.TOO_MANY]). Only for a guest whose [Ask.turns] says it knows this one: older ones take any they don't know for [NO_SIGNAL]. */
+    const val NO_TURNS = "turns"
 
     private const val TAG_BYTES = 8
     private val random = java.security.SecureRandom()
@@ -343,6 +347,9 @@ object ShareRules {
     // --- Kids ---------------------------------------------------------------------
 
     enum class KidAnswer { OK, TOO_MANY, ALREADY_THERE }
+
+    /** What to tell a kid's device whose song was left out for [answer], if anything: one that's there already isn't missed. [turns]: their [Ask.turns]. */
+    fun kidRefusal(answer: KidAnswer, turns: Boolean): String? = NO_TURNS.takeIf { answer == KidAnswer.TOO_MANY && turns }
 
     /** The songs queued by hand, after the current one ("Next in queue"). */
     private fun waiting(queue: List<QueueEntry>, current: Int) = queue.drop(current + 1).takeWhile { it.user }

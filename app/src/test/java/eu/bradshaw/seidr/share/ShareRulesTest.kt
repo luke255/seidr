@@ -192,4 +192,14 @@ class ShareRulesTest {
         // Their own second list isn't somebody else.
         assertEquals(2, ShareRules.asks(posts.take(1) + ShareRules.Post("3", "holly", ShareNote(ask = real)), "luke", emptyMap()).size)
     }
+
+    @Test
+    fun aKidIsToldItsNotTheirTurnIfTheirDeviceKnowsHow() {
+        assertEquals(ShareRules.NO_TURNS, ShareRules.kidRefusal(ShareRules.KidAnswer.TOO_MANY, turns = true))
+        // It would say there's no signal.
+        assertNull(ShareRules.kidRefusal(ShareRules.KidAnswer.TOO_MANY, turns = false))
+        assertNull(ShareRules.kidRefusal(ShareRules.KidAnswer.ALREADY_THERE, turns = true))
+        // One that says nothing is from before.
+        assertFalse(ShareRules.decode(ShareRules.encode(ShareNote(ask = Ask("visit", "h", "luke", "car"))))!!.ask!!.turns)
+    }
 }

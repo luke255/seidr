@@ -362,7 +362,7 @@ class ShareSession(
                     withContext(Dispatchers.Main) {
                         if (hosted) {
                             heardFrom[session] = SystemClock.elapsedRealtime()
-                            members.find { it.session == session && it.ok }?.let { m -> note.ask?.let { carryOut(m, it.ops) } }
+                            members.find { it.session == session && it.ok }?.let { m -> note.ask?.let { carryOut(m, it) } }
                         } else {
                             val a = asking?.takeIf { it.ask.session == session }
                             if (a != null) note.room?.let { answered(a, a.someone.user, null, it) }
@@ -642,7 +642,7 @@ class ShareSession(
             listed += m.session
             a.key?.let { keys[m.session] = it }
             if (m.kid && m.session !in ours && ShareRules.same(a.kidOf, me)) own(m.session)
-            if (m.ok) carryOut(m, a.ops)
+            if (m.ok) carryOut(m, a)
         }
         // Another of this user's devices may have answered already (see below).
         val answered = posts.filter { ShareRules.same(it.owner, me) }.mapNotNull { it.note.room }.filter { it.device != connect.deviceId }
@@ -871,13 +871,13 @@ class ShareSession(
         return Room(connect.deviceId, members, state, beat, connect.publicKey, tag = tag, played = plays.toList())
     }
 
-    private fun carryOut(m: Member, ops: List<NumberedOp>) {
-        val todo = ops.filter { it.n > m.ack }.sortedBy { it.n }
+    private fun carryOut(m: Member, a: Ask) {
+        val todo = a.ops.filter { it.n > m.ack }.sortedBy { it.n }
         if (todo.isEmpty()) return
         var no = m.no
         for (o in todo) {
             try {
-                apply(o.op, m)?.let { no = Refusal(o.n, it) }
+                apply(o.op, m, a.turns)?.let { no = Refusal(o.n, it) }
             } catch (e: RuntimeException) {
                 Log.w(TAG, "${o.op::class.simpleName} failed", e)
             }
@@ -890,8 +890,8 @@ class ShareSession(
     private fun playsHere(songId: String) = graph.status.online.value || graph.downloads.localFile(songId) != null
 
     /** Does it; why not, if some of what it adds had to be left out (`ShareRules.NO_…`). */
-    private fun apply(asked: ShareOp, m: Member): String? {
-        if (m.kid) return applyKids(asked, m)
+    private fun apply(asked: ShareOp, m: Member, turns: Boolean): String? {
+        if (m.kid) return applyKids(asked, m, turns)
         val rules = graph.kids.visiting
         fun ok(e: QueueEntry) = rules?.playable(e.songId) != false && playsHere(e.songId)
         val (op, all) = when (asked) {
@@ -969,14 +969,16 @@ class ShareSession(
             graph.kids.playing?.playable(songId) != false && graph.kids.visiting?.playable(songId) != false
 
     /** A kid may only add approved songs, a few at a time and in turns, and take back their own. */
-    private fun applyKids(op: ShareOp, m: Member): String? {
+    private fun applyKids(op: ShareOp, m: Member, turns: Boolean): String? {
         val p = player()
         var no: String? = null
         when (op) {
             is ShareOp.Add -> for (e in op.entries) {
                 val queue = queueOf(p)
                 val at = p.currentMediaItemIndex
-                if (queue.any { it.key == e.key } || ShareRules.kidMayAdd(queue, at, m.user, e.songId) != ShareRules.KidAnswer.OK) continue
+                if (queue.any { it.key == e.key }) continue
+                val may = ShareRules.kidMayAdd(queue, at, m.user, e.songId)
+                if (may != ShareRules.KidAnswer.OK) { no = ShareRules.kidRefusal(may, turns) ?: no; continue }
                 if (!approved(e.songId, m)) { no = ShareRules.NO_APPROVAL; continue }
                 if (!playsHere(e.songId)) { no = ShareRules.NO_SIGNAL; continue }
                 val kids = members.filter { it.kid }.mapTo(HashSet()) { it.user.trim().lowercase() }
@@ -1015,7 +1017,7 @@ class ShareSession(
         val found = spots.values.find { it.someone?.deviceId == to.deviceId }
         if (found == null && !graph.status.online.value) return refused(to, R.string.common_cant_reach_server)
         share._refused.value = null
-        val a = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf, key = connect.publicKey))
+        val a = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf, key = connect.publicKey, turns = true))
         if (!seat.ask(a)) return
         stopHosting()
         closeBox()
@@ -1102,7 +1104,11 @@ class ShareSession(
         g.ops.removeAll { it.n <= m.ack }
         m.no?.takeIf { it.n > g.toldNo }?.let { no ->
             g.toldNo = no.n
-            if (no.why == ShareRules.NO_APPROVAL) say(R.string.common_not_approved_yet) else say(R.string.share_no_signal, g.user)
+            when (no.why) {
+                ShareRules.NO_APPROVAL -> say(R.string.common_not_approved_yet)
+                ShareRules.NO_TURNS -> say(R.string.share_kid_too_many)
+                else -> say(R.string.share_no_signal, g.user)
+            }
         }
         val s = room.state
         // Their clock and this one are both set by the network; if not, don't guess.
