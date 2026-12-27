@@ -88,7 +88,8 @@ and "Rules that must hold" before changing sync or playback.
     notification). `LossStore` keeps the question and the answer, per account, on this device.
     What people take out here themselves isn't asked about, so any new kind of write goes in
     `Taken.around` (hearts, stars and plays: `heart`, `moving`). **It notes only songs a source no longer has
-    because of that edit, and whatever puts one back takes the note away.** No edit waits for it: it's worked
+    because of that edit, and whatever puts one back takes the note away.** No edit waits for it (only new
+    rules, for the old ones' songs: `Taking.songsBefore`): it's worked
     out after the write, and a pass waits for that before it judges (`Taken.settled`). A kid's or the guest's waits a day instead.
   - `SyncCoordinator` owns the triggers and WorkManager: periodic sync every
     45 min, retry on reconnect, and the downloads queue.

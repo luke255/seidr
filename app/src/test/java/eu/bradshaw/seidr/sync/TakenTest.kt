@@ -37,7 +37,7 @@ private fun rules(text: String) = Json.parseToJsonElement(text).jsonObject
  * What's noted of the changes made here ([Taken]), against a server that works folders out some seconds late. "d" is a folder
  * of the folder "90" and "pop", and "alt" is in "90".
  */
-private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Random(1), patienceMs: Long = 15_000, pauseMs: Long = 1) : AutoCloseable {
+private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Random(1), patienceMs: Long = 15_000, pauseMs: Long = 1, hadMs: Long = 3_000) : AutoCloseable {
     class Pl(var songs: List<String> = emptyList(), var rules: JsonObject? = null)
 
     val lists = linkedMapOf<String, Pl>()
@@ -153,7 +153,7 @@ private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Ra
     val losses = LossStore(dir)
     val store = FakeStore()
     val taken = Taken(losses, "me", scope, { client.strict }, { store.sources.keys.toList() }, { delay(slackMs / 2); does("rules") { lists.mapValues { it.value.rules } } },
-        mayBeRuled = { lists[it]?.rules != null }, seen = { seen }, now = { clock }, pauseMs = pauseMs, patienceMs = patienceMs)
+        mayBeRuled = { lists[it]?.rules != null }, seen = { seen }, now = { clock }, pauseMs = pauseMs, patienceMs = patienceMs, hadMs = hadMs)
     val editor = PlaylistEditor({ client.strict }, queue, taking = taken) {}
 
     fun follow(vararg ids: String) = ids.forEach { store.sources[PlaylistEditor.sourceId(it)] = OfflineSource(PlaylistEditor.sourceId(it), SourceType.PLAYLIST, it, it) }
@@ -163,9 +163,8 @@ private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Ra
     // As `Folders` and `SmartPlaylists` do it: those need a Context.
 
     private suspend fun write(id: String, change: PlaylistChange.Rules) = taken.around(id, change) { does("setRules", id) { lists[id]?.rules = change.now } }
-    suspend fun setRules(id: String, rules: JsonObject, inTime: Boolean = false) {
+    suspend fun setRules(id: String, rules: JsonObject) {
         val had = taken.songsBefore(id)
-        if (inTime) had.await()
         delay(slackMs)
         val was = does("getRules", id) { lists[id]?.rules } ?: throw IOException("no rules")
         write(id, PlaylistChange.Rules(was, rules, had))
@@ -240,8 +239,8 @@ private class Desk(dir: File, val scope: CoroutineScope, val random: Random = Ra
 class TakenTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private fun desk(alt: String, pop: String, patienceMs: Long = 15_000, pauseMs: Long = 1, test: suspend Desk.() -> Unit) = runBlocking {
-        Desk(folder.newFolder(), this, patienceMs = patienceMs, pauseMs = pauseMs).use { d ->
+    private fun desk(alt: String, pop: String, patienceMs: Long = 15_000, pauseMs: Long = 1, hadMs: Long = 3_000, test: suspend Desk.() -> Unit) = runBlocking {
+        Desk(folder.newFolder(), this, patienceMs = patienceMs, pauseMs = pauseMs, hadMs = hadMs).use { d ->
             d.lists.getValue("alt").songs = alt.map(Char::toString)
             d.lists.getValue("pop").songs = pop.map(Char::toString)
             d.follow("d", "90", "alt")
@@ -347,8 +346,27 @@ class TakenTest {
         loved = setOf("x", "y")
         follow("s")
         clock += 11_000
-        setRules("s", UNLOVED, inTime = true)
+        setRules("s", UNLOVED)
         assertEquals("xy", settledOf("s"))
+    }
+
+    // Navidrome, asked for a playlist at the moment its rules change, may answer with the old ones' songs from then on.
+    @Test fun `what the old rules make is known before they're read, or done without`() {
+        for (hadMs in listOf(3_000L, 100L)) desk("abc", "", hadMs = hadMs) {
+            lists["s"] = Desk.Pl(rules = LOVED)
+            loved = setOf("x", "y")
+            follow("s")
+            clock += 11_000
+            slow = "s" to 400
+            asked.clear()
+            val began = System.nanoTime()
+            setRules("s", UNLOVED)
+            val ms = (System.nanoTime() - began) / 1_000_000
+            slow = null
+            if (hadMs > 400) assertEquals(listOf("getPlaylist s", "getRules s", "setRules s"), asked.toList().take(3))
+            else assertTrue("waited $ms ms", ms < 400)
+            assertEquals(if (hadMs > 400) "xy" else "", settledOf("s"))
+        }
     }
 
     @Test fun `a playlist moved up in a downloaded folder takes nothing out of it`() {

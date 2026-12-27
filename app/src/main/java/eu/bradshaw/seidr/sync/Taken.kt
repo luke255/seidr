@@ -10,7 +10,6 @@ import eu.bradshaw.seidr.data.db.SourceType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -44,7 +43,7 @@ sealed interface PlaylistChange {
     /** Its songs, before and after. Of an add, the new ones are enough. */
     data class Songs(val was: List<String>, val now: List<String>) : PlaylistChange
     /** Its rules, before and after. [had]: the songs of one that isn't just playlists ([Taking.songsBefore]). */
-    data class Rules(val was: JsonObject, val now: JsonObject, val had: Deferred<Set<String>?>? = null) : PlaylistChange
+    data class Rules(val was: JsonObject, val now: JsonObject, val had: Set<String>? = null) : PlaylistChange
     data object Deleted : PlaylistChange
 }
 
@@ -53,10 +52,11 @@ interface Taking {
     suspend fun <T> around(playlistId: String, change: PlaylistChange, write: suspend () -> T): T
 
     /**
-     * The songs of a smart playlist whose rules are about to be read and changed: once they have, nobody can say. Nothing waits
-     * for them, and it's no harm if they come late: then they're what the new rules make, and nothing's noted.
+     * The songs of a smart playlist whose rules are about to be read and changed: once they have, nobody can say. Null: not
+     * known, or nothing's downloaded that goes by them. **To be over before the rules are written**: asked at the same moment,
+     * Navidrome may keep what the old rules make as the new ones' songs, and answer with it from then on.
      */
-    fun songsBefore(playlistId: String): Deferred<Set<String>?>? = null
+    suspend fun songsBefore(playlistId: String): Set<String>? = null
 
     object None : Taking {
         override suspend fun <T> around(playlistId: String, change: PlaylistChange, write: suspend () -> T): T = write()
@@ -70,7 +70,8 @@ interface Taking {
  * **A note names only songs its source no longer has because of that change.** Worse than none is one naming a song that's
  * still there: when the server loses it, it's deleted and nobody's asked. What can't be known isn't noted.
  *
- * **An edit never waits for this, and nothing is asked between its reading a playlist and its writing it.** What it took out
+ * **An edit never waits for this (but for [songsBefore], and not for long), and nothing is asked between its reading a
+ * playlist and its writing it.** What it took out
  * is worked out once it's written ([workOut]); for the folders over it by the playlists they're made of, not their own lists,
  * which the server works out late: as they all are by then, and back from there through what was done here. Another edit
  * meanwhile has it start again. A sync waits for it ([settled]) before it judges; if the app closes first, there's no note.
@@ -93,6 +94,8 @@ class Taken(
     private val pauseMs: Long = 500,
     /** How long a sync waits. After that it asks, if it comes to that. */
     private val patienceMs: Long = 15_000,
+    /** How long new rules wait for what the old ones make. After that they go without, and a sync asks if it comes to that. */
+    private val hadMs: Long = 3_000,
 ) : Taking {
     /** [had]: a deleted one's songs, as far as is known. */
     private class Done(val playlist: String, val change: PlaylistChange, val had: Set<String>?, val ruled: Boolean) {
@@ -131,7 +134,7 @@ class Taken(
         try { return write().also { arrived = true } } finally { end(one, arrived) }
     }
 
-    override fun songsBefore(playlistId: String) = scope.async {
+    override suspend fun songsBefore(playlistId: String) = withTimeoutOrNull(hadMs) {
         val followed = followed()
         if (playlistId in followed || followed.any(mayBeRuled)) songsNow(playlistId) else null
     }
@@ -273,7 +276,7 @@ class Taken(
         for ((d, shape) in back.zip(shapes.drop(1))) {
             songs[d.playlist] = when (d.change) {
                 is PlaylistChange.Songs -> songs[d.playlist]?.let { it - (d.came - d.gone) + d.gone }
-                is PlaylistChange.Rules -> d.change.had?.await()
+                is PlaylistChange.Rules -> d.change.had
                 PlaylistChange.Deleted -> d.had
             }
             for ((f, all) in hads) shape[f]?.forEach { p -> songs[p]?.let(all::addAll) }
