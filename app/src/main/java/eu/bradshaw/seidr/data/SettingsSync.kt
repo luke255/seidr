@@ -38,7 +38,7 @@ import java.io.IOException
  *
  * To sync something more: add it to [local] and [take] (and [list], if others may
  * see it). What's about the device (Wi-Fi only, locks) doesn't belong here, and
- * nothing secret does: an admin can read everyone's playlists.
+ * nothing secret does: an admin can read everyone's playlists. ([ConnectSecret] is worth nothing without the password.)
  *
  * The guest account has none: it's whoever's visiting, and read-only.
  */
@@ -144,7 +144,27 @@ class SettingsSync(private val graph: Graph) {
 
     private fun keep(p: Profile, l: SyncedList, set: Map<String, SyncedValue>) {
         // Signed out meanwhile: it's nobody's now.
-        if (settings.profile(p.id) != null) prefs.edit { putString(key(p, l), json.encodeToString(format, set)) }
+        if (settings.profile(p.id) == null) return
+        prefs.edit { putString(key(p, l), json.encodeToString(format, set)) }
+        if (l == SyncedList.SETTINGS) secretChanges.value = ConnectSecret.read(set).hashCode()
+    }
+
+    // --- What their devices know each other by (ConnectSecret) ---------------------------
+
+    /** Changes when [secret] may have. */
+    val secretChanges = MutableStateFlow(0)
+
+    /** [p]'s, as the server had it when last asked. */
+    fun secret(p: Profile): OwnSecret = ConnectSecret.of(p.guest, known(p, SyncedList.SETTINGS).orEmpty(), cantAt(p) > 0)
+
+    private fun cantKey(p: Profile) = "${p.id}/connect/cant"
+    /** When the server last said it can't keep one; 0: it hasn't. */
+    private fun cantAt(p: Profile) = prefs.getLong(cantKey(p), 0)
+    private fun cant(p: Profile) {
+        Log.i(TAG, "this server can't keep Connect's secret")
+        if (settings.profile(p.id) == null) return
+        prefs.edit { putLong(cantKey(p), System.currentTimeMillis()) }
+        secretChanges.value = -1
     }
 
     /** The copy, with what's been changed here since: the changes get their time now, so a later one elsewhere still wins. */
@@ -162,7 +182,7 @@ class SettingsSync(private val graph: Graph) {
 
     /** Something here isn't on the server yet. */
     private suspend fun unsent(p: Profile): Boolean = lock.withLock {
-        SyncedList.entries.any { l -> noted(p, l).let { it.isNotEmpty() && it.hashCode() != prefs.getInt(sentKey(p, l), 0) } }
+        secret(p) == OwnSecret.Unknown || SyncedList.entries.any { l -> noted(p, l).let { it.isNotEmpty() && it.hashCode() != prefs.getInt(sentKey(p, l), 0) } }
     }
 
     /** The server's [comment] for [l]: takes what's newer there. Returns the two together. Call under [lock]. */
@@ -211,13 +231,27 @@ class SettingsSync(private val graph: Graph) {
         val was = SyncedRules.parse(pl?.comment)
         if (SyncedRules.tooNew(was)) { Log.i(TAG, "${l.title} is from a newer version"); return }
         val both = if (pl != null) hear(p, l, pl.comment) else noted(p, l)
-        if (both.isEmpty()) return
+        val at = System.currentTimeMillis()
+        // Only here, where the server has just shown there's none: made with no signal, each device would have its own.
+        // (One that loses the lists it's given isn't asked to make another every time.)
+        val making = l == SyncedList.SETTINGS && ConnectSecret.read(both) == null && (pl != null || at - cantAt(p) !in 0..CANT_MS)
+        val out = if (making) ConnectSecret.make(both, at) else both
+        if (out.isEmpty()) return
         // Nothing to say, and (for a profile list from before there were settings) it can be seen.
-        if (pl != null && both == was?.now?.set && pl.public == l.public) { sent(p, l, both); return }
-        val id = pl?.id ?: api.createPlaylist(l.title, emptyList()).ok().playlist?.id ?: throw IOException("no id")
-        val comment = SyncedRules.encode(SyncedRules.next(was, both, System.currentTimeMillis()))
-        api.updatePlaylist(id, comment = comment, public = l.public).ok()
-        sent(p, l, both)
+        if (pl != null && out == was?.now?.set && pl.public == l.public) { sent(p, l, out); return }
+        val id = try {
+            val id = pl?.id ?: api.createPlaylist(l.title, emptyList()).ok().playlist?.id ?: throw IOException("no id")
+            api.updatePlaylist(id, comment = SyncedRules.encode(SyncedRules.next(was, out, at)), public = l.public).ok()
+            id
+        } catch (e: Exception) {
+            if (making && ConnectSecret.refused(e)) cant(p)
+            throw e
+        }
+        sent(p, l, out)
+        if (making) {
+            // Used only once it's been seen there: another device may have made one in the same moment, or the server dropped it.
+            if (ConnectSecret.read(hear(p, l, api.getPlaylist(id).ok().playlist?.comment)) == null) cant(p)
+        }
         Log.i(TAG, "${l.title} updated")
         HiddenLists.ring(api, id)
     }
@@ -279,12 +313,13 @@ class SettingsSync(private val graph: Graph) {
     }
 
     /** [p] signed out of this device. */
-    fun forget(p: Profile) = prefs.edit { for (l in SyncedList.entries) { remove(key(p, l)); remove(sentKey(p, l)) } }
+    fun forget(p: Profile) = prefs.edit { for (l in SyncedList.entries) { remove(key(p, l)); remove(sentKey(p, l)) }; remove(cantKey(p)) }
 
     private companion object {
         const val TAG = "SettingsSync"
         const val SETTLE_MS = 1_500L
         const val SOON_MS = 300L
+        const val CANT_MS = 24 * 60 * 60_000L
         /** Then a built-in playlist's `Stock.key`. */
         const val STAR = "star."
         /** Followed by the year of a Wrapped! that's been watched. */

@@ -379,8 +379,8 @@ class ConnectSession(
         try {
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
-            val ch = connect.awaitAccountKey().let { key ->
-                ConnectChannel.accept(socket, key, guests = key == null || connect.open, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
+            val ch = connect.awaitOwn().let { own ->
+                ConnectChannel.accept(socket, own, guests = graph.settings.server.value == null || connect.open, sharer = { graph.share.session?.keyOf(it) }) { connect.identity }
             }
             ch.share?.let { session ->
                 socket.soTimeout = 0

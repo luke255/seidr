@@ -54,9 +54,13 @@ import javax.crypto.spec.SecretKeySpec
  * connection has its own key, and every frame is AES-GCM sealed with direction and
  * sequence in the AAD. The key comes from one of two handshakes:
  *
- * - Between one person's devices: the account key, from the username and password
- *   (the advert's `a` is a tag of it), and two fresh nonces. A device on another
- *   account (or a stale password) fails on its first frame.
+ * - Between one person's devices (`SLC3`): each makes a throwaway key, and the two are mixed with
+ *   [OwnKeys], from the username, the password and a secret their devices share through the
+ *   server (`ConnectSecret`); the advert's `a` is a tag of the same. It's Noise's NNpsk0 without a first message:
+ *   what goes over the network is no use for guessing the password, and lines recorded
+ *   can't be read later. A device on another account (or a stale password) fails on its first
+ *   frame. Where there's no secret to be had (the guest account, a server that can't keep one) the password
+ *   is all there is. One that hasn't been to the server yet waits: it never makes do with less.
  * - With any other that takes guests (`g=1`: signed out, asking who's listening, or one
  *   that anyone may play on, `Settings.anyonePlays`): an ECDH exchange
  *   ([ConnectChannel.dialGuest]). The receiver's key is long-term: a sender takes it on
@@ -95,6 +99,8 @@ data class Peer(
     val cast: Boolean = false,
     /** A [guest] that someone's signed in on and using: it can be played on, but not signed in. */
     val inUse: Boolean = false,
+    /** One of this person's own, on a version from before [ConnectKeys.own]: it can't be called until it's updated. */
+    val old: Boolean = false,
 ) {
     companion object {
         const val KIND_PHONE = "phone"
@@ -361,14 +367,36 @@ object ConnectKeys {
     }
 
     /**
-     * Advertised over mDNS so discovery can skip other accounts. Anyone on the
-     * network sees it, so it is a password check for whoever has the username:
-     * a slow one, thanks to [account], but not nothing.
+     * What versions up to protocol 6 advertise: anyone near can check a guess at the password against it. Only to
+     * tell that one of this person's devices needs updating ([Peer.old]); never advertised or answered to.
      */
-    fun tag(account: ByteArray): String = hmac(account, "tag".toByteArray()).take(6).joinToString("") { "%02x".format(it) }
+    fun oldTag(account: ByteArray): String = hmac(account, "tag".toByteArray()).take(TAG_BYTES).joinToString("") { "%02x".format(it) }
 
-    internal fun session(account: ByteArray, controllerNonce: ByteArray, hostNonce: ByteArray): ByteArray =
-        hmac(account, "session".toByteArray() + controllerNonce + hostNonce)
+    /** What the devices of one person share: [account]'s key and their [secret] (`ConnectSecret`; null: there's none to be had). */
+    fun own(account: ByteArray, secret: ByteArray?): OwnKeys {
+        val prk = extract(secret ?: ByteArray(32), account)
+        return OwnKeys(
+            expand(prk, "seidr-connect/3 tag".toByteArray(), TAG_BYTES).joinToString("") { "%02x".format(it) },
+            expand(prk, "seidr-connect/3 key".toByteArray(), 32),
+        )
+    }
+
+    internal fun ownSession(own: OwnKeys, shared: ByteArray, controllerKey: ByteArray, hostKey: ByteArray): ByteArray =
+        expand(extract(own.key, shared), join("seidr-connect/3 session".toByteArray(), controllerKey, hostKey), 32)
+
+    private const val TAG_BYTES = 6
+
+    /** HKDF-SHA256 (RFC 5869), in its two halves. */
+    internal fun extract(salt: ByteArray, input: ByteArray): ByteArray = hmac(salt, input)
+    internal fun expand(prk: ByteArray, info: ByteArray, size: Int): ByteArray {
+        var block = ByteArray(0)
+        var out = ByteArray(0)
+        for (i in 1..(size + 31) / 32) {
+            block = hmac(prk, block + info + i.toByte())
+            out += block
+        }
+        return out.copyOf(size)
+    }
 
     private fun hmac(key: ByteArray, data: ByteArray): ByteArray =
         Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); doFinal(data) }
@@ -427,6 +455,9 @@ object ConnectKeys {
     }
 }
 
+/** What one person's devices know each other by ([ConnectKeys.own]): the [tag] is for everyone to see, the [key] for nobody. */
+class OwnKeys internal constructor(val tag: String, internal val key: ByteArray)
+
 /** What a guest handshake settled: the host's long-term key and the code to compare. */
 class GuestHandshake(val hostKey: ByteArray, val code: String)
 
@@ -439,8 +470,11 @@ class WrongAccountException : IOException("not the same account")
 /** The peer wanted the other handshake: it signed in or out since it was found. */
 class SignedInOrOutException : IOException("signed in or out since it was found")
 
+/** It's one of this person's own, but too old to be called ([Peer.old]). */
+class OldDeviceException : IOException("it needs updating first")
+
 /**
- * Length-prefixed, deflated, AES-GCM frames. [open] runs the nonce exchange;
+ * Length-prefixed, deflated, AES-GCM frames. [open] is the handshake between one person's devices;
  * [send] is safe from any thread, [receive] is for one reader.
  */
 class ConnectChannel private constructor(
@@ -470,16 +504,15 @@ class ConnectChannel private constructor(
     fun trust() { stranger = false }
 
     /** The controller speaks first, so a host can read which handshake it wants ([accept]). */
-    private fun exchangeNonces(account: ByteArray, magicRead: Boolean = false) {
+    private fun meetOwn(own: OwnKeys, magicRead: Boolean = false) {
         if (isHost && !magicRead) readMagic(MAGIC)
-        val mine = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        output.write(MAGIC)
-        output.write(mine)
-        output.flush()
+        val mine = ConnectKeys.newKeyPair()
+        output.write(MAGIC); writeBlob(mine.public.encoded); output.flush()
         if (!isHost) readMagic(MAGIC)
-        val theirs = ByteArray(NONCE_BYTES).also(input::readFully)
+        val theirs = readBlob()
+        val shared = ConnectKeys.agreeOrFail(mine.private, theirs)
         key = SecretKeySpec(
-            if (isHost) ConnectKeys.session(account, theirs, mine) else ConnectKeys.session(account, mine, theirs), "AES",
+            if (isHost) ConnectKeys.ownSession(own, shared, theirs, mine.public.encoded) else ConnectKeys.ownSession(own, shared, mine.public.encoded, theirs), "AES",
         )
     }
 
@@ -615,9 +648,9 @@ class ConnectChannel private constructor(
     private fun aad(fromHost: Boolean, seq: Long) = "seidr-connect/1/${if (fromHost) "h" else "c"}/$seq".toByteArray()
 
     companion object {
-        /** Exchanges nonces over [socket] and derives this connection's key from [account]. */
-        fun open(socket: Socket, account: ByteArray, isHost: Boolean): ConnectChannel =
-            ConnectChannel(socket, isHost).also { it.exchangeNonces(account) }
+        /** With another device of the same person's, whose [own] keys must be the same. */
+        fun open(socket: Socket, own: OwnKeys, isHost: Boolean): ConnectChannel =
+            ConnectChannel(socket, isHost).also { it.meetOwn(own) }
 
         /** Controller: the guest handshake with a signed-out device. Its [guest] holds the key and code. */
         fun dialGuest(socket: Socket): ConnectChannel = ConnectChannel(socket, isHost = false).also { it.guestAsController() }
@@ -647,26 +680,32 @@ class ConnectChannel private constructor(
         }
 
         /**
-         * Host: takes whichever handshake the controller started. Signed in
-         * ([account] set), only the same account, and [guests] while the account
-         * picker is up; signed out, only guests. And people in its queue ([sharer]: their key, by session).
+         * Host: takes whichever handshake the controller started: the same person's devices, with
+         * [own] set; anyone's, with [guests]; and people in its queue ([sharer]: their key, by session).
+         * The rest are told it isn't so, which is all there is to say to a device from before [OwnKeys] too.
          */
         fun accept(
-            socket: Socket, account: ByteArray?, guests: Boolean = account == null, sharer: (String) -> ByteArray? = { null }, identity: () -> KeyPair,
+            socket: Socket, own: OwnKeys?, guests: Boolean = own == null, sharer: (String) -> ByteArray? = { null }, identity: () -> KeyPair,
         ): ConnectChannel {
             val ch = ConnectChannel(socket, isHost = true)
             val magic = ByteArray(MAGIC.size).also(ch.input::readFully)
             when {
-                magic.contentEquals(MAGIC) && account != null -> ch.exchangeNonces(account, magicRead = true)
-                magic.contentEquals(GUEST_MAGIC) && (guests || account == null) -> ch.guestAsHost(identity())
+                magic.contentEquals(MAGIC) && own != null -> ch.meetOwn(own, magicRead = true)
+                magic.contentEquals(GUEST_MAGIC) && guests -> ch.guestAsHost(identity())
                 magic.contentEquals(SHARE_MAGIC) -> ch.shareAsHost(identity(), sharer)
-                magic.contentEquals(MAGIC) || magic.contentEquals(GUEST_MAGIC) -> throw SignedInOrOutException()
+                magic.contentEquals(MAGIC) || magic.contentEquals(OLD_MAGIC) -> {
+                    ch.output.write(GUEST_MAGIC); ch.output.flush()
+                    throw SignedInOrOutException()
+                }
+                magic.contentEquals(GUEST_MAGIC) -> throw SignedInOrOutException()
                 else -> throw IOException("Not a Seiðr device")
             }
             return ch
         }
 
-        private val MAGIC = "SLC2".toByteArray() // SLC1 was the fast-hash account key (protocol 3)
+        private val MAGIC = "SLC3".toByteArray()
+        /** Up to protocol 6: from the password alone, so never answered. (SLC1 was a fast hash of it.) */
+        private val OLD_MAGIC = "SLC2".toByteArray()
         private val GUEST_MAGIC = "SLG1".toByteArray()
         private val SHARE_MAGIC = "SLS1".toByteArray()
         private val MEET_MAGIC = "SLB1".toByteArray()

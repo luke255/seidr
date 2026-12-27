@@ -133,7 +133,7 @@ and "Rules that must hold" before changing sync or playback.
   (Keystore AES-GCM, in their own `secrets` prefs file; if the Keystore
   fails they're kept plain and Settings says so). Backup and phone transfer
   (`res/xml/data_extraction_rules.xml`) carry shared prefs and the queues,
-  never `secrets`, `connect` (Connect identity), `device`/`visualiser`
+  never `secrets`, `connect` (Connect identity), `synced` (Connect's secret; the server has it), `device`/`visualiser`
   (per-device), the DB or music; a restore comes back signed out with the
   server and username filled in. New prefs files are backed up by default,
   so put anything secret in `Secrets` and anything per-device in `device`.
@@ -227,7 +227,8 @@ and "Rules that must hold" before changing sync or playback.
   about a second sooner. Each device also puts its Connect key's fingerprint in `Seidr: Profile`, for everyone signed in on it
   (`DeviceKeys`, pure, tested: renewed monthly, counts for 90 days, taken back on signing out). **That's what proves whose a
   device is, never Wi-Fi, mDNS or what it says of itself.** It compares rather than being told, so to sync something more, add it to
-  `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
+  `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks);
+  Connect's is the one exception, worth nothing without the password.
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining the
   queue of someone near, on the same Wi-Fi (`Connect.around`) or in Bluetooth range
   (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
@@ -354,8 +355,12 @@ and "Rules that must hold" before changing sync or playback.
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger
   sync or screen reloads; on any failure it backs off and polling carries on.
 - **`connect/`**: Connect (LAN only; the rules are at the top of `ConnectProtocol.kt`). Each install advertises `_seidr._tcp`
-  over mDNS. Signed in, it's tagged from `ConnectKeys.account` (username +
-  password, not the URL) and frames are AES-GCM under a per-connection key from it.
+  over mDNS. Signed in, it's tagged from `ConnectKeys.own` (username + password, not the URL, and the
+  secret their devices share) and frames are AES-GCM under a per-connection key from it.
+  The secret (`data/ConnectSecret`, pure, tested) is 32 random bytes in `Seidr: Settings`, made only when the server has just shown
+  there's none, and used only once it's been read back. **Not known yet isn't the same as none**: until the server's been asked, a device
+  is nobody's own (Cast and other people's devices still work); only the guest account, or the server's own refusal, means the
+  password alone. Versions before it aren't answered as own devices, only listed (`Peer.old`: "Update Seiðr on it first").
   **The device making the sound runs the session; whoever sends a song checks it's allowed.**
   `ConnectSession` (in `PlaybackService`) is both ends:
   - **Receiver**: the sender's login comes with the music (`Guest`, held only in

@@ -2,7 +2,8 @@
 <!-- Backup and phone-to-phone transfer: preferences and the queues only, an
      allowlist, so nothing else goes unless it's named here.
      Never: secrets.xml (logins; their Keystore key can't leave the device
-     anyway), connect.xml (this install's Connect identity), device.xml and
+     anyway), connect.xml (this install's Connect identity), synced.xml (what a
+     person's devices know each other by; the server has it all), device.xml and
      visualiser.xml (this device's flags and tuner), lyrics offsets (the
      server has them), the database (it would say tracks are downloaded that
      aren't), downloaded music and caches. A restore comes back signed out
@@ -19,6 +20,7 @@
         <include domain="file" path="queue-position" />
         <exclude domain="sharedpref" path="secrets.xml" />
         <exclude domain="sharedpref" path="connect.xml" />
+        <exclude domain="sharedpref" path="synced.xml" />
         <exclude domain="sharedpref" path="device.xml" />
         <exclude domain="sharedpref" path="visualiser.xml" />
         <exclude domain="sharedpref" path="lyrics_offsets.xml" />
@@ -32,6 +34,7 @@
         <include domain="file" path="queue-position" />
         <exclude domain="sharedpref" path="secrets.xml" />
         <exclude domain="sharedpref" path="connect.xml" />
+        <exclude domain="sharedpref" path="synced.xml" />
         <exclude domain="sharedpref" path="device.xml" />
         <exclude domain="sharedpref" path="visualiser.xml" />
         <exclude domain="sharedpref" path="lyrics_offsets.xml" />

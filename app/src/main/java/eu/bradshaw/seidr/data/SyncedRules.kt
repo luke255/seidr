@@ -80,8 +80,8 @@ object SyncedRules {
     fun next(was: SyncedComment?, next: Map<String, SyncedValue>, now: Long): SyncedComment {
         if (was == null) return SyncedComment(SyncedDoc(at = now, set = next))
         val recent = was.before.firstOrNull()?.let { now - it.at in 0 until APART_MS } == true
-        // What's been played isn't a choice anyone would want back, nor is a device.
-        fun Map<String, SyncedValue>.choices() = filterKeys { it != PLAYED && !DeviceKeys.isOne(it) }
+        // What's been played isn't a choice anyone would want back, nor is a device or Connect's secret.
+        fun Map<String, SyncedValue>.choices() = filterKeys { it != PLAYED && it != ConnectSecret.NAME && !DeviceKeys.isOne(it) }
         val chosen = was.now.set.choices()
         // The time a kept version carries is when it was put aside.
         val before = if (recent || chosen.isEmpty() || chosen == next.choices()) was.before else listOf(was.now.copy(at = now, set = chosen)) + was.before

@@ -15,14 +15,14 @@ class ConnectProtocolTest {
     @Test
     fun sameUserSameKeyWhateverTheCase() {
         assertTrue(ConnectKeys.account("Luke", "pw").contentEquals(ConnectKeys.account(" luke", "pw")))
-        assertEquals(ConnectKeys.tag(ConnectKeys.account("luke", "pw")), ConnectKeys.tag(ConnectKeys.account("LUKE", "pw")))
+        assertEquals(ConnectKeys.oldTag(ConnectKeys.account("luke", "pw")), ConnectKeys.oldTag(ConnectKeys.account("LUKE", "pw")))
     }
 
     @Test
     fun otherUserOrPasswordDiffers() {
-        val tag = ConnectKeys.tag(ConnectKeys.account("luke", "pw"))
-        assertNotEquals(tag, ConnectKeys.tag(ConnectKeys.account("jake", "pw")))
-        assertNotEquals(tag, ConnectKeys.tag(ConnectKeys.account("luke", "pw2")))
+        val tag = ConnectKeys.oldTag(ConnectKeys.account("luke", "pw"))
+        assertNotEquals(tag, ConnectKeys.oldTag(ConnectKeys.account("jake", "pw")))
+        assertNotEquals(tag, ConnectKeys.oldTag(ConnectKeys.account("luke", "pw2")))
     }
 
     @Test
@@ -43,7 +43,50 @@ class ConnectProtocolTest {
         assertFalse(ConnectKeys.loginId("luke", "pw").contentEquals(ConnectKeys.account("luke", "pw")))
     }
 
-    private fun pair(hostKey: ByteArray, controllerKey: ByteArray, host: (ConnectChannel) -> Unit, controller: (ConnectChannel) -> Unit) {
+    private fun own(username: String, password: String, secret: ByteArray? = null) = ConnectKeys.own(ConnectKeys.account(username, password), secret)
+    private val secret = ByteArray(32) { 7 }
+
+    @Test
+    fun keysAreHkdfs() {
+        // RFC 5869, test case 1.
+        fun hex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val prk = ConnectKeys.extract(hex("000102030405060708090a0b0c"), hex("0b".repeat(22)))
+        assertTrue(prk.contentEquals(hex("077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5")))
+        assertTrue(ConnectKeys.expand(prk, hex("f0f1f2f3f4f5f6f7f8f9"), 42)
+            .contentEquals(hex("3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865")))
+    }
+
+    /** What's advertised, or answered to a call, is no use for trying passwords without the secret. */
+    @Test
+    fun theRightPasswordShowsNothingWithoutTheSecret() {
+        val mine = own("luke", "pw", secret)
+        assertNotEquals(mine.tag, own("luke", "pw").tag)
+        assertNotEquals(mine.tag, own("luke", "pw", ByteArray(32) { 8 }).tag)
+        assertNotEquals(mine.tag, ConnectKeys.oldTag(ConnectKeys.account("luke", "pw")))
+        assertEquals(mine.tag, own("LUKE ", "pw", secret).tag)
+        var hostSaw: Throwable? = null
+        pair(mine, own("luke", "pw"), host = { hostSaw = runCatching { it.receive() }.exceptionOrNull() }, controller = { it.send(ConnectMessage.Hello("x", "Guesser")) })
+        assertTrue(hostSaw is WrongAccountException)
+        // Nor is the secret without the password.
+        pair(mine, own("luke", "pw2", secret), host = { hostSaw = runCatching { it.receive() }.exceptionOrNull() }, controller = { it.send(ConnectMessage.Hello("x", "Admin")) })
+        assertTrue(hostSaw is WrongAccountException)
+    }
+
+    @Test
+    fun aKeyThatIsntOneIsRefused() {
+        ServerSocket(0).use { server ->
+            var error: Throwable? = null
+            val t = thread { server.accept().use { s -> try { ConnectChannel.open(s, own("luke", "pw"), isHost = true) } catch (e: Throwable) { error = e } } }
+            Socket("127.0.0.1", server.localPort).use { s ->
+                val out = java.io.DataOutputStream(s.getOutputStream())
+                out.write("SLC3".toByteArray()); out.writeShort(3); out.write(ByteArray(3)); out.flush()
+                t.join(5_000)
+            }
+            assertTrue("$error", error is java.io.IOException)
+        }
+    }
+
+    private fun pair(hostKey: OwnKeys, controllerKey: OwnKeys, host: (ConnectChannel) -> Unit, controller: (ConnectChannel) -> Unit) {
         ServerSocket(0).use { server ->
             var hostError: Throwable? = null
             val t = thread {
@@ -57,7 +100,7 @@ class ConnectProtocolTest {
 
     @Test
     fun roundTripsALargeQueue() {
-        val key = ConnectKeys.account("luke", "pw")
+        val key = own("luke", "pw")
         val queue = (0 until 5_000).map { QueueEntry("s$it|k$it", "s$it", "Title $it", "Artist", "Album", duration = 200, ctxIndex = it, ctxName = "Liked") }
         var got: ConnectMessage? = null
         pair(key, key, host = { ch ->
@@ -77,13 +120,14 @@ class ConnectProtocolTest {
 
     @Test
     fun aStrangerCantAskForMuchMemory() {
-        val key = ConnectKeys.account("luke", "pw")
+        val key = own("luke", "pw")
         ServerSocket(0).use { server ->
             var error: Throwable? = null
             val t = thread { server.accept().use { s -> try { ConnectChannel.open(s, key, isHost = true).receive() } catch (e: Throwable) { error = e } } }
             Socket("127.0.0.1", server.localPort).use { s ->
                 val out = java.io.DataOutputStream(s.getOutputStream())
-                out.write("SLC2".toByteArray()); out.write(ByteArray(16))
+                val key = ConnectKeys.newKeyPair().public.encoded
+                out.write("SLC3".toByteArray()); out.writeShort(key.size); out.write(key)
                 out.writeInt(ConnectChannel.SMALL_FRAME + 1); out.flush()
                 // Refused on the length alone: it never waits for the rest.
                 t.join(5_000)
@@ -117,7 +161,7 @@ class ConnectProtocolTest {
 
     @Test
     fun helloStatesItsVersion() {
-        val key = ConnectKeys.account("luke", "pw")
+        val key = own("luke", "pw")
         var got: ConnectMessage.Hello? = null
         pair(key, key, host = { ch -> got = ch.receive() as ConnectMessage.Hello }, controller = { ch ->
             ch.send(ConnectMessage.Hello("fold", "Fold", version = PROTOCOL_VERSION))
@@ -132,7 +176,7 @@ class ConnectProtocolTest {
     @Test
     fun anotherAccountFailsOnTheFirstFrame() {
         var hostSaw: Throwable? = null
-        pair(ConnectKeys.account("luke", "pw"), ConnectKeys.account("jake", "pw"), host = { ch ->
+        pair(own("luke", "pw"), own("jake", "pw"), host = { ch ->
             hostSaw = runCatching { ch.receive() }.exceptionOrNull()
         }, controller = { ch ->
             ch.send(ConnectMessage.Hello("x", "Jake's phone"))
@@ -142,7 +186,7 @@ class ConnectProtocolTest {
 
     @Test
     fun opsSurviveTheTrip() {
-        val key = ConnectKeys.account("luke", "pw")
+        val key = own("luke", "pw")
         val ops = listOf(RemoteOp.Seek(2, 0, 9), RemoteOp.Release("tv"), RemoteOp.Release(), RemoteOp.Private(true), RemoteOp.Answer("visit", true), RemoteOp.LetGo(), RemoteOp.Volume(5), RemoteOp.Volume(5, step = -1))
         val got = mutableListOf<RemoteOp>()
         pair(key, key, host = { ch -> repeat(ops.size) { got += (ch.receive() as ConnectMessage.Op).op } },
@@ -166,7 +210,7 @@ class ConnectProtocolTest {
 
     @Test
     fun nobodyInTheQueueIsntTheSameAsNoJoining() {
-        val key = ConnectKeys.account("luke", "pw")
+        val key = own("luke", "pw")
         val got = mutableListOf<ConnectMessage>()
         val state = ConnectMessage.State(ack = 0, version = 1, index = 0, positionMs = 0, playWhenReady = false, playbackState = 1, repeat = 0, shuffle = false)
         pair(key, key, host = { ch ->
@@ -253,7 +297,7 @@ class ConnectProtocolTest {
     @Test
     fun signedInHostRefusesAGuestAndSignedOutHostRefusesAnAccount() {
         val identity = ConnectKeys.newKeyPair()
-        val account = ConnectKeys.account("luke", "pw")
+        val account = own("luke", "pw")
         val signedIn = runCatching {
             guestPair(host = { ConnectChannel.accept(it, account) { identity } }, controller = { runCatching { ConnectChannel.dialGuest(it) } })
         }.exceptionOrNull()
@@ -267,7 +311,7 @@ class ConnectProtocolTest {
     @Test
     fun askingWhosListeningTakesAnAccountsDevicesAndGuests() {
         val identity = ConnectKeys.newKeyPair()
-        val account = ConnectKeys.account("luke", "pw")
+        val account = own("luke", "pw")
         val (own, _) = guestPair(host = { ConnectChannel.accept(it, account, guests = true) { identity }.guest }, controller = { ConnectChannel.open(it, account, isHost = false) })
         assertNull(own)
         val (guest, theirs) = guestPair(host = { ConnectChannel.accept(it, account, guests = true) { identity }.guest!!.code }, controller = { ConnectChannel.dialGuest(it).guest!!.code })
@@ -283,7 +327,7 @@ class ConnectProtocolTest {
         val host = ConnectKeys.newKeyPair()
         val guest = ConnectKeys.newKeyPair()
         val (heard, _) = guestPair(host = { sock ->
-            val ch = ConnectChannel.accept(sock, ConnectKeys.account("luke", "pw"), sharer = { if (it == "visit") guest.public.encoded else null }) { host }
+            val ch = ConnectChannel.accept(sock, own("luke", "pw"), sharer = { if (it == "visit") guest.public.encoded else null }) { host }
             ch.share to ch.receive()
         }, controller = { sock -> ConnectChannel.dialShare(sock, "visit", guest, host.public.encoded).send(shared) })
         assertEquals("visit" to shared, heard)

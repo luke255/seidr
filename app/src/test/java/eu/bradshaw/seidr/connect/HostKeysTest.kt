@@ -64,7 +64,7 @@ class HostKeysTest {
     /** Something between the two passes the first call on to the real one, and answers any other itself. */
     @Test
     fun whateverPassesTheLineOnIsntTakenForTheDevice() {
-        val account = ConnectKeys.account("robin", "pw")
+        val account = ConnectKeys.own(ConnectKeys.account("robin", "pw"), ByteArray(32))
         val real = ServerSocket(0)
         val relay = ServerSocket(0)
         fun own(s: Socket, host: Boolean) = ConnectChannel.open(s, account, isHost = host)

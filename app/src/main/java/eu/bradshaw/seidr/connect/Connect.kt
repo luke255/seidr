@@ -12,6 +12,8 @@ import android.util.Log
 import androidx.annotation.StringRes
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.KidLogin
+import eu.bradshaw.seidr.data.OwnSecret
+import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.Secrets
 import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.Settings
@@ -20,6 +22,8 @@ import eu.bradshaw.seidr.ui.pair.deviceName
 import eu.bradshaw.seidr.vis.xr.XrVisualiserActivity
 import android.util.Base64
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetSocketAddress
@@ -32,12 +36,15 @@ import java.security.spec.X509EncodedKeySpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -68,6 +75,9 @@ class Connect(
     private val settings: Settings,
     /** The key of a device of whoever's using this one, by id, as their list has it (`DeviceKeys`). */
     private val listedKey: (id: String) -> String?,
+    /** What someone's devices share besides the password (`ConnectSecret`), and when that may have changed. */
+    private val secretOf: (Profile) -> OwnSecret,
+    secretChanges: Flow<Int>,
     private val startService: () -> Unit,
 ) {
     private val prefs = app.getSharedPreferences("connect", Context.MODE_PRIVATE)
@@ -90,10 +100,19 @@ class Connect(
     private sealed interface AccountKey {
         data object SignedOut : AccountKey
         data object Deriving : AccountKey
-        class Ready(val key: ByteArray) : AccountKey
+        /** [own] is null until the server's been asked for the rest of it: meanwhile it's nobody's own device, but plays on others and takes guests. */
+        class Ready(val own: OwnKeys?, val oldTag: String) : AccountKey
     }
+    private fun ready(key: ByteArray, secret: OwnSecret) = AccountKey.Ready(
+        when (secret) {
+            OwnSecret.Unknown -> null
+            OwnSecret.None -> ConnectKeys.own(key, null)
+            is OwnSecret.Kept -> ConnectKeys.own(key, secret.bytes)
+        },
+        ConnectKeys.oldTag(key),
+    )
     private val keyState = MutableStateFlow(
-        settings.server.value?.let { s -> storedKey(s)?.let(AccountKey::Ready) ?: AccountKey.Deriving } ?: AccountKey.SignedOut,
+        settings.active.value?.let { p -> storedKey(p.config)?.let { ready(it, secretOf(p)) } ?: AccountKey.Deriving } ?: AccountKey.SignedOut,
     )
 
     /**
@@ -118,31 +137,39 @@ class Connect(
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
 
-    /** Null while signed out, and while the key is still being derived after a sign-in. */
-    val accountKey: ByteArray? get() = (keyState.value as? AccountKey.Ready)?.key
+    private var deriving: Pair<ServerConfig, Deferred<ByteArray>>? = null
 
-    /** [accountKey], waiting out a derivation in progress. Null when signed out. */
-    suspend fun awaitAccountKey(): ByteArray? =
-        (keyState.first { it != AccountKey.Deriving } as? AccountKey.Ready)?.key
+    /** Someone's signed in, and their key's been derived. */
+    private val account: AccountKey.Ready? get() = keyState.value as? AccountKey.Ready
+
+    /** What shows this is one of the account's own, waiting out a derivation in progress. Null when signed out, and until the server's been asked. */
+    internal suspend fun awaitOwn(): OwnKeys? =
+        (keyState.first { it != AccountKey.Deriving } as? AccountKey.Ready)?.own
 
     init {
         // PBKDF2 takes up to a second on a slow TV: never on the main thread, once per login.
         // Dispatched (not immediate), so it starts after the rest of this class is set up.
         main.launch(Dispatchers.Main) {
-            settings.server.collectLatest { s ->
+            combine(settings.active, secretChanges) { p, _ -> p?.let { it.config to secretOf(it) } }.distinctUntilChanged().collectLatest { who ->
+                val (s, secret) = who ?: (null to OwnSecret.Unknown)
                 if (s == null) {
                     keyState.value = AccountKey.SignedOut
                 } else {
                     val stored = storedKey(s)
                     if (stored != null) {
-                        keyState.value = AccountKey.Ready(stored)
+                        keyState.value = ready(stored, secret)
                     } else {
                         keyState.value = AccountKey.Deriving
-                        val started = android.os.SystemClock.elapsedRealtime()
-                        val key = withContext(Dispatchers.Default) { ConnectKeys.account(s.username, s.password) }
-                        Log.i(TAG, "account key derived in ${android.os.SystemClock.elapsedRealtime() - started} ms")
+                        // The secret may come meanwhile, and that shouldn't start it again.
+                        val work = deriving?.takeIf { it.first == s } ?: (s to main.async(Dispatchers.Default) {
+                            val started = android.os.SystemClock.elapsedRealtime()
+                            ConnectKeys.account(s.username, s.password)
+                                .also { Log.i(TAG, "account key derived in ${android.os.SystemClock.elapsedRealtime() - started} ms") }
+                        }).also { deriving = it }
+                        val key = work.second.await()
+                        deriving = null
                         secrets.write(keyName(s), b64(ConnectKeys.loginId(s.username, s.password)) + ":" + b64(key))
-                        keyState.value = AccountKey.Ready(key)
+                        keyState.value = ready(key, secret)
                     }
                 }
                 // Advertising and discovery wait for the key; catch them up.
@@ -156,7 +183,7 @@ class Connect(
 
     init {
         main.launch(Dispatchers.Main) {
-            settings.anyonePlays.drop(1).collect { if (wantedPort > 0 && accountKey != null) advertise(wantedPort) }
+            settings.anyonePlays.drop(1).collect { if (wantedPort > 0 && account != null) advertise(wantedPort) }
         }
     }
 
@@ -288,16 +315,15 @@ class Connect(
      * Throws IOException when it can't get through.
      */
     internal suspend fun dial(peer: Peer, ask: Boolean, signingIn: Boolean = false, signingInAs: String? = null, visit: Boolean = false): Dialled? {
-        val account = awaitAccountKey() ?: throw IOException("not signed in")
+        if (settings.server.value == null) throw IOException("not signed in")
+        if (peer.old && !peer.guest) throw OldDeviceException()
+        val own = if (peer.guest) null else awaitOwn() ?: throw IOException("the server hasn't been asked for the account's secret yet")
         val (socket, ch, hello) = withContext(Dispatchers.IO) {
             val socket = connectTo(peer) ?: throw IOException("unreachable")
             try {
                 socket.soTimeout = READ_TIMEOUT_MS
                 socket.tcpNoDelay = true
-                val ch = when {
-                    peer.guest -> ConnectChannel.dialGuest(socket)
-                    else -> ConnectChannel.open(socket, account, isHost = false)
-                }
+                val ch = if (own == null) ConnectChannel.dialGuest(socket) else ConnectChannel.open(socket, own, isHost = false)
                 // Signing in always shows the code: it leaves the password there for good.
                 val check = ch.guest?.let { signingIn || keys.changed(peer.id, it.hostKey) } ?: false
                 if (!ask && ch.guest?.let { keys.isIt(peer.id, it.hostKey) } == false) throw IOException("its key isn't the one it's known by")
@@ -332,7 +358,7 @@ class Connect(
      * another way to get there. [to]: only that one, by id.
      */
     internal fun tellMine(message: ConnectMessage, to: String? = null) {
-        for (peer in devices.value.filter { !it.guest && !it.cast && (to == null || it.id == to) }) main.launch(Dispatchers.IO) {
+        for (peer in devices.value.filter { !it.guest && !it.cast && !it.old && (to == null || it.id == to) }) main.launch(Dispatchers.IO) {
             try {
                 val d = dial(peer, ask = false, visit = true) ?: return@launch
                 try { d.ch.send(message) } finally { d.ch.close() }
@@ -385,6 +411,7 @@ class Connect(
     /** What to tell the user when [dial] fails. */
     internal fun dialError(peer: Peer, e: IOException): String = when (e) {
         is WrongAccountException -> str(R.string.connect_peer_other_account, peer.name)
+        is OldDeviceException -> str(R.string.connect_update_first, peer.name)
         is SignedInOrOutException -> str(R.string.connect_peer_changed, peer.name)
         else -> str(R.string.connect_peer_unreachable, peer.name)
     }
@@ -457,7 +484,7 @@ class Connect(
     internal fun welcome(anyone: Boolean) {
         if (welcoming == anyone) return
         welcoming = anyone
-        if (wantedPort > 0 && accountKey != null) advertise(wantedPort)
+        if (wantedPort > 0 && account != null) advertise(wantedPort)
     }
 
     /**
@@ -470,7 +497,7 @@ class Connect(
         if (!lanAllowed()) return
         // Not as a guest while a sign-in's key is still being derived: init advertises once it's ready.
         if (keyState.value == AccountKey.Deriving) return
-        val key = accountKey
+        val who = account
         val info = NsdServiceInfo().apply {
             serviceName = "Seiðr ${deviceId.take(8)}"
             serviceType = SERVICE_TYPE
@@ -478,9 +505,9 @@ class Connect(
             setAttribute("id", deviceId)
             setAttribute("n", name.trim().take(60))
             setAttribute("k", kind)
-            if (key != null) setAttribute("a", ConnectKeys.tag(key))
+            who?.own?.let { setAttribute("a", it.tag) }
             if (open) setAttribute("g", "1")
-            if (key != null && !welcoming) setAttribute("u", "1")
+            if (who != null && !welcoming) setAttribute("u", "1")
             emulatorLanHost?.let { setAttribute("h", it) }
         }
         val listener = object : NsdManager.RegistrationListener {
@@ -531,7 +558,7 @@ class Connect(
     fun startDiscovery() = main.launch {
         discoveryWanted = true
         session?.comeBack()
-        if (discovery != null || accountKey == null || !lanAllowed()) return@launch
+        if (discovery != null || account == null || !lanAllowed()) return@launch
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(serviceType: String) {}
             override fun onDiscoveryStopped(serviceType: String) {}
@@ -572,19 +599,21 @@ class Connect(
         val attrs = info.attributes
         fun attr(k: String) = attrs[k]?.decodeToString()
         val id = attr("id")
-        val key = accountKey
+        val who = account
         val hosts = (listOfNotNull(attr("h")?.takeIf(::isNumericAddress)) +
             info.addresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
             nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port, attr("k") ?: Peer.KIND_PHONE).also { ids[name] = id; _around.value = ids.values.toSet() }
-        val isMine = key != null && attr("a") == ConnectKeys.tag(key)
+        val tag = attr("a")
+        val isMine = tag != null && tag == who?.own?.tag
         val isGuest = attr("g") == "1" && !isMine
-        if (id == null || id == deviceId || key == null || (!isGuest && !isMine) || hosts.isEmpty() || info.port <= 0) {
+        val isOld = !isMine && !isGuest && tag != null && tag == who?.oldTag
+        if (id == null || id == deviceId || who == null || (!isGuest && !isMine && !isOld) || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)
         } else {
             found[name] = Peer(
                 id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
-                attr("k") ?: Peer.KIND_PHONE, guest = isGuest, inUse = attr("u") == "1",
+                attr("k") ?: Peer.KIND_PHONE, guest = isGuest, inUse = attr("u") == "1", old = isOld,
             )
         }
         publish()

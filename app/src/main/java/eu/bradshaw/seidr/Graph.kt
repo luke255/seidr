@@ -370,7 +370,7 @@ class Graph(val app: Application) {
     val own by lazy { eu.bradshaw.seidr.share.Own(this) }
 
     /** Seiðr Connect: other devices on this account, and which one is playing. */
-    val connect by lazy { eu.bradshaw.seidr.connect.Connect(app, settings, settingsSync::deviceKey) { player.connect() } }
+    val connect by lazy { eu.bradshaw.seidr.connect.Connect(app, settings, settingsSync::deviceKey, settingsSync::secret, settingsSync.secretChanges) { player.connect() } }
 
     /** The visualiser's settings, hidden presets and tuner memory. */
     /** Songs streamed lately, so going back to one doesn't fetch it again. */

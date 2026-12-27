@@ -13,6 +13,7 @@
     <include domain="file" path="queue-position" requireFlags="deviceToDeviceTransfer" />
     <exclude domain="sharedpref" path="secrets.xml" />
     <exclude domain="sharedpref" path="connect.xml" />
+    <exclude domain="sharedpref" path="synced.xml" />
     <exclude domain="sharedpref" path="device.xml" />
     <exclude domain="sharedpref" path="visualiser.xml" />
     <exclude domain="sharedpref" path="lyrics_offsets.xml" />
