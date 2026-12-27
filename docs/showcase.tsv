@@ -9,8 +9,8 @@
 #
 # The website is also Seiðr for Linux's (github.com/luke255/seidr-linux): a feature
 # only one of them has goes under "On Android" or "On Linux" there, and it says
-# nothing of Linux that isn't in that README. linux-* are copies of that repo's
-# docs/screenshots: change them there first.
+# nothing of Linux that isn't in that README. linux-* are clips made by that
+# repo's scripts/film.py: change them there first.
 #
 # Tab-separated. README and Website hold a phrase that must be in that page, or
 # "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without

@@ -112,12 +112,13 @@ nav span { display: block; }
 .shots { max-width: 1200px; margin: 0 auto; }
 /* A window between two phones: the columns are as wide as each is at the same height. */
 .row { display: grid; grid-template-columns: 270fr 674fr 270fr; gap: 16px; margin-bottom: 16px; }
-.row video, .row img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.row video { display: block; width: 100%; height: auto; border-radius: 16px; }
 .row video { cursor: pointer; }
-.row img { grid-column: 2; grid-row: 1; border-radius: 12px; }
+/* As round as the window's corners, which are black behind. */
+.row .wide { grid-column: 2; grid-row: 1; border-radius: 1.3% / 2.2%; }
 @media (max-width: 760px) {
   .row { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .row img { grid-column: 1 / 3; grid-row: 2; }
+  .row .wide { grid-column: 1 / 3; grid-row: 2; }
 }
 article { max-width: 44em; margin: 40px auto 0; text-align: left; }
 h2 { color: var(--accent); font-size: 1.5rem; margin: 40px 0 8px; }
@@ -148,26 +149,26 @@ if (/Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgen
 <main>
 <div class="shots">
 <div class="row">
-<img src="screenshots/linux-home.webp" width="1280" height="760" alt="On Linux: Home, with rows of playlists and starred albums, and the player along the bottom of the window">
+<video class="wide" width="1280" height="760" poster="clips/linux-home.webp" muted loop playsinline preload="none" tabindex="0" aria-label="On Linux: Home, its playlists turned by the arrow, then the page scrolled down to albums and artists"><source src="clips/linux-home.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="clips/linux-home.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/now-playing.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Now Playing, coloured from the album cover: the song menu, Play on with speakers, TVs and other phones, and a swipe to the next song"><source src="clips/now-playing.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/now-playing.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/visualiser.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The MilkDrop visualiser fading between presets, with the song, synced lyrics and the queue over it"><source src="clips/visualiser.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/visualiser.mp4" type="video/mp4"></video>
 </div>
 <div class="row">
-<img src="screenshots/linux-album.webp" width="1280" height="760" loading="lazy" alt="On Linux: the library beside an album's page, in its cover's colours">
+<video class="wide" width="1280" height="760" poster="clips/linux-album.webp" muted loop playsinline preload="none" tabindex="0" aria-label="On Linux: the library beside an album's page, going from one album to the next, each in its cover's colours"><source src="clips/linux-album.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="clips/linux-album.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/browse.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Home's rows of playlists and starred music, then the library's playlists and albums"><source src="clips/browse.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/browse.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/wrapped.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Wrapped!, a year in music told as a story: minutes, months, genres and top artists, with a card to share"><source src="clips/wrapped.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/wrapped.mp4" type="video/mp4"></video>
 </div>
 <div class="row">
-<img src="screenshots/linux-lyrics.webp" width="1280" height="760" loading="lazy" alt="On Linux: lyrics beside the song's controls, with the line being sung picked out">
+<video class="wide" width="1280" height="760" poster="clips/linux-lyrics.webp" muted loop playsinline preload="none" tabindex="0" aria-label="On Linux: lyrics beside the song's controls, the line being sung picked out, and a click that goes back to a countdown"><source src="clips/linux-lyrics.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="clips/linux-lyrics.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/lyrics.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Synced lyrics: a countdown through an instrumental break, the lines following the song, and a tap to jump back"><source src="clips/lyrics.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/lyrics.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/settings.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Settings: trying the app in different colours, then the kids' accounts"><source src="clips/settings.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/settings.mp4" type="video/mp4"></video>
 </div>
 <div class="row">
-<img src="screenshots/linux-queue.webp" width="1280" height="760" loading="lazy" alt="On Linux: the queue, with what's playing, songs added by hand and the rest of the playlist">
+<video class="wide" width="1280" height="760" poster="clips/linux-queue.webp" muted loop playsinline preload="none" tabindex="0" aria-label="On Linux: the queue, with songs added by hand and the rest of the playlist: dragging a song up and back, then shuffling"><source src="clips/linux-queue.av1.mp4" type='video/mp4; codecs="av01.0.08M.10"'><source src="clips/linux-queue.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/queue.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The play queue: dragging a song up and back, then shuffling"><source src="clips/queue.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/queue.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/collections.webp" muted loop playsinline preload="none" tabindex="0" aria-label="An album in its cover's colours, then a playlist being downloaded from its menu"><source src="clips/collections.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/collections.mp4" type="video/mp4"></video>
 </div>
-<p>The windows are Seiðr on Linux, the clips Seiðr on Android.</p>
+<p>The windows are Seiðr on Linux, the phones Seiðr on Android.</p>
 </div>
 
 <article>

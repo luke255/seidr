@@ -622,7 +622,7 @@ and "Rules that must hold" before changing sync or playback.
   names, in the same commit. `release.sh` refuses a version it isn't marked as
   reviewed for (`scripts/showcase-check.py`).
 - The website is for Seiðr for Linux too (its repo has none): what both apps do is told once, the rest under "On Android" or
-  "On Linux". Say nothing of Linux that isn't in its README. `docs/screenshots/linux-*` are copies of its pictures. The
+  "On Linux". Say nothing of Linux that isn't in its README. `docs/clips/linux-*` are made in its repo (`scripts/film.py`) and copied here. The
   Flatpak's address is in the Install button only.
 - `docs/pictures.tsv` says in words what each still and clip has on screen. Changed how something
   looks? Search it, refilm only the pictures that show it (`scripts/showcase.sh --update <name>`,
