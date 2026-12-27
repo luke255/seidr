@@ -433,6 +433,7 @@ class ConnectSession(
                             return
                         }
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf), guest = wants.guestAccount)
+                        if (!Settings.isAddress(config.url)) throw IOException("not an address")
                         // The code protects the sender, not this device: ask here before anything is tried.
                         val host = runCatching { java.net.URI(config.url).host }.getOrNull() ?: config.url
                         val req = Connect.SignInRequest(hello.name, config.username, host, config.isKid)
@@ -458,6 +459,8 @@ class ConnectSession(
                     }
                     is ConnectMessage.Guest -> {
                         val config = ServerConfig(Settings.normaliseUrl(wants.url), wants.username.trim(), wants.password, kidOf(wants.kidOf))
+                        // Coming back, it doesn't say one.
+                        if (!wants.resume && !Settings.isAddress(config.url)) throw IOException("not an address")
                         val login = GuestLogin(config, hello.name, wants.theme, wants.session, wants.private, wants.once, wants.open)
                         // Before anyone's music stops for it.
                         val fresh = withContext(Dispatchers.Main) { !wants.resume && graph.guest.value?.session != wants.session && (handshake == null || connect.open) }

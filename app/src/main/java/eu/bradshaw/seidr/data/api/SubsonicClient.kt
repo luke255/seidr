@@ -6,7 +6,7 @@ import eu.bradshaw.seidr.data.ServerStatus
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -227,10 +227,12 @@ class SubsonicClient(
         .build()
         .create(SubsonicApi::class.java)
 
+    /** An [IOException] if it isn't an address: OkHttp throws anything else again, on a thread of its own, and the app closes. */
+    private fun base(server: ServerConfig): HttpUrl = server.url.toHttpUrlOrNull() ?: throw IOException("Not an address: ${server.url}")
+
     private fun rewrite(url: HttpUrl, server: ServerConfig, salt: String? = null): HttpUrl {
         val endpoint = url.pathSegments.last()
-        val base = server.url.toHttpUrl()
-        val b = base.newBuilder().addPathSegment("rest").addPathSegment(endpoint)
+        val b = base(server).newBuilder().addPathSegment("rest").addPathSegment(endpoint)
         for (i in 0 until url.querySize) b.addQueryParameter(url.queryParameterName(i), url.queryParameterValue(i))
         return addAuth(b, server, salt).build()
     }
@@ -246,7 +248,7 @@ class SubsonicClient(
     }
 
     private fun endpointUrl(endpoint: String, server: ServerConfig, salt: String?, vararg params: Pair<String, String>): String {
-        val b = server.url.toHttpUrl().newBuilder().addPathSegment("rest").addPathSegment(endpoint)
+        val b = base(server).newBuilder().addPathSegment("rest").addPathSegment(endpoint)
         params.forEach { (k, v) -> b.addQueryParameter(k, v) }
         return addAuth(b, server, salt).build().toString()
     }

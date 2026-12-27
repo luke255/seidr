@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.util.UUID
 
 /**
@@ -669,6 +670,9 @@ class Settings(context: Context) {
             "bad_reports:" + server.url.trim().trimEnd('/').lowercase() + "|" + server.username.trim().lowercase()
         /** Accepts "192.168.1.20:4533" or a full URL; strips trailing slashes and a trailing /rest. */
         private val HERE = setOf("wifi_only", "save_mobile_data", "auto_update")
+
+        /** Whether [url], as [normaliseUrl] leaves it, is an address at all. */
+        fun isAddress(url: String): Boolean = url.toHttpUrlOrNull() != null
 
         fun normaliseUrl(input: String): String {
             var u = input.trim().trimEnd('/')

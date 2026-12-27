@@ -41,6 +41,7 @@ them, not how.
 - Fixed: a TV playing someone else's music disappeared from its owner's Play on list, and could stay missing from everyone's afterwards.
 - Forgotten your PIN or button combination? As well as with the password, the lock can now be taken off from another device signed in as you, or as the grown-up who added you: open "Forgot your code?", then on the other device go to Settings → Sign in a device.
 - Fixed: a device on your Wi-Fi could make Seiðr close by sending it something it couldn't read.
+- Fixed: a server address with a mistake in it, like http://[, could close Seiðr.
 
 ## 1.21.0
 
