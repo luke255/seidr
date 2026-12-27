@@ -23,7 +23,7 @@ data class SyncedComment(val now: SyncedDoc, val before: List<SyncedDoc> = empty
 
 /** The two lists each user's settings are kept in. Both are empty and hidden; what matters is the comment. */
 enum class SyncedList(val title: String, val public: Boolean) {
-    /** What other people may see: the profile picture (it's this playlist's own) and colour. */
+    /** What other people may see: the profile picture (it's this playlist's own), colour, and which devices are theirs ([DeviceKeys]). */
     PROFILE("Seidr: Profile", public = true),
     /** Everything else. */
     SETTINGS("Seidr: Settings", public = false);
@@ -80,10 +80,11 @@ object SyncedRules {
     fun next(was: SyncedComment?, next: Map<String, SyncedValue>, now: Long): SyncedComment {
         if (was == null) return SyncedComment(SyncedDoc(at = now, set = next))
         val recent = was.before.firstOrNull()?.let { now - it.at in 0 until APART_MS } == true
-        // What's been played isn't a choice anyone would want back.
-        val chosen = was.now.set - PLAYED
+        // What's been played isn't a choice anyone would want back, nor is a device.
+        fun Map<String, SyncedValue>.choices() = filterKeys { it != PLAYED && !DeviceKeys.isOne(it) }
+        val chosen = was.now.set.choices()
         // The time a kept version carries is when it was put aside.
-        val before = if (recent || chosen.isEmpty() || chosen == next - PLAYED) was.before else listOf(was.now.copy(at = now, set = chosen)) + was.before
+        val before = if (recent || chosen.isEmpty() || chosen == next.choices()) was.before else listOf(was.now.copy(at = now, set = chosen)) + was.before
         return SyncedComment(SyncedDoc(at = now, set = next), before.take(KEEP))
     }
 

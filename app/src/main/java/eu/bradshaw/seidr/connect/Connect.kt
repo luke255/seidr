@@ -66,6 +66,8 @@ data class GuestLogin(
 class Connect(
     private val app: Application,
     private val settings: Settings,
+    /** The key of a device of whoever's using this one, by id, as their list has it (`DeviceKeys`). */
+    private val listedKey: (id: String) -> String?,
     private val startService: () -> Unit,
 ) {
     private val prefs = app.getSharedPreferences("connect", Context.MODE_PRIVATE)
@@ -173,7 +175,7 @@ class Connect(
         }
     }
 
-    private val keys = HostKeys({ prefs.getString("host:$it", null) }, { id, key -> prefs.edit().putString("host:$id", key).apply() })
+    private val keys = HostKeys({ prefs.getString("host:$it", null) }, { id, key -> prefs.edit().putString("host:$id", key).apply() }, listedKey)
 
     private val _devices = MutableStateFlow<List<Peer>>(emptyList())
     /** Other devices on the same network: signed in as this user, or signed out ([Peer.guest]). */
@@ -376,6 +378,9 @@ class Connect(
 
     /** This device's long-term public key, as others' lists and [dialShare] have it. */
     internal val publicKey: String by lazy { b64(identity.public.encoded) }
+
+    /** [publicKey], as `DeviceKeys` has it. */
+    internal val fingerprint: String by lazy { ConnectKeys.fingerprint(identity.public.encoded) }
 
     /** What to tell the user when [dial] fails. */
     internal fun dialError(peer: Peer, e: IOException): String = when (e) {

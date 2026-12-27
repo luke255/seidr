@@ -75,8 +75,9 @@ import javax.crypto.spec.SecretKeySpec
  *   says whose they are, so there's no code ([ConnectChannel.dialShare]). Then each
  *   sends the note it would write there.
  * - **Near** (`share/Nearby`, over Bluetooth rather than the network): two devices that may never
- *   have met swap long-term keys, then [ConnectMessage.Knock] and [ConnectMessage.Here]. Once
- *   someone's in, the line carries notes as above.
+ *   have met swap long-term keys, then [ConnectMessage.Knock] and [ConnectMessage.Here]. Whose they
+ *   are, the server said the last time each heard from it (`DeviceKeys`). Once someone's in, the line
+ *   carries notes as above.
  */
 
 /** A device on the network, as discovery found it (or as this one last knew it). */
@@ -544,7 +545,7 @@ class ConnectChannel private constructor(
         share = session
     }
 
-    /** Nobody to vouch for either: they swap keys, and what they say next shows whether they share a server. */
+    /** They swap keys, and what they say next shows whether they share a server, whose list says whose each key is (`DeviceKeys`). */
     private fun meetAsController(identity: KeyPair) {
         val cNonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
         output.write(MEET_MAGIC); writeBlob(identity.public.encoded); writeBlob(cNonce); output.flush()

@@ -32,6 +32,20 @@ class HostKeysTest {
         assertTrue(keys.isIt("tv", impostor))
     }
 
+    @Test
+    fun oneInOnesOwnListNeedntHaveBeenMet() {
+        val listed = mutableMapOf("tv" to ConnectKeys.fingerprint(tv))
+        val keys = HostKeys(kept::get, kept::put, listed::get)
+        assertTrue(keys.isIt("tv", tv))
+        // Something else with its id isn't new, but wrong.
+        assertTrue(keys.changed("tv", impostor))
+        // Its key changed, and the list says so: nobody has to compare anything.
+        val again = ConnectKeys.newKeyPair().public.encoded
+        keys.remember("tv", tv)
+        listed["tv"] = ConnectKeys.fingerprint(again)
+        assertFalse(keys.changed("tv", again))
+    }
+
     private fun hello(id: String, key: ByteArray?) = ConnectMessage.Hello(id, "TV", key = key?.let(Base64.getEncoder()::encodeToString))
 
     @Test

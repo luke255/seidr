@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.share
 
+import eu.bradshaw.seidr.data.DeviceKeys
 import eu.bradshaw.seidr.data.upTo
 import eu.bradshaw.seidr.connect.RemoteOp
 import eu.bradshaw.seidr.data.api.Playlist
@@ -216,6 +217,10 @@ object ShareRules {
      */
     fun mayKnock(known: String?, taken: Boolean, key: String): Boolean = if (known != null) known == key else !taken
 
+    /** Everyone on the server asking to be in [me]'s queue, or in it: who, and what they say. [owners]: whose each session here is already. */
+    fun asks(posts: List<Post>, me: String, owners: Map<String, String>): List<Pair<String, Ask>> =
+        posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }.filter { (user, a) -> same(a.toUser, me) && !same(user, me) }
+
     /** Nothing from the other side for this long: they're gone. Longer than a tunnel. */
     const val QUIET_MS = 8 * 60_000L
     /** As [QUIET_MS], for someone in the queue: they're listening to it, and their phone may well be asleep. */
@@ -317,6 +322,14 @@ object ShareRules {
         return (pick(ours, PLACES) + pick(others, PLACES)).map { hex(sha(salt, it.toByteArray()).copyOf(8)) }
     }
     private const val PLACES = 40
+
+    /**
+     * Whether whoever's at the other end of a Bluetooth line, with [key], is [user], on this server, going by [lists] as the
+     * server last said them: so it works with no signal, but somebody who has only just signed in isn't known until both have
+     * had one. [device]: which of theirs, if they've said. [theirs]: their [places], made with [salt].
+     */
+    fun isWho(lists: List<Playlist>, user: String, device: String?, key: ByteArray, theirs: List<String>, salt: ByteArray, now: Long): Boolean =
+        places(lists, salt).let { ours -> theirs.any { it in ours } } && DeviceKeys.isTheirs(lists, user, device, key, now)
 
     // --- Kids ---------------------------------------------------------------------
 

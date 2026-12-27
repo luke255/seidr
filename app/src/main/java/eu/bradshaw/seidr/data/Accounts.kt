@@ -290,6 +290,8 @@ class Accounts(private val graph: Graph) {
         graph.logins.forget(p.id)
         graph.avatars.forget(p)
         graph.settingsSync.forget(p)
+        // Signed in again meanwhile, it's back with the next sync.
+        graph.scope.launch { graph.settingsSync.takeBackDevice(p) }
         graph.lyricsOffsets.clear(p.id)
         graph.connect.forget(p.config)
         QueueStore(graph.app, p.key).clear()

@@ -150,7 +150,9 @@ class SettingsSync(private val graph: Graph) {
     /** The copy, with what's been changed here since: the changes get their time now, so a later one elsewhere still wins. */
     private fun noted(p: Profile, l: SyncedList): Map<String, SyncedValue> {
         val known = known(p, l)
-        val now = SyncedRules.note(known.orEmpty(), local(p), ours(p, l), System.currentTimeMillis(), firstTime = known == null)
+        val at = System.currentTimeMillis()
+        val chosen = SyncedRules.note(known.orEmpty(), local(p), ours(p, l), at, firstTime = known == null)
+        val now = if (l == SyncedList.PROFILE) DeviceKeys.put(chosen, graph.connect.deviceId, graph.connect.fingerprint, at) else chosen
         if (now != known) keep(p, l, now)
         return now
     }
@@ -245,6 +247,34 @@ class SettingsSync(private val graph: Graph) {
                 }
                 settings.setThemeHere(p.user, here)
             }
+        }
+    }
+
+    /** The key of one of the devices of whoever's using this one, by its Connect id. */
+    fun deviceKey(id: String): String? =
+        current()?.let { p -> known(p, SyncedList.PROFILE) }?.let { DeviceKeys.read(it, System.currentTimeMillis())[id] }
+
+    /** [p] is signing out: this device is no longer one of theirs. If the server can't be told, that lapses by itself. */
+    suspend fun takeBackDevice(p: Profile) {
+        if (p.guest) return
+        try {
+            withContext(Dispatchers.IO) {
+                lock.withLock {
+                    val api = graph.client.strictFor(p.config)
+                    for (pl in find(api.getPlaylists().ok().playlists?.playlist.orEmpty(), p, SyncedList.PROFILE)) {
+                        val was = SyncedRules.parse(pl.comment)
+                        if (was == null || SyncedRules.tooNew(was)) continue
+                        val at = System.currentTimeMillis()
+                        val next = DeviceKeys.takeBack(was.now.set, graph.connect.deviceId, at) ?: continue
+                        api.updatePlaylist(pl.id, comment = SyncedRules.encode(SyncedRules.next(was, next, at))).ok()
+                        HiddenLists.ring(api, pl.id)
+                    }
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "couldn't take this device back: $e")
         }
     }
 

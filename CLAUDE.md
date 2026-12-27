@@ -224,7 +224,9 @@ and "Rules that must hold" before changing sync or playback.
   `Seidr: Settings` (private). Each setting has the time it was chosen and the newest
   wins (`PLAYED`, Home's playlist order, merges play by play); unknown names are kept; the last two versions stay in the comment in case one is
   damaged. Changes also go straight to the user's other devices over Connect (`Synced`),
-  about a second sooner. It compares rather than being told, so to sync something more, add it to
+  about a second sooner. Each device also puts its Connect key's fingerprint in `Seidr: Profile`, for everyone signed in on it
+  (`DeviceKeys`, pure, tested: renewed monthly, counts for 90 days, taken back on signing out). **That's what proves whose a
+  device is, never Wi-Fi, mDNS or what it says of itself.** It compares rather than being told, so to sync something more, add it to
   `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks).
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining the
   queue of someone near, on the same Wi-Fi (`Connect.around`) or in Bluetooth range
@@ -256,7 +258,8 @@ and "Rules that must hold" before changing sync or playback.
     least. The advert is a random tag and the socket's number, nothing about whose it is.
     Two strangers swap keys (`ConnectChannel.meet`), then show they're on the same server by
     salted hashes of public playlists' ids (`ShareRules.places`): nobody else is told a name.
-    The names themselves are taken on trust, deliberately. `Room.tag` is how a guest already
+    Whose each is, the server vouches for (`DeviceKeys`), as last heard: somebody who has only just
+    signed in can't join this way until both phones have been online once (Luke's decision, December 2026). `Room.tag` is how a guest already
     in finds the host again. Closing the socket can lose what was just sent, so whoever
     leaves waits for the other to hang up.
   - A song the host can't play (no signal, not downloaded) or a kid may not have is left

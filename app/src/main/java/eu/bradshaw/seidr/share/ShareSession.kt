@@ -434,9 +434,13 @@ class ShareSession(
             val ask = Nearby.inTime(line) {
                 val knock = ch.receive() as? ConnectMessage.Knock ?: return@inTime null
                 val me = login?.username ?: return@inTime null
-                val places = ShareRules.places(graph.library.allPlaylists.value.orEmpty(), m.salt)
-                // Someone else's server, or another of this user's own devices: not theirs to join.
-                if (knock.places.none { it in places } || ShareRules.same(knock.user, me)) { Log.i(TAG, "someone near isn't on this server"); return@inTime null }
+                val lists = graph.library.allPlaylists.value.orEmpty()
+                val places = ShareRules.places(lists, m.salt)
+                // Someone else's server, or not who they say; or another of this user's own devices: not theirs to join.
+                if (!ShareRules.isWho(lists, knock.user, knock.ask?.device, m.key, knock.places, m.salt, System.currentTimeMillis()) || ShareRules.same(knock.user, me)) {
+                    Log.i(TAG, "someone near isn't known on this server")
+                    return@inTime null
+                }
                 ch.trust()
                 ch.send(ConnectMessage.Here(me, connect.deviceId, connect.name, connect.kind, places))
                 // Only looking: they hang up, once they've read it.
@@ -529,13 +533,15 @@ class ShareSession(
     /** Says who's here, with [ask] to be let in. Whose queue it is; null if it isn't someone on this server. */
     private suspend fun knock(ch: ConnectChannel, ask: Ask?): Sharing.Someone? = withContext(Dispatchers.IO) {
         val me = settings.server.value?.username ?: return@withContext null
-        val places = ShareRules.places(graph.library.allPlaylists.value.orEmpty(), ch.met!!.salt)
+        val lists = graph.library.allPlaylists.value.orEmpty()
+        val met = ch.met!!
+        val places = ShareRules.places(lists, met.salt)
         try {
             val here = Nearby.inTime(ch) {
                 ch.send(ConnectMessage.Knock(me, places, ask))
                 ch.receive() as? ConnectMessage.Here
             }
-            here?.takeIf { h -> h.places.any { it in places } }?.let { Sharing.Someone(it.user, it.id, it.name, it.kind, null, "") }
+            here?.takeIf { h -> ShareRules.isWho(lists, h.user, h.id, met.key, h.places, met.salt, System.currentTimeMillis()) }?.let { Sharing.Someone(it.user, it.id, it.name, it.kind, null, "") }
         } catch (e: IOException) {
             null
         }

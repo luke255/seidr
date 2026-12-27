@@ -4,11 +4,15 @@ package eu.bradshaw.seidr.connect
  * The keys other devices are known by, as fingerprints under their ids. An id is in its device's
  * advert, for anything near to copy, so a login only goes unasked to the key that goes with it.
  */
-internal class HostKeys(private val read: (id: String) -> String?, private val write: (id: String, fingerprint: String) -> Unit) {
-    fun knows(id: String) = read(id) != null
+internal class HostKeys(
+    private val read: (id: String) -> String?, private val write: (id: String, fingerprint: String) -> Unit,
+    /** What the list of whoever's using this device says of their own (`DeviceKeys`), so those needn't have been met here. Never anyone else's list: they could write what they like. */
+    private val listed: (id: String) -> String? = { null },
+) {
+    fun knows(id: String) = read(id) != null || listed(id) != null
 
-    /** It's the device it says it is. One never met can't show that. */
-    fun isIt(id: String, hostKey: ByteArray) = read(id) == ConnectKeys.fingerprint(hostKey)
+    /** It's the device it says it is. One never met, and not listed, can't show that. */
+    fun isIt(id: String, hostKey: ByteArray) = ConnectKeys.fingerprint(hostKey).let { it == read(id) || it == listed(id) }
 
     /**
      * It isn't who it was, so something may be posing as it to be sent a login. One never met
