@@ -152,7 +152,7 @@ class ConnectSession(
     fun close() {
         connect.unadvertise()
         connect._shown.value = null
-        if (graph.settings.server.value == null) graph.guest.value = null
+        if (graph.settings.server.value == null) { graph.guest.value = null; connect.handBack() }
         if (connect.session === this) connect.session = null
         connect._active.value = null
         local.removeListener(hostListener)
@@ -392,7 +392,9 @@ class ConnectSession(
             val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
             ch.send(ConnectMessage.Hello(connect.deviceId, connect.name, version = PROTOCOL_VERSION, key = connect.publicKey.takeIf { ch.guest == null }))
             if (hello.visit && ch.guest == null) {
-                when (val said = ch.receive()) {
+                val said = ch.receive()
+                // Nobody's in use while it plays for a guest, so there's no one to take it in for.
+                if (graph.settings.server.value != null) when (said) {
                     is ConnectMessage.Synced -> graph.settingsSync.heardDirectly(said.lists)
                     is ConnectMessage.Own -> withContext(Dispatchers.Main) { graph.own.session?.heardDirectly(said.note) }
                     else -> {}
@@ -413,7 +415,7 @@ class ConnectSession(
                 }
                 when (wants) {
                     is ConnectMessage.SignIn -> {
-                        if (handshake == null) throw IOException("it's signed in already")
+                        if (handshake == null) throw IOException("it's one of the account's already")
                         // Open to play on, but someone's using it.
                         if (graph.settings.server.value != null && !connect.welcoming) {
                             ch.send(ConnectMessage.SignedIn(connect.str(R.string.connect_peer_signed_in, connect.name)))
@@ -580,6 +582,7 @@ class ConnectSession(
     private fun startSession(login: GuestLogin, members: List<eu.bradshaw.seidr.share.Member>) {
         ending?.cancel()
         endGuest(connect.str(R.string.connect_taken_over, login.from, connect.name), leaving = true)
+        connect.lend()
         graph.accounts.makeWay()
         clearPlayback()
         graph.guest.value = login
@@ -609,7 +612,7 @@ class ConnectSession(
         // What their login fetched stays theirs.
         graph.client.clearCache()
         graph.library.clear()
-        if (!leaving) graph.accounts.guestGone()
+        if (!leaving) { connect.handBack(); graph.accounts.guestGone() }
         Log.i(Connect.TAG, "session ended: $reason")
     }
 

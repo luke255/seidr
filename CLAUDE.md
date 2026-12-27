@@ -367,14 +367,15 @@ and "Rules that must hold" before changing sync or playback.
     `Graph.guest`, which the client falls back to; sync never uses it), its own account's
     devices included. It holds the queue, logs the plays, announces Listening now and takes
     joiners as that login, and never filters. Its screen is `SignedOutScreen`'s `GuestPlayer`:
-    Now Playing and an editable queue, never the sender's library. The session ends on
+    Now Playing and an editable queue, never the sender's library. Meanwhile it's still found, and can be taken back, by
+    the account that was in use (`Connect.lend`; `Advert`, pure, tested). The session ends on
     `Release`, Disconnect, someone else's `Guest` or a sign-in, or 5 min after the queue does
     (at once with `once`). Its queue isn't saved and its scrobbles aren't queued for retry.
   - **Sender**: a `RemotePlayer` (a `SimpleBasePlayer` sending `RemoteOp`s) goes in the
     media session, so app, notification and volume keys drive the remote. It may sleep or
     vanish: nothing stops there, and it comes back by session id (`Guest.resume`,
     `Connect.casting`, after a restart too), without the login, and only to the key the device is
-    known by (`HostKeys`; an own one says its key inside the account's own line, `Hello.key`). `Ended` means it's over: the queue comes back here, paused.
+    known by (`HostKeys`; an own one says its key inside the account's own line, `Hello.key`). Only a refusal under that key says it's over (`RefusedException`), never a dropped line or another handshake's name. `Ended` means it's over: the queue comes back here, paused.
   - Picker: `ui/player/DevicesDialog`, only with something queued. Playing on a device always replaces what's there.
 
   `HostVolume` (rules in `VolumeRules`, pure, tested) is the host's volume. Over HDMI

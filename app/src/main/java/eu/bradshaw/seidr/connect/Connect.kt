@@ -133,6 +133,7 @@ class Connect(
     fun forget(s: ServerConfig) {
         secrets.write(keyName(s), null)
         if (storedKey(s) != null) secrets.write("account_key", null)
+        if (lent?.first == s) main.launch { handBack() }
     }
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
@@ -144,7 +145,26 @@ class Connect(
 
     /** What shows this is one of the account's own, waiting out a derivation in progress. Null when signed out, and until the server's been asked. */
     internal suspend fun awaitOwn(): OwnKeys? =
-        (keyState.first { it != AccountKey.Deriving } as? AccountKey.Ready)?.own
+        when (val k = keyState.first { it != AccountKey.Deriving }) {
+            is AccountKey.Ready -> k.own
+            else -> lent?.second
+        }
+
+    /** While this plays for somebody else: the account that was in use, whose own devices can still find it and take it back. */
+    @Volatile private var lent: Pair<ServerConfig, OwnKeys>? = null
+
+    /** Whoever's using this is about to be put away for somebody's music. Main thread. */
+    internal fun lend() {
+        val config = settings.server.value ?: return
+        lent = account?.own?.let { config to it }
+    }
+
+    /** That's over. Main thread. */
+    internal fun handBack() {
+        if (lent == null) return
+        lent = null
+        if (wantedPort > 0) advertise(wantedPort)
+    }
 
     init {
         // PBKDF2 takes up to a second on a slow TV: never on the main thread, once per login.
@@ -172,6 +192,7 @@ class Connect(
                         keyState.value = ready(key, secret)
                     }
                 }
+                if (s != null) lent = null
                 // Advertising and discovery wait for the key; catch them up.
                 if (wantedPort > 0) advertise(wantedPort)
                 if (discoveryWanted) startDiscovery()
@@ -183,7 +204,7 @@ class Connect(
 
     init {
         main.launch(Dispatchers.Main) {
-            settings.anyonePlays.drop(1).collect { if (wantedPort > 0 && account != null) advertise(wantedPort) }
+            settings.anyonePlays.drop(1).collect { if (wantedPort > 0) advertise(wantedPort) }
         }
     }
 
@@ -490,7 +511,7 @@ class Connect(
     internal fun welcome(anyone: Boolean) {
         if (welcoming == anyone) return
         welcoming = anyone
-        if (wantedPort > 0 && account != null) advertise(wantedPort)
+        if (wantedPort > 0) advertise(wantedPort)
     }
 
     /**
@@ -503,7 +524,7 @@ class Connect(
         if (!lanAllowed()) return
         // Not as a guest while a sign-in's key is still being derived: init advertises once it's ready.
         if (keyState.value == AccountKey.Deriving) return
-        val who = account
+        val whose = Advert.of(account?.own, lent?.second, signedIn = account != null, open = open, welcoming = welcoming)
         val info = NsdServiceInfo().apply {
             serviceName = "Seiðr ${deviceId.take(8)}"
             serviceType = SERVICE_TYPE
@@ -511,9 +532,7 @@ class Connect(
             setAttribute("id", deviceId)
             setAttribute("n", name.trim().take(60))
             setAttribute("k", kind)
-            who?.own?.let { setAttribute("a", it.tag) }
-            if (open) setAttribute("g", "1")
-            if (who != null && !welcoming) setAttribute("u", "1")
+            for ((k, v) in whose) setAttribute(k, v)
             emulatorLanHost?.let { setAttribute("h", it) }
         }
         val listener = object : NsdManager.RegistrationListener {
@@ -610,16 +629,13 @@ class Connect(
             info.addresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
             nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port, attr("k") ?: Peer.KIND_PHONE).also { ids[name] = id; _around.value = ids.values.toSet() }
-        val tag = attr("a")
-        val isMine = tag != null && tag == who?.own?.tag
-        val isGuest = attr("g") == "1" && !isMine
-        val isOld = !isMine && !isGuest && tag != null && tag == who?.oldTag
-        if (id == null || id == deviceId || who == null || (!isGuest && !isMine && !isOld) || hosts.isEmpty() || info.port <= 0) {
+        val whose = who?.let { Advert.whose(attr("a"), attr("g"), it.own, it.oldTag) }
+        if (id == null || id == deviceId || whose == null || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)
         } else {
             found[name] = Peer(
                 id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
-                attr("k") ?: Peer.KIND_PHONE, guest = isGuest, inUse = attr("u") == "1", old = isOld,
+                attr("k") ?: Peer.KIND_PHONE, guest = whose == Advert.Whose.GUEST, inUse = attr("u") == "1", old = whose == Advert.Whose.OLD,
             )
         }
         publish()

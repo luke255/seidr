@@ -38,6 +38,7 @@ them, not how.
 - - Fixed: a kid adding one song too many to a shared queue could see it vanish without a word. It now says to wait until one of theirs has played.
 - - In Play on, a device you haven't played on before now says New under its name. If one you've used for years says it, check it's really yours before playing there.
 - - Fixed: something else on your Wi-Fi could make Seiðr think a device had stopped playing your music.
+- - Fixed: a TV playing someone else's music disappeared from its owner's Play on list, and could stay missing from everyone's afterwards.
 
 ## 1.21.0
 
