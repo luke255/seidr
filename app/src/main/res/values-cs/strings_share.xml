@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s je teď ve tvé frontě</string>
     <string name="share_left">%1$s už není ve tvé frontě</string>
     <string name="share_declined">%1$s teď nemůže sdílet</string>
+    <string name="share_in_car">Když je telefon připojený k autu, nemůžeš se připojit k ničí frontě</string>
     <string name="share_no_answer">%1$s neodpovídá</string>
     <string name="share_ended">%1$s už nesdílí svou frontu</string>
     <string name="share_removed">%1$s tě odebírá ze své fronty</string>

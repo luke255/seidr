@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -23,6 +24,8 @@ class CarSignal(private val context: Context, private val scope: CoroutineScope,
         override fun onReceive(context: Context, intent: Intent) = look()
     }
 
+    private var looking: Job? = null
+
     fun start() {
         ContextCompat.registerReceiver(context, receiver, IntentFilter(UPDATED), ContextCompat.RECEIVER_EXPORTED)
         look()
@@ -31,7 +34,9 @@ class CarSignal(private val context: Context, private val scope: CoroutineScope,
     fun close() = context.unregisterReceiver(receiver)
 
     private fun look() {
-        scope.launch { changed(withContext(Dispatchers.IO) { connected() }) }
+        // An older answer mustn't come after a newer one.
+        looking?.cancel()
+        looking = scope.launch { changed(withContext(Dispatchers.IO) { connected() }) }
     }
 
     /** Null: there's no Android Auto here to ask. */
@@ -52,9 +57,10 @@ class CarSignal(private val context: Context, private val scope: CoroutineScope,
     }
 }
 
-/** Notices a car connecting: none was there, and now one is, however soon after the last. Pure (`CarArrivalsTest`). */
+/** Whether a car's connected, and when one has just been: none was there, and now one is, however soon after the last. Pure (`CarArrivalsTest`). */
 class CarArrivals {
-    private var there = false
+    var there = false
+        private set
 
     /** [signal]: what [CarSignal] says, which counts over [controller], whether the car has one on the session. True: it's just arrived. */
     fun arrived(signal: Boolean?, controller: Boolean): Boolean {

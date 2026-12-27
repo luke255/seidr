@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s 加入了你的播放队列</string>
     <string name="share_left">%1$s 退出了你的播放队列</string>
     <string name="share_declined">%1$s 目前无法共享</string>
+    <string name="share_in_car">手机连接汽车时，无法加入别人的播放队列</string>
     <string name="share_no_answer">%1$s 没有回应</string>
     <string name="share_ended">%1$s 已停止共享播放队列</string>
     <string name="share_removed">%1$s 已将你移出播放队列</string>

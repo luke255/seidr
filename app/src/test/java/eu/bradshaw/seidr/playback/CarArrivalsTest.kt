@@ -10,12 +10,14 @@ class CarArrivalsTest {
     @Test fun `it arrives each time Android Auto connects, however soon`() {
         assertFalse(car.arrived(false, controller = false))
         assertTrue(car.arrived(true, controller = false))
-        // Its controllers come, and go when nothing's been pressed for a while: whoever joined a queue meanwhile stays.
+        // Its controllers come, and go when nothing's been pressed for a while: it's there all along.
         assertFalse(car.arrived(true, controller = true))
         assertFalse(car.arrived(true, controller = false))
+        assertTrue(car.there)
         assertFalse(car.arrived(true, controller = true))
         // A dropped line, back at once, with the last one's controller still there.
         assertFalse(car.arrived(false, controller = true))
+        assertFalse(car.there)
         assertTrue(car.arrived(true, controller = true))
     }
 

@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s joined your queue</string>
     <string name="share_left">%1$s left your queue</string>
     <string name="share_declined">%1$s can\'t share right now</string>
+    <string name="share_in_car">You can\'t join anyone\'s queue while your phone is connected to a car</string>
     <string name="share_no_answer">%1$s didn\'t answer</string>
     <string name="share_ended">%1$s stopped sharing their queue</string>
     <string name="share_removed">%1$s took you out of their queue</string>

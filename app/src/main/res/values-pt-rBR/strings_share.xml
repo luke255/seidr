@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s entrou na sua fila</string>
     <string name="share_left">%1$s saiu da sua fila</string>
     <string name="share_declined">%1$s não pode compartilhar agora</string>
+    <string name="share_in_car">Você não pode entrar na fila de ninguém enquanto seu celular estiver conectado a um carro</string>
     <string name="share_no_answer">%1$s não respondeu</string>
     <string name="share_ended">%1$s parou de compartilhar a fila</string>
     <string name="share_removed">%1$s tirou você da fila</string>

@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s se ha unido a tu cola</string>
     <string name="share_left">%1$s ha salido de tu cola</string>
     <string name="share_declined">%1$s no puede compartir ahora</string>
+    <string name="share_in_car">No puedes unirte a la cola de nadie mientras tu móvil esté conectado a un coche</string>
     <string name="share_no_answer">%1$s no ha respondido</string>
     <string name="share_ended">%1$s ha dejado de compartir su cola</string>
     <string name="share_removed">%1$s te ha sacado de su cola</string>

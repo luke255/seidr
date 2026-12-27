@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s 加入了你的待播清單</string>
     <string name="share_left">%1$s 離開了你的待播清單</string>
     <string name="share_declined">%1$s 目前無法分享</string>
+    <string name="share_in_car">手機連接汽車時，無法加入別人的待播清單</string>
     <string name="share_no_answer">%1$s 沒有回應</string>
     <string name="share_ended">%1$s 已停止分享待播清單</string>
     <string name="share_removed">%1$s 已將你移出待播清單</string>

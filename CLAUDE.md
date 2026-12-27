@@ -248,7 +248,7 @@ and "Rules that must hold" before changing sync or playback.
     songs against its own list (`Kids.own`, kept fresh by each sync pass, so it's there
     with no signal). With Android Auto connected, everyone gets in unasked (the
     driver can't answer) and `Announcer` says so. A guest's phone leaves the queue
-    whenever Android Auto connects (`CarSignal`, as the session's controllers say so late), even back from a dropped line, so the car has its own. The guest account can't join.
+    whenever Android Auto connects (`CarSignal`, as the session's controllers say so late), and can't join anyone's while it's connected, so the car has its own: every way in goes through `Seat` (pure, tested). The guest account can't join.
   - A kid joining turns clean mode on (unless nothing's approved), on the device that sent the music. It goes off once no kid
     is in the queue and the car's disconnected: one who leaves the queue is still in the car.
   - **Bluetooth** (`Nearby`: LE, an L2CAP socket, no pairing; phones, not TVs). The host

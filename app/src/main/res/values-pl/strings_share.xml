@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s dołącza do twojej kolejki</string>
     <string name="share_left">%1$s opuszcza twoją kolejkę</string>
     <string name="share_declined">%1$s nie może teraz udostępniać</string>
+    <string name="share_in_car">Nie możesz dołączyć do niczyjej kolejki, gdy telefon jest połączony z samochodem</string>
     <string name="share_no_answer">%1$s nie odpowiada</string>
     <string name="share_ended">%1$s nie udostępnia już kolejki</string>
     <string name="share_removed">%1$s usuwa cię ze swojej kolejki</string>

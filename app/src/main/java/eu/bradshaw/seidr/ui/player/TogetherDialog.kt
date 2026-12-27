@@ -141,7 +141,7 @@ private fun PersonRow(user: String, sub: String?, onClick: (() -> Unit)? = null,
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(user, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (isError) 4 else 1, overflow = TextOverflow.Ellipsis)
         }
         trailing()
     }

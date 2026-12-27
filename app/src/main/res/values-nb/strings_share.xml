@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s ble med i køen din</string>
     <string name="share_left">%1$s forlot køen din</string>
     <string name="share_declined">%1$s kan ikke dele akkurat nå</string>
+    <string name="share_in_car">Du kan ikke bli med i andres kø mens telefonen din er koblet til en bil</string>
     <string name="share_no_answer">%1$s svarte ikke</string>
     <string name="share_ended">%1$s deler ikke køen sin lenger</string>
     <string name="share_removed">%1$s fjernet deg fra køen sin</string>

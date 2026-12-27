@@ -78,8 +78,10 @@ class ShareSession(
     /** What the session plays through now. */
     private val player: () -> Player,
     private val setPlayer: (Player) -> Unit,
-    /** Android Auto is connected. */
+    /** Android Auto has a controller on the session. */
     private val inCar: () -> Boolean,
+    /** Android Auto is connected, whatever its controllers do: this device joins nobody's queue meanwhile ([Seat]). */
+    carConnected: () -> Boolean,
 ) {
     private val share = graph.share
     private val connect = graph.connect
@@ -994,19 +996,22 @@ class ShareSession(
     // --- Guest -------------------------------------------------------------------------
 
     private class Asking(val someone: Sharing.Someone, val ask: Ask) { val since = SystemClock.elapsedRealtime() }
-    private var asking: Asking? = null
-        set(value) { field = value; share._asking.value = value?.someone }
+    private val seat = Seat<Asking, Guest>(carConnected) { share._asking.value = it?.someone }
+    private val asking get() = seat.asking
+    private val guest get() = seat.guest
 
     fun ask(to: Sharing.Someone) {
         val login = settings.server.value?.takeIf { !it.guest } ?: return
-        if (asking != null || guest != null) return
+        if (!seat.free) return
+        // Before anything's let go of: whoever's in this device's queue stays.
+        if (seat.closed) return refused(to, R.string.share_in_car)
         val found = spots.values.find { it.someone?.deviceId == to.deviceId }
         if (found == null && !graph.status.online.value) return refused(to, R.string.common_cant_reach_server)
         share._refused.value = null
+        val a = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf, key = connect.publicKey))
+        if (!seat.ask(a)) return
         stopHosting()
         closeBox()
-        val a = Asking(to, Ask(UUID.randomUUID().toString(), connect.deviceId, to.user, to.deviceId, login.kidOf, key = connect.publicKey))
-        asking = a
         beat = System.currentTimeMillis()
         if (found != null) askNear(a, found)
         tick()
@@ -1019,9 +1024,7 @@ class ShareSession(
     }
 
     fun stopAsking() {
-        if (asking == null) return
-        asking = null
-        closeBox()
+        if (seat.withdraw() != null) closeBox()
     }
 
     private fun answered(a: Asking, posts: List<ShareRules.Post>) {
@@ -1054,14 +1057,13 @@ class ShareSession(
         /** This device's own shuffle, put back on leaving. */
         val shuffle = PlayerPrefs.shuffle(context)
     }
-    private var guest: Guest? = null
 
     private fun enter(a: Asking, owner: String, list: String?, room: Room) {
         val limited = settings.server.value?.isKid == true || room.members.find { it.session == a.ask.session }?.kid == true
-        graph.own.session?.step(aside = true)
-        val g = Guest(owner, list, a.ask, limited, RemotePlayer(graph, ::send, if (limited) RemotePlayer.LOOKING else null, ACK_MS))
-        guest = g
-        asking = null
+        val g = seat.take(a) {
+            graph.own.session?.step(aside = true)
+            Guest(owner, list, a.ask, limited, RemotePlayer(graph, ::send, if (limited) RemotePlayer.LOOKING else null, ACK_MS))
+        } ?: return arrivedInCar()
         scope.launch {
             connectSession.putAway()
             if (guest !== g) return@launch
@@ -1147,9 +1149,8 @@ class ShareSession(
 
     /** Back to this device's own queue, or everyone out of it. */
     fun leave() {
-        val g = guest
+        val g = seat.leave()
         if (g == null) { stopHosting(); return }
-        guest = null
         share._joined.value = null
         lines.remove(g.ask.session)?.leave()
         closeBox()
@@ -1160,10 +1161,10 @@ class ShareSession(
 
     /**
      * Android Auto has just connected: whatever's pressed there is for the car, so this device goes back to its own
-     * queue, as Leave does (and isn't let into anyone's a moment later). Others in this device's queue stay.
+     * queue, as Leave does, and stops waiting to be let into another. Others in this device's queue stay.
      */
     fun arrivedInCar() {
-        stopAsking()
+        asking?.let { stopAsking(); refused(it.someone, R.string.share_in_car) }
         if (guest != null) { Log.i(TAG, "in the car now: leaving their queue"); leave() }
     }
 

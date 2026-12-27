@@ -15,6 +15,7 @@
     <string name="share_joined">%1$sさんがキューに参加しました</string>
     <string name="share_left">%1$sさんがキューから退出しました</string>
     <string name="share_declined">%1$sさんは今は共有できません</string>
+    <string name="share_in_car">スマートフォンが車に接続されている間は、ほかの人のキューに参加できません</string>
     <string name="share_no_answer">%1$sさんからの返事がありません</string>
     <string name="share_ended">%1$sさんがキューの共有を終了しました</string>
     <string name="share_removed">%1$sさんがあなたをキューから外しました</string>

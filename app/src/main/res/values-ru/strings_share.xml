@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s теперь в вашей очереди</string>
     <string name="share_left">%1$s больше не в вашей очереди</string>
     <string name="share_declined">%1$s сейчас не может поделиться очередью</string>
+    <string name="share_in_car">Нельзя войти в чужую очередь, пока телефон подключён к автомобилю</string>
     <string name="share_no_answer">%1$s не отвечает</string>
     <string name="share_ended">%1$s больше не делится очередью</string>
     <string name="share_removed">%1$s больше не делится с вами очередью</string>

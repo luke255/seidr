@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s are acum acces la coada ta</string>
     <string name="share_left">%1$s a ieșit din coada ta</string>
     <string name="share_declined">%1$s nu poate partaja acum</string>
+    <string name="share_in_car">Nu te poți alătura cozii nimănui cât timp telefonul tău este conectat la o mașină</string>
     <string name="share_no_answer">%1$s nu a răspuns</string>
     <string name="share_ended">%1$s nu mai partajează coada</string>
     <string name="share_removed">%1$s te-a scos din coadă</string>

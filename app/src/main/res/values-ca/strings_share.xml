@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s s\'ha unit a la teva cua</string>
     <string name="share_left">%1$s ha sortit de la teva cua</string>
     <string name="share_declined">%1$s no pot compartir ara mateix</string>
+    <string name="share_in_car">No et pots unir a la cua de ningú mentre el telèfon estigui connectat a un cotxe</string>
     <string name="share_no_answer">%1$s no ha respost</string>
     <string name="share_ended">%1$s ha deixat de compartir la cua</string>
     <string name="share_removed">%1$s t\'ha tret de la seva cua</string>

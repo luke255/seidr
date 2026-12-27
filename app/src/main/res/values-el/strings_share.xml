@@ -15,6 +15,7 @@
     <string name="share_joined">Νέα συμμετοχή στην ουρά σου: %1$s</string>
     <string name="share_left">Αποχώρηση από την ουρά σου: %1$s</string>
     <string name="share_declined">Δεν είναι δυνατή η κοινή χρήση τώρα: %1$s</string>
+    <string name="share_in_car">Δεν μπορείς να μπεις στην ουρά κάποιου άλλου όσο το τηλέφωνό σου είναι συνδεδεμένο με αυτοκίνητο</string>
     <string name="share_no_answer">Καμία απάντηση: %1$s</string>
     <string name="share_ended">Η κοινή χρήση της ουράς τερματίστηκε: %1$s</string>
     <string name="share_removed">Αφαιρέθηκες από την ουρά: %1$s</string>

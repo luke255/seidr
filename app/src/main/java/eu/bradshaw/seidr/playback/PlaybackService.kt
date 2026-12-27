@@ -142,7 +142,7 @@ class PlaybackService : MediaLibraryService() {
         graph.widgets.follow(fading)
         connect = eu.bradshaw.seidr.connect.ConnectSession(this, graph, fading, ::setSessionPlayer, ::blocked)
         connect.start()
-        share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer) { cars.isNotEmpty() }
+        share = eu.bradshaw.seidr.share.ShareSession(this, graph, fading, connect, { session.player }, ::setSessionPlayer, { cars.isNotEmpty() }, { arrivals.there })
         share.start()
         carSignal.start()
         own = eu.bradshaw.seidr.share.OwnSession(this, graph, fading, connect, share, { session.player }, ::setSessionPlayer, { cars.isNotEmpty() }, ::blocked)

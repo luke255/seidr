@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s csatlakozott a sorodhoz</string>
     <string name="share_left">%1$s kilépett a sorodból</string>
     <string name="share_declined">%1$s most nem tud megosztani</string>
+    <string name="share_in_car">Nem csatlakozhatsz senki sorához, amíg a telefonod autóhoz kapcsolódik</string>
     <string name="share_no_answer">%1$s nem válaszolt</string>
     <string name="share_ended">%1$s már nem osztja meg a sorát</string>
     <string name="share_removed">%1$s eltávolított a sorából</string>

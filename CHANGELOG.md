@@ -14,7 +14,7 @@ them, not how.
 - Safer: if the connection to a device playing your music drops, Seiðr makes sure it's the same device before reconnecting, and never sends your login again to do it.
 - Fixed: turning on private listening while your music played on another of your devices could leave others seeing it until the song ended. It also now works if your server was out of reach at the time.
 - Safer: nobody else on your server or nearby can cut someone off from a queue they've joined.
-- Whenever your phone connects to Android Auto while you're in someone else's queue, it now leaves that queue, so the car has your own. Anyone in your queue stays in it.
+- Whenever your phone connects to Android Auto while you're in someone else's queue, it now leaves that queue, so the car has your own. While it's connected you can't join anyone's, but anyone in yours stays in it.
 - Fixed: pausing music just after sending it to another device could send it back to the first one, and music moved on to a third device could come straight back.
 - Fixed: songs hidden by clean mode or a report could come back in the wrong queue, in the wrong order, or not at all.
 - Fixed: after a wrong answer from the server, a wrong clock or Seiðr closing mid-sync, a playlist's downloads could wait up to a day. And one bad answer could delete all of a kid's downloads.

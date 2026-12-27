@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s liittyi jonoosi</string>
     <string name="share_left">%1$s poistui jonostasi</string>
     <string name="share_declined">%1$s ei voi jakaa juuri nyt</string>
+    <string name="share_in_car">Et voi liittyä kenenkään jonoon, kun puhelimesi on yhdistetty autoon</string>
     <string name="share_no_answer">%1$s ei vastannut</string>
     <string name="share_ended">%1$s ei enää jaa jonoaan</string>
     <string name="share_removed">%1$s poisti sinut jonostaan</string>

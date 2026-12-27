@@ -15,6 +15,7 @@
     <string name="share_joined">%1$s partecipa alla tua coda</string>
     <string name="share_left">%1$s ha lasciato la tua coda</string>
     <string name="share_declined">%1$s non può condividere adesso</string>
+    <string name="share_in_car">Non puoi unirti alla coda di nessuno mentre il telefono è collegato a un\'auto</string>
     <string name="share_no_answer">%1$s non ha risposto</string>
     <string name="share_ended">%1$s non condivide più la coda</string>
     <string name="share_removed">%1$s ti ha rimosso dalla coda</string>
