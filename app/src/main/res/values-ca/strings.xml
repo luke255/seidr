@@ -51,6 +51,9 @@
     <string name="connect_taken_over">Ara %1$s reprodueix a %2$s</string>
     <string name="connect_update_first">Primer actualitza Seiðr a %1$s</string>
     <string name="connect_lost_connection">S\'ha perdut la connexió amb %1$s</string>
+    <string name="connect_lock_unknown">No es pot saber de qui és %1$s. Connecta tots dos a internet i torna-ho a provar.</string>
+    <string name="connect_lock_not_theirs">Només la persona de qui és el bloqueig, o l\'adult que va afegir el seu compte, pot treure\'l a %1$s.</string>
+    <string name="connect_lock_closed">%1$s ja no ho està demanant. Torna-hi a obrir «Has oblidat el codi?».</string>
 
     <string name="account_connect_failed">No s\'ha pogut connectar amb %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr necessita el permís de dispositius propers / xarxa local per arribar a un servidor de la teva xarxa domèstica.</string>

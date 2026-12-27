@@ -53,6 +53,9 @@
     <string name="connect_taken_over">%1$s odtwarza teraz na urządzeniu %2$s</string>
     <string name="connect_update_first">Najpierw zaktualizuj Seiðr na urządzeniu %1$s</string>
     <string name="connect_lost_connection">Utracono połączenie z urządzeniem %1$s</string>
+    <string name="connect_lock_unknown">Nie wiadomo, czyje jest urządzenie %1$s. Połącz oba z internetem i spróbuj ponownie.</string>
+    <string name="connect_lock_not_theirs">Blokadę na urządzeniu %1$s może usunąć tylko osoba, do której należy, lub osoba dorosła, która dodała jej konto.</string>
+    <string name="connect_lock_closed">Urządzenie %1$s już nie czeka. Otwórz na nim ponownie „Nie pamiętasz kodu?”.</string>
 
     <string name="account_connect_failed">Nie udało się połączyć z serwerem %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr potrzebuje uprawnienia „Urządzenia w pobliżu” / sieć lokalna, aby połączyć się z serwerem w Twojej sieci domowej.</string>

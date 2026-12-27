@@ -16,6 +16,7 @@ import eu.bradshaw.seidr.data.OwnSecret
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.Secrets
 import eu.bradshaw.seidr.data.ServerConfig
+import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.Settings
 import eu.bradshaw.seidr.ui.isTv
 import eu.bradshaw.seidr.ui.pair.deviceName
@@ -326,6 +327,41 @@ class Connect(
         }
     }
 
+    sealed interface LockResult {
+        /** [account]'s lock is off there. */
+        data class Off(val account: String) : LockResult
+        data object Cancelled : LockResult
+        data class Failed(val message: String) : LockResult
+    }
+
+    /**
+     * Takes the lock off on [peer], where a code's been forgotten, as [me], who's using this device
+     * (and may: `LockReset.mayAllow`). [lists]: the server's. [confirm]: whether they want to, once it's known whose lock it is.
+     */
+    suspend fun takeLockOff(peer: Peer, me: Profile, lists: suspend () -> List<Playlist>, confirm: suspend (account: String) -> Boolean): LockResult = withContext(Dispatchers.IO) {
+        val known = lists()
+        val socket = connectTo(peer) ?: return@withContext LockResult.Failed(str(R.string.connect_peer_unreachable, peer.name))
+        try {
+            // It may have to ask the server first.
+            socket.soTimeout = LOCK_ANSWER_TIMEOUT_MS
+            socket.tcpNoDelay = true
+            val outcome = LockCall.ask(ConnectChannel.meet(socket, identity), me.username.trim(), known, System::currentTimeMillis) {
+                withTimeoutOrNull(CHECK_TIMEOUT_MS) { confirm(it) } ?: false
+            }
+            when (outcome) {
+                is LockCall.Outcome.Off -> LockResult.Off(outcome.account)
+                is LockCall.Outcome.Refused -> LockResult.Failed(outcome.why)
+                LockCall.Outcome.Cancelled -> LockResult.Cancelled
+                LockCall.Outcome.Unknown -> LockResult.Failed(str(R.string.connect_lock_unknown, peer.name))
+            }
+        } catch (e: IOException) {
+            Log.i(TAG, "couldn't take the lock off on ${peer.name}: $e")
+            LockResult.Failed(str(R.string.connect_lost_connection, peer.name))
+        } finally {
+            runCatching { socket.close() }
+        }
+    }
+
     /** A channel to another device, greeted. */
     internal class Dialled(val socket: Socket, val ch: ConnectChannel, val hello: ConnectMessage.Hello)
 
@@ -514,6 +550,22 @@ class Connect(
         if (wantedPort > 0) advertise(wantedPort)
     }
 
+    /** "Forgot your code?" is open here: another device may take the lock off meanwhile ([LockCall]). */
+    @Volatile internal var forgotten: Forgotten? = null
+        private set
+
+    /** [p]'s "Forgot your code?" has opened; [forgetNoMore] when it closes. Main thread. */
+    fun forgot(p: Profile): Forgotten = Forgotten(p).also {
+        forgotten = it
+        if (wantedPort > 0) advertise(wantedPort)
+    }
+
+    fun forgetNoMore(f: Forgotten) {
+        if (forgotten !== f) return
+        forgotten = null
+        if (wantedPort > 0) advertise(wantedPort)
+    }
+
     /**
      * Announces this device's server on [port]: tagged with the account, and
      * signed out (or [open]) as a guest anyone can use. Again after a sign-in or out.
@@ -524,7 +576,7 @@ class Connect(
         if (!lanAllowed()) return
         // Not as a guest while a sign-in's key is still being derived: init advertises once it's ready.
         if (keyState.value == AccountKey.Deriving) return
-        val whose = Advert.of(account?.own, lent?.second, signedIn = account != null, open = open, welcoming = welcoming)
+        val whose = Advert.of(account?.own, lent?.second, signedIn = account != null, open = open, welcoming = welcoming, forgot = forgotten != null)
         val info = NsdServiceInfo().apply {
             serviceName = "Seiðr ${deviceId.take(8)}"
             serviceType = SERVICE_TYPE
@@ -635,7 +687,7 @@ class Connect(
         } else {
             found[name] = Peer(
                 id, attr("n").orEmpty().ifBlank { str(R.string.connect_device_fallback) }, hosts, info.port,
-                attr("k") ?: Peer.KIND_PHONE, guest = whose == Advert.Whose.GUEST, inUse = attr("u") == "1", old = whose == Advert.Whose.OLD,
+                attr("k") ?: Peer.KIND_PHONE, guest = whose == Advert.Whose.GUEST, inUse = attr("u") == "1", old = whose == Advert.Whose.OLD, forgot = attr("f") == "1",
             )
         }
         publish()
@@ -677,6 +729,8 @@ class Connect(
         internal const val OLD_ASK_TIMEOUT_MS = 20_000L
         /** The host's prompt, then its server ping. */
         private const val SIGN_IN_TIMEOUT_MS = (ASK_TIMEOUT_MS + 30_000).toInt()
+        /** For what a locked device has to say ([takeLockOff]). */
+        private const val LOCK_ANSWER_TIMEOUT_MS = 20_000
         /** How long the code waits for someone to compare it. */
         internal const val CHECK_TIMEOUT_MS = 120_000L
         /** Connect's port on an emulator, which the laptop forwards to (`android-emu`). */

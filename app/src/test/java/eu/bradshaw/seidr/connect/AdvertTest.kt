@@ -47,6 +47,13 @@ class AdvertTest {
     }
 
     @Test
+    fun aForgottenCodeShowsOnlyAtTheLock() {
+        assertEquals("1", Advert.of(robin, null, signedIn = true, open = true, welcoming = true, forgot = true)["f"])
+        assertNull(Advert.of(robin, null, signedIn = true, open = true, welcoming = true)["f"])
+        assertNull(Advert.of(robin, null, signedIn = true, open = false, welcoming = false, forgot = true)["f"])
+    }
+
+    @Test
     fun oneFromBeforeIsSaidToNeedUpdating() {
         assertEquals(Whose.OLD, Advert.whose(oldTag, null, robin, oldTag))
         assertEquals(Whose.OLD, Advert.whose(oldTag, null, null, oldTag))

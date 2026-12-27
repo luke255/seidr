@@ -51,6 +51,9 @@
     <string name="connect_taken_over">%1$s écoute maintenant sur %2$s</string>
     <string name="connect_update_first">Mettez d\'abord Seiðr à jour sur %1$s</string>
     <string name="connect_lost_connection">Connexion à %1$s perdue</string>
+    <string name="connect_lock_unknown">Impossible de savoir à qui est %1$s. Connectez les deux à Internet, puis réessayez.</string>
+    <string name="connect_lock_not_theirs">Seule la personne à qui est ce verrouillage, ou l\'adulte qui a ajouté son compte, peut le retirer sur %1$s.</string>
+    <string name="connect_lock_closed">%1$s n\'attend plus. Rouvrez-y « Code oublié ? ».</string>
 
     <string name="account_connect_failed">Impossible de se connecter à %1$s : %2$s</string>
     <string name="account_lan_permission">Seiðr a besoin de l\'autorisation Appareils à proximité / réseau local pour joindre un serveur sur votre réseau domestique.</string>

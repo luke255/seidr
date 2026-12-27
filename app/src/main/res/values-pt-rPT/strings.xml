@@ -51,6 +51,9 @@
     <string name="connect_taken_over">%1$s está agora a reproduzir em %2$s</string>
     <string name="connect_update_first">Atualiza primeiro o Seiðr em %1$s</string>
     <string name="connect_lost_connection">Perdeu-se a ligação a %1$s</string>
+    <string name="connect_lock_unknown">Não é possível saber de quem é %1$s. Liga os dois à internet e tenta novamente.</string>
+    <string name="connect_lock_not_theirs">Só a pessoa a quem pertence o bloqueio, ou o adulto que adicionou a conta dela, pode removê-lo em %1$s.</string>
+    <string name="connect_lock_closed">%1$s já não está à espera. Volta a abrir lá “Esqueceste-te do código?”.</string>
 
     <string name="account_connect_failed">Não foi possível ligar a %1$s: %2$s</string>
     <string name="account_lan_permission">O Seiðr precisa da autorização de dispositivos próximos / rede local para chegar a um servidor na tua rede doméstica.</string>

@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%2$s adlı cihazda artık %1$s çalıyor</string>
     <string name="connect_update_first">Önce şu cihazdaki Seiðr’i güncelle: %1$s</string>
     <string name="connect_lost_connection">%1$s ile bağlantı koptu</string>
+    <string name="connect_lock_unknown">%1$s cihazının kime ait olduğu anlaşılamıyor. İkisini de internete bağlayıp tekrar dene.</string>
+    <string name="connect_lock_not_theirs">%1$s cihazındaki kilidi yalnızca kilidin sahibi veya hesabını ekleyen yetişkin kaldırabilir.</string>
+    <string name="connect_lock_closed">%1$s artık beklemiyor. Orada “Kodunu mu unuttun?” seçeneğini yeniden aç.</string>
 
     <string name="account_connect_failed">%1$s ile bağlantı kurulamadı: %2$s</string>
     <string name="account_lan_permission">Seiðr’in ev ağındaki bir sunucuya ulaşabilmesi için Yakındaki cihazlar / yerel ağ izni gerekiyor.</string>

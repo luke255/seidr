@@ -65,6 +65,10 @@
     <string name="connect_taken_over">%1$s is playing on %2$s now</string>
     <string name="connect_update_first">Update Seiðr on %1$s first</string>
     <string name="connect_lost_connection">Lost connection to %1$s</string>
+    <!-- A forgotten code's lock, taken off from another device. %1$s: the locked device's name -->
+    <string name="connect_lock_unknown">Can\'t tell whose device %1$s is. Get both online, then try again.</string>
+    <string name="connect_lock_not_theirs">Only the person whose lock it is, or the grown-up who added them, can take it off %1$s.</string>
+    <string name="connect_lock_closed">%1$s isn\'t asking any more. Open “Forgot your code?” there again.</string>
 
     <!-- Sign-in checks (Account). %1$s is a server address or a username; %2$s a technical error. -->
     <!-- %1$s is the server\'s address; %2$s a technical error. -->

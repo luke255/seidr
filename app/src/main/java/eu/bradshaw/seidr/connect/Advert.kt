@@ -5,11 +5,13 @@ internal object Advert {
     /**
      * [own]: of the account in use. [lent]: of the one that was, while this plays for somebody else: whoever it belongs to
      * still finds it, and can have it back. [open]: anyone may play here. [welcoming]: nobody's using it, the account picker's up.
+     * [forgot]: somebody at its lock has forgotten the code (`LockCall`), which only ever goes with [open].
      */
-    fun of(own: OwnKeys?, lent: OwnKeys?, signedIn: Boolean, open: Boolean, welcoming: Boolean): Map<String, String> = buildMap {
+    fun of(own: OwnKeys?, lent: OwnKeys?, signedIn: Boolean, open: Boolean, welcoming: Boolean, forgot: Boolean = false): Map<String, String> = buildMap {
         (own ?: lent.takeIf { !signedIn })?.let { put("a", it.tag) }
         if (open) put("g", "1")
         if (signedIn && !welcoming) put("u", "1")
+        if (forgot && open) put("f", "1")
     }
 
     /** [OLD]: this person's own, from before [OwnKeys] ([Peer.old]). */

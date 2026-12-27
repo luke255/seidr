@@ -2,6 +2,8 @@ package eu.bradshaw.seidr.data
 
 import android.util.Log
 import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.connect.Forgotten
+import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.isNotFound
 import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.data.db.DownloadState
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What `PlaybackService` does around a switch, while it's running. Main thread. */
 interface PlaybackHandover {
@@ -134,6 +137,32 @@ class Accounts(private val graph: Graph) {
     /** It's over: whoever wants the device next says who they are. Main thread. */
     fun guestGone() {
         if (settings.active.value == null && settings.profiles.value.isNotEmpty() && !adding) _asking.value = Asking(canCancel = false)
+    }
+
+    // --- A forgotten code --------------------------------------------------------
+
+    /** The server's playlists as [p] sees them, or as last seen: they say whose each device is ([DeviceKeys]). */
+    suspend fun listing(p: Profile): List<Playlist> = withContext(Dispatchers.IO) {
+        try {
+            withTimeoutOrNull(LISTING_MS) { graph.client.strictFor(p.config).getPlaylists().ok().playlists?.playlist.orEmpty() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        } ?: graph.client.seenPlaylists(p.config)
+    }
+
+    /** Whether whoever's using this device may take a lock off on another. Main thread. */
+    fun mayAllow(): LockReset.May = settings.active.value.let { me ->
+        LockReset.mayAllow(me, asking = _asking.value != null, asks = asks(), locked = me != null && locks.of(me.id) != null)
+    }
+
+    /** Another device has taken the lock off for [f], if that's still being waited for. Main thread. */
+    fun takeLockOff(f: Forgotten): Boolean {
+        if (graph.connect.forgotten !== f) return false
+        locks.remove(f.profile.id)
+        f.takenOff()
+        return true
     }
 
     // --- Switching ---------------------------------------------------------------
@@ -306,6 +335,8 @@ class Accounts(private val graph: Graph) {
         const val TAG = "Accounts"
         /** Away this long, and whoever comes back may be someone else. */
         const val AWAY_MS = 5 * 60_000L
+        /** Somebody's waiting at the other device: what the server last said will do. */
+        const val LISTING_MS = 6_000L
         /** Downloads to look for on a server that might be one used before. */
         const val SAMPLE = 5
     }

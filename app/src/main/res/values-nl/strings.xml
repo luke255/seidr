@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s speelt nu af op %2$s</string>
     <string name="connect_update_first">Werk Seiðr eerst bij op %1$s</string>
     <string name="connect_lost_connection">Verbinding met %1$s verbroken</string>
+    <string name="connect_lock_unknown">Er is niet na te gaan van wie %1$s is. Zorg dat beide online zijn en probeer het opnieuw.</string>
+    <string name="connect_lock_not_theirs">Alleen degene van wie de vergrendeling is, of de volwassene die het account heeft toegevoegd, kan die op %1$s verwijderen.</string>
+    <string name="connect_lock_closed">%1$s wacht er niet meer op. Open daar opnieuw ‘Code vergeten?’.</string>
 
     <string name="account_connect_failed">Kan geen verbinding maken met %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr heeft de toestemming Apparaten in de buurt / lokaal netwerk nodig om een server op je thuisnetwerk te bereiken.</string>

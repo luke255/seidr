@@ -53,6 +53,9 @@
     <string name="connect_taken_over">%1$s тепер грає на пристрої %2$s</string>
     <string name="connect_update_first">Спершу оновіть Seiðr на пристрої %1$s</string>
     <string name="connect_lost_connection">Зв’язок із пристроєм %1$s утрачено</string>
+    <string name="connect_lock_unknown">Не вдається дізнатися, чий це пристрій: %1$s. Під’єднайте обидва до інтернету та спробуйте ще раз.</string>
+    <string name="connect_lock_not_theirs">Зняти блокування на пристрої %1$s може лише його власник або дорослий, який додав його обліковий запис.</string>
+    <string name="connect_lock_closed">Пристрій %1$s більше не чекає. Знову відкрийте на ньому «Забули код?».</string>
 
     <string name="account_connect_failed">Не вдалося під’єднатися до сервера %1$s: %2$s</string>
     <string name="account_lan_permission">Щоб дістатися сервера у вашій домашній мережі, Seiðr потрібен дозвіл «Пристрої поблизу» / локальна мережа.</string>

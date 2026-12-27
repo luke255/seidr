@@ -53,6 +53,9 @@
     <string name="connect_taken_over">%1$s теперь играет на устройстве %2$s</string>
     <string name="connect_update_first">Сначала обновите Seiðr на устройстве %1$s</string>
     <string name="connect_lost_connection">Связь с устройством %1$s потеряна</string>
+    <string name="connect_lock_unknown">Не удаётся узнать, чьё это устройство: %1$s. Подключите оба к интернету и попробуйте ещё раз.</string>
+    <string name="connect_lock_not_theirs">Снять блокировку на устройстве %1$s может только её владелец или взрослый, который добавил его аккаунт.</string>
+    <string name="connect_lock_closed">Устройство %1$s больше не ждёт. Снова откройте на нём «Забыли код?».</string>
 
     <string name="account_connect_failed">Не удалось подключиться к серверу %1$s: %2$s</string>
     <string name="account_lan_permission">Чтобы подключиться к серверу в домашней сети, Seiðr нужно разрешение «Устройства поблизости» / локальная сеть.</string>

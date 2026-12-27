@@ -47,6 +47,9 @@
     <string name="connect_taken_over">%1$s 现在正在 %2$s 上播放</string>
     <string name="connect_update_first">请先在 %1$s 上更新 Seiðr</string>
     <string name="connect_lost_connection">与 %1$s 的连接已断开</string>
+    <string name="connect_lock_unknown">无法确认 %1$s 是谁的设备。请让两台设备都联网，然后重试。</string>
+    <string name="connect_lock_not_theirs">只有被锁定账号的本人，或添加该账号的家长，才能取消 %1$s 上的锁定。</string>
+    <string name="connect_lock_closed">%1$s 已不再等待。请在那台设备上重新打开“忘记密码了？”。</string>
 
     <string name="account_connect_failed">无法连接 %1$s：%2$s</string>
     <string name="account_lan_permission">Seiðr 需要“附近设备”/本地网络权限，才能连接家庭网络中的服务器。</string>

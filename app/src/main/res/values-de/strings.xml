@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s spielt jetzt auf %2$s</string>
     <string name="connect_update_first">Aktualisiere zuerst Seiðr auf %1$s</string>
     <string name="connect_lost_connection">Verbindung zu %1$s verloren</string>
+    <string name="connect_lock_unknown">Es lässt sich nicht feststellen, wem %1$s gehört. Bring beide Geräte online und versuch es noch einmal.</string>
+    <string name="connect_lock_not_theirs">Nur die Person, der die Sperre gehört, oder der Erwachsene, der ihr Konto hinzugefügt hat, kann sie auf %1$s entfernen.</string>
+    <string name="connect_lock_closed">%1$s wartet nicht mehr darauf. Öffne dort noch einmal „Code vergessen?“.</string>
 
     <string name="account_connect_failed">Verbindung zu %1$s fehlgeschlagen: %2$s</string>
     <string name="account_lan_permission">Seiðr braucht die Berechtigung „Geräte in der Nähe“ bzw. „Lokales Netzwerk“, um einen Server in deinem Heimnetz zu erreichen.</string>

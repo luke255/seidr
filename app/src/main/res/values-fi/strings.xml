@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s toistaa nyt laitteella %2$s</string>
     <string name="connect_update_first">Päivitä ensin Seiðr laitteella %1$s</string>
     <string name="connect_lost_connection">Yhteys laitteeseen %1$s katkesi</string>
+    <string name="connect_lock_unknown">Ei voida selvittää, kenen laite %1$s on. Yhdistä molemmat verkkoon ja yritä uudelleen.</string>
+    <string name="connect_lock_not_theirs">Vain se, jonka lukitus on, tai hänen tilinsä lisännyt aikuinen voi poistaa sen laitteelta %1$s.</string>
+    <string name="connect_lock_closed">%1$s ei enää odota. Avaa siellä uudelleen ”Unohditko koodin?”.</string>
 
     <string name="account_connect_failed">Yhteys palvelimeen %1$s epäonnistui: %2$s</string>
     <string name="account_lan_permission">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” / ”Paikallinen verkko”, jotta se saa yhteyden kotiverkossasi olevaan palvelimeen.</string>

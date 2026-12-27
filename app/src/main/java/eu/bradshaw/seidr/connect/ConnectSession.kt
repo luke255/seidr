@@ -380,13 +380,21 @@ class ConnectSession(
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
             val ch = connect.awaitOwn().let { own ->
-                ConnectChannel.accept(socket, own, guests = graph.settings.server.value == null || connect.open, sharer = { graph.share.session?.keyOf(it) },
+                ConnectChannel.accept(socket, own, guests = graph.settings.server.value == null || connect.open, sharer = { graph.share.session?.keyOf(it) }, meets = connect.forgotten != null,
                     refusal = { connect.str(R.string.connect_peer_signed_in, connect.name) }) { connect.identity }
             }
             ch.share?.let { session ->
                 socket.soTimeout = 0
                 socket.keepAlive = true
                 graph.share.session?.serve(session, ch)
+                return
+            }
+            if (ch.met != null) {
+                val f = connect.forgotten ?: return
+                val off = LockCall.answer(ch, f, { graph.accounts.listing(f.profile) }, System::currentTimeMillis,
+                    notTheirs = connect.str(R.string.connect_lock_not_theirs, connect.name), tooLate = connect.str(R.string.connect_lock_closed, connect.name),
+                    answered = { socket.soTimeout = (Connect.CHECK_TIMEOUT_MS + 10_000).toInt() }) { withContext(Dispatchers.Main) { graph.accounts.takeLockOff(f) } }
+                Log.i(Connect.TAG, "a forgotten code: ${if (off) "the lock's off" else "not theirs to take off"}")
                 return
             }
             val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")

@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s afspiller på %2$s nu</string>
     <string name="connect_update_first">Opdater først Seiðr på %1$s</string>
     <string name="connect_lost_connection">Mistede forbindelsen til %1$s</string>
+    <string name="connect_lock_unknown">Det kan ikke ses, hvis enhed %1$s er. Få begge online, og prøv igen.</string>
+    <string name="connect_lock_not_theirs">Kun den, låsen tilhører, eller den voksne, der tilføjede kontoen, kan fjerne den på %1$s.</string>
+    <string name="connect_lock_closed">%1$s venter ikke længere. Åbn “Har du glemt koden?” der igen.</string>
 
     <string name="account_connect_failed">Kunne ikke oprette forbindelse til %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr skal have tilladelsen Enheder i nærheden / lokalt netværk for at nå en server på dit hjemmenetværk.</string>

@@ -51,6 +51,9 @@
     <string name="connect_taken_over">%1$s redă acum pe %2$s</string>
     <string name="connect_update_first">Actualizează mai întâi Seiðr pe %1$s</string>
     <string name="connect_lost_connection">S-a pierdut conexiunea cu %1$s</string>
+    <string name="connect_lock_unknown">Nu se poate afla al cui este %1$s. Conectează-le pe amândouă la internet și încearcă din nou.</string>
+    <string name="connect_lock_not_theirs">Doar persoana căreia îi aparține blocarea sau adultul care i-a adăugat contul o poate elimina de pe %1$s.</string>
+    <string name="connect_lock_closed">%1$s nu mai așteaptă. Deschide din nou acolo „Ai uitat codul?”.</string>
 
     <string name="account_connect_failed">Nu s-a putut face conexiunea la %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr are nevoie de permisiunea Dispozitive din apropiere / rețea locală ca să ajungă la un server din rețeaua ta de acasă.</string>

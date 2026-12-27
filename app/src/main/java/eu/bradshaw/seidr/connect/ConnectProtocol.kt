@@ -82,6 +82,9 @@ import javax.crypto.spec.SecretKeySpec
  *   have met swap long-term keys, then [ConnectMessage.Knock] and [ConnectMessage.Here]. Whose they
  *   are, the server said the last time each heard from it (`DeviceKeys`). Once someone's in, the line
  *   carries notes as above.
+ *
+ * The same handshake over the network is how a forgotten code's lock is taken off from another device ([LockCall]). It's
+ * only taken while "Forgot your code?" is open there, which the advert says with `f=1`.
  */
 
 /** A device on the network, as discovery found it (or as this one last knew it). */
@@ -101,6 +104,8 @@ data class Peer(
     val inUse: Boolean = false,
     /** One of this person's own, on a version from before [ConnectKeys.own]: it can't be called until it's updated. */
     val old: Boolean = false,
+    /** Somebody at its lock has forgotten the code, and is asking for it to be taken off from another device ([LockCall]). */
+    val forgot: Boolean = false,
 ) {
     companion object {
         const val KIND_PHONE = "phone"
@@ -263,6 +268,18 @@ sealed interface ConnectMessage {
     /** Guest host → controller: how a [SignIn] went (null: signed in). */
     @Serializable @SerialName("signedin")
     data class SignedIn(val error: String? = null) : ConnectMessage
+
+    /** To a device where a code's been forgotten: who's using this one. Whether that's so, the server's lists say ([LockCall]). */
+    @Serializable @SerialName("vouch")
+    data class Vouch(val user: String) : ConnectMessage
+
+    /** The answer to [Vouch], if they may take the lock off: whose it is. */
+    @Serializable @SerialName("locked")
+    data class Locked(val account: String) : ConnectMessage
+
+    /** They've said yes. The answer's a [SignedIn]. */
+    @Serializable @SerialName("unlock")
+    data object Unlock : ConnectMessage
 
     /** Host → controller: this link is over and isn't worth retrying; [reason] is for the user. */
     @Serializable @SerialName("ended")
@@ -677,6 +694,9 @@ class ConnectChannel private constructor(
         fun meet(line: Closeable, input: java.io.InputStream, output: java.io.OutputStream, identity: KeyPair): ConnectChannel =
             ConnectChannel(line, input, output, isHost = false).also { it.meetAsController(identity) }
 
+        /** [meet] over the network, with a device where a code's been forgotten. */
+        fun meet(socket: Socket, identity: KeyPair): ConnectChannel = ConnectChannel(socket, isHost = false).also { it.meetAsController(identity) }
+
         /** Host, over Bluetooth: someone in its queue already ([share]), or someone new ([met]). */
         fun acceptNear(line: Closeable, input: java.io.InputStream, output: java.io.OutputStream, identity: KeyPair, sharer: (String) -> ByteArray?): ConnectChannel {
             val ch = ConnectChannel(line, input, output, isHost = true)
@@ -694,10 +714,10 @@ class ConnectChannel private constructor(
          * [own] set; anyone's, with [guests]; and people in its queue ([sharer]: their key, by session).
          * With no guests taken, theirs is finished all the same, so that it can be refused in a way
          * nobody else can ([RefusedException]). One of the account's (or from before [OwnKeys]) can only be told to call as a guest.
-         * Either throws [SignedInOrOutException].
+         * Either throws [SignedInOrOutException]. [meets]: a code's been forgotten here, so whoever can say whose their device is may call.
          */
         fun accept(
-            socket: Socket, own: OwnKeys?, guests: Boolean = own == null, sharer: (String) -> ByteArray? = { null },
+            socket: Socket, own: OwnKeys?, guests: Boolean = own == null, sharer: (String) -> ByteArray? = { null }, meets: Boolean = false,
             /** What to tell guests while there's no taking them. */
             refusal: () -> String = { "" }, identity: () -> KeyPair,
         ): ConnectChannel {
@@ -714,6 +734,7 @@ class ConnectChannel private constructor(
                     }
                 }
                 magic.contentEquals(SHARE_MAGIC) -> ch.shareAsHost(identity(), sharer)
+                magic.contentEquals(MEET_MAGIC) && meets -> ch.meetAsHost(identity())
                 magic.contentEquals(MAGIC) || magic.contentEquals(OLD_MAGIC) -> {
                     // All they've sent, first: closing on something unread can lose the answer.
                     if (magic.contentEquals(MAGIC)) ch.readBlob() else ch.input.readFully(ByteArray(NONCE_BYTES))

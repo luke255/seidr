@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s spiller på %2$s nå</string>
     <string name="connect_update_first">Oppdater Seiðr på %1$s først</string>
     <string name="connect_lost_connection">Mistet forbindelsen til %1$s</string>
+    <string name="connect_lock_unknown">Det er ikke mulig å se hvem %1$s tilhører. Koble begge til nettet, og prøv igjen.</string>
+    <string name="connect_lock_not_theirs">Bare den låsen tilhører, eller den voksne som la til kontoen, kan fjerne den på %1$s.</string>
+    <string name="connect_lock_closed">%1$s venter ikke lenger. Åpne «Har du glemt koden?» der på nytt.</string>
 
     <string name="account_connect_failed">Kunne ikke koble til %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr trenger tillatelsen Enheter i nærheten / lokalt nettverk for å nå en server på hjemmenettverket ditt.</string>

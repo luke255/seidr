@@ -47,6 +47,9 @@
     <string name="connect_taken_over">%1$sが%2$sで再生を始めました</string>
     <string name="connect_update_first">先に%1$sのSeiðrをアップデートしてください</string>
     <string name="connect_lost_connection">%1$sとの接続が切れました</string>
+    <string name="connect_lock_unknown">%1$sが誰のデバイスか確認できません。両方をオンラインにして、もう一度お試しください。</string>
+    <string name="connect_lock_not_theirs">%1$sのロックを解除できるのは、ロックの本人か、そのアカウントを追加した大人だけです。</string>
+    <string name="connect_lock_closed">%1$sはもう待っていません。そのデバイスで「コードを忘れましたか？」をもう一度開いてください。</string>
 
     <string name="account_connect_failed">%1$sに接続できませんでした：%2$s</string>
     <string name="account_lan_permission">ホームネットワーク上のサーバーに接続するには、Seiðrに「付近のデバイス」（ローカルネットワーク）の権限が必要です。</string>

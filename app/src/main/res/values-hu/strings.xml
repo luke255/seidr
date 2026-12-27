@@ -49,6 +49,9 @@
     <string name="connect_taken_over">%1$s most itt játszik: %2$s</string>
     <string name="connect_update_first">Előbb frissítsd a Seiðrt ezen az eszközön: %1$s</string>
     <string name="connect_lost_connection">Megszakadt a kapcsolat: %1$s</string>
+    <string name="connect_lock_unknown">Nem lehet megállapítani, kié ez az eszköz: %1$s. Csatlakoztasd mindkettőt az internethez, és próbáld újra.</string>
+    <string name="connect_lock_not_theirs">Csak az szüntetheti meg a zárolást, akié, vagy a felnőtt, aki a fiókját hozzáadta. Eszköz: %1$s.</string>
+    <string name="connect_lock_closed">Ez az eszköz már nem vár: %1$s. Nyisd meg rajta újra ezt: „Elfelejtetted a kódot?”.</string>
 
     <string name="account_connect_failed">Nem sikerült csatlakozni (%1$s): %2$s</string>
     <string name="account_lan_permission">A Seiðrnek szüksége van a Közeli eszközök / helyi hálózat engedélyre, hogy elérje az otthoni hálózatodon lévő szervert.</string>

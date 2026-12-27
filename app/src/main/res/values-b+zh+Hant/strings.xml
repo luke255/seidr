@@ -47,6 +47,9 @@
     <string name="connect_taken_over">%1$s 現在正在 %2$s 上播放</string>
     <string name="connect_update_first">請先在 %1$s 上更新 Seiðr</string>
     <string name="connect_lost_connection">與 %1$s 的連線已中斷</string>
+    <string name="connect_lock_unknown">無法確認 %1$s 是誰的裝置。請讓兩台裝置都連上網路，然後再試一次。</string>
+    <string name="connect_lock_not_theirs">只有被鎖定帳號的本人，或新增該帳號的家長，才能取消 %1$s 上的鎖定。</string>
+    <string name="connect_lock_closed">%1$s 已不再等待。請在那台裝置上重新開啟「忘記密碼了？」。</string>
 
     <string name="account_connect_failed">無法連線到 %1$s：%2$s</string>
     <string name="account_lan_permission">Seiðr 需要「鄰近裝置」／區域網路權限，才能連線到家用網路中的伺服器。</string>

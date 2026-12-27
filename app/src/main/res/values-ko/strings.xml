@@ -47,6 +47,9 @@
     <string name="connect_taken_over">이제 %1$s이(가) %2$s에서 재생 중이에요</string>
     <string name="connect_update_first">먼저 %1$s의 Seiðr를 업데이트해 주세요</string>
     <string name="connect_lost_connection">%1$s 연결이 끊겼어요</string>
+    <string name="connect_lock_unknown">%1$s 기기가 누구의 것인지 알 수 없어요. 두 기기를 모두 온라인으로 연결한 다음 다시 시도하세요.</string>
+    <string name="connect_lock_not_theirs">%1$s의 잠금은 잠금의 주인이나 그 계정을 추가한 어른만 해제할 수 있어요.</string>
+    <string name="connect_lock_closed">%1$s 기기가 더 이상 기다리지 않아요. 그 기기에서 “코드를 잊으셨나요?”를 다시 여세요.</string>
 
     <string name="account_connect_failed">%1$s에 연결할 수 없어요: %2$s</string>
     <string name="account_lan_permission">홈 네트워크에 있는 서버에 연결하려면 Seiðr에 근처 기기/로컬 네트워크 권한이 필요해요.</string>

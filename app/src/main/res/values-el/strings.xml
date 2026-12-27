@@ -49,6 +49,9 @@
     <string name="connect_taken_over">Τώρα στη συσκευή %2$s παίζει: %1$s</string>
     <string name="connect_update_first">Ενημέρωσε πρώτα το Seiðr στη συσκευή %1$s</string>
     <string name="connect_lost_connection">Χάθηκε η σύνδεση με τη συσκευή %1$s</string>
+    <string name="connect_lock_unknown">Δεν γίνεται να βρεθεί σε ποιον ανήκει η συσκευή %1$s. Σύνδεσε και τις δύο στο διαδίκτυο και δοκίμασε ξανά.</string>
+    <string name="connect_lock_not_theirs">Μόνο αυτός στον οποίο ανήκει το κλείδωμα, ή ο ενήλικας που πρόσθεσε τον λογαριασμό του, μπορεί να το καταργήσει στη συσκευή %1$s.</string>
+    <string name="connect_lock_closed">Η συσκευή %1$s δεν περιμένει πια. Άνοιξε ξανά εκεί το «Ξέχασες τον κωδικό;».</string>
 
     <string name="account_connect_failed">Η σύνδεση με %1$s απέτυχε: %2$s</string>
     <string name="account_lan_permission">Το Seiðr χρειάζεται την άδεια «Κοντινές συσκευές / τοπικό δίκτυο» για να φτάσει σε διακομιστή στο οικιακό σου δίκτυο.</string>

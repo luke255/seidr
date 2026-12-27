@@ -53,6 +53,9 @@
     <string name="connect_taken_over">%1$s teď přehrává na zařízení %2$s</string>
     <string name="connect_update_first">Nejdřív aktualizuj Seiðr na zařízení %1$s</string>
     <string name="connect_lost_connection">Ztraceno spojení se zařízením %1$s</string>
+    <string name="connect_lock_unknown">Nejde zjistit, čí je zařízení %1$s. Připoj obě k internetu a zkus to znovu.</string>
+    <string name="connect_lock_not_theirs">Zámek na zařízení %1$s může odebrat jen ten, komu patří, nebo dospělý, který jeho účet přidal.</string>
+    <string name="connect_lock_closed">Zařízení %1$s už nečeká. Otevři na něm znovu „Nepamatuješ si kód?“.</string>
 
     <string name="account_connect_failed">Nepodařilo se připojit k serveru %1$s: %2$s</string>
     <string name="account_lan_permission">Seiðr potřebuje oprávnění „Zařízení v okolí“ / místní síť, aby se dostal k serveru ve tvé domácí síti.</string>
