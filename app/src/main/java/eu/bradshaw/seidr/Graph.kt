@@ -59,6 +59,11 @@ class Graph(val app: Application) {
         kotlinx.coroutines.flow.combine(settings.active, guest, ::userKey)
             .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.active.value?.userKey)
 
+    /** Whose playlists are their own, whichever server they're on. */
+    private val username: kotlinx.coroutines.flow.StateFlow<String?> =
+        kotlinx.coroutines.flow.combine(settings.server, guest) { s, g -> eu.bradshaw.seidr.data.ProfileRules.nameInUse(s, g?.config) }
+            .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, eu.bradshaw.seidr.data.ProfileRules.nameInUse(settings.server.value, null))
+
     /** A client certificate, for servers behind a proxy that asks for one. */
     val clientCert = eu.bradshaw.seidr.data.ClientCert(app)
 
@@ -127,7 +132,7 @@ class Graph(val app: Application) {
     val stockStars = eu.bradshaw.seidr.data.StockStars(app, user, scope)
     /** What each playlist folder holds, as last listed. */
     val folderStore = eu.bradshaw.seidr.data.FolderStore(app) { settings.server.value }
-    val library = Library(client, hiding(settings.hideKidsPlaylists), hiding(settings.hideBadPlaylists), user, settings.othersPrivatePlaylists, kids, scope, navidrome,
+    val library = Library(client, hiding(settings.hideKidsPlaylists), hiding(settings.hideBadPlaylists), username, settings.othersPrivatePlaylists, kids, scope, navidrome,
         stockStars, stock, { settings.server.value }, folderStore.listed)
     /** Which playlists have a picture of their own, and changing it. */
     val playlistPictures = eu.bradshaw.seidr.data.PlaylistPictures(app, navidrome, { settings.server.value }, library, kids, scope) { list ->

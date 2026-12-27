@@ -85,6 +85,12 @@ object ProfileRules {
 
     fun urlKey(url: String) = url.trim().trimEnd('/').lowercase()
 
+    /**
+     * The username in use, lowercased: whose playlists are their own. The server says who owns one by name alone, so never
+     * compare that with a [Profile.userKey]. [guest]: whose music this device plays, signed out.
+     */
+    fun nameInUse(signedIn: ServerConfig?, guest: ServerConfig?): String? = (signedIn ?: guest)?.username?.trim()?.lowercase()
+
     /** An id for a server not seen before. */
     fun newPool(used: Set<String>): String =
         if (Pools.MAIN !in used) Pools.MAIN else generateSequence(2) { it + 1 }.map { "s$it" }.first { it !in used }

@@ -1,5 +1,6 @@
 package eu.bradshaw.seidr.data
 
+import eu.bradshaw.seidr.data.api.Playlist
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -108,6 +109,10 @@ class LockRulesTest {
         val second = first.copy(pool = "s2", url = "http://b")
         assertEquals("sam", first.userKey)
         assertEquals("s2|sam", second.userKey)
+        // Their playlists there are still their own.
+        val name = ProfileRules.nameInUse(second.config, null)
+        assertTrue(Playlist(id = "p", name = "n", owner = "Sam").ownedBy(name))
+        assertEquals(setOf("t"), WrappedRules.extras(listOf(Playlist(id = "t", name = WrappedRules.nameFor(2026, "sam"), comment = WrappedRules.UNFINISHED, owner = "Sam")), name!!))
         assertNull(ProfileRules.ownName(first, "theme:sam"))
         assertEquals("theme:s2|sam", ProfileRules.ownName(second, "theme:sam"))
         assertEquals("clean_mode:s2|sam:for_kids", ProfileRules.ownName(second, "clean_mode:sam:for_kids"))

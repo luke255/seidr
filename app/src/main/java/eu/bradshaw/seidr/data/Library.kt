@@ -37,7 +37,7 @@ class Library(
     private val hideKids: StateFlow<Boolean>,
     /** Leave out the "Bad: " playlists (Settings → Reporting, on by default). */
     private val hideBad: StateFlow<Boolean>,
-    /** The login in use (signed in, else the guest), lowercased. */
+    /** The username in use (signed in, else the guest's), lowercased ([ProfileRules.nameInUse]). */
     private val user: StateFlow<String?>,
     private val showOthersPrivate: StateFlow<Boolean>,
     private val kids: Kids,
