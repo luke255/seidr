@@ -267,7 +267,8 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
         onDismissRequest = { if (!busy) onDone(false) },
         title = { Text(stringResource(R.string.accounts_forgot)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The room under it is for the password's focus ring, which scrolling would cut off.
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val deviceFirst = p.kidOf != null && who.isNotEmpty()
                 if (deviceFirst) Text(
                     if (who.size > 1) stringResource(R.string.accounts_forgot_device_two, who[0], who[1], graph.connect.name)

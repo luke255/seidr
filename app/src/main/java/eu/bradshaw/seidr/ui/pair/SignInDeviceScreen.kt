@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -54,6 +55,7 @@ import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.data.Permissions
 import eu.bradshaw.seidr.ui.components.rememberPermission
 import eu.bradshaw.seidr.ui.LocalActions
+import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.focusWhenReady
 import eu.bradshaw.seidr.ui.keys
 import eu.bradshaw.seidr.ui.components.BackTopBar
@@ -144,17 +146,21 @@ fun SignInDeviceScreen() {
             when {
                 w != null -> Column(Modifier.padding(24.dp)) { Working(w) }
                 r != null -> {
+                    // The row that had focus has gone.
+                    val next = remember(r) { FocusRequester() }
+                    val input = LocalInputModeManager.current
+                    LaunchedEffect(r) { if (input.keys) next.focusWhenReady() }
                     Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (r.done) {
                             Icon(Icons.Filled.CheckCircle, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
                             Text(r.text, textAlign = TextAlign.Center)
-                            Button(onClick = { actions.nav.pop() }) { Text(stringResource(R.string.common_done)) }
+                            Button(onClick = { actions.nav.pop() }, modifier = Modifier.focusRequester(next).focusRing(CircleShape)) { Text(stringResource(R.string.common_done)) }
                         } else {
                             Text(r.text, textAlign = TextAlign.Center)
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 OutlinedButton(onClick = { actions.nav.pop() }) { Text(stringResource(R.string.common_close)) }
-                                Button(onClick = { result = null }) { Text(stringResource(R.string.common_try_again)) }
+                                Button(onClick = { result = null }, modifier = Modifier.focusRequester(next).focusRing(CircleShape)) { Text(stringResource(R.string.common_try_again)) }
                             }
                         }
                     }
