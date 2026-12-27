@@ -18,6 +18,14 @@ internal class HostKeys(private val read: (id: String) -> String?, private val w
 
     fun remember(id: String, hostKey: ByteArray) = write(id, ConnectKeys.fingerprint(hostKey))
 
-    /** [remember], unless it's known by another: for that, someone compares a code. */
-    fun learn(id: String, hostKey: ByteArray) { if (!knows(id)) remember(id, hostKey) }
+    /**
+     * What a device that has shown it's one of this person's own said ([ConnectMessage.Hello.key]). It counts over a key
+     * known before: the account vouches for it. False: it isn't [id], which is only what its advert said.
+     */
+    fun heard(id: String, hello: ConnectMessage.Hello): Boolean {
+        if (hello.id != id) return false
+        val key = hello.key?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+        if (key != null) remember(id, key)
+        return true
+    }
 }

@@ -175,32 +175,6 @@ class Connect(
 
     private val keys = HostKeys({ prefs.getString("host:$it", null) }, { id, key -> prefs.edit().putString("host:$id", key).apply() })
 
-    /**
-     * [peer] is one of this person's own, and at [at] has just shown it knows the account: asks it
-     * for its key, which that handshake doesn't say. While it plays for this one it's called as
-     * a guest ([whereabouts]), and then only its key tells it from anything else near. [there]: it still plays for this one.
-     */
-    internal suspend fun learnKey(peer: Peer, at: InetSocketAddress, there: () -> Boolean) {
-        for (attempt in 1..LEARN_TRIES) {
-            if (keys.knows(peer.id) || !there()) return
-            val key = withContext(Dispatchers.IO) {
-                try {
-                    Socket().use { s ->
-                        s.connect(at, CONNECT_TIMEOUT_MS)
-                        s.soTimeout = READ_TIMEOUT_MS
-                        ConnectChannel.dialGuest(s).guest?.hostKey
-                    }
-                } catch (e: IOException) {
-                    // It may still be putting away whoever was using it.
-                    Log.i(TAG, "couldn't ask ${peer.name} for its key: $e")
-                    null
-                }
-            }
-            if (key != null && there()) return keys.learn(peer.id, key)
-            kotlinx.coroutines.delay(LEARN_AGAIN_MS)
-        }
-    }
-
     private val _devices = MutableStateFlow<List<Peer>>(emptyList())
     /** Other devices on the same network: signed in as this user, or signed out ([Peer.guest]). */
     val devices: StateFlow<List<Peer>> = _devices.asStateFlow()
@@ -325,8 +299,10 @@ class Connect(
                 // Signing in always shows the code: it leaves the password there for good.
                 val check = ch.guest?.let { signingIn || keys.changed(peer.id, it.hostKey) } ?: false
                 if (!ask && ch.guest?.let { keys.isIt(peer.id, it.hostKey) } == false) throw IOException("its key isn't the one it's known by")
-                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, visit = visit))
+                ch.send(ConnectMessage.Hello(deviceId, name, version = PROTOCOL_VERSION, verify = check, visit = visit, key = publicKey.takeIf { ch.guest == null }))
                 val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
+                // While it plays for this one it's called as a guest ([whereabouts]), and then only its key tells it from anything else near.
+                if (ch.guest == null && !keys.heard(peer.id, hello)) throw IOException("it isn't the device its advert said")
                 Triple(socket, ch, hello)
             } catch (e: IOException) {
                 runCatching { socket.close() }
@@ -638,8 +614,6 @@ class Connect(
         internal const val CONNECT_TIMEOUT_MS = 3_000
         /** Three missed heartbeats. */
         internal const val READ_TIMEOUT_MS = 15_000
-        private const val LEARN_TRIES = 5
-        private const val LEARN_AGAIN_MS = 2_000L
         /** Long enough for the other device to ping the server (8 s connect, a slow reply). */
         /** How long a signed-out device waits for someone to allow a sign-in. */
         internal const val ASK_TIMEOUT_MS = 90_000L

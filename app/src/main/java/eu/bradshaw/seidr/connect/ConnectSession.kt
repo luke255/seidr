@@ -389,7 +389,7 @@ class ConnectSession(
                 return
             }
             val hello = ch.receive() as? ConnectMessage.Hello ?: throw IOException("Expected hello")
-            ch.send(ConnectMessage.Hello(connect.deviceId, connect.name, version = PROTOCOL_VERSION))
+            ch.send(ConnectMessage.Hello(connect.deviceId, connect.name, version = PROTOCOL_VERSION, key = connect.publicKey.takeIf { ch.guest == null }))
             if (hello.visit && ch.guest == null) {
                 when (val said = ch.receive()) {
                     is ConnectMessage.Synced -> graph.settingsSync.heardDirectly(said.lists)
@@ -739,7 +739,6 @@ class ConnectSession(
         val first = withTimeoutOrNull(FIRST_STATE_TIMEOUT_MS) { l.first.await() }
         l.over?.let { l.close(); if (!resume) fail(it); return Opened.Over(it) }
         if (first == null) { l.close(); return fail(connect.str(R.string.connect_no_answer, peer.name)) }
-        if (!peer.guest) (d.socket.remoteSocketAddress as? java.net.InetSocketAddress)?.let { at -> scope.launch { connect.learnKey(peer, at) { !l.gone } } }
         return Opened.Yes(l)
     }
 

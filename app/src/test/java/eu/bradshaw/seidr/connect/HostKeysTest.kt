@@ -3,6 +3,10 @@ package eu.bradshaw.seidr.connect
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.Base64
+import kotlin.concurrent.thread
 
 class HostKeysTest {
     private val kept = mutableMapOf<String, String>()
@@ -19,14 +23,51 @@ class HostKeysTest {
 
     @Test
     fun onceKnownOnlyItsKeyWillDo() {
-        keys.learn("tv", tv)
+        keys.remember("tv", tv)
         assertTrue(keys.isIt("tv", tv))
         assertFalse(keys.isIt("tv", impostor))
         assertTrue(keys.changed("tv", impostor))
-        // What answers later can't take its place without a code compared.
-        keys.learn("tv", impostor)
-        assertTrue(keys.isIt("tv", tv))
+        // Somebody compared a code.
         keys.remember("tv", impostor)
         assertTrue(keys.isIt("tv", impostor))
+    }
+
+    private fun hello(id: String, key: ByteArray?) = ConnectMessage.Hello(id, "TV", key = key?.let(Base64.getEncoder()::encodeToString))
+
+    @Test
+    fun onesOwnDeviceSaysItsKey() {
+        keys.remember("tv", impostor)
+        assertTrue(keys.heard("tv", hello("tv", tv)))
+        assertTrue(keys.isIt("tv", tv))
+        // An advert is anyone's to write, so another's id can't be given this one's key.
+        assertFalse(keys.heard("friends-tv", hello("tv", tv)))
+        assertFalse(keys.knows("friends-tv"))
+        // Nothing said, nothing learnt.
+        assertTrue(keys.heard("tv", hello("tv", null)))
+        assertTrue(keys.isIt("tv", tv))
+    }
+
+    /** Something between the two passes the first call on to the real one, and answers any other itself. */
+    @Test
+    fun whateverPassesTheLineOnIsntTakenForTheDevice() {
+        val account = ConnectKeys.account("robin", "pw")
+        val real = ServerSocket(0)
+        val relay = ServerSocket(0)
+        fun own(s: Socket, host: Boolean) = ConnectChannel.open(s, account, isHost = host)
+        thread(isDaemon = true) { own(real.accept(), true).let { it.receive(); it.send(hello("tv", tv)) } }
+        thread(isDaemon = true) {
+            val a = relay.accept()
+            val b = Socket("127.0.0.1", real.localPort)
+            thread(isDaemon = true) { runCatching { a.getInputStream().copyTo(b.getOutputStream()) } }
+            thread(isDaemon = true) { runCatching { b.getInputStream().copyTo(a.getOutputStream()) } }
+            while (true) ConnectChannel.accept(relay.accept(), null) { ConnectKeys.newKeyPair() }
+        }
+        val ch = own(Socket("127.0.0.1", relay.localPort), false)
+        ch.send(ConnectMessage.Hello("fold", "Fold"))
+        assertTrue(keys.heard("tv", ch.receive() as ConnectMessage.Hello))
+        assertTrue(keys.isIt("tv", tv))
+        // As the device it might be sent a login by.
+        assertFalse(keys.isIt("tv", ConnectChannel.dialGuest(Socket("127.0.0.1", relay.localPort)).guest!!.hostKey))
+        real.close(); relay.close()
     }
 }

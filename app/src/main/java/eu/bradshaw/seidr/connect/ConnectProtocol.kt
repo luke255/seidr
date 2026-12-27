@@ -194,6 +194,11 @@ sealed interface ConnectMessage {
         val verify: Boolean = false,
         /** Not here to control anything: only to say something to another of the same person's devices. */
         val visit: Boolean = false,
+        /**
+         * Between one person's own devices: this one's long-term public key (`Connect.publicKey`). Whoever passes the line
+         * on can't change it, so it's how each learns the other's ([HostKeys.heard]).
+         */
+        val key: String? = null,
     ) : ConnectMessage
 
     /** On a [Hello.visit]: this person's settings, as `SettingsSync` has them, by list. */
@@ -292,7 +297,7 @@ sealed interface ConnectMessage {
     ) : ConnectMessage
 }
 
-const val PROTOCOL_VERSION = 6
+const val PROTOCOL_VERSION = 7
 
 /** The first version that tells this person's other devices what it plays (`share/OwnRules`). What plays on an older one, its sender tells them. */
 const val OWN_VERSION = 6
