@@ -38,7 +38,7 @@ class LockCallTest {
 
     private inner class Call(
         val forgotten: Forgotten? = Forgotten(holly), val at: Long = now, val stillOpen: Boolean = true,
-        val hostKey: KeyPair = tv, val hostLists: List<Playlist> = lists,
+        val hostKey: KeyPair = tv, val lists: suspend () -> List<Playlist> = { this@LockCallTest.lists },
     ) {
         var off = false
         var asked: String? = null
@@ -50,7 +50,7 @@ class LockCallTest {
                     server.accept().use { s ->
                         s.soTimeout = 3_000
                         val ch = ConnectChannel.accept(s, null, meets = forgotten != null) { hostKey }
-                        runBlocking { LockCall.answer(ch, forgotten!!, { hostLists }, { at }, "not yours", "too late") { stillOpen.also { off = it } } }
+                        runBlocking { LockCall.answer(ch, forgotten!!, lists, { at }, "not yours", "too late") { stillOpen.also { off = it } } }
                     }
                 }
             }
@@ -59,7 +59,7 @@ class LockCallTest {
         }
 
         fun ask(me: String, with: KeyPair, yes: Boolean = true) =
-            run({ LockCall.ask(it, me, lists, { at }) { who -> asked = who; yes } }, with)
+            run({ LockCall.ask(it, me, this@LockCallTest.lists, { at }) { who -> asked = who; yes } }, with)
     }
 
     @Test fun `the grown-up's phone takes it off`() {
@@ -146,5 +146,16 @@ class LockCallTest {
         forgotten.line.unlock()
         assertEquals(Outcome.Off("holly"), c.ask("luke", phone).getOrThrow())
         assertFalse(forgotten.line.isLocked)
+    }
+
+    @Test fun `somebody who may not doesn't keep out who may`() {
+        val forgotten = Forgotten(holly)
+        val stranger = Call(forgotten, lists = { kotlinx.coroutines.delay(1_500); this@LockCallTest.lists })
+        val t = thread { stranger.run({ it.send(ConnectMessage.Vouch("luke")); it.receive() }, mallory) }
+        Thread.sleep(500)
+        // The server's still being asked about the stranger.
+        assertEquals(Outcome.Off("holly"), Call(forgotten).ask("luke", phone).getOrThrow())
+        t.join(5_000)
+        assertFalse(stranger.off)
     }
 }

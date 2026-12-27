@@ -9,7 +9,7 @@ import java.io.IOException
 
 /** "Forgot your code?" is open for [profile]: until it's closed, another device may take the lock off. */
 class Forgotten(val profile: Profile) {
-    /** One caller at a time. */
+    /** One caller at a time, of those who may. */
     internal val line = Mutex()
     private val taken = CompletableDeferred<Unit>()
     internal fun takenOff() { taken.complete(Unit) }
@@ -40,12 +40,13 @@ internal object LockCall {
     ): Boolean {
         val key = ch.met?.key ?: throw IOException("not that handshake")
         val who = ch.receive() as? ConnectMessage.Vouch ?: throw IOException("Expected vouch")
+        if (!LockReset.mayOpen(forgotten.profile, who.user, key, lists(), now())) {
+            ch.send(ConnectMessage.Ended(notTheirs))
+            return false
+        }
+        // Not before it's known they may: whoever may not would keep the others waiting.
         if (!forgotten.line.tryLock()) throw IOException("somebody else is on it")
         try {
-            if (!LockReset.mayOpen(forgotten.profile, who.user, key, lists(), now())) {
-                ch.send(ConnectMessage.Ended(notTheirs))
-                return false
-            }
             ch.send(ConnectMessage.Locked(forgotten.profile.name))
             answered()
             if (ch.receive() != ConnectMessage.Unlock) throw IOException("Expected unlock")
