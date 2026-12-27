@@ -150,13 +150,16 @@
     <string name="pair_title">Gerät anmelden</string>
     <string name="pair_signing_in">%1$s wird angemeldet… Erlaube es auf %1$s.</string>
     <string name="pair_signed_in_as">%1$s ist als %2$s angemeldet</string>
-    <string name="pair_cancelled">Abgebrochen</string>
     <string name="pair_intro">Öffne Seiðr auf dem Gerät, das du anmelden möchtest, im selben WLAN wie dieses. Es erscheint hier, solange es abgemeldet ist. Du prüfst, ob beide Bildschirme denselben Code zeigen, dann wird es als %1$s angemeldet.</string>
     <string name="pair_intro_kid">Öffne Seiðr auf dem Gerät, das du anmelden möchtest, im selben WLAN wie dieses. Es erscheint hier, solange es abgemeldet ist. Du prüfst, ob beide Bildschirme denselben Code zeigen, dann wird es als %1$s angemeldet. Es wird damit auch ein Kindergerät, mit denselben Songs.</string>
     <string name="pair_you">Du</string>
     <string name="pair_kid_approved_only">Kind: nur freigegebene Songs</string>
     <string name="pair_permission_rationale">Seiðr braucht die Berechtigung „Geräte in der Nähe“, um andere Geräte zu finden.</string>
     <string name="pair_looking">Suche nach abgemeldeten Geräten…</string>
+    <string name="pair_forgot_code">Code vergessen</string>
+    <string name="pair_lock_ask">Sperre von %1$s auf %2$s entfernen?</string>
+    <string name="pair_lock_off">Die Sperre von %1$s auf %2$s ist entfernt.</string>
+    <string name="pair_lock_first">Dieses Gerät fragt, wer zuhört. Sperre deshalb zuerst hier das Konto von %1$s, dann kann es Sperren auf anderen Geräten entfernen.</string>
 
     <string name="theme_system">System</string>
     <string name="theme_neutral">Neutral</string>

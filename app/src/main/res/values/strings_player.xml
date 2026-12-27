@@ -195,7 +195,6 @@
     <string name="pair_signing_in">Signing in %1$s… Allow it on %1$s.</string>
     <!-- %1$s = device name, %2$s = username. -->
     <string name="pair_signed_in_as">%1$s is signed in as %2$s</string>
-    <string name="pair_cancelled">Cancelled</string>
     <!-- %1$s = username the device will sign in as. -->
     <string name="pair_intro">Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it\'s signed out. You\'ll check that both screens show the same code, then it signs in as %1$s.</string>
     <string name="pair_intro_kid">Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it\'s signed out. You\'ll check that both screens show the same code, then it signs in as %1$s. It\'ll be a kid\'s device too, with the same songs.</string>
@@ -204,6 +203,12 @@
     <string name="pair_kid_approved_only">Kid: approved songs only</string>
     <string name="pair_permission_rationale">Seiðr needs the Nearby devices permission to find other devices.</string>
     <string name="pair_looking">Looking for signed-out devices…</string>
+    <!-- Under a device's name, in place of "Not signed in": somebody there has forgotten their code. Next, %1$s: username, %2$s: device -->
+    <string name="pair_forgot_code">Forgotten code</string>
+    <string name="pair_lock_ask">Take the lock for %1$s off %2$s?</string>
+    <string name="pair_lock_off">The lock for %1$s is off on %2$s.</string>
+    <!-- %1$s: username -->
+    <string name="pair_lock_first">This device asks who\'s listening, so lock %1$s here first. Then it can take locks off other devices.</string>
 
     <!-- ===== Colour names in Settings → Colour ===== -->
     <string name="theme_system">System</string>

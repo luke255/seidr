@@ -158,13 +158,16 @@
     <string name="pair_title">Увійти на пристрої</string>
     <string name="pair_signing_in">Вхід на пристрої %1$s… Дозвольте його на пристрої %1$s.</string>
     <string name="pair_signed_in_as">На пристрої %1$s виконано вхід: %2$s</string>
-    <string name="pair_cancelled">Скасовано</string>
     <string name="pair_intro">Відкрийте Seiðr на пристрої, де треба ввійти, у тій самій мережі Wi-Fi, що й цей. Поки на ньому не виконано вхід, він з’являється тут. Ви перевірите, що на обох екранах той самий код, і тоді на пристрої буде виконано вхід як %1$s.</string>
     <string name="pair_intro_kid">Відкрийте Seiðr на пристрої, де треба ввійти, у тій самій мережі Wi-Fi, що й цей. Поки на ньому не виконано вхід, він з’являється тут. Ви перевірите, що на обох екранах той самий код, і тоді на пристрої буде виконано вхід як %1$s. Він теж стане дитячим, із тими самими піснями.</string>
     <string name="pair_you">Ви</string>
     <string name="pair_kid_approved_only">Дитина: лише схвалені пісні</string>
     <string name="pair_permission_rationale">Щоб знайти інші пристрої, Seiðr потрібен дозвіл «Пристрої поблизу».</string>
     <string name="pair_looking">Шукаємо пристрої без входу…</string>
+    <string name="pair_forgot_code">Забутий код</string>
+    <string name="pair_lock_ask">Зняти блокування %1$s на пристрої %2$s?</string>
+    <string name="pair_lock_off">Блокування %1$s на пристрої %2$s знято.</string>
+    <string name="pair_lock_first">Цей пристрій запитує, хто слухає, тому спершу заблокуйте тут обліковий запис %1$s. Тоді з нього можна буде знімати блокування на інших пристроях.</string>
 
     <string name="theme_system">Системний</string>
     <string name="theme_neutral">Нейтральний</string>

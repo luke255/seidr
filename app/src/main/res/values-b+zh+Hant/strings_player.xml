@@ -146,13 +146,16 @@
     <string name="pair_title">登入其他裝置</string>
     <string name="pair_signing_in">正在登入 %1$s… 請在 %1$s 上允許。</string>
     <string name="pair_signed_in_as">%1$s 已以 %2$s 的身分登入</string>
-    <string name="pair_cancelled">已取消</string>
     <string name="pair_intro">在要登入的裝置上開啟 Seiðr，並確認它與此裝置連上同一個 Wi-Fi。它處於未登入狀態時會顯示在這裡。確認兩個螢幕上顯示的代碼相同後，它就會以 %1$s 的身分登入。</string>
     <string name="pair_intro_kid">在要登入的裝置上開啟 Seiðr，並確認它與此裝置連上同一個 Wi-Fi。它處於未登入狀態時會顯示在這裡。確認兩個螢幕上顯示的代碼相同後，它就會以 %1$s 的身分登入。它也會成為兒童裝置，可聽的歌曲相同。</string>
     <string name="pair_you">你</string>
     <string name="pair_kid_approved_only">兒童：僅限已核准的歌曲</string>
     <string name="pair_permission_rationale">Seiðr 需要「鄰近裝置」權限，才能找到其他裝置。</string>
     <string name="pair_looking">正在尋找未登入的裝置…</string>
+    <string name="pair_forgot_code">忘記了密碼</string>
+    <string name="pair_lock_ask">要取消 %1$s 在 %2$s 上的鎖定嗎？</string>
+    <string name="pair_lock_off">已取消 %1$s 在 %2$s 上的鎖定。</string>
+    <string name="pair_lock_first">此裝置會詢問誰在聽，所以請先在這裡鎖定 %1$s 的帳號，之後才能取消其他裝置上的鎖定。</string>
 
     <string name="theme_system">系統</string>
     <string name="theme_neutral">中性</string>

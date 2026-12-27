@@ -32,6 +32,10 @@
     <string name="accounts_forgot">忘記密碼了？</string>
     <string name="accounts_remote_hint">換個人請按返回鍵，忘記了請按 OK</string>
     <string name="accounts_forgot_message">輸入 %1$s 的伺服器密碼即可取消鎖定。</string>
+    <string name="accounts_forgot_device">在另一台登入了 %1$s 的裝置上，前往設定 → 登入其他裝置，然後選擇 %2$s。</string>
+    <string name="accounts_forgot_device_two">在另一台登入了 %1$s 或 %2$s 的裝置上，前往設定 → 登入其他裝置，然後選擇 %3$s。</string>
+    <string name="accounts_forgot_or_device">或者，在另一台登入了 %1$s 的裝置上，前往設定 → 登入其他裝置，然後選擇 %2$s。</string>
+    <string name="accounts_forgot_or_password">或者輸入 %1$s 的伺服器密碼。</string>
     <string name="accounts_wrong_password">密碼不正確。</string>
     <string name="accounts_code_progress">已輸入 %1$d/%2$d</string>
     <string name="accounts_erase">刪除</string>

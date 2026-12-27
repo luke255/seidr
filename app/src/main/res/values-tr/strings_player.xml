@@ -150,13 +150,16 @@
     <string name="pair_title">Bir cihazda oturum aç</string>
     <string name="pair_signing_in">%1$s adlı cihazda oturum açılıyor… O cihazda (%1$s) izin ver.</string>
     <string name="pair_signed_in_as">%1$s adlı cihazda %2$s olarak oturum açıldı</string>
-    <string name="pair_cancelled">İptal edildi</string>
     <string name="pair_intro">Oturum açmak istediğin cihazda, bununla aynı Wi-Fi’deyken Seiðr’i aç. Oturumu kapalı olduğu sürece burada görünür. İki ekranda da aynı kodun göründüğünü kontrol edersin, sonra cihazda %1$s olarak oturum açılır.</string>
     <string name="pair_intro_kid">Oturum açmak istediğin cihazda, bununla aynı Wi-Fi’deyken Seiðr’i aç. Oturumu kapalı olduğu sürece burada görünür. İki ekranda da aynı kodun göründüğünü kontrol edersin, sonra cihazda %1$s olarak oturum açılır. O da aynı şarkıların bulunduğu bir çocuk cihazı olur.</string>
     <string name="pair_you">Sen</string>
     <string name="pair_kid_approved_only">Çocuk: yalnızca onaylı şarkılar</string>
     <string name="pair_permission_rationale">Seiðr’in başka cihazları bulabilmesi için Yakındaki cihazlar izni gerekiyor.</string>
     <string name="pair_looking">Oturumu kapalı cihazlar aranıyor…</string>
+    <string name="pair_forgot_code">Unutulan kod</string>
+    <string name="pair_lock_ask">%2$s cihazında %1$s hesabının kilidi kaldırılsın mı?</string>
+    <string name="pair_lock_off">%2$s cihazında %1$s hesabının kilidi kaldırıldı.</string>
+    <string name="pair_lock_first">Bu cihaz kimin dinlediğini soruyor, bu yüzden önce burada %1$s hesabını kilitle. Sonra başka cihazlardaki kilitleri kaldırabilir.</string>
 
     <string name="theme_system">Sistem</string>
     <string name="theme_neutral">Nötr</string>

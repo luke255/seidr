@@ -158,13 +158,16 @@
     <string name="pair_title">Přihlásit zařízení</string>
     <string name="pair_signing_in">Přihlašuje se zařízení %1$s… Povol to na zařízení %1$s.</string>
     <string name="pair_signed_in_as">Zařízení %1$s je přihlášené jako %2$s</string>
-    <string name="pair_cancelled">Zrušeno</string>
     <string name="pair_intro">Otevři Seiðr na zařízení, které chceš přihlásit, ve stejné Wi-Fi jako tohle. Dokud je odhlášené, ukáže se tady. Zkontroluješ, že obě obrazovky ukazují stejný kód, a pak se přihlásí jako %1$s.</string>
     <string name="pair_intro_kid">Otevři Seiðr na zařízení, které chceš přihlásit, ve stejné Wi-Fi jako tohle. Dokud je odhlášené, ukáže se tady. Zkontroluješ, že obě obrazovky ukazují stejný kód, a pak se přihlásí jako %1$s. Bude to taky dětské zařízení, se stejnými skladbami.</string>
     <string name="pair_you">Ty</string>
     <string name="pair_kid_approved_only">Dítě: jen schválené skladby</string>
     <string name="pair_permission_rationale">Seiðr potřebuje oprávnění „Zařízení v okolí“, aby našel další zařízení.</string>
     <string name="pair_looking">Hledám odhlášená zařízení…</string>
+    <string name="pair_forgot_code">Zapomenutý kód</string>
+    <string name="pair_lock_ask">Odebrat zámek účtu %1$s na zařízení %2$s?</string>
+    <string name="pair_lock_off">Zámek účtu %1$s na zařízení %2$s je odebraný.</string>
+    <string name="pair_lock_first">Tohle zařízení se ptá, kdo poslouchá, takže tu nejdřív zamkni účet %1$s. Pak z něj půjdou odebírat zámky na jiných zařízeních.</string>
 
     <string name="theme_system">Systémová</string>
     <string name="theme_neutral">Neutrální</string>

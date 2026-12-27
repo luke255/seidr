@@ -150,13 +150,16 @@
     <string name="pair_title">Kirjaa laite sisään</string>
     <string name="pair_signing_in">Kirjataan sisään: %1$s… Salli se laitteella %1$s.</string>
     <string name="pair_signed_in_as">%1$s on kirjattu sisään käyttäjänä %2$s</string>
-    <string name="pair_cancelled">Peruutettu</string>
     <string name="pair_intro">Avaa Seiðr laitteella, jonka haluat kirjata sisään, samassa Wi-Fi-verkossa kuin tämä laite. Se näkyy tässä niin kauan kuin sillä ei ole kirjauduttu sisään. Tarkistat, että molemmilla näytöillä on sama koodi, ja sitten laite kirjautuu käyttäjänä %1$s.</string>
     <string name="pair_intro_kid">Avaa Seiðr laitteella, jonka haluat kirjata sisään, samassa Wi-Fi-verkossa kuin tämä laite. Se näkyy tässä niin kauan kuin sillä ei ole kirjauduttu sisään. Tarkistat, että molemmilla näytöillä on sama koodi, ja sitten laite kirjautuu käyttäjänä %1$s. Siitäkin tulee lapsen laite, jossa on samat kappaleet.</string>
     <string name="pair_you">Sinä</string>
     <string name="pair_kid_approved_only">Lapsi: vain hyväksytyt kappaleet</string>
     <string name="pair_permission_rationale">Seiðr tarvitsee luvan ”Lähellä olevat laitteet” löytääkseen muita laitteita.</string>
     <string name="pair_looking">Etsitään laitteita, joilla ei ole kirjauduttu sisään…</string>
+    <string name="pair_forgot_code">Unohtunut koodi</string>
+    <string name="pair_lock_ask">Poistetaanko käyttäjän %1$s lukitus laitteelta %2$s?</string>
+    <string name="pair_lock_off">Käyttäjän %1$s lukitus on poistettu laitteelta %2$s.</string>
+    <string name="pair_lock_first">Tämä laite kysyy, kuka kuuntelee, joten lukitse ensin käyttäjän %1$s tili täällä. Sen jälkeen sillä voi poistaa lukituksia muilta laitteilta.</string>
 
     <string name="theme_system">Järjestelmä</string>
     <string name="theme_neutral">Neutraali</string>

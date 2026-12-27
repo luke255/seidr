@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Code vergessen?</string>
     <string name="accounts_remote_hint">Drücke Zurück für jemand anderen oder OK, wenn du ihn vergessen hast</string>
     <string name="accounts_forgot_message">Gib das Serverpasswort von %1$s ein, um die Sperre zu entfernen.</string>
+    <string name="accounts_forgot_device">Geh auf einem anderen Gerät, auf dem %1$s angemeldet ist, zu Einstellungen → Gerät anmelden und wähle %2$s.</string>
+    <string name="accounts_forgot_device_two">Geh auf einem anderen Gerät, auf dem %1$s oder %2$s angemeldet ist, zu Einstellungen → Gerät anmelden und wähle %3$s.</string>
+    <string name="accounts_forgot_or_device">Oder geh auf einem anderen Gerät, auf dem %1$s angemeldet ist, zu Einstellungen → Gerät anmelden und wähle %2$s.</string>
+    <string name="accounts_forgot_or_password">Oder gib das Serverpasswort von %1$s ein.</string>
     <string name="accounts_wrong_password">Das ist nicht das Passwort.</string>
     <string name="accounts_code_progress">%1$d von %2$d eingegeben</string>
     <string name="accounts_erase">Löschen</string>

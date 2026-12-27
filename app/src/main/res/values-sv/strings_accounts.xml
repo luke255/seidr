@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Har du glömt koden?</string>
     <string name="accounts_remote_hint">Tryck på Tillbaka om det är någon annan, eller OK om du har glömt den</string>
     <string name="accounts_forgot_message">Ange serverlösenordet för %1$s för att ta bort låset.</string>
+    <string name="accounts_forgot_device">Gå till Inställningar → Logga in en enhet på en annan enhet där %1$s är inloggad och välj %2$s.</string>
+    <string name="accounts_forgot_device_two">Gå till Inställningar → Logga in en enhet på en annan enhet där %1$s eller %2$s är inloggad och välj %3$s.</string>
+    <string name="accounts_forgot_or_device">Eller gå till Inställningar → Logga in en enhet på en annan enhet där %1$s är inloggad och välj %2$s.</string>
+    <string name="accounts_forgot_or_password">Eller ange serverlösenordet för %1$s.</string>
     <string name="accounts_wrong_password">Det är inte lösenordet.</string>
     <string name="accounts_code_progress">%1$d av %2$d angivna</string>
     <string name="accounts_erase">Radera</string>

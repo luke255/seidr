@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Has oblidat el codi?</string>
     <string name="accounts_remote_hint">Prem Enrere si ets una altra persona, o OK si l\'has oblidat</string>
     <string name="accounts_forgot_message">Introdueix la contrasenya del servidor de %1$s per treure el bloqueig.</string>
+    <string name="accounts_forgot_device">En un altre dispositiu amb la sessió de %1$s, ves a Configuració → Inicia la sessió en un dispositiu i tria %2$s.</string>
+    <string name="accounts_forgot_device_two">En un altre dispositiu amb la sessió de %1$s o %2$s, ves a Configuració → Inicia la sessió en un dispositiu i tria %3$s.</string>
+    <string name="accounts_forgot_or_device">O bé, en un altre dispositiu amb la sessió de %1$s, ves a Configuració → Inicia la sessió en un dispositiu i tria %2$s.</string>
+    <string name="accounts_forgot_or_password">O introdueix la contrasenya del servidor de %1$s.</string>
     <string name="accounts_wrong_password">Aquesta no és la contrasenya.</string>
     <string name="accounts_code_progress">%1$d de %2$d introduïts</string>
     <string name="accounts_erase">Esborra</string>

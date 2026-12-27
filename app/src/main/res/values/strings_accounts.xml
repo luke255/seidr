@@ -39,6 +39,12 @@
     <string name="accounts_remote_hint">Press Back for someone else, or OK if you\'ve forgotten it</string>
     <!-- %1$s: username -->
     <string name="accounts_forgot_message">Enter the server password for %1$s to take the lock off.</string>
+    <!-- The other way: from another device. %1$s (and %2$s): usernames. Last: this device's name. "Settings → Sign in a device" is as those are called -->
+    <string name="accounts_forgot_device">On another device signed in as %1$s, go to Settings → Sign in a device and pick %2$s.</string>
+    <string name="accounts_forgot_device_two">On another device signed in as %1$s or %2$s, go to Settings → Sign in a device and pick %3$s.</string>
+    <string name="accounts_forgot_or_device">Or, on another device signed in as %1$s, go to Settings → Sign in a device and pick %2$s.</string>
+    <!-- After accounts_forgot_device or accounts_forgot_device_two -->
+    <string name="accounts_forgot_or_password">Or enter the server password for %1$s.</string>
     <string name="accounts_wrong_password">That\'s not the password.</string>
     <!-- For screen readers. %1$d of %2$d characters of a code are in -->
     <string tools:ignore="PluralsCandidate" name="accounts_code_progress">%1$d of %2$d entered</string>

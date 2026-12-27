@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Kodunu mu unuttun?</string>
     <string name="accounts_remote_hint">Başka biriysen Geri’ye, unuttuysan OK’a bas</string>
     <string name="accounts_forgot_message">Kilidi kaldırmak için %1$s hesabının sunucu parolasını gir.</string>
+    <string name="accounts_forgot_device">Şu hesapla oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: %1$s. Sonra şunu seç: %2$s.</string>
+    <string name="accounts_forgot_device_two">Şu hesaplardan biriyle oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: %1$s veya %2$s. Sonra şunu seç: %3$s.</string>
+    <string name="accounts_forgot_or_device">Ya da şu hesapla oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: %1$s. Sonra şunu seç: %2$s.</string>
+    <string name="accounts_forgot_or_password">Ya da %1$s hesabının sunucu parolasını gir.</string>
     <string name="accounts_wrong_password">Parola bu değil.</string>
     <string name="accounts_code_progress">%1$d/%2$d girildi</string>
     <string name="accounts_erase">Sil</string>

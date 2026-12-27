@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Code vergeten?</string>
     <string name="accounts_remote_hint">Druk op Terug voor iemand anders, of op OK als je hem vergeten bent</string>
     <string name="accounts_forgot_message">Voer het serverwachtwoord van %1$s in om de vergrendeling te verwijderen.</string>
+    <string name="accounts_forgot_device">Ga op een ander apparaat waarop %1$s is aangemeld naar Instellingen → Apparaat aanmelden en kies %2$s.</string>
+    <string name="accounts_forgot_device_two">Ga op een ander apparaat waarop %1$s of %2$s is aangemeld naar Instellingen → Apparaat aanmelden en kies %3$s.</string>
+    <string name="accounts_forgot_or_device">Of ga op een ander apparaat waarop %1$s is aangemeld naar Instellingen → Apparaat aanmelden en kies %2$s.</string>
+    <string name="accounts_forgot_or_password">Of voer het serverwachtwoord van %1$s in.</string>
     <string name="accounts_wrong_password">Dat is niet het wachtwoord.</string>
     <string name="accounts_code_progress">%1$d van %2$d ingevoerd</string>
     <string name="accounts_erase">Wissen</string>

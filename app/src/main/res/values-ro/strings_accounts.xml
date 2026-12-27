@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Ai uitat codul?</string>
     <string name="accounts_remote_hint">Apasă Înapoi pentru altcineva sau OK dacă l-ai uitat</string>
     <string name="accounts_forgot_message">Introdu parola de server pentru %1$s ca să elimini blocarea.</string>
+    <string name="accounts_forgot_device">Pe alt dispozitiv autentificat ca %1$s, mergi la Setări → Autentifică un dispozitiv și alege %2$s.</string>
+    <string name="accounts_forgot_device_two">Pe alt dispozitiv autentificat ca %1$s sau %2$s, mergi la Setări → Autentifică un dispozitiv și alege %3$s.</string>
+    <string name="accounts_forgot_or_device">Sau, pe alt dispozitiv autentificat ca %1$s, mergi la Setări → Autentifică un dispozitiv și alege %2$s.</string>
+    <string name="accounts_forgot_or_password">Sau introdu parola de server pentru %1$s.</string>
     <string name="accounts_wrong_password">Aceasta nu e parola.</string>
     <string name="accounts_code_progress">%1$d din %2$d introduse</string>
     <string name="accounts_erase">Șterge</string>

@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Nie pamiętasz kodu?</string>
     <string name="accounts_remote_hint">Naciśnij Wstecz, jeśli to ktoś inny, albo OK, jeśli nie pamiętasz kodu</string>
     <string name="accounts_forgot_message">Wpisz hasło do serwera dla konta %1$s, aby usunąć blokadę.</string>
+    <string name="accounts_forgot_device">Na innym urządzeniu zalogowanym na konto %1$s przejdź do Ustawienia → Zaloguj urządzenie i wybierz %2$s.</string>
+    <string name="accounts_forgot_device_two">Na innym urządzeniu zalogowanym na konto %1$s lub %2$s przejdź do Ustawienia → Zaloguj urządzenie i wybierz %3$s.</string>
+    <string name="accounts_forgot_or_device">Albo na innym urządzeniu zalogowanym na konto %1$s przejdź do Ustawienia → Zaloguj urządzenie i wybierz %2$s.</string>
+    <string name="accounts_forgot_or_password">Albo wpisz hasło do serwera dla konta %1$s.</string>
     <string name="accounts_wrong_password">To nie jest to hasło.</string>
     <string name="accounts_code_progress">Wprowadzono %1$d z %2$d</string>
     <string name="accounts_erase">Usuń</string>

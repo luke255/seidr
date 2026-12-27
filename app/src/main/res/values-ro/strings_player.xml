@@ -154,13 +154,16 @@
     <string name="pair_title">Autentifică un dispozitiv</string>
     <string name="pair_signing_in">Se autentifică %1$s… Permite acest lucru pe %1$s.</string>
     <string name="pair_signed_in_as">%1$s este autentificat ca %2$s</string>
-    <string name="pair_cancelled">Anulat</string>
     <string name="pair_intro">Deschide Seiðr pe dispozitivul pe care vrei să-l autentifici, în aceeași rețea Wi-Fi cu acesta. Apare aici cât timp nu e autentificat nimeni pe el. Verifici că ambele ecrane arată același cod, apoi se autentifică drept %1$s.</string>
     <string name="pair_intro_kid">Deschide Seiðr pe dispozitivul pe care vrei să-l autentifici, în aceeași rețea Wi-Fi cu acesta. Apare aici cât timp nu e autentificat nimeni pe el. Verifici că ambele ecrane arată același cod, apoi se autentifică drept %1$s. Va fi și el un dispozitiv de copil, cu aceleași melodii.</string>
     <string name="pair_you">Tu</string>
     <string name="pair_kid_approved_only">Copil: doar melodii aprobate</string>
     <string name="pair_permission_rationale">Seiðr are nevoie de permisiunea Dispozitive din apropiere ca să găsească alte dispozitive.</string>
     <string name="pair_looking">Se caută dispozitive neautentificate…</string>
+    <string name="pair_forgot_code">Cod uitat</string>
+    <string name="pair_lock_ask">Elimini blocarea pentru %1$s de pe %2$s?</string>
+    <string name="pair_lock_off">Blocarea pentru %1$s de pe %2$s a fost eliminată.</string>
+    <string name="pair_lock_first">Acest dispozitiv întreabă cine ascultă, așa că blochează mai întâi aici contul %1$s. Apoi va putea elimina blocări de pe alte dispozitive.</string>
 
     <string name="theme_system">Sistem</string>
     <string name="theme_neutral">Neutru</string>

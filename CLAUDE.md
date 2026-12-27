@@ -68,7 +68,8 @@ and "Rules that must hold" before changing sync or playback.
     (`Settings.anyonePlays`, per device, on for TVs) it takes them while someone's
     using it too. Either way `makeWay` puts whoever was in use away, and it's the picker
     again afterwards (`guestGone`). `Locks` are per device: a PIN, or on a TV the remote's own
-    buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one.
+    buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one, and so does another device
+    in use as that account or as the grown-up who added it (`LockReset`, pure, tested; `connect/LockCall`).
   - `Avatars`: a profile picture is the picture of the user's private playlist
     `Seidr: Profile` (hidden everywhere), so it needs Navidrome; kept on the
     device otherwise.
@@ -392,6 +393,9 @@ and "Rules that must hold" before changing sync or playback.
     remembers it by device (Play on marks one that's neither met nor listed as the user's own New: `Connect.isNew`); both screens show a six-digit code (`ConnectKeys.code`)
     only if it has changed since, and always for signing in (`SignIn`: the host pings the
     server, then saves it; `data/Account`).
+  - **A forgotten code** (`LockCall`): while "Forgot your code?" is open the advert says `f=1`, and only then does the network take Bluetooth's
+    handshake (`ConnectChannel.meet`). Settings → Sign in a device on the other one asks once, and no password goes over. The server's lists say
+    whose both devices are, so there are no digits. A device that asks who's listening may do it only for an account with a lock on it (Luke's decision, December 2026).
   - The retro PC's bridge and Home Assistant (outside this repo) speak the same protocol.
     A kid-like login (`kidOf`, Home Assistant's too) sets what joiners may add (`Kids.visiting`).
   - On Android TV, `TvKeeper` (a "connected device" foreground service,

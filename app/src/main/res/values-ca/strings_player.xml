@@ -154,13 +154,16 @@
     <string name="pair_title">Inicia la sessió en un dispositiu</string>
     <string name="pair_signing_in">S\'està iniciant la sessió a %1$s… Permet-ho a %1$s.</string>
     <string name="pair_signed_in_as">%1$s té la sessió iniciada com a %2$s</string>
-    <string name="pair_cancelled">S\'ha cancel·lat</string>
     <string name="pair_intro">Obre Seiðr al dispositiu on vols iniciar la sessió, a la mateixa xarxa Wi-Fi que aquest. Apareix aquí mentre no tingui la sessió iniciada. Comprovaràs que totes dues pantalles mostren el mateix codi, i llavors inicia la sessió com a %1$s.</string>
     <string name="pair_intro_kid">Obre Seiðr al dispositiu on vols iniciar la sessió, a la mateixa xarxa Wi-Fi que aquest. Apareix aquí mentre no tingui la sessió iniciada. Comprovaràs que totes dues pantalles mostren el mateix codi, i llavors inicia la sessió com a %1$s. També serà un dispositiu infantil, amb les mateixes cançons.</string>
     <string name="pair_you">Tu</string>
     <string name="pair_kid_approved_only">Infant: només cançons aprovades</string>
     <string name="pair_permission_rationale">Seiðr necessita el permís de dispositius propers per trobar altres dispositius.</string>
     <string name="pair_looking">S\'estan cercant dispositius sense sessió…</string>
+    <string name="pair_forgot_code">Codi oblidat</string>
+    <string name="pair_lock_ask">Vols treure el bloqueig de %1$s a %2$s?</string>
+    <string name="pair_lock_off">S\'ha tret el bloqueig de %1$s a %2$s.</string>
+    <string name="pair_lock_first">Aquest dispositiu pregunta qui escolta, així que primer bloqueja aquí el compte de %1$s. Després podràs treure bloquejos d\'altres dispositius.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutre</string>

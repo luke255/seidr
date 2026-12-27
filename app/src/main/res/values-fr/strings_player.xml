@@ -154,13 +154,16 @@
     <string name="pair_title">Connecter un appareil</string>
     <string name="pair_signing_in">Connexion de %1$s… Autorisez-la sur %1$s.</string>
     <string name="pair_signed_in_as">%1$s est connecté en tant que %2$s</string>
-    <string name="pair_cancelled">Annulé</string>
     <string name="pair_intro">Ouvrez Seiðr sur l\'appareil que vous voulez connecter, sur le même Wi-Fi que celui-ci. Il apparaît ici tant qu\'aucun compte n\'y est connecté. Vous vérifierez que les deux écrans affichent le même code, puis il se connectera en tant que %1$s.</string>
     <string name="pair_intro_kid">Ouvrez Seiðr sur l\'appareil que vous voulez connecter, sur le même Wi-Fi que celui-ci. Il apparaît ici tant qu\'aucun compte n\'y est connecté. Vous vérifierez que les deux écrans affichent le même code, puis il se connectera en tant que %1$s. Ce sera lui aussi un appareil d\'enfant, avec les mêmes titres.</string>
     <string name="pair_you">Vous</string>
     <string name="pair_kid_approved_only">Enfant : titres approuvés uniquement</string>
     <string name="pair_permission_rationale">Seiðr a besoin de l\'autorisation Appareils à proximité pour trouver d\'autres appareils.</string>
     <string name="pair_looking">Recherche d\'appareils sans compte connecté…</string>
+    <string name="pair_forgot_code">Code oublié</string>
+    <string name="pair_lock_ask">Retirer le verrouillage de %1$s sur %2$s ?</string>
+    <string name="pair_lock_off">Le verrouillage de %1$s est retiré sur %2$s.</string>
+    <string name="pair_lock_first">Cet appareil demande qui écoute : verrouillez d\'abord le compte de %1$s ici. Il pourra ensuite retirer des verrouillages sur d\'autres appareils.</string>
 
     <string name="theme_system">Système</string>
     <string name="theme_neutral">Neutre</string>

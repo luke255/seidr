@@ -150,13 +150,16 @@
     <string name="pair_title">Apparaat aanmelden</string>
     <string name="pair_signing_in">%1$s aanmelden… Sta het toe op %1$s.</string>
     <string name="pair_signed_in_as">%1$s is aangemeld als %2$s</string>
-    <string name="pair_cancelled">Geannuleerd</string>
     <string name="pair_intro">Open Seiðr op het apparaat dat je wilt aanmelden, op dezelfde wifi als dit apparaat. Het verschijnt hier zolang het niet is aangemeld. Je controleert of beide schermen dezelfde code tonen, en dan wordt het aangemeld als %1$s.</string>
     <string name="pair_intro_kid">Open Seiðr op het apparaat dat je wilt aanmelden, op dezelfde wifi als dit apparaat. Het verschijnt hier zolang het niet is aangemeld. Je controleert of beide schermen dezelfde code tonen, en dan wordt het aangemeld als %1$s. Het wordt dan ook een kinderapparaat, met dezelfde nummers.</string>
     <string name="pair_you">Jij</string>
     <string name="pair_kid_approved_only">Kind: alleen goedgekeurde nummers</string>
     <string name="pair_permission_rationale">Seiðr heeft de toestemming Apparaten in de buurt nodig om andere apparaten te vinden.</string>
     <string name="pair_looking">Zoeken naar niet-aangemelde apparaten…</string>
+    <string name="pair_forgot_code">Code vergeten</string>
+    <string name="pair_lock_ask">Vergrendeling van %1$s op %2$s verwijderen?</string>
+    <string name="pair_lock_off">De vergrendeling van %1$s op %2$s is verwijderd.</string>
+    <string name="pair_lock_first">Dit apparaat vraagt wie er luistert, dus vergrendel hier eerst het account van %1$s. Daarna kan het vergrendelingen op andere apparaten verwijderen.</string>
 
     <string name="theme_system">Systeem</string>
     <string name="theme_neutral">Neutraal</string>

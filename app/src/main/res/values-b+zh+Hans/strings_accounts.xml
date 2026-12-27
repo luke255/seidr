@@ -32,6 +32,10 @@
     <string name="accounts_forgot">忘记密码了？</string>
     <string name="accounts_remote_hint">换个人请按返回键，忘记了请按 OK</string>
     <string name="accounts_forgot_message">输入 %1$s 的服务器密码即可取消锁定。</string>
+    <string name="accounts_forgot_device">在另一台登录了 %1$s 的设备上，前往设置 → 登录其他设备，然后选择 %2$s。</string>
+    <string name="accounts_forgot_device_two">在另一台登录了 %1$s 或 %2$s 的设备上，前往设置 → 登录其他设备，然后选择 %3$s。</string>
+    <string name="accounts_forgot_or_device">或者，在另一台登录了 %1$s 的设备上，前往设置 → 登录其他设备，然后选择 %2$s。</string>
+    <string name="accounts_forgot_or_password">或者输入 %1$s 的服务器密码。</string>
     <string name="accounts_wrong_password">密码不正确。</string>
     <string name="accounts_code_progress">已输入 %1$d/%2$d</string>
     <string name="accounts_erase">删除</string>

@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Code oublié ?</string>
     <string name="accounts_remote_hint">Appuyez sur Retour pour quelqu\'un d\'autre, ou sur OK si vous l\'avez oublié</string>
     <string name="accounts_forgot_message">Saisissez le mot de passe de %1$s sur le serveur pour retirer le verrouillage.</string>
+    <string name="accounts_forgot_device">Sur un autre appareil connecté au compte de %1$s, allez dans Paramètres → Connecter un appareil et choisissez %2$s.</string>
+    <string name="accounts_forgot_device_two">Sur un autre appareil connecté au compte de %1$s ou de %2$s, allez dans Paramètres → Connecter un appareil et choisissez %3$s.</string>
+    <string name="accounts_forgot_or_device">Ou, sur un autre appareil connecté au compte de %1$s, allez dans Paramètres → Connecter un appareil et choisissez %2$s.</string>
+    <string name="accounts_forgot_or_password">Ou saisissez le mot de passe de %1$s sur le serveur.</string>
     <string name="accounts_wrong_password">Ce n\'est pas le bon mot de passe.</string>
     <string name="accounts_code_progress">%1$d sur %2$d saisis</string>
     <string name="accounts_erase">Effacer</string>

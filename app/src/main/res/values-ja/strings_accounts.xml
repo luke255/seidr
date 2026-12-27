@@ -32,6 +32,10 @@
     <string name="accounts_forgot">コードを忘れましたか？</string>
     <string name="accounts_remote_hint">別の人は「戻る」を、忘れた場合はOKを押してください</string>
     <string name="accounts_forgot_message">ロックを解除するには、%1$sのサーバーのパスワードを入力してください。</string>
+    <string name="accounts_forgot_device">%1$sでサインインしている別のデバイスで、設定 → デバイスをサインインさせる に進んで、%2$sを選んでください。</string>
+    <string name="accounts_forgot_device_two">%1$sか%2$sでサインインしている別のデバイスで、設定 → デバイスをサインインさせる に進んで、%3$sを選んでください。</string>
+    <string name="accounts_forgot_or_device">または、%1$sでサインインしている別のデバイスで、設定 → デバイスをサインインさせる に進んで、%2$sを選んでください。</string>
+    <string name="accounts_forgot_or_password">または、%1$sのサーバーのパスワードを入力してください。</string>
     <string name="accounts_wrong_password">パスワードが違います。</string>
     <string name="accounts_code_progress">%2$dのうち%1$dまで入力済み</string>
     <string name="accounts_erase">消去</string>

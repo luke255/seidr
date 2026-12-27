@@ -32,6 +32,10 @@
     <string name="accounts_forgot">¿Has olvidado el código?</string>
     <string name="accounts_remote_hint">Pulsa Atrás si eres otra persona, u OK si lo has olvidado</string>
     <string name="accounts_forgot_message">Introduce la contraseña del servidor de %1$s para quitar el bloqueo.</string>
+    <string name="accounts_forgot_device">En otro dispositivo con la sesión de %1$s, ve a Ajustes → Iniciar sesión en un dispositivo y elige %2$s.</string>
+    <string name="accounts_forgot_device_two">En otro dispositivo con la sesión de %1$s o %2$s, ve a Ajustes → Iniciar sesión en un dispositivo y elige %3$s.</string>
+    <string name="accounts_forgot_or_device">O, en otro dispositivo con la sesión de %1$s, ve a Ajustes → Iniciar sesión en un dispositivo y elige %2$s.</string>
+    <string name="accounts_forgot_or_password">O introduce la contraseña del servidor de %1$s.</string>
     <string name="accounts_wrong_password">Esa no es la contraseña.</string>
     <string name="accounts_code_progress">%1$d de %2$d introducidos</string>
     <string name="accounts_erase">Borrar</string>

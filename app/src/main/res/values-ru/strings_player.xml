@@ -158,13 +158,16 @@
     <string name="pair_title">Войти на устройстве</string>
     <string name="pair_signing_in">Вход на устройстве %1$s… Разрешите его на устройстве %1$s.</string>
     <string name="pair_signed_in_as">На устройстве %1$s выполнен вход: %2$s</string>
-    <string name="pair_cancelled">Отменено</string>
     <string name="pair_intro">Откройте Seiðr на устройстве, где нужно войти, в той же сети Wi-Fi, что и это. Пока на нём не выполнен вход, оно видно здесь. Вы проверите, что на обоих экранах один и тот же код, и на устройстве будет выполнен вход как %1$s.</string>
     <string name="pair_intro_kid">Откройте Seiðr на устройстве, где нужно войти, в той же сети Wi-Fi, что и это. Пока на нём не выполнен вход, оно видно здесь. Вы проверите, что на обоих экранах один и тот же код, и на устройстве будет выполнен вход как %1$s. Оно тоже станет детским, с теми же треками.</string>
     <string name="pair_you">Вы</string>
     <string name="pair_kid_approved_only">Ребёнок: только одобренные треки</string>
     <string name="pair_permission_rationale">Чтобы найти другие устройства, Seiðr нужно разрешение «Устройства поблизости».</string>
     <string name="pair_looking">Поиск устройств без входа…</string>
+    <string name="pair_forgot_code">Забыли код</string>
+    <string name="pair_lock_ask">Снять блокировку %1$s на устройстве %2$s?</string>
+    <string name="pair_lock_off">Блокировка %1$s на устройстве %2$s снята.</string>
+    <string name="pair_lock_first">Это устройство спрашивает, кто слушает, поэтому сначала заблокируйте здесь аккаунт %1$s. После этого с него можно будет снимать блокировки на других устройствах.</string>
 
     <string name="theme_system">Системный</string>
     <string name="theme_neutral">Нейтральный</string>

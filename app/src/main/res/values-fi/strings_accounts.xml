@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Unohditko koodin?</string>
     <string name="accounts_remote_hint">Paina Takaisin, jos olet joku muu, tai OK, jos unohdit koodin</string>
     <string name="accounts_forgot_message">Poista lukitus antamalla käyttäjän %1$s palvelinsalasana.</string>
+    <string name="accounts_forgot_device">Siirry toisella laitteella, jolle %1$s on kirjautunut, kohtaan Asetukset → Kirjaa laite sisään ja valitse %2$s.</string>
+    <string name="accounts_forgot_device_two">Siirry toisella laitteella, jolle %1$s tai %2$s on kirjautunut, kohtaan Asetukset → Kirjaa laite sisään ja valitse %3$s.</string>
+    <string name="accounts_forgot_or_device">Tai siirry toisella laitteella, jolle %1$s on kirjautunut, kohtaan Asetukset → Kirjaa laite sisään ja valitse %2$s.</string>
+    <string name="accounts_forgot_or_password">Tai anna käyttäjän %1$s palvelinsalasana.</string>
     <string name="accounts_wrong_password">Salasana on väärä.</string>
     <string name="accounts_code_progress">%1$d/%2$d annettu</string>
     <string name="accounts_erase">Poista</string>

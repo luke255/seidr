@@ -154,13 +154,16 @@
     <string name="pair_title">Accedi su un dispositivo</string>
     <string name="pair_signing_in">Accesso su %1$s… Consentilo su %1$s.</string>
     <string name="pair_signed_in_as">Su %1$s è stato eseguito l\'accesso come %2$s</string>
-    <string name="pair_cancelled">Annullato</string>
     <string name="pair_intro">Apri Seiðr sul dispositivo su cui vuoi accedere, sulla stessa rete Wi-Fi di questo. Compare qui finché non ha un accesso attivo. Controllerai che i due schermi mostrino lo stesso codice, poi accederà come %1$s.</string>
     <string name="pair_intro_kid">Apri Seiðr sul dispositivo su cui vuoi accedere, sulla stessa rete Wi-Fi di questo. Compare qui finché non ha un accesso attivo. Controllerai che i due schermi mostrino lo stesso codice, poi accederà come %1$s. Diventerà anche un dispositivo per bambini, con gli stessi brani.</string>
     <string name="pair_you">Tu</string>
     <string name="pair_kid_approved_only">Bambino: solo brani approvati</string>
     <string name="pair_permission_rationale">Seiðr ha bisogno dell\'autorizzazione Dispositivi nelle vicinanze per trovare altri dispositivi.</string>
     <string name="pair_looking">Ricerca di dispositivi senza accesso…</string>
+    <string name="pair_forgot_code">Codice dimenticato</string>
+    <string name="pair_lock_ask">Rimuovere il blocco di %1$s su %2$s?</string>
+    <string name="pair_lock_off">Il blocco di %1$s su %2$s è stato rimosso.</string>
+    <string name="pair_lock_first">Questo dispositivo chiede chi sta ascoltando, quindi prima blocca qui l\'account di %1$s. Poi potrà rimuovere i blocchi su altri dispositivi.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutro</string>

@@ -35,12 +35,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,8 +68,11 @@ import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.R
 import eu.bradshaw.seidr.data.Account
 import eu.bradshaw.seidr.data.Accounts
+import eu.bradshaw.seidr.data.LockReset
+import eu.bradshaw.seidr.data.Locks
 import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.ProfileRules
+import eu.bradshaw.seidr.share.ShareRules
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.focusWhenReady
 import eu.bradshaw.seidr.ui.screens.ReadyPill
@@ -175,8 +180,7 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
     var wrong by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     var forgot by remember { mutableStateOf(false) }
-    var left by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(checking, forgot) { while (true) { left = locks.waitUntil(p.id)?.let { it - System.currentTimeMillis() } ?: 0; if (left <= 0) break; delay(500) } }
+    val left = waitLeft(locks, p.id, checking, forgot)
 
     fun check(c: String) {
         checking = true
@@ -195,7 +199,7 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
             CodeDots(code.length, lock.kind, wrong)
             Text(
                 when {
-                    left > 0 -> stringResource(R.string.accounts_wait, android.text.format.DateUtils.formatElapsedTime((left + 999) / 1000))
+                    left > 0 -> waitText(left)
                     wrong -> stringResource(R.string.accounts_wrong_code)
                     lock.kind == eu.bradshaw.seidr.data.LockKind.PIN -> stringResource(R.string.accounts_enter_pin)
                     else -> stringResource(R.string.accounts_enter_arrows)
@@ -209,12 +213,12 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
             CodePad(lock.kind, enabled = !checking && left <= 0 && !forgot, onKey = {
                 wrong = false
                 if (code.length < lock.length) { code += it; if (code.length == lock.length) check(code) }
-            }, onErase = { code = code.dropLast(1) }, onSelect = { if (left <= 0) forgot = true })
+            }, onErase = { code = code.dropLast(1) }, onSelect = { forgot = true })
             // With a remote its buttons are the code, so Back and OK stand in for these.
             if (remoteCode) Text(stringResource(R.string.accounts_remote_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onOther) { Text(stringResource(R.string.accounts_someone_else)) }
-                TextButton(enabled = left <= 0, onClick = { forgot = true }) { Text(stringResource(R.string.accounts_forgot)) }
+                TextButton(onClick = { forgot = true }) { Text(stringResource(R.string.accounts_forgot)) }
             }
         }
     }
@@ -225,7 +229,22 @@ private fun Unlock(graph: Graph, p: Profile, wide: Boolean, onOpen: () -> Unit, 
     if (forgot) ForgotDialog(graph, p, onDone = { opened -> forgot = false; if (opened) onOpen() else checking = false })
 }
 
-/** The way past a forgotten code: the account's own password, checked here or, if it's since changed, by the server. */
+/** How much longer [id] has to wait to be tried again, in ms; looked at again when [keys] change. */
+@Composable
+private fun waitLeft(locks: Locks, id: String, vararg keys: Any?): Long {
+    var left by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(*keys) { while (true) { left = locks.waitUntil(id)?.let { it - System.currentTimeMillis() } ?: 0; if (left <= 0) break; delay(500) } }
+    return left
+}
+
+@Composable
+private fun waitText(left: Long) = stringResource(R.string.accounts_wait, android.text.format.DateUtils.formatElapsedTime((left + 999) / 1000))
+
+/**
+ * The ways past a forgotten code: the account's own password, checked here or, if it's since changed, by the server; and,
+ * while this is open, another device of theirs or of the grown-up who added them (`LockCall`), wrong tries or not. A kid's
+ * password is often a made-up one nobody knows, so for them the other device comes first.
+ */
 @Composable
 private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -234,21 +253,38 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
     var busy by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf(false) }
     var unasked by remember { mutableStateOf(false) }
+    val left = waitLeft(graph.accounts.locks, p.id, busy)
+    val done by rememberUpdatedState(onDone)
+    val forgotten = remember(p.id) { graph.connect.forgot(p) }
+    DisposableEffect(forgotten) { onDispose { graph.connect.forgetNoMore(forgotten) } }
+    LaunchedEffect(forgotten) { forgotten.awaitTakenOff(); done(true) }
+    val here = remember { graph.settings.profiles.value }
+    val who = remember(p.id) {
+        if (!graph.connect.findable) emptyList()
+        else LockReset.who(p, here).map { u -> here.find { it.pool == p.pool && ShareRules.same(it.username, u) }?.name ?: u }
+    }
     AlertDialog(
         onDismissRequest = { if (!busy) onDone(false) },
         title = { Text(stringResource(R.string.accounts_forgot)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.accounts_forgot_message, p.name))
-                OutlinedTextField(pass, { pass = it; wrong = false; unasked = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val deviceFirst = p.kidOf != null && who.isNotEmpty()
+                if (deviceFirst) Text(
+                    if (who.size > 1) stringResource(R.string.accounts_forgot_device_two, who[0], who[1], graph.connect.name)
+                    else stringResource(R.string.accounts_forgot_device, who[0], graph.connect.name),
+                )
+                Text(stringResource(if (deviceFirst) R.string.accounts_forgot_or_password else R.string.accounts_forgot_message, p.name))
+                OutlinedTextField(pass, { pass = it; wrong = false; unasked = false }, label = { Text(stringResource(R.string.login_password)) }, singleLine = true, enabled = left <= 0,
                     visualTransformation = PasswordVisualTransformation(), isError = wrong,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().selectToEdit())
-                if (wrong) Text(stringResource(R.string.accounts_wrong_password), color = MaterialTheme.colorScheme.error)
+                if (left > 0) Text(waitText(left), color = MaterialTheme.colorScheme.error)
+                else if (wrong) Text(stringResource(R.string.accounts_wrong_password), color = MaterialTheme.colorScheme.error)
                 else if (unasked) Text(stringResource(R.string.sync_cant_reach), color = MaterialTheme.colorScheme.error)
+                if (!deviceFirst && who.isNotEmpty()) Text(stringResource(R.string.accounts_forgot_or_device, who[0], graph.connect.name))
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && pass.isNotEmpty(), onClick = {
+            TextButton(enabled = !busy && pass.isNotEmpty() && left <= 0, onClick = {
                 busy = true
                 scope.launch {
                     val ok = if (graph.accounts.locks.waitUntil(p.id) != null) false
@@ -265,7 +301,6 @@ private fun ForgotDialog(graph: Graph, p: Profile, onDone: (opened: Boolean) -> 
                     } else {
                         graph.accounts.locks.wrong(p.id)
                         wrong = true
-                        if (graph.accounts.locks.waitUntil(p.id) != null) onDone(false)
                     }
                 }
             }) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.accounts_remove_lock)) }

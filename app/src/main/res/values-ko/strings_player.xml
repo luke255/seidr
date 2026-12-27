@@ -146,13 +146,16 @@
     <string name="pair_title">다른 기기 로그인</string>
     <string name="pair_signing_in">%1$s 로그인 중… %1$s에서 허용해 주세요.</string>
     <string name="pair_signed_in_as">%1$s에 %2$s 계정으로 로그인됐어요</string>
-    <string name="pair_cancelled">취소했어요</string>
     <string name="pair_intro">로그인할 기기를 이 기기와 같은 Wi-Fi에 연결하고 Seiðr를 열어 주세요. 로그아웃 상태인 기기가 여기에 표시돼요. 두 화면에 같은 코드가 보이는지 확인하면 %1$s 계정으로 로그인돼요.</string>
     <string name="pair_intro_kid">로그인할 기기를 이 기기와 같은 Wi-Fi에 연결하고 Seiðr를 열어 주세요. 로그아웃 상태인 기기가 여기에 표시돼요. 두 화면에 같은 코드가 보이는지 확인하면 %1$s 계정으로 로그인돼요. 그 기기도 어린이용 기기가 되어 같은 곡을 들을 수 있어요.</string>
     <string name="pair_you">나</string>
     <string name="pair_kid_approved_only">어린이: 허용된 곡만</string>
     <string name="pair_permission_rationale">다른 기기를 찾으려면 Seiðr에 근처 기기 권한이 필요해요.</string>
     <string name="pair_looking">로그아웃 상태인 기기를 찾는 중…</string>
+    <string name="pair_forgot_code">코드를 잊음</string>
+    <string name="pair_lock_ask">%2$s에서 %1$s의 잠금을 해제할까요?</string>
+    <string name="pair_lock_off">%2$s에서 %1$s의 잠금을 해제했어요.</string>
+    <string name="pair_lock_first">이 기기는 누가 듣는지 물어보기 때문에, 먼저 여기에서 %1$s 계정을 잠가야 해요. 그러면 다른 기기의 잠금을 해제할 수 있어요.</string>
 
     <string name="theme_system">시스템</string>
     <string name="theme_neutral">뉴트럴</string>

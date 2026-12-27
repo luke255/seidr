@@ -154,13 +154,16 @@
     <string name="pair_title">Iniciar sesión en un dispositivo</string>
     <string name="pair_signing_in">Iniciando sesión en %1$s… Permítelo en %1$s.</string>
     <string name="pair_signed_in_as">%1$s tiene la sesión iniciada como %2$s</string>
-    <string name="pair_cancelled">Cancelado</string>
     <string name="pair_intro">Abre Seiðr en el dispositivo en el que quieres iniciar sesión, en la misma Wi-Fi que este. Aparece aquí mientras no tenga sesión. Comprobarás que las dos pantallas muestran el mismo código, y entonces inicia sesión como %1$s.</string>
     <string name="pair_intro_kid">Abre Seiðr en el dispositivo en el que quieres iniciar sesión, en la misma Wi-Fi que este. Aparece aquí mientras no tenga sesión. Comprobarás que las dos pantallas muestran el mismo código, y entonces inicia sesión como %1$s. También será un dispositivo infantil, con las mismas canciones.</string>
     <string name="pair_you">Tú</string>
     <string name="pair_kid_approved_only">Niño: solo canciones aprobadas</string>
     <string name="pair_permission_rationale">Seiðr necesita el permiso de dispositivos cercanos para encontrar otros dispositivos.</string>
     <string name="pair_looking">Buscando dispositivos sin sesión…</string>
+    <string name="pair_forgot_code">Código olvidado</string>
+    <string name="pair_lock_ask">¿Quitar el bloqueo de %1$s en %2$s?</string>
+    <string name="pair_lock_off">Se ha quitado el bloqueo de %1$s en %2$s.</string>
+    <string name="pair_lock_first">Este dispositivo pregunta quién está escuchando, así que primero bloquea aquí la cuenta de %1$s. Después podrás quitar bloqueos en otros dispositivos.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutro</string>

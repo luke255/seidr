@@ -158,13 +158,16 @@
     <string name="pair_title">Zaloguj urządzenie</string>
     <string name="pair_signing_in">Logowanie urządzenia %1$s… Zezwól na to na urządzeniu %1$s.</string>
     <string name="pair_signed_in_as">%1$s: zalogowano jako %2$s</string>
-    <string name="pair_cancelled">Anulowano</string>
     <string name="pair_intro">Otwórz Seiðr na urządzeniu, które chcesz zalogować, w tej samej sieci Wi-Fi co to. Pojawi się tutaj, dopóki jest wylogowane. Sprawdzisz, czy na obu ekranach widać ten sam kod, a potem urządzenie zaloguje się jako %1$s.</string>
     <string name="pair_intro_kid">Otwórz Seiðr na urządzeniu, które chcesz zalogować, w tej samej sieci Wi-Fi co to. Pojawi się tutaj, dopóki jest wylogowane. Sprawdzisz, czy na obu ekranach widać ten sam kod, a potem urządzenie zaloguje się jako %1$s. Ono też będzie urządzeniem dziecka, z tymi samymi utworami.</string>
     <string name="pair_you">Ty</string>
     <string name="pair_kid_approved_only">Dziecko: tylko zatwierdzone utwory</string>
     <string name="pair_permission_rationale">Seiðr potrzebuje uprawnienia „Urządzenia w pobliżu”, aby znaleźć inne urządzenia.</string>
     <string name="pair_looking">Szukam wylogowanych urządzeń…</string>
+    <string name="pair_forgot_code">Zapomniany kod</string>
+    <string name="pair_lock_ask">Usunąć blokadę konta %1$s na urządzeniu %2$s?</string>
+    <string name="pair_lock_off">Blokada konta %1$s na urządzeniu %2$s została usunięta.</string>
+    <string name="pair_lock_first">To urządzenie pyta, kto słucha, więc najpierw zablokuj tu konto %1$s. Potem będzie można usuwać z niego blokady na innych urządzeniach.</string>
 
     <string name="theme_system">Systemowy</string>
     <string name="theme_neutral">Neutralny</string>

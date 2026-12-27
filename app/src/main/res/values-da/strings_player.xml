@@ -150,13 +150,16 @@
     <string name="pair_title">Log en enhed ind</string>
     <string name="pair_signing_in">Logger %1$s ind… Tillad det på %1$s.</string>
     <string name="pair_signed_in_as">%1$s er logget ind som %2$s</string>
-    <string name="pair_cancelled">Annulleret</string>
     <string name="pair_intro">Åbn Seiðr på den enhed, du vil logge ind, på samme Wi-Fi som denne. Den dukker op her, så længe den er logget ud. Du tjekker, at begge skærme viser den samme kode, og så bliver den logget ind som %1$s.</string>
     <string name="pair_intro_kid">Åbn Seiðr på den enhed, du vil logge ind, på samme Wi-Fi som denne. Den dukker op her, så længe den er logget ud. Du tjekker, at begge skærme viser den samme kode, og så bliver den logget ind som %1$s. Den bliver også en børneenhed med de samme sange.</string>
     <string name="pair_you">Dig</string>
     <string name="pair_kid_approved_only">Barn: kun godkendte sange</string>
     <string name="pair_permission_rationale">Seiðr skal have tilladelsen Enheder i nærheden for at finde andre enheder.</string>
     <string name="pair_looking">Leder efter enheder, der er logget ud…</string>
+    <string name="pair_forgot_code">Glemt kode</string>
+    <string name="pair_lock_ask">Vil du fjerne låsen for %1$s på %2$s?</string>
+    <string name="pair_lock_off">Låsen for %1$s er fjernet på %2$s.</string>
+    <string name="pair_lock_first">Denne enhed spørger, hvem der lytter, så lås først %1$s her. Så kan den fjerne låse på andre enheder.</string>
 
     <string name="theme_system">System</string>
     <string name="theme_neutral">Neutral</string>

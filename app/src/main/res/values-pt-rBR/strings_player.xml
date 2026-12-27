@@ -154,13 +154,16 @@
     <string name="pair_title">Fazer login em um dispositivo</string>
     <string name="pair_signing_in">Fazendo login em %1$s… Permita em %1$s.</string>
     <string name="pair_signed_in_as">%1$s fez login como %2$s</string>
-    <string name="pair_cancelled">Cancelado</string>
     <string name="pair_intro">Abra o Seiðr no dispositivo em que você quer fazer login, no mesmo Wi-Fi que este. Ele aparece aqui enquanto estiver sem login. Você vai conferir se as duas telas mostram o mesmo código, e então ele faz login como %1$s.</string>
     <string name="pair_intro_kid">Abra o Seiðr no dispositivo em que você quer fazer login, no mesmo Wi-Fi que este. Ele aparece aqui enquanto estiver sem login. Você vai conferir se as duas telas mostram o mesmo código, e então ele faz login como %1$s. Ele também vai ser um dispositivo de criança, com as mesmas músicas.</string>
     <string name="pair_you">Você</string>
     <string name="pair_kid_approved_only">Criança: só músicas aprovadas</string>
     <string name="pair_permission_rationale">O Seiðr precisa da permissão de dispositivos por perto para encontrar outros dispositivos.</string>
     <string name="pair_looking">Procurando dispositivos sem login…</string>
+    <string name="pair_forgot_code">Código esquecido</string>
+    <string name="pair_lock_ask">Remover o bloqueio de %1$s em %2$s?</string>
+    <string name="pair_lock_off">O bloqueio de %1$s em %2$s foi removido.</string>
+    <string name="pair_lock_first">Este dispositivo pergunta quem está ouvindo, então primeiro bloqueie aqui a conta de %1$s. Depois ele poderá remover bloqueios em outros dispositivos.</string>
 
     <string name="theme_system">Sistema</string>
     <string name="theme_neutral">Neutro</string>

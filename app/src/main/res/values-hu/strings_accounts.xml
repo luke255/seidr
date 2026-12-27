@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Elfelejtetted a kódot?</string>
     <string name="accounts_remote_hint">Nyomd meg a Vissza gombot, ha más vagy, vagy az OK gombot, ha elfelejtetted</string>
     <string name="accounts_forgot_message">A zárolás megszüntetéséhez add meg %1$s szerverjelszavát.</string>
+    <string name="accounts_forgot_device">Egy másik eszközön, amelyen %1$s be van jelentkezve, menj a Beállítások → Eszköz bejelentkeztetése pontra, és válaszd ki ezt: %2$s.</string>
+    <string name="accounts_forgot_device_two">Egy másik eszközön, amelyen %1$s vagy %2$s be van jelentkezve, menj a Beállítások → Eszköz bejelentkeztetése pontra, és válaszd ki ezt: %3$s.</string>
+    <string name="accounts_forgot_or_device">Vagy egy másik eszközön, amelyen %1$s be van jelentkezve, menj a Beállítások → Eszköz bejelentkeztetése pontra, és válaszd ki ezt: %2$s.</string>
+    <string name="accounts_forgot_or_password">Vagy add meg %1$s szerverjelszavát.</string>
     <string name="accounts_wrong_password">Nem ez a jelszó.</string>
     <string name="accounts_code_progress">%1$d/%2$d beírva</string>
     <string name="accounts_erase">Törlés</string>

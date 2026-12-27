@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Nepamatuješ si kód?</string>
     <string name="accounts_remote_hint">Pro někoho jiného stiskni Zpět, pokud si kód nepamatuješ, stiskni OK</string>
     <string name="accounts_forgot_message">Zámek odebereš zadáním hesla k serveru pro účet %1$s.</string>
+    <string name="accounts_forgot_device">Na jiném zařízení, kde je přihlášený účet %1$s, jdi do Nastavení → Přihlásit zařízení a vyber %2$s.</string>
+    <string name="accounts_forgot_device_two">Na jiném zařízení, kde je přihlášený účet %1$s nebo %2$s, jdi do Nastavení → Přihlásit zařízení a vyber %3$s.</string>
+    <string name="accounts_forgot_or_device">Nebo na jiném zařízení, kde je přihlášený účet %1$s, jdi do Nastavení → Přihlásit zařízení a vyber %2$s.</string>
+    <string name="accounts_forgot_or_password">Nebo zadej heslo k serveru pro účet %1$s.</string>
     <string name="accounts_wrong_password">To není správné heslo.</string>
     <string name="accounts_code_progress">Zadáno %1$d z %2$d</string>
     <string name="accounts_erase">Smazat</string>

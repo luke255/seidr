@@ -550,6 +550,9 @@ class Connect(
         if (wantedPort > 0) advertise(wantedPort)
     }
 
+    /** Others on this Wi-Fi can find this device at all (Android 17 asks for a permission first). */
+    val findable: Boolean get() = lanAllowed()
+
     /** "Forgot your code?" is open here: another device may take the lock off meanwhile ([LockCall]). */
     @Volatile internal var forgotten: Forgotten? = null
         private set

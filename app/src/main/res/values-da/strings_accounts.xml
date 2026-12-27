@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Har du glemt koden?</string>
     <string name="accounts_remote_hint">Tryk på Tilbage, hvis det er en anden, eller OK, hvis du har glemt den</string>
     <string name="accounts_forgot_message">Indtast serveradgangskoden til %1$s for at fjerne låsen.</string>
+    <string name="accounts_forgot_device">På en anden enhed, hvor %1$s er logget ind, skal du gå til Indstillinger → Log en enhed ind og vælge %2$s.</string>
+    <string name="accounts_forgot_device_two">På en anden enhed, hvor %1$s eller %2$s er logget ind, skal du gå til Indstillinger → Log en enhed ind og vælge %3$s.</string>
+    <string name="accounts_forgot_or_device">Eller på en anden enhed, hvor %1$s er logget ind: Gå til Indstillinger → Log en enhed ind, og vælg %2$s.</string>
+    <string name="accounts_forgot_or_password">Eller indtast serveradgangskoden til %1$s.</string>
     <string name="accounts_wrong_password">Det er ikke adgangskoden.</string>
     <string name="accounts_code_progress">%1$d af %2$d indtastet</string>
     <string name="accounts_erase">Slet</string>

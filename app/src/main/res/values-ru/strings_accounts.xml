@@ -32,6 +32,10 @@
     <string name="accounts_forgot">Забыли код?</string>
     <string name="accounts_remote_hint">Нажмите «Назад», если слушает кто-то другой, или OK, если забыли код</string>
     <string name="accounts_forgot_message">Введите пароль %1$s от сервера, чтобы снять блокировку.</string>
+    <string name="accounts_forgot_device">На другом устройстве, где выполнен вход как %1$s, откройте Настройки → Войти на устройстве и выберите %2$s.</string>
+    <string name="accounts_forgot_device_two">На другом устройстве, где выполнен вход как %1$s или %2$s, откройте Настройки → Войти на устройстве и выберите %3$s.</string>
+    <string name="accounts_forgot_or_device">Или на другом устройстве, где выполнен вход как %1$s, откройте Настройки → Войти на устройстве и выберите %2$s.</string>
+    <string name="accounts_forgot_or_password">Или введите пароль %1$s от сервера.</string>
     <string name="accounts_wrong_password">Это не тот пароль.</string>
     <string name="accounts_code_progress">Введено %1$d из %2$d</string>
     <string name="accounts_erase">Стереть</string>

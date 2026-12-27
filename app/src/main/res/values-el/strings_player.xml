@@ -150,13 +150,16 @@
     <string name="pair_title">Σύνδεση συσκευής</string>
     <string name="pair_signing_in">Γίνεται σύνδεση της συσκευής %1$s… Επίτρεψέ το στη συσκευή %1$s.</string>
     <string name="pair_signed_in_as">Η συσκευή %1$s συνδέθηκε ως %2$s</string>
-    <string name="pair_cancelled">Ακυρώθηκε</string>
     <string name="pair_intro">Άνοιξε το Seiðr στη συσκευή που θέλεις να συνδέσεις, στο ίδιο Wi-Fi με αυτήν εδώ. Εμφανίζεται εδώ όσο δεν έχει συνδεθεί κανείς σε αυτήν. Θα ελέγξεις ότι οι δύο οθόνες δείχνουν τον ίδιο κωδικό και μετά θα συνδεθεί ως %1$s.</string>
     <string name="pair_intro_kid">Άνοιξε το Seiðr στη συσκευή που θέλεις να συνδέσεις, στο ίδιο Wi-Fi με αυτήν εδώ. Εμφανίζεται εδώ όσο δεν έχει συνδεθεί κανείς σε αυτήν. Θα ελέγξεις ότι οι δύο οθόνες δείχνουν τον ίδιο κωδικό και μετά θα συνδεθεί ως %1$s. Θα είναι κι αυτή παιδική συσκευή, με τα ίδια τραγούδια.</string>
     <string name="pair_you">Εσύ</string>
     <string name="pair_kid_approved_only">Παιδί: μόνο εγκεκριμένα τραγούδια</string>
     <string name="pair_permission_rationale">Το Seiðr χρειάζεται την άδεια «Κοντινές συσκευές» για να βρει άλλες συσκευές.</string>
     <string name="pair_looking">Αναζήτηση συσκευών χωρίς σύνδεση σε λογαριασμό…</string>
+    <string name="pair_forgot_code">Ξεχασμένος κωδικός</string>
+    <string name="pair_lock_ask">Να καταργηθεί το κλείδωμα του λογαριασμού %1$s στη συσκευή %2$s;</string>
+    <string name="pair_lock_off">Το κλείδωμα του λογαριασμού %1$s στη συσκευή %2$s καταργήθηκε.</string>
+    <string name="pair_lock_first">Αυτή η συσκευή ρωτά ποιος ακούει, οπότε κλείδωσε πρώτα εδώ τον λογαριασμό %1$s. Μετά θα μπορεί να καταργεί κλειδώματα σε άλλες συσκευές.</string>
 
     <string name="theme_system">Σύστημα</string>
     <string name="theme_neutral">Ουδέτερο</string>
