@@ -393,7 +393,7 @@ class ConnectSession(
             }
             if (ch.met != null) {
                 val f = connect.forgotten ?: return
-                val off = LockCall.answer(ch, f, { graph.accounts.listing(f.profile) }, System::currentTimeMillis,
+                val off = LockCall.answer(ch, f, connect.deviceId, connect.name, { graph.accounts.listing(f.profile) }, System::currentTimeMillis,
                     notTheirs = connect.str(R.string.connect_lock_not_theirs, connect.name), tooLate = connect.str(R.string.connect_lock_closed, connect.name),
                     answered = { socket.soTimeout = (Connect.LOCK_ASK_TIMEOUT_MS + 10_000).toInt() }) { withContext(Dispatchers.Main) { graph.accounts.takeLockOff(f) } }
                 Log.i(Connect.TAG, "a forgotten code: ${if (off) "the lock's off" else "not theirs to take off"}")

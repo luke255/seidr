@@ -29,7 +29,7 @@ class LockCallTest {
     private fun list(owner: String, vararg devices: KeyPair, at: Long = now) = Playlist(
         id = "p-$owner", name = "Seidr: Profile", owner = owner, public = true,
         comment = SyncedRules.encode(SyncedComment(SyncedDoc(set = devices.foldIndexed(emptyMap()) { i, set, k ->
-            DeviceKeys.put(set, "$owner$i", ConnectKeys.fingerprint(k.public.encoded), at)
+            DeviceKeys.put(set, if (k === tv) "tv" else "$owner$i", ConnectKeys.fingerprint(k.public.encoded), at)
         }))),
     )
     private val lists = listOf(list("Luke", tv, phone), list("holly", tv, tablet), list("mallory", mallory))
@@ -38,10 +38,11 @@ class LockCallTest {
 
     private inner class Call(
         val forgotten: Forgotten? = Forgotten(holly), val at: Long = now, val stillOpen: Boolean = true,
-        val hostKey: KeyPair = tv, val lists: suspend () -> List<Playlist> = { this@LockCallTest.lists },
+        val hostKey: KeyPair = tv, val id: String = "tv", val lists: suspend () -> List<Playlist> = { this@LockCallTest.lists },
     ) {
         var off = false
         var asked: String? = null
+        var where: String? = null
 
         /** What the caller's told, and [off] once it's over. */
         fun <T> run(call: suspend (ConnectChannel) -> T, with: KeyPair): Result<T> = ServerSocket(0).use { server ->
@@ -50,7 +51,7 @@ class LockCallTest {
                     server.accept().use { s ->
                         s.soTimeout = 3_000
                         val ch = ConnectChannel.accept(s, null, meets = forgotten != null) { hostKey }
-                        runBlocking { LockCall.answer(ch, forgotten!!, lists, { at }, "not yours", "too late") { stillOpen.also { off = it } } }
+                        runBlocking { LockCall.answer(ch, forgotten!!, id, "Living room TV", lists, { at }, "not yours", "too late") { stillOpen.also { off = it } } }
                     }
                 }
             }
@@ -58,17 +59,17 @@ class LockCallTest {
                 .also { t.join(5_000) }
         }
 
-        fun ask(me: String, with: KeyPair, yes: Boolean = true) =
-            run({ LockCall.ask(it, me, this@LockCallTest.lists, { at }) { who -> asked = who; yes } }, with)
+        fun ask(me: String, with: KeyPair, yes: Boolean = true, picked: String = "tv") =
+            run({ LockCall.ask(it, picked, me, this@LockCallTest.lists, { at }) { who, device -> asked = who; where = device; yes } }, with)
     }
 
     @Test fun `the grown-up's phone takes it off`() {
         val c = Call()
-        assertEquals(Outcome.Off("holly"), c.ask("luke", phone).getOrThrow())
+        assertEquals(Outcome.Off("holly", "Living room TV"), c.ask("luke", phone).getOrThrow())
         assertEquals("holly", c.asked)
         assertTrue(c.off)
-        assertEquals(Outcome.Off("holly"), Call().ask("Holly", tablet).getOrThrow())
-        assertEquals(Outcome.Off("luke"), Call(Forgotten(luke)).ask("luke", phone).getOrThrow())
+        assertEquals(Outcome.Off("holly", "Living room TV"), Call().ask("Holly", tablet).getOrThrow())
+        assertEquals(Outcome.Off("luke", "Living room TV"), Call(Forgotten(luke)).ask("luke", phone).getOrThrow())
     }
 
     @Test fun `not without a yes`() {
@@ -109,7 +110,7 @@ class LockCallTest {
         var heard: Result<ConnectMessage>? = null
         ServerSocket(0).use { server ->
             val t = thread { heard = runCatching { server.accept().use { s -> s.soTimeout = 3_000; ConnectChannel.accept(s, null, meets = true) { ConnectKeys.newKeyPair() }.receive() } } }
-            val said = Socket("127.0.0.1", server.localPort).use { s -> runBlocking { LockCall.ask(ConnectChannel.meet(s, phone), "luke", lists, { now }) { true } } }
+            val said = Socket("127.0.0.1", server.localPort).use { s -> runBlocking { LockCall.ask(ConnectChannel.meet(s, phone), "tv", "luke", lists, { now }) { _, _ -> true } } }
             t.join(5_000)
             assertEquals(Outcome.Unknown, said)
         }
@@ -144,7 +145,7 @@ class LockCallTest {
         assertTrue(forgotten.line.tryLock())
         assertTrue(c.ask("luke", phone).exceptionOrNull() is IOException)
         forgotten.line.unlock()
-        assertEquals(Outcome.Off("holly"), c.ask("luke", phone).getOrThrow())
+        assertEquals(Outcome.Off("holly", "Living room TV"), c.ask("luke", phone).getOrThrow())
         assertFalse(forgotten.line.isLocked)
     }
 
@@ -154,8 +155,22 @@ class LockCallTest {
         val t = thread { stranger.run({ it.send(ConnectMessage.Vouch("luke")); it.receive() }, mallory) }
         Thread.sleep(500)
         // The server's still being asked about the stranger.
-        assertEquals(Outcome.Off("holly"), Call(forgotten).ask("luke", phone).getOrThrow())
+        assertEquals(Outcome.Off("holly", "Living room TV"), Call(forgotten).ask("luke", phone).getOrThrow())
         t.join(5_000)
         assertFalse(stranger.off)
+    }
+
+    /** Something near advertises "Luke's tablet", and passes every byte on to the TV. */
+    @Test fun `passed on to another device, it says which that is or goes nowhere`() {
+        val c = Call()
+        assertEquals(Outcome.Unknown, c.ask("luke", phone, picked = "tablet").getOrThrow())
+        assertEquals(null, c.asked)
+        assertFalse(c.off)
+        // By the TV's own id, only the name's false: it's the TV's that's asked about.
+        val named = Call()
+        named.ask("luke", phone, yes = false)
+        assertEquals("Living room TV", named.where)
+        // One that says it's another of theirs than its key's: the list knows better.
+        assertEquals(Outcome.Unknown, Call(id = "Luke1").ask("luke", phone, picked = "Luke1").getOrThrow())
     }
 }

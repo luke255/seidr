@@ -102,11 +102,13 @@ class LockResetTest {
     }
 
     @Test fun `the locked device has to be one the account's on`() {
-        assertTrue(LockReset.isWhere(lists, "holly", "luke", tv, now))
-        assertFalse(LockReset.isWhere(lists, "holly", "luke", malloryPhone, now))
+        assertTrue(LockReset.isWhere(lists, "holly", "luke", "holly0", tv, now))
+        assertFalse(LockReset.isWhere(lists, "holly", "luke", "holly0", malloryPhone, now))
         // The guest account keeps no list.
-        assertTrue(LockReset.isWhere(lists, "guest", "luke", tv, now))
-        assertFalse(LockReset.isWhere(lists, "guest", "luke", hollysTablet, now))
+        assertTrue(LockReset.isWhere(lists, "guest", "luke", "Luke0", tv, now))
+        assertFalse(LockReset.isWhere(lists, "guest", "luke", "Luke0", hollysTablet, now))
+        // Its key, by another device's id.
+        assertFalse(LockReset.isWhere(lists, "holly", "luke", "holly1", tv, now))
     }
 
     @Test fun `who it says can help`() {

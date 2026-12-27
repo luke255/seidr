@@ -51,9 +51,9 @@ object LockReset {
     fun isKnown(lists: List<Playlist>, key: ByteArray, now: Long): Boolean = DeviceKeys.owners(lists, key, now).isNotEmpty()
 
     /**
-     * The other device, in use as [me]: whether the device with [key] can be the one [account] is locked on. The guest
+     * The other device, in use as [me]: whether the device with [key] can be the one [account] is locked on, called [device]. The guest
      * account keeps no list, so being one of [me]'s own does as well.
      */
-    fun isWhere(lists: List<Playlist>, account: String, me: String, key: ByteArray, now: Long): Boolean =
-        DeviceKeys.isTheirs(lists, account, null, key, now) || DeviceKeys.isTheirs(lists, me, null, key, now)
+    fun isWhere(lists: List<Playlist>, account: String, me: String, device: String, key: ByteArray, now: Long): Boolean =
+        DeviceKeys.isTheirs(lists, account, device, key, now) || DeviceKeys.isTheirs(lists, me, device, key, now)
 }

@@ -275,9 +275,9 @@ sealed interface ConnectMessage {
     @Serializable @SerialName("vouch")
     data class Vouch(val user: String) : ConnectMessage
 
-    /** The answer to [Vouch], if they may take the lock off: whose it is. */
+    /** The answer to [Vouch], if they may take the lock off: whose it is, and on which device ([id]: `Connect.deviceId`), which its advert only claims. */
     @Serializable @SerialName("locked")
-    data class Locked(val account: String) : ConnectMessage
+    data class Locked(val account: String, val id: String, val name: String) : ConnectMessage
 
     /** They've said yes. The answer's a [SignedIn]. */
     @Serializable @SerialName("unlock")

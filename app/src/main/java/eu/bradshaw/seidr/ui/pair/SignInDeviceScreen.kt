@@ -121,13 +121,13 @@ fun SignInDeviceScreen() {
         val may = accounts.mayAllow()
         if (may == LockReset.May.NO) return
         run(res.getString(R.string.share_asking, peer.name)) {
-            val r = connect.takeLockOff(peer, p, { actions.graph.accounts.listing(p) }) { account ->
+            val r = connect.takeLockOff(peer, p, { actions.graph.accounts.listing(p) }) { account, device ->
                 // Tries of their own: a lock put on here, or taken off, forgives the lock's.
-                val ask = LockAsk(account, peer.name, if (may == LockReset.May.PASSWORD) TypedPassword(accounts, p, tries = "${p.id}/password") else null)
+                val ask = LockAsk(account, device, if (may == LockReset.May.PASSWORD) TypedPassword(accounts, p, tries = "${p.id}/password") else null)
                 try { lockAsk = ask; ask.answer.await() } finally { lockAsk = null }
             }
             when (r) {
-                is Connect.LockResult.Off -> Outcome(res.getString(R.string.pair_lock_off, r.account, peer.name), true)
+                is Connect.LockResult.Off -> Outcome(res.getString(R.string.pair_lock_off, r.account, r.device), true)
                 is Connect.LockResult.Failed -> Outcome(r.message, false)
                 Connect.LockResult.Cancelled -> null
             }

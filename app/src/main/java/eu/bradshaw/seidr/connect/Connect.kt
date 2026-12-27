@@ -328,28 +328,28 @@ class Connect(
     }
 
     sealed interface LockResult {
-        /** [account]'s lock is off there. */
-        data class Off(val account: String) : LockResult
+        /** [account]'s lock is off on [device]. */
+        data class Off(val account: String, val device: String) : LockResult
         data object Cancelled : LockResult
         data class Failed(val message: String) : LockResult
     }
 
     /**
      * Takes the lock off on [peer], where a code's been forgotten, as [me], who's using this device
-     * (and may: `LockReset.mayAllow`). [lists]: the server's. [confirm]: whether they want to, once it's known whose lock it is.
+     * (and may: `LockReset.mayAllow`). [lists]: the server's. [confirm]: whether they want to, once it's known whose lock it is and where.
      */
-    suspend fun takeLockOff(peer: Peer, me: Profile, lists: suspend () -> List<Playlist>, confirm: suspend (account: String) -> Boolean): LockResult = withContext(Dispatchers.IO) {
+    suspend fun takeLockOff(peer: Peer, me: Profile, lists: suspend () -> List<Playlist>, confirm: suspend (account: String, device: String) -> Boolean): LockResult = withContext(Dispatchers.IO) {
         val known = lists()
         val socket = connectTo(peer) ?: return@withContext LockResult.Failed(str(R.string.connect_peer_unreachable, peer.name))
         try {
             // It may have to ask the server first.
             socket.soTimeout = LOCK_ANSWER_TIMEOUT_MS
             socket.tcpNoDelay = true
-            val outcome = LockCall.ask(ConnectChannel.meet(socket, identity), me.username.trim(), known, System::currentTimeMillis) {
-                withTimeoutOrNull(LOCK_ASK_TIMEOUT_MS) { confirm(it) } ?: false
+            val outcome = LockCall.ask(ConnectChannel.meet(socket, identity), peer.id, me.username.trim(), known, System::currentTimeMillis) { account, device ->
+                withTimeoutOrNull(LOCK_ASK_TIMEOUT_MS) { confirm(account, device.ifBlank { peer.name }) } ?: false
             }
             when (outcome) {
-                is LockCall.Outcome.Off -> LockResult.Off(outcome.account)
+                is LockCall.Outcome.Off -> LockResult.Off(outcome.account, outcome.device.ifBlank { peer.name })
                 is LockCall.Outcome.Refused -> LockResult.Failed(outcome.why)
                 LockCall.Outcome.Cancelled -> LockResult.Cancelled
                 LockCall.Outcome.Unknown -> LockResult.Failed(str(R.string.connect_lock_unknown, peer.name))
