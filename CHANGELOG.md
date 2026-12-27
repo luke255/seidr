@@ -36,6 +36,7 @@ them, not how.
 - Safer: if your server suddenly no longer has most of what you've downloaded (say, its music drive isn't connected), Seiðr asks before deleting anything.
 - - Safer: what your devices show the Wi-Fi to find each other can no longer be used to guess at your password. For this, all of your devices need this version: one that hasn't been updated says Update Seiðr on it first.
 - - Fixed: a kid adding one song too many to a shared queue could see it vanish without a word. It now says to wait until one of theirs has played.
+- - In Play on, a device you haven't played on before now says New under its name. If one you've used for years says it, check it's really yours before playing there.
 
 ## 1.21.0
 

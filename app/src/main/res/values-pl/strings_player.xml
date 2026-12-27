@@ -113,6 +113,7 @@
 
     <string name="devices_title">Odtwarzaj na</string>
     <string name="devices_this_device">To urządzenie</string>
+    <string name="devices_new">Nowe</string>
     <string name="devices_not_signed_in">Niezalogowane</string>
     <string name="devices_connecting">Łączenie…</string>
     <string name="devices_connected">Połączono</string>

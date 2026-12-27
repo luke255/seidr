@@ -48,6 +48,18 @@ class HostKeysTest {
 
     private fun hello(id: String, key: ByteArray?) = ConnectMessage.Hello(id, "TV", key = key?.let(Base64.getEncoder()::encodeToString))
 
+    /** What the Play on list marks New (`Connect.isNew`). */
+    @Test
+    fun oneIsNewUntilMetOrListed() {
+        val listed = mutableMapOf<String, String>()
+        val keys = HostKeys(mutableMapOf<String, String>().let { m -> { id -> m[id] } }, { _, _ -> }, listed::get)
+        assertFalse(keys.knows("tv"))
+        listed["tv"] = ConnectKeys.fingerprint(tv)
+        assertTrue(keys.knows("tv"))
+        this.keys.remember("tv", tv)
+        assertTrue(this.keys.knows("tv"))
+    }
+
     @Test
     fun onesOwnDeviceSaysItsKey() {
         keys.remember("tv", impostor)

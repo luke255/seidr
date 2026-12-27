@@ -107,6 +107,7 @@
 
     <string name="devices_title">Spela på</string>
     <string name="devices_this_device">Den här enheten</string>
+    <string name="devices_new">Ny</string>
     <string name="devices_not_signed_in">Inte inloggad</string>
     <string name="devices_connecting">Ansluter…</string>
     <string name="devices_connected">Ansluten</string>

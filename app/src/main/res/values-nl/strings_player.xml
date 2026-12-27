@@ -107,6 +107,7 @@
 
     <string name="devices_title">Afspelen op</string>
     <string name="devices_this_device">Dit apparaat</string>
+    <string name="devices_new">Nieuw</string>
     <string name="devices_not_signed_in">Niet aangemeld</string>
     <string name="devices_connecting">Verbinden…</string>
     <string name="devices_connected">Verbonden</string>

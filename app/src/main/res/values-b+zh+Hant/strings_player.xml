@@ -104,6 +104,7 @@
 
     <string name="devices_title">播放裝置</string>
     <string name="devices_this_device">此裝置</string>
+    <string name="devices_new">新裝置</string>
     <string name="devices_not_signed_in">未登入</string>
     <string name="devices_connecting">連線中…</string>
     <string name="devices_connected">已連線</string>

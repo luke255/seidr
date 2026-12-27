@@ -110,6 +110,7 @@
 
     <string name="devices_title">Reprodueix a</string>
     <string name="devices_this_device">Aquest dispositiu</string>
+    <string name="devices_new">Nou</string>
     <string name="devices_not_signed_in">Sense sessió iniciada</string>
     <string name="devices_connecting">S\'està connectant…</string>
     <string name="devices_connected">Connectat</string>

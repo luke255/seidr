@@ -408,6 +408,12 @@ class Connect(
     /** [publicKey], as `DeviceKeys` has it. */
     internal val fingerprint: String by lazy { ConnectKeys.fingerprint(identity.public.encoded) }
 
+    /**
+     * Nothing says [peer] is what its name says: it's never been played on from here, and isn't one of this person's own
+     * ([HostKeys.knows]). Playing there hands it a login, so the list marks it: a TV used for years that says so is worth a second look.
+     */
+    fun isNew(peer: Peer): Boolean = peer.guest && !keys.knows(peer.id)
+
     /** What to tell the user when [dial] fails. */
     internal fun dialError(peer: Peer, e: IOException): String = when (e) {
         is WrongAccountException -> str(R.string.connect_peer_other_account, peer.name)

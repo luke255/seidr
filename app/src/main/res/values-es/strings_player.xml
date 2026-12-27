@@ -110,6 +110,7 @@
 
     <string name="devices_title">Reproducir en</string>
     <string name="devices_this_device">Este dispositivo</string>
+    <string name="devices_new">Nuevo</string>
     <string name="devices_not_signed_in">Sin sesión iniciada</string>
     <string name="devices_connecting">Conectando…</string>
     <string name="devices_connected">Conectado</string>

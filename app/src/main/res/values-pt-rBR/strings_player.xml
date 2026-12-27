@@ -110,6 +110,7 @@
 
     <string name="devices_title">Tocar em</string>
     <string name="devices_this_device">Este dispositivo</string>
+    <string name="devices_new">Novo</string>
     <string name="devices_not_signed_in">Sem login</string>
     <string name="devices_connecting">Conectando…</string>
     <string name="devices_connected">Conectado</string>

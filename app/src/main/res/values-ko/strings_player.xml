@@ -104,6 +104,7 @@
 
     <string name="devices_title">재생할 기기</string>
     <string name="devices_this_device">이 기기</string>
+    <string name="devices_new">새 기기</string>
     <string name="devices_not_signed_in">로그인 안 됨</string>
     <string name="devices_connecting">연결 중…</string>
     <string name="devices_connected">연결됨</string>

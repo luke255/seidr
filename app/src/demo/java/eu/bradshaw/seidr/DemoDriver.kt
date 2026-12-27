@@ -51,7 +51,7 @@ class DemoInit : android.content.ContentProvider() {
         Demo.host = "music.example.com"
         Demo.devices = listOf(
             peer("Luke's Z Fold8", Peer.KIND_PHONE),
-            peer("Living Room TV", Peer.KIND_TV), peer("Quest 3", Peer.KIND_HEADSET), peer("Pixel 9", Peer.KIND_PHONE, guest = true),
+            peer("Living Room TV", Peer.KIND_TV), peer("Quest 3", Peer.KIND_HEADSET), peer("Pixel 9", Peer.KIND_PHONE),
             peer("Kitchen speaker", Peer.KIND_SPEAKER, cast = true), peer("Downstairs", Peer.KIND_SPEAKER_GROUP, cast = true),
         )
         WindowRecomposerPolicy.setFactory(WindowRecomposerFactory { root ->

@@ -96,7 +96,7 @@ fun DevicesDialog(onDismiss: () -> Unit) {
                     if (d.cast && others.getOrNull(i - 1)?.cast != true) HorizontalDivider(Modifier.padding(vertical = 8.dp))
                     val error = failed?.takeIf { it.first == d.id && connecting != d.id }?.second
                     // Whether anyone's signed in on it makes no difference to playing there.
-                    DeviceRow(kindIcon(d.kind), d.name, error,
+                    DeviceRow(kindIcon(d.kind), d.name, error ?: if (connect.isNew(d)) stringResource(R.string.devices_new) else null,
                         selected = active?.id == d.id, busy = connecting == d.id, isError = error != null) {
                         if (connecting != null) return@DeviceRow
                         if (active?.id == d.id) { onDismiss(); return@DeviceRow }

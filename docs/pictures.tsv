@@ -10,7 +10,7 @@
 02-home	Home from the top: Playlists, Starred (albums, a round artist, a playlist) and New rows of covers with names and song counts; the floating nav bar (Home, Search, Library, Now Playing)
 03-visualiser	Visualiser, no page up: one preset full screen, with the track card (cover, title, artist, time) at the bottom left
 04-library	Library, Playlists tab as a grid: header with search, add, profile picture and Settings cog; Playlists, Artists, Albums and Downloaded chips; Recent sort and the list/grid button; playlist mosaics, Loved's and Anthems' drawn covers; nav bar
-05-play-on	Play on dialog over a dimmed Now Playing in orange: this device highlighted, then a TV, a headset and a phone, a divider, a Cast speaker and a speaker group, Close
+05-play-on	Play on dialog over a dimmed Now Playing in orange: this device highlighted, then a TV, a headset and a phone (none marked New), a divider, a Cast speaker and a speaker group, Close
 06-song-menu	Now Playing's ⋮ menu, open: song title, Unlove, Add to playlist, Add to queue, Go to album, Go to artist, Share as picture, Use as profile picture, Sleep timer, Turn on private listening
 hero-foldable	Fold inner screen: rail (Home, Search, Library, Now Playing, Settings at its foot); Library grid pane; playlist pane with mosaic, name, song count and length, play and shuffle, Custom order sort, song rows with ⋮
 hero-foldable-now-playing	Fold inner screen, Now Playing, paused: big cover on the left; title, artist, progress bar, previous, play, next and the four bottom icons on the right; "Playing from" and ⋮ above

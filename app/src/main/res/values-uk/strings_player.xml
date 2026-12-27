@@ -113,6 +113,7 @@
 
     <string name="devices_title">Слухати на</string>
     <string name="devices_this_device">Цей пристрій</string>
+    <string name="devices_new">Новий</string>
     <string name="devices_not_signed_in">Вхід не виконано</string>
     <string name="devices_connecting">Під’єднання…</string>
     <string name="devices_connected">Під’єднано</string>

@@ -113,6 +113,7 @@
 
     <string name="devices_title">Přehrát na</string>
     <string name="devices_this_device">Toto zařízení</string>
+    <string name="devices_new">Nové</string>
     <string name="devices_not_signed_in">Nepřihlášeno</string>
     <string name="devices_connecting">Připojování…</string>
     <string name="devices_connected">Připojeno</string>

@@ -140,6 +140,8 @@
     <!-- ===== Play on (devices dialog) ===== -->
     <string name="devices_title">Play on</string>
     <string name="devices_this_device">This device</string>
+    <!-- Under a device in the Play on list that has never been played on from here -->
+    <string name="devices_new">New</string>
     <string name="devices_not_signed_in">Not signed in</string>
     <string name="devices_connecting">Connecting…</string>
     <string name="devices_connected">Connected</string>

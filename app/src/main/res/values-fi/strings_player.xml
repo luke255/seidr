@@ -107,6 +107,7 @@
 
     <string name="devices_title">Toista laitteella</string>
     <string name="devices_this_device">Tämä laite</string>
+    <string name="devices_new">Uusi</string>
     <string name="devices_not_signed_in">Ei kirjauduttu sisään</string>
     <string name="devices_connecting">Yhdistetään…</string>
     <string name="devices_connected">Yhdistetty</string>

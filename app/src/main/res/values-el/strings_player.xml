@@ -107,6 +107,7 @@
 
     <string name="devices_title">Αναπαραγωγή σε</string>
     <string name="devices_this_device">Αυτή η συσκευή</string>
+    <string name="devices_new">Νέα</string>
     <string name="devices_not_signed_in">Χωρίς σύνδεση σε λογαριασμό</string>
     <string name="devices_connecting">Γίνεται σύνδεση…</string>
     <string name="devices_connected">Συνδέθηκε</string>

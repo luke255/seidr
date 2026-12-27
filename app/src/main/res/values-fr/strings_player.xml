@@ -110,6 +110,7 @@
 
     <string name="devices_title">Écouter sur</string>
     <string name="devices_this_device">Cet appareil</string>
+    <string name="devices_new">Nouveau</string>
     <string name="devices_not_signed_in">Aucun compte connecté</string>
     <string name="devices_connecting">Connexion…</string>
     <string name="devices_connected">Connecté</string>

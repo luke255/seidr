@@ -388,7 +388,7 @@ and "Rules that must hold" before changing sync or playback.
     device). `u=1` while someone's using it: it can't be signed in. The channel
     keys from ECDH against the host's long-term key (`Connect.identity`) with
     a committed nonce exchange. Playing takes the key on trust the first time and
-    remembers it by device; both screens show a six-digit code (`ConnectKeys.code`)
+    remembers it by device (Play on marks one that's neither met nor listed as the user's own New: `Connect.isNew`); both screens show a six-digit code (`ConnectKeys.code`)
     only if it has changed since, and always for signing in (`SignIn`: the host pings the
     server, then saves it; `data/Account`).
   - The retro PC's bridge and Home Assistant (outside this repo) speak the same protocol.

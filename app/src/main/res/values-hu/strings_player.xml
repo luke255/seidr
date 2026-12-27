@@ -107,6 +107,7 @@
 
     <string name="devices_title">Lejátszás itt</string>
     <string name="devices_this_device">Ez az eszköz</string>
+    <string name="devices_new">Új</string>
     <string name="devices_not_signed_in">Nincs bejelentkezve</string>
     <string name="devices_connecting">Csatlakozás…</string>
     <string name="devices_connected">Csatlakoztatva</string>

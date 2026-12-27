@@ -104,6 +104,7 @@
 
     <string name="devices_title">再生先</string>
     <string name="devices_this_device">このデバイス</string>
+    <string name="devices_new">新しいデバイス</string>
     <string name="devices_not_signed_in">未サインイン</string>
     <string name="devices_connecting">接続中…</string>
     <string name="devices_connected">接続済み</string>

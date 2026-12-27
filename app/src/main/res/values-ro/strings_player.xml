@@ -110,6 +110,7 @@
 
     <string name="devices_title">Redă pe</string>
     <string name="devices_this_device">Acest dispozitiv</string>
+    <string name="devices_new">Nou</string>
     <string name="devices_not_signed_in">Neautentificat</string>
     <string name="devices_connecting">Se conectează…</string>
     <string name="devices_connected">Conectat</string>

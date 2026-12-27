@@ -107,6 +107,7 @@
 
     <string name="devices_title">Wiedergeben auf</string>
     <string name="devices_this_device">Dieses Gerät</string>
+    <string name="devices_new">Neu</string>
     <string name="devices_not_signed_in">Nicht angemeldet</string>
     <string name="devices_connecting">Verbinde…</string>
     <string name="devices_connected">Verbunden</string>

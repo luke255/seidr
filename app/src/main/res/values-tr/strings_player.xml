@@ -107,6 +107,7 @@
 
     <string name="devices_title">Şurada çal</string>
     <string name="devices_this_device">Bu cihaz</string>
+    <string name="devices_new">Yeni</string>
     <string name="devices_not_signed_in">Oturum açılmamış</string>
     <string name="devices_connecting">Bağlanıyor…</string>
     <string name="devices_connected">Bağlandı</string>
