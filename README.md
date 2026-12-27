@@ -9,6 +9,8 @@ same app on your phone, foldable, car, TV and headset.
 *Seiðr* (Old Norse, a kind of sorcery) is said "SAY-ther": like "safer", with
 the *th* of "weather" in place of the *f*. ASCII spelling: Seidr.
 
+There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the GNOME desktop.
+
 <p>
   <img src="docs/screenshots/01-now-playing-cyan.webp" width="32%" alt="Now Playing, coloured from the album cover">
   <img src="docs/screenshots/02-home.webp" width="32%" alt="Home, with a Starred row of albums, artists and playlists">

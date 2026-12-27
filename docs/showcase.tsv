@@ -7,6 +7,11 @@
 # down the version's changelog, check each item against both lists, and set the
 # line below. No need to replay the films to find out.
 #
+# The website is also Seiðr for Linux's (github.com/luke255/seidr-linux): a feature
+# only one of them has goes under "On Android" or "On Linux" there, and it says
+# nothing of Linux that isn't in that README. linux-* are copies of that repo's
+# docs/screenshots: change them there first.
+#
 # Tab-separated. README and Website hold a phrase that must be in that page, or
 # "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without
 # their extensions, or "-". A row with nowhere at all needs its reason in Notes.
@@ -20,6 +25,7 @@ Playlist editing, offline too	Edit playlists anywhere	Edit playlists anywhere	co
 Smart playlists	Smart playlists	Smart playlists	-	
 Playlist folders	Playlist folders	Playlist folders	-	In collections only as the menu's Move to folder
 Anthems, Hot and Rediscover	Playlists from your own plays	Playlists from your own plays	-	
+Seiðr for Linux	Linux version	On Linux	linux-home linux-album linux-lyrics linux-queue	Its own README says what it does
 Home and Library	-	-	02-home 04-library browse	The pictures say it
 Colours from the album art	Colours from the album art	Colours from the album art	01-now-playing-cyan now-playing collections	
 Lyrics	Lyrics that scroll smoothly	Synced lyrics that scroll smoothly	lyrics	The clip has to include the countdown through a break

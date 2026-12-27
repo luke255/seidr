@@ -5,59 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#D42A1E">
 <meta name="darkreader-lock">
-<title>Seiðr: an Android music player for Navidrome</title>
-<meta name="description" content="Seiðr is a free, open-source Android player for your Navidrome (Subsonic) server, laid out like the classic streaming apps: offline playlists that stay in sync, original FLAC downloads, Android Auto, TV and a MilkDrop visualiser.">
+<title>Seiðr: a music player for Navidrome, on Android and Linux</title>
+<meta name="description" content="Seiðr is a free, open-source player for your Navidrome (Subsonic) server, on Android and Linux. Laid out like the classic streaming apps: offline playlists that stay in sync, original FLAC downloads, lyrics and a MilkDrop visualiser.">
 <link rel="canonical" href="https://seidr.bradshaw.eu/">
 <link rel="icon" href="icons/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Seiðr">
-<meta property="og:title" content="Seiðr: an Android music player for Navidrome">
-<meta property="og:description" content="Offline playlists that keep themselves in sync with your server, original-quality downloads, a proper queue, and the same app on your phone, car, TV and headset. Free and open source.">
+<meta property="og:title" content="Seiðr: a music player for Navidrome, on Android and Linux">
+<meta property="og:description" content="Offline playlists that keep themselves in sync with your server, original-quality downloads and a proper queue, on your phone, car, TV and Linux desktop. Free and open source.">
 <meta property="og:url" content="https://seidr.bradshaw.eu/">
 <meta property="og:image" content="https://seidr.bradshaw.eu/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Seiðr, with three screenshots: Now Playing, Home and the visualiser">
+<meta property="og:image:alt" content="Seiðr, a music player for your Navidrome server, for Android and Linux: Home in a window on the desktop, and Now Playing on a phone">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Seiðr",
-  "alternateName": "Seidr",
-  "description": "A native Android music player for one Navidrome (or other Subsonic-compatible) server. Offline playlists and albums mirror the server automatically, downloads are the original files, and the layout follows the classic streaming apps.",
-  "url": "https://seidr.bradshaw.eu/",
-  "downloadUrl": "https://github.com/luke255/seidr/releases/latest",
-  "applicationCategory": "MultimediaApplication",
-  "applicationSubCategory": "Music player",
-  "operatingSystem": "Android 9 or later",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-  "author": { "@type": "Person", "name": "Luke Bradshaw", "url": "https://bradshaw.eu/" },
-  "sameAs": ["https://github.com/luke255/seidr"],
-  "image": "https://seidr.bradshaw.eu/og.png",
-  "screenshot": [
-    "https://seidr.bradshaw.eu/screenshots/01-now-playing-cyan.webp",
-    "https://seidr.bradshaw.eu/screenshots/02-home.webp",
-    "https://seidr.bradshaw.eu/screenshots/03-visualiser.webp"
-  ],
-  "featureList": [
-    "Offline playlists and albums that follow the server",
-    "Original-quality (FLAC) downloads",
-    "Playlist editing, including offline",
-    "Android Auto, Android TV, foldables and Meta Quest",
-    "Play on and sign in other devices on the same Wi-Fi",
-    "Google Cast without Google Play services",
-    "One queue across your devices, and queues shared with people nearby",
-    "Synced lyrics",
-    "ReplayGain and gapless playback",
-    "MilkDrop visualiser",
-    "Kids' accounts with approved-song playlists",
-    "Several accounts on one device, with profile pictures and locks",
-    "No Google Play services, no tracking"
-  ],
-  "inLanguage": ["en", "ca", "cs", "da", "de", "el", "es", "fi", "fr", "hu", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh"]
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://seidr.bradshaw.eu/#android",
+   "name": "Seiðr for Android",
+   "alternateName": "Seidr for Android",
+   "description": "A native Android music player for your Navidrome (or other Subsonic-compatible) server. Offline playlists and albums mirror the server automatically, downloads are the original files, and the layout follows the classic streaming apps.",
+   "url": "https://seidr.bradshaw.eu/#android",
+   "downloadUrl": "https://github.com/luke255/seidr/releases/latest",
+   "operatingSystem": "Android 9 or later",
+   "applicationCategory": "MultimediaApplication",
+   "applicationSubCategory": "Music player",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "author": {
+    "@type": "Person",
+    "name": "Luke Bradshaw",
+    "url": "https://bradshaw.eu/"
+   },
+   "image": "https://seidr.bradshaw.eu/og.png",
+   "sameAs": ["https://github.com/luke255/seidr"],
+   "screenshot": ["https://seidr.bradshaw.eu/screenshots/01-now-playing-cyan.webp", "https://seidr.bradshaw.eu/screenshots/02-home.webp", "https://seidr.bradshaw.eu/screenshots/03-visualiser.webp"],
+   "featureList": ["Android Auto, Android TV, foldables and Meta Quest", "No Google Play services", "Offline playlists and albums that follow the server", "Original-quality (FLAC) downloads", "Playlist editing, including offline", "Play on and sign in other devices on the same Wi-Fi", "Google Cast without Google's libraries", "One queue across your devices, and queues shared with people nearby", "Synced lyrics", "ReplayGain and gapless playback", "MilkDrop visualiser", "Kids' accounts with approved-song playlists", "Several accounts on one device, with profile pictures and locks", "No tracking"],
+   "inLanguage": ["en", "ca", "cs", "da", "de", "el", "es", "fi", "fr", "hu", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh"]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://seidr.bradshaw.eu/#linux",
+   "name": "Seiðr for Linux",
+   "alternateName": "Seidr for Linux",
+   "description": "A native music player for your Navidrome server, for the GNOME desktop. Offline playlists and albums mirror the server automatically, downloads are the original files, and it installs as a Flatpak.",
+   "url": "https://seidr.bradshaw.eu/#linux",
+   "downloadUrl": "https://seidr.bradshaw.eu/#linux",
+   "operatingSystem": "Linux",
+   "applicationCategory": "MultimediaApplication",
+   "applicationSubCategory": "Music player",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+   },
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "author": {
+    "@type": "Person",
+    "name": "Luke Bradshaw",
+    "url": "https://bradshaw.eu/"
+   },
+   "image": "https://seidr.bradshaw.eu/og.png",
+   "sameAs": ["https://github.com/luke255/seidr-linux"],
+   "screenshot": ["https://seidr.bradshaw.eu/screenshots/linux-home.webp", "https://seidr.bradshaw.eu/screenshots/linux-album.webp", "https://seidr.bradshaw.eu/screenshots/linux-lyrics.webp", "https://seidr.bradshaw.eu/screenshots/linux-queue.webp"],
+   "featureList": ["Media keys, GNOME's media controls and keyboard shortcuts", "Any size of window, light or dark", "Offline playlists and albums that follow the server", "Original-quality (FLAC) downloads", "Playlist editing, including offline", "Play on and sign in other devices on the same Wi-Fi", "Google Cast without Google's libraries", "One queue across your devices, and queues shared with people nearby", "Synced lyrics", "ReplayGain and gapless playback", "MilkDrop visualiser", "Kids' accounts with approved-song playlists", "Several accounts on one device, with profile pictures and locks", "No tracking"],
+   "inLanguage": ["en", "ca", "cs", "da", "de", "el", "es", "fi", "fr", "hu", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh"]
+  }
+ ]
 }
 </script>
 <style>
@@ -68,17 +92,33 @@ a { color: var(--ink); }
 h1 { margin: 0; }
 .intro { display: flex; align-items: center; justify-content: center; gap: 32px; max-width: 46em; margin: 12px auto 32px; }
 .lede { font-size: 1.25rem; margin: 0; text-align: left; }
-.get { flex: none; display: flex; gap: 24px; margin: 0; }
+.get { flex: none; }
+.get p { margin: 0; }
+.apps { display: flex; justify-content: center; gap: 32px; }
 .get a { display: inline-block; color: var(--ink); text-decoration: none; font-weight: 600; }
 .get span { display: block; margin-top: 4px; }
+.get small { display: block; font-weight: 400; color: var(--soft); }
+.get .also { margin-top: 12px; font-size: 0.9rem; color: var(--soft); }
+.get .also a { display: inline; font-weight: 400; text-decoration: underline; }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 @media (max-width: 600px) {
   .intro { flex-direction: column; gap: 16px; }
   .lede { text-align: center; }
 }
 nav { margin: 0 0 16px; }
-nav a { margin: 0 12px; }
+nav { display: flex; justify-content: center; gap: 24px; }
+nav a { text-decoration: none; }
+nav span { display: block; }
 .shots { max-width: 1200px; margin: 0 auto; }
-.shots video { width: 270px; max-width: 46%; height: auto; margin: 1%; border-radius: 16px; vertical-align: middle; cursor: pointer; }
+/* A window between two phones: the columns are as wide as each is at the same height. */
+.row { display: grid; grid-template-columns: 270fr 674fr 270fr; gap: 16px; margin-bottom: 16px; }
+.row video, .row img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.row video { cursor: pointer; }
+.row img { grid-column: 2; grid-row: 1; border-radius: 12px; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .row img { grid-column: 1 / 3; grid-row: 2; }
+}
 article { max-width: 44em; margin: 40px auto 0; text-align: left; }
 h2 { color: var(--accent); font-size: 1.5rem; margin: 40px 0 8px; }
 h3 { font-size: 1.1rem; margin: 24px 0 4px; }
@@ -93,35 +133,56 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <header>
 <h1><img src="banner.svg" width="640" height="160" alt="Seiðr"></h1>
 <div class="intro">
-<p class="lede">Your <a href="https://www.navidrome.org/">Navidrome</a> library on your Android phone, car and TV, laid out like the classic streaming apps. Downloads that look after themselves, kids' accounts you control, and play on the TV from your phone. Free, open source, and no tracking.</p>
-<p class="get"><a id="apk" href="https://github.com/luke255/seidr/releases/latest"><img src="icons/download.svg" width="64" height="64" alt=""><span>Download</span></a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D"><img src="icons/obtainium.svg" width="64" height="64" alt=""><span>Obtainium</span></a></p>
+<p class="lede">Your <a href="https://www.navidrome.org/">Navidrome</a> library on your Android phone, car and TV and your Linux desktop, laid out like the classic streaming apps. Downloads that look after themselves, kids' accounts you control, and one queue on all your devices. Free, open source, and no tracking.</p>
+<div class="get">
+<p class="apps"><a id="apk" href="https://github.com/luke255/seidr/releases/latest"><img src="icons/download.svg" width="64" height="64" alt=""><span>Download</span><small>for Android</small></a>
+<a id="flatpak" href="https://flatpak.seidr.bradshaw.eu/seidr.flatpakref"><img src="icons/linux.svg" width="64" height="64" alt=""><span>Install</span><small>for Linux</small></a></p>
+<p class="also">Android: also on <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D">Obtainium</a><br>Linux: <a href="#install-linux">how to install it</a></p>
 </div>
+</div>
+<script>
+// On a Linux computer, Linux comes first. (Android says it's Linux too, and so does ChromeOS.)
+if (/Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgent)) document.querySelector('.apps').prepend(document.getElementById('flatpak'));
+</script>
 </header>
 <main>
 <div class="shots">
+<div class="row">
+<img src="screenshots/linux-home.webp" width="1280" height="760" alt="On Linux: Home, with rows of playlists and starred albums, and the player along the bottom of the window">
 <video width="270" height="400" poster="clips/now-playing.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Now Playing, coloured from the album cover: the song menu, Play on with speakers, TVs and other phones, and a swipe to the next song"><source src="clips/now-playing.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/now-playing.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/visualiser.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The MilkDrop visualiser fading between presets, with the song, synced lyrics and the queue over it"><source src="clips/visualiser.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/visualiser.mp4" type="video/mp4"></video>
-<video width="270" height="400" poster="clips/wrapped.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Wrapped!, a year in music told as a story: minutes, months, genres and top artists, with a card to share"><source src="clips/wrapped.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/wrapped.mp4" type="video/mp4"></video>
+</div>
+<div class="row">
+<img src="screenshots/linux-album.webp" width="1280" height="760" loading="lazy" alt="On Linux: the library beside an album's page, in its cover's colours">
 <video width="270" height="400" poster="clips/browse.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Home's rows of playlists and starred music, then the library's playlists and albums"><source src="clips/browse.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/browse.mp4" type="video/mp4"></video>
-<video width="270" height="400" poster="clips/collections.webp" muted loop playsinline preload="none" tabindex="0" aria-label="An album in its cover's colours, then a playlist being downloaded from its menu"><source src="clips/collections.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/collections.mp4" type="video/mp4"></video>
-<video width="270" height="400" poster="clips/queue.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The play queue: dragging a song up and back, then shuffling"><source src="clips/queue.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/queue.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/wrapped.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Wrapped!, a year in music told as a story: minutes, months, genres and top artists, with a card to share"><source src="clips/wrapped.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/wrapped.mp4" type="video/mp4"></video>
+</div>
+<div class="row">
+<img src="screenshots/linux-lyrics.webp" width="1280" height="760" loading="lazy" alt="On Linux: lyrics beside the song's controls, with the line being sung picked out">
 <video width="270" height="400" poster="clips/lyrics.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Synced lyrics: a countdown through an instrumental break, the lines following the song, and a tap to jump back"><source src="clips/lyrics.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/lyrics.mp4" type="video/mp4"></video>
 <video width="270" height="400" poster="clips/settings.webp" muted loop playsinline preload="none" tabindex="0" aria-label="Settings: trying the app in different colours, then the kids' accounts"><source src="clips/settings.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/settings.mp4" type="video/mp4"></video>
+</div>
+<div class="row">
+<img src="screenshots/linux-queue.webp" width="1280" height="760" loading="lazy" alt="On Linux: the queue, with what's playing, songs added by hand and the rest of the playlist">
+<video width="270" height="400" poster="clips/queue.webp" muted loop playsinline preload="none" tabindex="0" aria-label="The play queue: dragging a song up and back, then shuffling"><source src="clips/queue.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/queue.mp4" type="video/mp4"></video>
+<video width="270" height="400" poster="clips/collections.webp" muted loop playsinline preload="none" tabindex="0" aria-label="An album in its cover's colours, then a playlist being downloaded from its menu"><source src="clips/collections.av1.mp4" type='video/mp4; codecs="av01.0.05M.10"'><source src="clips/collections.mp4" type="video/mp4"></video>
+</div>
+<p>The windows are Seiðr on Linux, the clips Seiðr on Android.</p>
 </div>
 
 <article>
 <h2>What it is</h2>
-<p>Seiðr is a native Android client for one self-hosted music server: <a href="https://www.navidrome.org/">Navidrome</a>, or <a href="https://github.com/sentriz/gonic">gonic</a> and other Subsonic-compatible servers. Its look and layout follow the streaming apps at their best, with your own music. It's for people who want their own library to feel like a streaming app, and who want downloads they don't have to babysit.</p>
+<p>Seiðr is a music player for your own server, running <a href="https://www.navidrome.org/">Navidrome</a>. Its look and layout follow the streaming apps at their best, with your own music. It's for people who want their own library to feel like a streaming app, and who want downloads they don't have to babysit.</p>
+<p>There's one for <a href="#android">Android</a> and one for <a href="#linux">Linux</a>, each made for where it runs. They do the same things, know about each other, and share a queue.</p>
 <p><em>Seiðr</em> (Old Norse, a kind of sorcery) is said "SAY-ther". The ASCII spelling is Seidr.</p>
 
 <h2>Features</h2>
 
 <h3>Offline you can trust</h3>
 <ul>
-<li><strong>Downloads stay in step with your server.</strong> Switch on Download for a playlist or album and it looks after itself: songs added on the server download, and songs removed are cleared from your phone.</li>
+<li><strong>Downloads stay in step with your server.</strong> Switch on Download for a playlist or album and it looks after itself: songs added on the server download, and songs removed are cleared from your device.</li>
 <li><strong>It won't lose your music.</strong> A dropped connection or a server having a bad day never deletes anything.</li>
-<li><strong>Original quality.</strong> Downloads are your files as they are on the server (usually FLAC), and anything downloaded plays from the phone, even online. To save mobile data, other songs can stream at a lower bitrate.</li>
+<li><strong>Original quality.</strong> Downloads are your files as they are on the server (usually FLAC), and anything downloaded plays from your device, even online. To save mobile data, other songs can stream at a lower bitrate.</li>
 <li><strong>Edit playlists anywhere.</strong> Create, rename, add, remove, reorder and delete. Changes made offline are sent when you're back.</li>
 <li><strong>Playlist folders</strong> (Navidrome): put playlists in folders, and folders in folders. One can just keep things tidy, or combine its playlists' songs and play as one.</li>
 <li><strong>Smart playlists</strong> (Navidrome): make them and edit their rules, in groups that match all or any, with a sort and a limit. Every change can be undone.</li>
@@ -137,13 +198,10 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <li>"Next in queue" plays before the rest of the album or playlist. Drag to reorder, and turn shuffle off to get the original order back.</li>
 </ul>
 
-<h3>Everywhere</h3>
+<h3>With other devices and people</h3>
 <ul>
-<li><strong>Android Auto</strong>, with recent music and playlists ready the moment you get in, and voice search.</li>
-<li><strong>Android TV</strong>, with every screen built for the remote.</li>
-<li><strong>Foldables and tablets</strong>, with two panes side by side.</li>
 <li><strong>Play on another device</strong> on the same Wi-Fi and control it from this one, or sign a new device in by checking a code on both screens. No typing passwords on a TV.</li>
-<li><strong>Google Cast speakers, groups and TVs</strong> too, without Google Play services.</li>
+<li><strong>Google Cast speakers, groups and TVs</strong> too.</li>
 <li><strong>One queue across your devices.</strong> Open Seiðr on another one and it shows what you're already playing, ready to control or move there, at home or away.</li>
 <li><strong>Share a queue</strong> (Navidrome) with someone nearby and pick the songs together, on the same Wi-Fi or over Bluetooth, signal or not.</li>
 <li><strong>Listening now</strong> (Navidrome) shows what others on your server are playing. Private listening keeps yours to yourself.</li>
@@ -152,60 +210,89 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <h3>MilkDrop visualiser</h3>
 <ul>
 <li>Thousands of classic MilkDrop presets, rendered by <a href="https://github.com/projectM-visualizer/projectm">projectM</a> and reacting to your music in real time.</li>
-<li>Adjusts itself to run smoothly on phones and TVs alike. On a Meta Quest, step inside it.</li>
 </ul>
 
 <h3>Kids' accounts</h3>
 <ul>
 <li>Give each child their own Navidrome login and choose what they can see and hear with three playlists on your account. Everything else stays out of sight, and their downloads follow your choices.</li>
 <li>It fails safe: until a kid's device has your lists, nothing plays.</li>
-<li>Clean mode plays only what you've approved on your own device, for when the kids are in the car.</li>
+<li>Clean mode plays only what you've approved on your own device, for when the kids are listening too.</li>
 <li>Add a guest account for visitors: they hear what you've approved and the playlists people share, and can't change anything.</li>
 </ul>
 
 <h3>Several accounts</h3>
 <ul>
-<li>Everyone in the house can sign in on the same phone or TV, each with their own queue, downloads, colours and profile picture.</li>
-<li>Lock yours with a PIN, or on a TV with a secret run of the remote's buttons.</li>
+<li>Everyone in the house can sign in on the same phone, TV or computer, each with their own queue, downloads, colours and profile picture.</li>
+<li>Lock yours with a PIN.</li>
 <li>Accounts on the same server share downloads, so no file is kept twice.</li>
 </ul>
 
 <h3>Also</h3>
 <ul>
-<li>Material You colours, a neutral dark look, or one of 16 colours.</li>
 <li><strong>A year in music:</strong> each December, Wrapped! tells your year as a short story, with a card to share. It <a href="https://github.com/luke255/seidr/blob/main/docs/wrapped-playlists.md">needs Navidrome's record of your plays</a>.</li>
 <li>Share a song, album or playlist as a picture, in its cover's colours.</li>
 <li>Client certificates, for servers behind a proxy that asks for one.</li>
 <li>In 26 languages: English, Catalan, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Finnish, French, German, Greek, Hungarian, Italian, Japanese, Korean, Norwegian, Polish, Portuguese (Brazil and Portugal), Romanian, Russian, Spanish (Spain and Latin America), Swedish, Turkish and Ukrainian.</li>
+</ul>
+
+<h2 id="android">On Android</h2>
+<ul>
+<li><strong>Android Auto</strong>, with recent music and playlists ready the moment you get in, and voice search.</li>
+<li><strong>Android TV</strong>, with every screen built for the remote. Lock your account with a secret run of its buttons.</li>
+<li><strong>Foldables and tablets</strong>, with two panes side by side.</li>
+<li><strong>Meta Quest:</strong> step inside the visualiser. On phones and TVs it adjusts itself to run smoothly.</li>
+<li>Material You colours, a neutral dark look, or one of 16 colours.</li>
+<li>No Google Play services, not even for Cast.</li>
 <li>Updates itself from GitHub Releases, with what's new. Obtainium works too.</li>
+</ul>
+
+<h2 id="linux">On Linux</h2>
+<ul>
+<li><strong>Made for GNOME</strong>, in a window of any size: two panes side by side, as narrow as a phone, or full screen.</li>
+<li><strong>Your keyboard:</strong> media keys and GNOME's media controls work, and there are shortcuts for what you do most (Ctrl+? lists them).</li>
+<li>Music can play on with the window closed.</li>
+<li>Light or dark with your desktop, in its colour or one of 16 others.</li>
+<li><strong>A Flatpak</strong> from Seiðr's own signed repository, so it updates along with your other apps.</li>
 </ul>
 
 <h2>Questions</h2>
 
+<h3 id="install-linux">How do I install it on Linux?</h3>
+<p>You need <a href="https://flatpak.org/setup/">Flatpak</a>, which many distributions come with. Press <a href="#flatpak">Install</a> at the top of this page, then open the file you get with your software app. Or use a terminal, in the folder it's in:</p>
+<p><code>flatpak install --user seidr.flatpakref</code></p>
+<p>That adds Seiðr's repository as well, for updates. The GNOME parts it needs come from Flathub, if you don't have them yet.</p>
+
+<h3>How does it update?</h3>
+<p>On Android, Seiðr offers a new version when there is one, and you can turn that off. On Linux it doesn't check for itself: updates come with your other Flatpaks', or when you run <code>flatpak update</code>.</p>
+
+<h3>Which Linux distributions does it work on?</h3>
+<p>It's been tried on Bluefin, which is built on Fedora, with GNOME. A Flatpak brings what it needs with it, so others with Flatpak should be fine, but they're untested. It's for 64-bit Intel and AMD computers, not ARM.</p>
+
 <h3>Which servers does it work with?</h3>
-<p>It's built and tested on Navidrome. gonic works too (playlist changes show up on the next sync rather than straight away). LMS 3.79 and later works if you enter an API key as the password, without the features that keep notes on your server, like shared queues. Other OpenSubsonic servers are untested. Jellyfin and Plex aren't supported.</p>
+<p>It's built and tested on Navidrome. On Android, <a href="https://github.com/sentriz/gonic">gonic</a> works too (playlist changes show up on the next sync rather than straight away), and so does LMS 3.79 and later if you enter an API key as the password, without the features that keep notes on your server, like shared queues. Neither has been tried on Linux. Other OpenSubsonic servers are untested. Jellyfin and Plex aren't supported.</p>
 
-<h3>Is it on Google Play or F-Droid?</h3>
-<p>No. Download the APK from <a href="https://github.com/luke255/seidr/releases/latest">GitHub Releases</a>, or <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D">add it to Obtainium</a> in one tap. Seiðr doesn't need Google Play services, so it runs on de-Googled phones.</p>
+<h3>Is it on Google Play, F-Droid or Flathub?</h3>
+<p>No. For Android, download the APK from <a href="https://github.com/luke255/seidr/releases/latest">GitHub Releases</a>, or <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.bradshaw.seidr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fluke255%2Fseidr%22%2C%22author%22%3A%22luke255%22%2C%22name%22%3A%22Sei%C3%B0r%22%7D">add it to Obtainium</a> in one tap. It doesn't need Google Play services, so it runs on de-Googled phones. For Linux, the Flatpak above is the only package: there's no AppImage, .deb or .rpm.</p>
 
-<h3>Can it play music stored only on my phone, or from several servers?</h3>
+<h3>Can it play music stored only on my device, or from several servers?</h3>
 <p>No. Everything comes from your server. You can add accounts from different servers and switch between them, but each is its own library. Seiðr does a few things really well rather than everything.</p>
 
 <h3>What does it collect?</h3>
-<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to check for updates (you can turn that off) and to fetch the visualiser's presets, to lrclib.net if you ask it to look for missing lyrics, and to your other Seiðr devices, Cast speakers and people nearby you share a queue with, on your network or over Bluetooth.</p>
+<p>Nothing. There are no analytics, ads or accounts of its own. It talks to your server, to GitHub to fetch the visualiser's presets (and on Android to check for updates, which you can turn off), to lrclib.net if you ask it to look for missing lyrics, and to your other Seiðr devices, Cast speakers and people nearby you share a queue with, on your network or over Bluetooth.</p>
 
 <h3>Who makes it?</h3>
-<p>Seiðr is written by Claude (Anthropic's AI model) in Claude Code. It's designed, directed and tested by <a href="https://bradshaw.eu/">Luke Bradshaw</a> on real devices (a Galaxy Fold, an Android TV, a Meta Quest 3 and Android Auto) against a real library. The rules that protect your downloads are covered by unit tests. The source is on <a href="https://github.com/luke255/seidr">GitHub</a>, and questions and ideas are welcome in <a href="https://github.com/luke255/seidr/discussions">Discussions</a>.</p>
+<p>Seiðr is written by Claude (Anthropic's AI model) in Claude Code. It's designed, directed and tested by <a href="https://bradshaw.eu/">Luke Bradshaw</a>, the Android app on real devices (a Galaxy Fold, an Android TV, a Meta Quest 3 and Android Auto) against a real library. The rules that protect your downloads are covered by unit tests in both. The source is on GitHub, <a href="https://github.com/luke255/seidr">for Android</a> and <a href="https://github.com/luke255/seidr-linux">for Linux</a>, and questions and ideas are welcome in <a href="https://github.com/luke255/seidr/discussions">Discussions</a>.</p>
 </article>
 </main>
 <footer>
 <nav>
 <a href="https://www.navidrome.org/"><img src="icons/navidrome.svg" width="48" height="48" alt="Navidrome"></a>
-<a href="https://github.com/luke255/seidr"><img src="icons/github.svg" width="48" height="48" alt="Seiðr on GitHub"></a>
+<a href="https://github.com/luke255/seidr"><img src="icons/github.svg" width="48" height="48" alt=""><span>Android</span></a>
+<a href="https://github.com/luke255/seidr-linux"><img src="icons/github.svg" width="48" height="48" alt=""><span>Linux</span></a>
 <a href="https://bradshaw.eu/"><img src="icons/luke255.png" width="48" height="48" alt="bradshaw.eu"></a>
 </nav>
-<p>Free and open source (GPL 3.0) · Android 9 or later · No Google Play services</p>
-<p>Screenshots use the Creative Commons music from Navidrome's public demo server. Seiðr isn't affiliated with Navidrome.</p>
+<p>Free and open source (GPL 3.0) · Android 9 or later · Linux with Flatpak</p>
+<p>The Android clips use the Creative Commons music from Navidrome's public demo server. The music and people in the Linux pictures are made up. Seiðr isn't affiliated with Navidrome.</p>
 </footer>
 <script>
 // Point Download straight at the latest release's APK; the release page stays as the fallback.
