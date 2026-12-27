@@ -175,4 +175,21 @@ class ShareRulesTest {
         assertFalse(ShareRules.mayKnock("k", taken = true, key = "other"))
         assertFalse(ShareRules.mayKnock(null, taken = true, key = "other"))
     }
+
+    /** An ask is there for the whole server to read: a copy of it, with another key, mustn't get its line or its place. */
+    @Test
+    fun aVisitIsOnePersons() {
+        val real = Ask("visit", "h", "luke", "car", key = "holly's")
+        val copy = real.copy(device = "x", key = "mallory's")
+        val posts = listOf(ShareRules.Post("1", "holly", ShareNote(ask = real)), ShareRules.Post("2", "mallory", ShareNote(ask = copy)))
+        for (all in listOf(posts, posts.reversed())) {
+            assertEquals(listOf("holly" to real), ShareRules.asks(all, "luke", mapOf("visit" to "Holly")))
+            // Before anybody's in, there's no telling whose it is.
+            assertEquals(emptyList<Any>(), ShareRules.asks(all, "luke", emptyMap()))
+        }
+        assertEquals(listOf("holly" to real), ShareRules.asks(posts.take(1), "luke", emptyMap()))
+        assertEquals(emptyList<Any>(), ShareRules.asks(posts.take(1), "robin", emptyMap()))
+        // Their own second list isn't somebody else.
+        assertEquals(2, ShareRules.asks(posts.take(1) + ShareRules.Post("3", "holly", ShareNote(ask = real)), "luke", emptyMap()).size)
+    }
 }

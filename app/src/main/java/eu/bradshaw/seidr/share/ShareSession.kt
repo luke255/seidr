@@ -628,8 +628,9 @@ class ShareSession(
 
     private fun host(me: String, posts: List<ShareRules.Post>) {
         val now = System.currentTimeMillis()
-        val asks = posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }
-            .filter { (user, a) -> a.session !in left && ShareRules.same(a.toUser, me) && !ShareRules.same(user, me) &&
+        val owners = share._requests.value.associate { it.session to it.user } + members.associate { it.session to it.user }
+        val asks = ShareRules.asks(posts, me, owners)
+            .filter { (_, a) -> a.session !in left &&
                 abs(now - a.beat) < if (members.any { it.session == a.session }) ShareRules.MEMBER_QUIET_MS else ShareRules.QUIET_MS }
         for (m in members) {
             val a = asks.find { (user, a) -> a.session == m.session && ShareRules.same(user, m.user) }?.second

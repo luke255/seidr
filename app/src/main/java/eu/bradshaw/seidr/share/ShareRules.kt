@@ -217,9 +217,18 @@ object ShareRules {
      */
     fun mayKnock(known: String?, taken: Boolean, key: String): Boolean = if (known != null) known == key else !taken
 
-    /** Everyone on the server asking to be in [me]'s queue, or in it: who, and what they say. [owners]: whose each session here is already. */
+    /**
+     * Everyone on the server asking to be in [me]'s queue, or in it: who, and what they say. [owners]: whose each session here
+     * is already. Anyone on the server can read an [Ask] and put a copy of it in a list of their own, so a session is only ever
+     * one person's; one that two people come as before anybody's in is nobody's.
+     */
     fun asks(posts: List<Post>, me: String, owners: Map<String, String>): List<Pair<String, Ask>> =
-        posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }.filter { (user, a) -> same(a.toUser, me) && !same(user, me) }
+        posts.mapNotNull { p -> p.note.ask?.let { p.owner to it } }.let { all ->
+            all.filter { (user, a) ->
+                same(a.toUser, me) && !same(user, me) &&
+                    (owners[a.session]?.let { same(it, user) } ?: all.none { (other, b) -> b.session == a.session && !same(other, user) })
+            }
+        }
 
     /** Nothing from the other side for this long: they're gone. Longer than a tunnel. */
     const val QUIET_MS = 8 * 60_000L
