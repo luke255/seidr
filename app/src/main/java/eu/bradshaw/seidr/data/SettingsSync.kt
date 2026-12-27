@@ -158,12 +158,12 @@ class SettingsSync(private val graph: Graph) {
     fun secret(p: Profile): OwnSecret = ConnectSecret.of(p.guest, known(p, SyncedList.SETTINGS).orEmpty(), cantAt(p) > 0)
 
     private fun cantKey(p: Profile) = "${p.id}/connect/cant"
-    /** When the server last said it can't keep one; 0: it hasn't. */
+    /** When the server last lost the one it was given; 1: it wouldn't have it, so it's as well to ask each time; 0: neither. */
     private fun cantAt(p: Profile) = prefs.getLong(cantKey(p), 0)
-    private fun cant(p: Profile) {
+    private fun cant(p: Profile, at: Long) {
         Log.i(TAG, "this server can't keep Connect's secret")
         if (settings.profile(p.id) == null) return
-        prefs.edit { putLong(cantKey(p), System.currentTimeMillis()) }
+        prefs.edit { putLong(cantKey(p), at) }
         secretChanges.value = -1
     }
 
@@ -214,7 +214,8 @@ class SettingsSync(private val graph: Graph) {
     private suspend fun exchange(p: Profile) {
         val api = graph.client.strictFor(p.config)
         val all = api.getPlaylists().ok().playlists?.playlist.orEmpty()
-        for (l in SyncedList.entries) {
+        var failed: Exception? = null
+        for (l in SyncedList.entries) try {
             val found = find(all, p, l)
             // Two devices may each have made one: they're put together in the oldest.
             for (extra in found.drop(1)) {
@@ -224,7 +225,13 @@ class SettingsSync(private val graph: Graph) {
             }
             write(api, p, l, found.firstOrNull())
             if (l == SyncedList.SETTINGS) for (extra in found.drop(1)) api.deletePlaylist(extra.id).ok()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // One the server won't have mustn't keep the other from being tried: there's Connect's secret in it.
+            failed = failed ?: e
         }
+        failed?.let { throw it }
     }
 
     private suspend fun write(api: SubsonicApi, p: Profile, l: SyncedList, pl: Playlist?) {
@@ -244,13 +251,13 @@ class SettingsSync(private val graph: Graph) {
             api.updatePlaylist(id, comment = SyncedRules.encode(SyncedRules.next(was, out, at)), public = l.public).ok()
             id
         } catch (e: Exception) {
-            if (making && ConnectSecret.refused(e)) cant(p)
+            if (making && ConnectSecret.refused(e)) cant(p, 1)
             throw e
         }
         sent(p, l, out)
         if (making) {
             // Used only once it's been seen there: another device may have made one in the same moment, or the server dropped it.
-            if (ConnectSecret.read(hear(p, l, api.getPlaylist(id).ok().playlist?.comment)) == null) cant(p)
+            if (ConnectSecret.read(hear(p, l, api.getPlaylist(id).ok().playlist?.comment)) == null) cant(p, at)
         }
         Log.i(TAG, "${l.title} updated")
         HiddenLists.ring(api, id)

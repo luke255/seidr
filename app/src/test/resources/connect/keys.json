@@ -1,0 +1,289 @@
+{
+ "about": "ConnectKeys: what's worked out from a login, and from two devices' keys and nonces. Bytes are hex.",
+ "from": ["connect/ConnectProtocol.kt"],
+ "commit": "9fbfacdf",
+ "versions": {"protocol": 7, "own": 6, "session": 5, "signInPrompt": 4, "kids": 3, "unstated": 2},
+ "cases": [
+  {
+   "fn": "account",
+   "name": "plain",
+   "in": {"username": "robin", "password": "not a real password"},
+   "out": {"key": "c5ad6c72f6afb82914b06427b8a1ce7f43e4a64d53556011d3afd97c2f818f67", "oldTag": "c8414fcd8b41"}
+  },
+  {
+   "fn": "account",
+   "name": "case and outer spaces don't count",
+   "in": {"username": "  Robin ", "password": "not a real password"},
+   "out": {"key": "c5ad6c72f6afb82914b06427b8a1ce7f43e4a64d53556011d3afd97c2f818f67", "oldTag": "c8414fcd8b41"}
+  },
+  {
+   "fn": "account",
+   "name": "the password's case does",
+   "in": {"username": "ROBIN", "password": "Not a real password"},
+   "out": {"key": "ada902e797a80cea0e625bd5938739276bdc0f295356d2d9f0efb88c7a25974b", "oldTag": "2fa766b75ff3"}
+  },
+  {
+   "fn": "account",
+   "name": "and its spaces",
+   "in": {"username": "robin", "password": " not a real password"},
+   "out": {"key": "c70fa4c490bc44dd8ba56b98e8a215f4721547eb2361ac2082ab10521c5ab220", "oldTag": "29df26159d1a"}
+  },
+  {
+   "fn": "account",
+   "name": "UTF-8",
+   "in": {"username": "Zoë", "password": "pässwörd ♪"},
+   "out": {"key": "92f79785933e59f4f5e1431c057cb95ef9410ba5ec9c0453ac01a5c176d977b3", "oldTag": "5f1d9bd5484e"}
+  },
+  {
+   "fn": "account",
+   "name": "an empty password",
+   "in": {"username": "robin", "password": ""},
+   "out": {"key": "cd879e31982a6876bf8e7a513d790ed62d84536ef739f79881fc45df5b3041c1", "oldTag": "068298d9a8eb"}
+  },
+  {
+   "fn": "loginId",
+   "name": "plain",
+   "in": {"username": "Robin", "password": "x"},
+   "out": "3b17ce2a0b4a14a1d43e3b5838d077bcf7fcbb4f85dd164dc325de24fd550f81"
+  },
+  {
+   "fn": "loginId",
+   "name": "dotted capital I",
+   "in": {"username": "İzmir", "password": "x"},
+   "out": "454db0b33ea1d83939228f957ccb5d3090afb98c3575445efe8071faa4663fdc"
+  },
+  {
+   "fn": "loginId",
+   "name": "final sigma",
+   "in": {"username": "ΟΔΥΣΣΕΥΣ", "password": "x"},
+   "out": "52e97e431f2506c857b7979676a876376707a00f60a33009f7962a2665aa9451"
+  },
+  {
+   "fn": "loginId",
+   "name": "capital sharp s",
+   "in": {"username": "STRAẞE", "password": "x"},
+   "out": "273460295e6eca5b82f8ea3bd3aa8bd174551a1173a5c1767dbe24cf4007224c"
+  },
+  {
+   "fn": "loginId",
+   "name": "wide and unbroken spaces are trimmed",
+   "in": {"username": " robin　", "password": "x"},
+   "out": "3b17ce2a0b4a14a1d43e3b5838d077bcf7fcbb4f85dd164dc325de24fd550f81"
+  },
+  {
+   "fn": "loginId",
+   "name": "so are the separators U+001C to U+001F, which Rust's trim leaves",
+   "in": {"username": "\u001crobin\u001f", "password": "x"},
+   "out": "3b17ce2a0b4a14a1d43e3b5838d077bcf7fcbb4f85dd164dc325de24fd550f81"
+  },
+  {
+   "fn": "loginId",
+   "name": "U+0085, which Rust's trim takes",
+   "in": {"username": "robin", "password": "x"},
+   "out": "eab039ee310b88dc17cb877c980b92434b9b6761ad667a389724898b6889cc04"
+  },
+  {
+   "fn": "loginId",
+   "name": "a zero-width space",
+   "in": {"username": "​robin", "password": "x"},
+   "out": "4dc4bf510a321bd56f4d32eef3248c69e79015acd6afa2d5ca0d423e3ff3891a"
+  },
+  {
+   "fn": "own",
+   "name": "with the account's secret",
+   "in": {
+    "account": "c5ad6c72f6afb82914b06427b8a1ce7f43e4a64d53556011d3afd97c2f818f67",
+    "secret": "88961bdfaf34e9cefdc3b2aba30fe2da877e850956563bb099252115fb147e7a"
+   },
+   "out": {"tag": "061356fc06c5", "key": "fdc7a9391459e1658d9887da0842d20b121dd0785dbd28ae5ed58498020542fd"}
+  },
+  {
+   "fn": "own",
+   "name": "with none to be had (the guest account, or a server that can't keep one)",
+   "in": {"account": "c5ad6c72f6afb82914b06427b8a1ce7f43e4a64d53556011d3afd97c2f818f67", "secret": null},
+   "out": {"tag": "c2931d72f649", "key": "b5ec783ab29c21592ea7141ce32de703738b4a0f9c1850ea795428ea08447ea1"}
+  },
+  {
+   "fn": "own",
+   "name": "another secret",
+   "in": {
+    "account": "c5ad6c72f6afb82914b06427b8a1ce7f43e4a64d53556011d3afd97c2f818f67",
+    "secret": "ea35760703c093fa1a5f261926c235cb6e643189c9e25b60c42869e043626bf1"
+   },
+   "out": {"tag": "61e31c1b251d", "key": "c4162b1638edb3bbbe605da3f2b646a9d4a613c320d92c77ec8d499395457b2e"}
+  },
+  {
+   "fn": "ownSession",
+   "in": {
+    "own": {"tag": "061356fc06c5", "key": "fdc7a9391459e1658d9887da0842d20b121dd0785dbd28ae5ed58498020542fd"},
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "cKey": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55",
+    "hKey": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+   },
+   "out": "d6b1d4f609407f4ce601d5b3dce37649eb2af793e56ea81db08c6740897c5ce6"
+  },
+  {
+   "fn": "commit",
+   "in": {
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e",
+    "cKey": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55",
+    "hKey": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+   },
+   "out": "f628b9ac2e87e3ff15c63fdb1ce39cb86698e04245480ed0341fd7b72e95b784"
+  },
+  {
+   "fn": "guestSession",
+   "in": {
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "cKey": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55",
+    "hKey": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "0268811ae13ae6f306dabf5ed033d1b972364ce66918966fd7086257c52e6d74"
+  },
+  {
+   "fn": "shareSession",
+   "name": "session 'a-visit'",
+   "in": {
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "session": "a-visit",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "231df82597d3661b6fc8eef1c6e0e7ba528f7b81b5d43aa0010c7db772668a7d"
+  },
+  {
+   "fn": "shareSession",
+   "name": "session 'met'",
+   "in": {
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "session": "met",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "72a668432395f0aea312cbe5cba80607b267c9e416d8b5a8901a6a68ac4b1fd4"
+  },
+  {
+   "fn": "shareSession",
+   "name": "session 'places'",
+   "in": {
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "session": "places",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "8b1b401c7e6b0ea5c5063eb61bccd869ac6b1f9120c032b912b5e34764634028"
+  },
+  {
+   "fn": "shareSession",
+   "name": "session ''",
+   "in": {
+    "shared": "c485d447c7e3db8bc35cba96d178c25e5fb6b4df1bcedf39d3dfe878616616fe",
+    "session": "",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "79aa4cdba801752cd5fd8b8a99fd01e54cad2f91085b943e06712a58e7ec6146"
+  },
+  {
+   "fn": "code",
+   "name": "plain",
+   "in": {
+    "cKey": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55",
+    "hKey": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3",
+    "cNonce": "baf8c3133f0937aa35e482a26bcf9a93",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "729310"
+  },
+  {
+   "fn": "code",
+   "name": "leading noughts are kept",
+   "in": {
+    "cKey": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55",
+    "hKey": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3",
+    "cNonce": "db7fc9d4fa27ee5f5679dd153d339033",
+    "hNonce": "52dd4c82cc3db917a5ba8eedb974c88e"
+   },
+   "out": "002131"
+  },
+  {
+   "fn": "fingerprint",
+   "in": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3",
+   "out": "9fc6499c76c7f9ea1c2d897da9ff964c"
+  },
+  {
+   "fn": "agree",
+   "name": "one way",
+   "in": {
+    "mine": {
+     "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+    },
+    "theirs": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+   },
+   "out": {"ok": "2c694dc5796433f8df5755abd8f0ba7f4cdb102757a477a20bf53e0f9a0ffc80"}
+  },
+  {
+   "fn": "agree",
+   "name": "the other way",
+   "in": {
+    "mine": {
+     "scalar": "f4ed16ffa15d59ad6c907d1a780af0405b9242795a434f8c020004847c2763e1",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+    },
+    "theirs": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+   },
+   "out": {"ok": "2c694dc5796433f8df5755abd8f0ba7f4cdb102757a477a20bf53e0f9a0ffc80"}
+  },
+  {
+   "fn": "agree",
+   "name": "a point that isn't on the curve",
+   "in": {
+    "mine": {
+     "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+    },
+    "theirs": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c4"
+   },
+   "out": {"refused": "IOException", "why": "Bad key"}
+  },
+  {
+   "fn": "agree",
+   "name": "not a key",
+   "in": {
+    "mine": {
+     "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+    },
+    "theirs": "01010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101"
+   },
+   "out": {"refused": "IOException", "why": "Bad key"}
+  },
+  {
+   "fn": "agree",
+   "name": "empty",
+   "in": {
+    "mine": {
+     "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+    },
+    "theirs": ""
+   },
+   "out": {"refused": "IOException", "why": "Bad key"}
+  },
+  {
+   "fn": "agree",
+   "name": "cut short",
+   "in": {
+    "mine": {
+     "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+    },
+    "theirs": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4"
+   },
+   "out": {"refused": "IOException", "why": "Bad key"}
+  }
+ ]
+}

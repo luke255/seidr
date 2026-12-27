@@ -1,0 +1,170 @@
+{
+ "about": "ConnectChannel's four handshakes, whole: each side's bytes in the order it sent them (one entry for each flush), the key both came to, and one frame each way after it. `controllerKey` and `hostKey` are keys made for the one line, whose scalars only that side has.",
+ "from": ["connect/ConnectProtocol.kt"],
+ "commit": "9fbfacdf",
+ "identities": {
+  "host": {
+   "scalar": "f4ed16ffa15d59ad6c907d1a780af0405b9242795a434f8c020004847c2763e1",
+   "public": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+  },
+  "guest": {
+   "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+   "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+  }
+ },
+ "cases": [
+  {
+   "name": "SLC3, one person's devices",
+   "given": {
+    "own": {"tag": "061356fc06c5", "key": "fdc7a9391459e1658d9887da0842d20b121dd0785dbd28ae5ed58498020542fd"},
+    "controllerKey": {
+     "scalar": "b9e997f4035a5c1199214ef8ed90630affce6f33df3070e0200d993efb618e08",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d03010703420004a39c3e7ede3f3e28e00fe8f03743b1b298b79f5f0c21ac5f2d29639888c639b8a4f5c3fc0b2144995ecde4fc323fe19d161513950131a5951eda4a55e8304d08"
+    },
+    "hostKey": {
+     "scalar": "44f8bfa23e479ec1e08a653af2912687be30824fc7f792645ce1928b95fb02a8",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d0301070342000427ae873e6b49e72411655f581da0840dd9dc17e9960ec44d43219df380a635c4cd281638da7af6300d622b83804b2c526b35a81c870ff658dc55b5ceeee17f5c"
+    }
+   },
+   "controllerSends": [
+    "534c4333005b3059301306072a8648ce3d020106082a8648ce3d03010703420004a39c3e7ede3f3e28e00fe8f03743b1b298b79f5f0c21ac5f2d29639888c639b8a4f5c3fc0b2144995ecde4fc323fe19d161513950131a5951eda4a55e8304d08"
+   ],
+   "hostSends": [
+    "534c4333005b3059301306072a8648ce3d020106082a8648ce3d0301070342000427ae873e6b49e72411655f581da0840dd9dc17e9960ec44d43219df380a635c4cd281638da7af6300d622b83804b2c526b35a81c870ff658dc55b5ceeee17f5c"
+   ],
+   "key": "31441b39fa1bc90e3b93cc41af1c6c77b28c5c610b7807379943ced597722841",
+   "settled": {},
+   "then": [
+    {
+     "from": "controller",
+     "seq": 0,
+     "says": {"type": "hello", "id": "77aa-ctrl", "name": "Fold", "version": 7, "verify": true, "visit": false, "key": null},
+     "frame": "00000064ccc8af29f0f051c8a065b59fcdc428e9328c5ff9aaa2c1b6e337cab7d759e131c82b2daefbeb9309a8a9f1fa53366ac338974a7a39669508935db09cf33004160952e98c0bf2aae44832b35b40ef96dc13834872ca397103362c0133c3861c4e4878b4e7"
+    },
+    {
+     "from": "host",
+     "seq": 0,
+     "says": {"type": "hello", "id": "0b6f-host", "name": "Kitchen", "version": 7, "verify": false, "visit": false, "key": null},
+     "frame": "0000005cc2a06a08b345876c49979079b96cb22efd9aa9c4e886a505b28dbbb66886287b95d6a08dbfeafedabe54d7dd48d0ba50b83b5dce9ed799cead118f54c5385f3db551b96416e2da910ba0919788c7fc2356747431f3d8f81f3840dd7e"
+    }
+   ]
+  },
+  {
+   "name": "SLC3, one person's devices, no secret to be had",
+   "given": {
+    "own": {"tag": "c2931d72f649", "key": "b5ec783ab29c21592ea7141ce32de703738b4a0f9c1850ea795428ea08447ea1"},
+    "controllerKey": {
+     "scalar": "0f832771fed5d98114db936ec6ec5321a52173c0427d9ef8ab1aaf1ce9eaca57",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200040d7c497a8a2f63b9640ae07ea6cdf43e390e11a3fd669c956463105c59f058d45af430871e4269264dce6e6da68c25f83e7816ae54406856de70f9e5a63fbea3"
+    },
+    "hostKey": {
+     "scalar": "408017be9c6f3f6bb07164fa3ac7bfbd8947431f0236d9f10e29b1a337bcab73",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200046f8a35669fb01843146abba00d2e627c01f131b2f04d7ba522360a1a47c5c7b65874d8cf556d1da78af01eda289c1684c6cbde39b1989545cf2b3cfa141443b4"
+    }
+   },
+   "controllerSends": [
+    "534c4333005b3059301306072a8648ce3d020106082a8648ce3d030107034200040d7c497a8a2f63b9640ae07ea6cdf43e390e11a3fd669c956463105c59f058d45af430871e4269264dce6e6da68c25f83e7816ae54406856de70f9e5a63fbea3"
+   ],
+   "hostSends": [
+    "534c4333005b3059301306072a8648ce3d020106082a8648ce3d030107034200046f8a35669fb01843146abba00d2e627c01f131b2f04d7ba522360a1a47c5c7b65874d8cf556d1da78af01eda289c1684c6cbde39b1989545cf2b3cfa141443b4"
+   ],
+   "key": "6752e00cbfa0163d82761e4311a04e413c5903de8e879a65ceefe31f712ef840",
+   "settled": {},
+   "then": [
+    {
+     "from": "controller",
+     "seq": 0,
+     "says": {"type": "hello", "id": "77aa-ctrl", "name": "Fold", "version": 7, "verify": true, "visit": false, "key": null},
+     "frame": "000000645047ea67aeaffb3cf1622c3932f19ad6dac1db58ae00e10aba94fb8048c5ce3a73556e3531300b6ae17162834f14491bdd94b8ab214d90ca890abdd54ea31abae2eec268376a2fe529afce2076fc2d9e593ddbd663afd23ac27aeb31d29b4cc8e2532fd6"
+    },
+    {
+     "from": "host",
+     "seq": 0,
+     "says": {"type": "hello", "id": "0b6f-host", "name": "Kitchen", "version": 7, "verify": false, "visit": false, "key": null},
+     "frame": "0000005cfbaf472a91ba5181599220aabf740d698f1e999d1158e17820c710bfe189f57fdcfcdb551197c7bd81dbe20c33b79c14fd9734d20c606d4ab9ad7d60f4a2413ae44e6483201a5e24b36cfc12b7f63fb060fbd770dd970788539e5fd1"
+    }
+   ]
+  },
+  {
+   "name": "SLG1, a device that takes guests",
+   "given": {
+    "controllerKey": {
+     "scalar": "11997d5a258fae50233bfee4653016663e99ce738aebb619a1af4774cf0764c1",
+     "public": "3059301306072a8648ce3d020106082a8648ce3d03010703420004bda814349ba0a95a1fc8861c7f5f376b13ef656e8d227219a43a6698b61ac409d6e08eb11517c987b766a19cbc3129e9b83c802fc87591116fe8a65b7fb6b366"
+    }
+   },
+   "controllerSends": [
+    "534c4731005b3059301306072a8648ce3d020106082a8648ce3d03010703420004bda814349ba0a95a1fc8861c7f5f376b13ef656e8d227219a43a6698b61ac409d6e08eb11517c987b766a19cbc3129e9b83c802fc87591116fe8a65b7fb6b366",
+    "001023365e2024d8e8bf9e0d4513db07625e"
+   ],
+   "hostSends": [
+    "534c4731005b3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c300201883f68b240e8eac7b7921f0140c96b515bf08337db296242fd311f3b47b8b6b",
+    "00103c85166be618bc9b98e171bb135610dc"
+   ],
+   "key": "24c41aa8c60d6ca6e26fd2556f6573518ff7253c5b14e59668fabfad811188f7",
+   "settled": {"code": "178830"},
+   "then": [
+    {
+     "from": "controller",
+     "seq": 0,
+     "says": {"type": "hello", "id": "77aa-ctrl", "name": "Fold", "version": 7, "verify": true, "visit": false, "key": null},
+     "frame": "00000064af4ba548a8aca1fb5481f6a360cb243e9640a06a8583893901a96fd793feffa5c720688db0930c9606822a1ad2b4f45ed29aa9ed731b992f91b7615ecc93eeba82ca143f9542ee2465bf0ce2960a190a3d54fbd59c206ae5c12a8c32916df699f021bf0a"
+    },
+    {
+     "from": "host",
+     "seq": 0,
+     "says": {"type": "hello", "id": "0b6f-host", "name": "Kitchen", "version": 7, "verify": false, "visit": false, "key": null},
+     "frame": "0000005c8d683aa0d3529eef368f62ae622f9e6829cbfda15f30b873e6197e1121b1f051c1a68f8fc8a10a047e71ac25cdee3860480cbda134c93d4c4b1b395b1886f4a354b6e52fd4379ae08936b05fae1fb8754e9763039f82d871ba4fc8ef"
+    }
+   ]
+  },
+  {
+   "name": "SLS1, someone in the queue",
+   "given": {"session": "a-visit"},
+   "controllerSends": ["534c53310007612d7669736974001085390191664abe3c1b01afebb2b29039"],
+   "hostSends": ["534c53310010a1ee2b4ee0c277c509e8f85fc00fcc5f"],
+   "key": "8d2efe64421de64741e7adc0d0ef7cfd481f8894b859fecaa8679776d1adf867",
+   "settled": {"session": "a-visit"},
+   "then": [
+    {
+     "from": "controller",
+     "seq": 0,
+     "says": {"type": "hello", "id": "77aa-ctrl", "name": "Fold", "version": 7, "verify": true, "visit": false, "key": null},
+     "frame": "00000064b8feff8793dfaf1b0a5d12f1651864945e03017698a42151890b726e63b976c5c0ce934f1f9850c91d575f8bf36b0643be1262c90f35c1bae9bff4046fa0eaab7b0d036d7ba9e65258f5b3e8e2ec87ff17fe205b57f1a9671e74c4cf06ad867a0d4614b5"
+    },
+    {
+     "from": "host",
+     "seq": 0,
+     "says": {"type": "hello", "id": "0b6f-host", "name": "Kitchen", "version": 7, "verify": false, "visit": false, "key": null},
+     "frame": "0000005ca7a4a0748555923f1c2bcc6901b313a4a0da2451708f01f4b574f6d783867dc30930d83d5f8910b862a41400b272866b818de083764f89b10ed634b207684706a5de39d9319358b1752ec0a6439ba39981337b862b2096d998d87c8e"
+    }
+   ]
+  },
+  {
+   "name": "SLB1, strangers over Bluetooth",
+   "given": {},
+   "controllerSends": [
+    "534c4231005b3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb550010e4b971a6e0ad3720200e13ac59e63eaf"
+   ],
+   "hostSends": [
+    "534c4231005b3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3001092ef079694b6aace971572f5fbcf5017"
+   ],
+   "key": "8eec843a4133e103d5482ad2ee8f8915afb13d916886538b3abdb8d7f1088d68",
+   "settled": {"salt": "5655d5027097d52b886119af1afe0d9a4b18def20a9b8a769f5216c6089d40ca"},
+   "then": [
+    {
+     "from": "controller",
+     "seq": 0,
+     "says": {"type": "hello", "id": "77aa-ctrl", "name": "Fold", "version": 7, "verify": true, "visit": false, "key": null},
+     "frame": "0000006403452526c029e0b2ae69c95540226aea6a11e95c5c2f4bc7c707ba752566f37023a5e02849fd4db8022524292f67644e030acd98275775e5b0a527e70063532f76f7c65f7cb85b2a841d81e7c90721caa349f32c3735a9434a7307a501c528ad1e4ee65f"
+    },
+    {
+     "from": "host",
+     "seq": 0,
+     "says": {"type": "hello", "id": "0b6f-host", "name": "Kitchen", "version": 7, "verify": false, "visit": false, "key": null},
+     "frame": "0000005cb2bc659616e246341791e35b5354c684158bd0dbb1ef7b2fee4253a03c2272abba2eb28275662c19e3c9e44fde0e3f2613b580f0b5e4d0ba3434968eee3eec1e5d849af52ad0543a2d439294fd843493beb4f94723ab94c825f4fa96"
+    }
+   ]
+  }
+ ]
+}
