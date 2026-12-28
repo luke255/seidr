@@ -76,7 +76,6 @@ import eu.bradshaw.seidr.ui.Route
 import eu.bradshaw.seidr.data.FolderTree
 import eu.bradshaw.seidr.data.WrappedRules
 import eu.bradshaw.seidr.ui.components.playlistsText
-import eu.bradshaw.seidr.ui.wrapped.WrappedBanner
 import eu.bradshaw.seidr.ui.components.CoverCard
 import eu.bradshaw.seidr.ui.components.SectionHeader
 import androidx.compose.ui.res.stringResource
@@ -160,7 +159,9 @@ fun HomeScreen() {
     val mostPlayed = stringResource(R.string.library_tab_albums)
     val mostPlayedArtists = stringResource(R.string.library_tab_artists)
     val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
-    val wrappedSeen by graph.wrappedSeen.years.collectAsStateWithLifecycle()
+    val featured = rememberFeatured()
+    var news by remember { mutableStateOf<List<eu.bradshaw.seidr.data.Announcement>?>(null) }
+    news?.let { n -> NewsDialog(n) { graph.featured.hide(n.map { eu.bradshaw.seidr.data.FeaturedRules.news(it.id) }); news = null } }
     val settings = graph.settings
     val listeners = rememberListeners()
     // A song that's neither from a playlist nor an album opens its details.
@@ -203,10 +204,16 @@ fun HomeScreen() {
                         modifier = Modifier.padding(16.dp),
                     )
                 }
-                // This season's, until it's been opened here; then it's with the other playlists.
-                val today = java.time.LocalDate.now()
-                wrapped.firstOrNull()?.takeIf { it.stats.final && it.year !in wrappedSeen && !graph.readOnly && WrappedRules.isCurrent(it.year, today) }?.let { w ->
-                    item(key = "wrapped") { WrappedBanner(w) { actions.open(Route.Playlist(w.id)) } }
+                // Home has no tab header, so the first shelf sits where the other tabs' titles do, and is where a remote starts.
+                if (featured.isNotEmpty()) {
+                    item(key = "h:featured") { SectionHeader(stringResource(R.string.home_featured), top = 16.dp) }
+                    item(key = "s:featured") {
+                        Shelf(shelfState(featured.first().key)) {
+                            itemsIndexed(featured, key = { _, f -> f.key }) { i, f ->
+                                FeaturedCard(f, if (i == 0) Modifier.primaryFocus() else Modifier, { p -> playlistLine(p, server?.username, folders) }) { news = it }
+                            }
+                        }
+                    }
                 }
                 val d = vm.data
                 // The user's own, then (on a shelf of their own) everyone else's.
@@ -217,18 +224,17 @@ fun HomeScreen() {
                 val shared = if (guest) emptyList() else others
                 val pls = if (guest) others else own
                 if (playlists != null && (!guest || pls.isNotEmpty())) {
-                    // Home has no tab header, so the first shelf sits where the other tabs' titles do.
-                    item { SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) }
+                    item { if (featured.isEmpty()) SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) else SectionHeader(stringResource(R.string.home_playlists)) }
                     item {
                         // Always most recent first, the built-in ones among them.
-                        val shelf = PlaylistSort.RECENT.sort(pls, folders.lastPlayed(lastPlayed), stock.keys, lastLoved).take(SHELF)
+                        val shelf = PlaylistSort.RECENT.sort(pls + listOfNotNull(WrappedRules.folder(wrapped)), WrappedRules.lastPlayed(folders.lastPlayed(lastPlayed), wrapped), stock.keys, lastLoved).take(SHELF)
                         Shelf(shelfState(shelf.firstOrNull()?.key)) {
                             itemsIndexed(shelf, key = { _, l -> l.key }) { i, l ->
-                                val focus = if (i == 0) Modifier.primaryFocus() else Modifier
+                                val focus = if (i == 0 && featured.isEmpty()) Modifier.primaryFocus() else Modifier
                                 when (l) {
                                     is Listed.BuiltIn -> StockCard(l.stock, stock[l.stock], focus)
                                     is Listed.Server -> l.playlist.let { p ->
-                                        CoverCard(p.name, playlistLine(p, server?.username, folders), p.coverArt, onClick = { actions.open(Route.Playlist(p.id)) },
+                                        CoverCard(p.name, playlistLine(p, server?.username, folders), p.coverArt, onClick = { actions.openPlaylist(p.id) },
                                             modifier = focus, art = { m -> PlaylistCover(p.id, p.coverArt, m) })
                                     }
                                 }
@@ -238,7 +244,7 @@ fun HomeScreen() {
                     }
                 }
                 // What everyone else is playing: a card each, or one for everyone sharing a queue.
-                val byId = playlists.orEmpty().associateBy { it.id }
+                val byId = (playlists.orEmpty() + wrapped.map { it.playlist }).associateBy { it.id }
                 val listening = ListeningRules.cards(listeners)
                 if (listening.isNotEmpty() || joinable) {
                     item(key = "h:listening") {
@@ -325,19 +331,6 @@ fun HomeScreen() {
                         }
                     }
                 }
-                // Past years' Wrapped!s live only here.
-                val past = wrapped.filterNot { WrappedRules.isCurrent(it.year, today) }
-                if (past.isNotEmpty()) {
-                    item(key = "h:wrapped") { SectionHeader(stringResource(R.string.wrapped_past)) }
-                    item(key = "s:wrapped") {
-                        Shelf(shelfState(past.first().id)) {
-                            items(past, key = { it.id }) { w ->
-                                CoverCard(w.name, songsText(w.playlist.songCount), w.playlist.coverArt, onClick = { actions.open(Route.Playlist(w.id)) },
-                                    art = { m -> PlaylistCover(w.id, w.playlist.coverArt, m) })
-                            }
-                        }
-                    }
-                }
             } }
         }
     }
@@ -413,5 +406,5 @@ private fun androidx.compose.foundation.lazy.LazyListScope.seeAll(onClick: () ->
 @Composable
 private fun playlistLine(p: Playlist, me: String?, folders: FolderTree): String =
     listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { stringResource(R.string.home_by_owner, it) },
-        if (folders.isPlain(p.id)) playlistsText(folders.children(p.id).size) else songsText(p.songCount))
+        if (folders.isPlain(p.id)) playlistsText(folders.children(p.id).size) else if (p.id == WrappedRules.FOLDER) playlistsText(p.songCount) else songsText(p.songCount))
         .joinToString(" · ")

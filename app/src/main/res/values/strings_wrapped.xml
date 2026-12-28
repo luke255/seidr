@@ -5,8 +5,6 @@
     <string name="wrapped_go">Let\'s go</string>
     <string name="wrapped_year_in_music">Your year in music</string>
     <string name="wrapped_play_story">Play the story</string>
-    <!-- Home row of earlier years' Wrapped! playlists -->
-    <string name="wrapped_past">Past years</string>
     <!-- Above a huge number -->
     <string name="wrapped_minutes_of_music">Minutes of music</string>
     <!-- Small label above the number, on the card that's shared -->

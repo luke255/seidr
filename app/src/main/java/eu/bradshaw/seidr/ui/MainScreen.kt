@@ -131,6 +131,7 @@ private fun RouteContent(route: Route) {
         Route.Library -> LibraryScreen()
         is Route.Playlist -> PlaylistScreen(route.id)
         is Route.Stock -> eu.bradshaw.seidr.ui.screens.StockScreen(route.stock)
+        Route.WrappedFolder -> eu.bradshaw.seidr.ui.screens.WrappedFolderScreen()
         is Route.Album -> AlbumScreen(route.id)
         is Route.Artist -> ArtistScreen(route.id)
         Route.Downloads -> DownloadsScreen()

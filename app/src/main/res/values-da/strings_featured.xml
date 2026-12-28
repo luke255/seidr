@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Fremhævet</string>
+    <string name="featured_hide">Skjul fra Fremhævet</string>
+    <string name="featured_hidden">Skjult fra Fremhævet</string>
+    <string name="featured_switch">Fremhæv</string>
+    <string name="featured_now">I Fremhævet hos alle indtil %1$s</string>
+    <string name="season_menu">Sæsonbestemt</string>
+    <string name="season_title">Sæsonplayliste</string>
+    <string name="season_about">Mellem disse dage er den hvert år i Fremhævet på Hjem.</string>
+    <string name="season_from">Fra</string>
+    <string name="season_to">Til</string>
+    <string name="season_none">Ikke sæsonbestemt</string>
+    <string name="library_seasonal">Sæson</string>
+    <string name="news_title">Meddelelser</string>
+    <string name="news_open">Åbn webstedet</string>
+    <string name="news_linux_title">Seiðr til Linux</string>
+    <string name="news_linux_text">Seiðr kører nu også på Linux-computere med de samme playlister, indstillinger og den samme kø som på dine andre enheder. Hent den på seidr.bradshaw.eu.</string>
+</resources>

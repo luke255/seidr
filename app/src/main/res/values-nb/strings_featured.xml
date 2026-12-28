@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Utvalgt</string>
+    <string name="featured_hide">Skjul fra Utvalgt</string>
+    <string name="featured_hidden">Skjult fra Utvalgt</string>
+    <string name="featured_switch">Fremhev</string>
+    <string name="featured_now">I Utvalgt hos alle til %1$s</string>
+    <string name="season_menu">Sesongbasert</string>
+    <string name="season_title">Sesongspilleliste</string>
+    <string name="season_about">Mellom disse dagene er den i Utvalgt på Hjem hvert år.</string>
+    <string name="season_from">Fra</string>
+    <string name="season_to">Til</string>
+    <string name="season_none">Ikke sesongbasert</string>
+    <string name="library_seasonal">Sesong</string>
+    <string name="news_title">Kunngjøringer</string>
+    <string name="news_open">Åpne nettstedet</string>
+    <string name="news_linux_title">Seiðr for Linux</string>
+    <string name="news_linux_text">Seiðr kjører nå også på Linux-datamaskiner, med de samme spillelistene, innstillingene og køen som på de andre enhetene dine. Last den ned fra seidr.bradshaw.eu.</string>
+</resources>

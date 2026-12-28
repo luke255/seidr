@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">注目</string>
+    <string name="featured_hide">注目から非表示にする</string>
+    <string name="featured_hidden">注目から非表示にしました</string>
+    <string name="featured_switch">注目に表示</string>
+    <string name="featured_now">%1$sまで全員の注目に表示されます</string>
+    <string name="season_menu">季節限定</string>
+    <string name="season_title">季節のプレイリスト</string>
+    <string name="season_about">毎年この期間、ホームの注目に表示されます。</string>
+    <string name="season_from">開始日</string>
+    <string name="season_to">終了日</string>
+    <string name="season_none">季節限定にしない</string>
+    <string name="library_seasonal">季節限定</string>
+    <string name="news_title">お知らせ</string>
+    <string name="news_open">ウェブサイトを開く</string>
+    <string name="news_linux_title">Linux版Seiðr</string>
+    <string name="news_linux_text">SeiðrがLinuxパソコンでも使えるようになりました。プレイリスト、設定、キューは他のデバイスと同じです。seidr.bradshaw.euから入手できます。</string>
+</resources>

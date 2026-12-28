@@ -3,6 +3,8 @@ loop 0 12 0:732
 before tap Home
 before wait Starred
 before sleep 2
+before drag 48%,74% 0% -30% 1
+before sleep 1
 at 0.7 tap "netBloc Vol. 42: Live, The Universe & Everything"
 at 2.1 drag 48%,81% 0% -34% 0.9
 at 3.5 drag 48%,47% 0% 34% 0.8

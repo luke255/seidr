@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Öne çıkanlar</string>
+    <string name="featured_hide">Öne çıkanlardan gizle</string>
+    <string name="featured_hidden">Öne çıkanlardan gizlendi</string>
+    <string name="featured_switch">Öne çıkar</string>
+    <string name="featured_now">%1$s tarihine kadar herkesin Öne çıkanlar bölümünde</string>
+    <string name="season_menu">Sezonluk</string>
+    <string name="season_title">Sezonluk çalma listesi</string>
+    <string name="season_about">Her yıl bu günler arasında Ana sayfada Öne çıkanlar bölümünde olur.</string>
+    <string name="season_from">Başlangıç</string>
+    <string name="season_to">Bitiş</string>
+    <string name="season_none">Sezonluk değil</string>
+    <string name="library_seasonal">Sezonluk</string>
+    <string name="news_title">Duyurular</string>
+    <string name="news_open">Web sitesini aç</string>
+    <string name="news_linux_title">Linux için Seiðr</string>
+    <string name="news_linux_text">Seiðr artık Linux bilgisayarlarda da çalışıyor; çalma listelerin, ayarların ve sıran diğer cihazlarındakiyle aynı. seidr.bradshaw.eu adresinden edinebilirsin.</string>
+</resources>

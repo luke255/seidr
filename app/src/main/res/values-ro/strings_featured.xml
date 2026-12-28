@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Recomandate</string>
+    <string name="featured_hide">Ascunde din Recomandate</string>
+    <string name="featured_hidden">Ascuns din Recomandate</string>
+    <string name="featured_switch">Recomandă</string>
+    <string name="featured_now">În Recomandate la toată lumea până pe %1$s</string>
+    <string name="season_menu">Sezonier</string>
+    <string name="season_title">Playlist sezonier</string>
+    <string name="season_about">Între aceste zile, în fiecare an, apare în Recomandate pe Acasă.</string>
+    <string name="season_from">De la</string>
+    <string name="season_to">Până la</string>
+    <string name="season_none">Nu e sezonier</string>
+    <string name="library_seasonal">Sezoniere</string>
+    <string name="news_title">Anunțuri</string>
+    <string name="news_open">Deschide site-ul</string>
+    <string name="news_linux_title">Seiðr pentru Linux</string>
+    <string name="news_linux_text">Seiðr rulează acum și pe calculatoare cu Linux, cu aceleași playlisturi, setări și coadă ca pe celelalte dispozitive ale tale. Îl găsești la seidr.bradshaw.eu.</string>
+</resources>

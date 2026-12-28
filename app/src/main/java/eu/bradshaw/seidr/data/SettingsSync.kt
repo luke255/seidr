@@ -23,6 +23,7 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.IOException
@@ -53,14 +54,14 @@ class SettingsSync(private val graph: Graph) {
     fun start() {
         settings.watch { touched.value++ }
         graph.scope.launch {
-            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere, graph.playlistPlays.lastPlayed) { _, _, _, _, _ -> }.collectLatest {
+            changed().collectLatest {
                 delay(SETTLE_MS) // someone trying out colours
                 current()?.let { p -> if (unsent(p)) sync(p) }
             }
         }
         // Their devices on the same Wi-Fi hear at once; the server's copy is for the rest, and for later.
         graph.scope.launch {
-            combine(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere, graph.playlistPlays.lastPlayed) { _, _, _, _, _ -> }.collectLatest {
+            changed().collectLatest {
                 delay(SOON_MS)
                 current()?.let { p ->
                     val lists = lock.withLock { SyncedList.entries.associateWith { noted(p, it) } }
@@ -86,6 +87,9 @@ class SettingsSync(private val graph: Graph) {
         }
     }
 
+    /** Something synced may have been changed here. */
+    private fun changed() = combine(listOf(touched, graph.stockStars.stars, graph.wrappedSeen.years, settings.themeHere, graph.playlistPlays.lastPlayed, graph.featured.said)) { }
+
     /** What this person's devices nearby last heard from here, or said: no need to tell them that again. */
     @Volatile private var told: Pair<String, Map<SyncedList, Map<String, SyncedValue>>>? = null
 
@@ -107,13 +111,13 @@ class SettingsSync(private val graph: Graph) {
 
     // --- What's synced -----------------------------------------------------------
 
-    private fun list(name: String) = if (name == SyncedRules.THEME || name == SyncedRules.PICTURE) SyncedList.PROFILE else SyncedList.SETTINGS
+    private fun list(name: String) = if (name == SyncedRules.THEME || name == SyncedRules.PICTURE || FeaturedRules.isPublic(name)) SyncedList.PROFILE else SyncedList.SETTINGS
 
     /** This device has a say in [name]. Not in a colour that's only its own, or the picture (`Avatars` says), or what a newer version added. */
     private fun ours(p: Profile, l: SyncedList): (String) -> Boolean = { name ->
         list(name) == l && when {
             name == SyncedRules.THEME -> !settings.themeHere(p.user)
-            name == SyncedRules.PLAYED || name.startsWith(STAR) || name.startsWith(WRAPPED) -> true
+            name == SyncedRules.PLAYED || name.startsWith(STAR) || name.startsWith(WRAPPED) || FeaturedRules.isOne(name) -> true
             else -> settings.syncs(name)
         }
     }
@@ -123,6 +127,7 @@ class SettingsSync(private val graph: Graph) {
         putAll(settings.chosen(p.user))
         for ((stock, at) in graph.stockStars.read(p.user)) put("$STAR$stock", JsonPrimitive(at))
         for (y in graph.wrappedSeen.read(p.user)) put("$WRAPPED$y", JsonPrimitive(true))
+        putAll(graph.featured.read(p.user))
         graph.playlistPlays.read(p.user).takeIf { it.isNotEmpty() }?.let { put(SyncedRules.PLAYED, SyncedRules.plays(it)) }
     }
 
@@ -132,6 +137,8 @@ class SettingsSync(private val graph: Graph) {
         if (stars.isNotEmpty()) graph.stockStars.take(p.user, stars.entries.associate { (k, v) -> k.removePrefix(STAR) to (v as? JsonPrimitive)?.contentOrNull })
         val years = changes.filterValues { it != null }.keys.filter { it.startsWith(WRAPPED) }.mapNotNull { it.removePrefix(WRAPPED).toIntOrNull() }
         if (years.isNotEmpty()) graph.wrappedSeen.take(p.user, years.toSet())
+        val featured = changes.filterKeys(FeaturedRules::isOne)
+        if (featured.isNotEmpty()) graph.featured.take(p.user, featured)
         changes[SyncedRules.PLAYED]?.let { graph.playlistPlays.take(p.user, SyncedRules.plays(it)) }
     }
 
@@ -172,6 +179,9 @@ class SettingsSync(private val graph: Graph) {
     /** The copy, with what's been changed here since: the changes get their time now, so a later one elsewhere still wins. */
     private fun noted(p: Profile, l: SyncedList): Map<String, SyncedValue> {
         val known = known(p, l)
+        // An older version kept these without using them: they're theirs, not something taken back here.
+        if (graph.featured.isNew(p.user)) graph.featured.take(p.user, SyncedList.entries.flatMap { known(p, it).orEmpty().entries }
+            .filter { (k, v) -> FeaturedRules.isOne(k) && v.value != JsonNull }.associate { (k, v) -> k to v.value })
         val at = System.currentTimeMillis()
         val chosen = SyncedRules.note(known.orEmpty(), local(p), ours(p, l), at, firstTime = known == null)
         val now = if (l == SyncedList.PROFILE) DeviceKeys.put(chosen, graph.connect.deviceId, graph.connect.fingerprint, at) else chosen

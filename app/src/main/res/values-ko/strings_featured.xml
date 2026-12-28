@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">추천</string>
+    <string name="featured_hide">추천에서 숨기기</string>
+    <string name="featured_hidden">추천에서 숨겼습니다</string>
+    <string name="featured_switch">추천하기</string>
+    <string name="featured_now">%1$s까지 모두의 추천에 표시됩니다</string>
+    <string name="season_menu">시즌</string>
+    <string name="season_title">시즌 플레이리스트</string>
+    <string name="season_about">매년 이 기간 동안 홈의 추천에 표시됩니다.</string>
+    <string name="season_from">시작일</string>
+    <string name="season_to">종료일</string>
+    <string name="season_none">시즌 해제</string>
+    <string name="library_seasonal">시즌</string>
+    <string name="news_title">공지사항</string>
+    <string name="news_open">웹사이트 열기</string>
+    <string name="news_linux_title">Linux용 Seiðr</string>
+    <string name="news_linux_text">이제 Linux 컴퓨터에서도 Seiðr를 사용할 수 있습니다. 플레이리스트, 설정, 대기열이 다른 기기와 같습니다. seidr.bradshaw.eu에서 받으세요.</string>
+</resources>

@@ -78,9 +78,10 @@ class Library(
     /**
      * The playlists screens show: the kids' and "Bad: " ones are left out
      * unless Settings asks for them (each in its own section), and so are
-     * other users' private ones (which admins get). Wrapped! playlists have
-     * their short name; past years' aren't here ([wrapped] has them). One in a
-     * folder goes by its own name, without the folder's ([folders]).
+     * other users' private ones (which admins get). Wrapped! playlists aren't
+     * here ([wrapped] has them; screens show them in a folder of their own,
+     * `WrappedRules.folder`). One in a folder goes by its own name, without the
+     * folder's ([folders]).
      */
     val playlists: StateFlow<List<Playlist>?> = _playlists.asStateFlow()
 
@@ -115,9 +116,8 @@ class Library(
     private fun visible(shown: List<Playlist>, tree: FolderTree): List<Playlist> {
         val today = LocalDate.now()
         val named = shown.mapNotNull { p ->
-            val w = WrappedRules.read(p, today) ?: return@mapNotNull p.copy(name = if (tree.parent(p.id) == null) p.name else tree.short(p.id), coverArt = tree.cover(p.id))
-            // Someone else's is theirs to look at, whatever this login may see.
-            w.playlist.takeIf { !isOthers(p) && WrappedRules.isCurrent(w.year, today) }
+            if (WrappedRules.read(p, today) != null) null
+            else p.copy(name = if (tree.parent(p.id) == null) p.name else tree.short(p.id), coverArt = tree.cover(p.id))
         }
         return kid?.playlists(named) ?: named
     }

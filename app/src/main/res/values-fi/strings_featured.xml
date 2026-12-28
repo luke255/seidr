@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Esittelyssä</string>
+    <string name="featured_hide">Piilota Esittelyssä-osiosta</string>
+    <string name="featured_hidden">Piilotettu Esittelyssä-osiosta</string>
+    <string name="featured_switch">Nosta esiin</string>
+    <string name="featured_now">Kaikkien Esittelyssä-osiossa %1$s asti</string>
+    <string name="season_menu">Kausiluonteinen</string>
+    <string name="season_title">Kausisoittolista</string>
+    <string name="season_about">Se on näiden päivien välillä joka vuosi Kodin Esittelyssä-osiossa.</string>
+    <string name="season_from">Alkaa</string>
+    <string name="season_to">Päättyy</string>
+    <string name="season_none">Ei kausiluonteinen</string>
+    <string name="library_seasonal">Kausi</string>
+    <string name="news_title">Tiedotteet</string>
+    <string name="news_open">Avaa verkkosivusto</string>
+    <string name="news_linux_title">Seiðr Linuxille</string>
+    <string name="news_linux_text">Seiðr toimii nyt myös Linux-tietokoneilla, ja soittolistat, asetukset ja jono ovat samat kuin muilla laitteillasi. Hae se osoitteesta seidr.bradshaw.eu.</string>
+</resources>

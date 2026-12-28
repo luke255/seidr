@@ -200,6 +200,8 @@ class Graph(val app: Application) {
 
     val playlistPlays = PlaylistPlays(app, user, scope)
     val wrappedSeen = eu.bradshaw.seidr.data.WrappedSeen(app, user, scope)
+    /** What Home features, as each person has said: hidden, in season, featured for everyone. */
+    val featured = eu.bradshaw.seidr.data.FeaturedStore(app, user, scope)
     /** Makes each person's Wrapped! where nothing else does, and gives them all their covers. */
     private val wrappedMaker = app.getSharedPreferences("device", Context.MODE_PRIVATE).let { prefs ->
         eu.bradshaw.seidr.data.WrappedMaker(baseHttp, client::strictFor,

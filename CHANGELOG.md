@@ -6,6 +6,11 @@ them, not how.
 
 ## 1.23.0
 
+- Home has a Featured section at the top, for what's worth a look now. Hold anything in it to hide it.
+- Seasonal playlists: choose Seasonal in a playlist's ⋮ menu and say which days of the year it's for (25 November to 25 December, say). It's in Featured then, every year, for everyone you share it with. Hide it and it's back next time. Library has a Seasonal filter once you have one.
+- If you run your server, you can feature one of your playlists for everyone: choose Feature in its ⋮ menu. It lasts a week, and Seiðr says which day it ends.
+- Every year's Wrapped! is now in a folder called Wrapped with your other playlists, instead of a row at the bottom of Home. This season's is in Featured until the end of January.
+- Now and then Featured has an announcement from Seiðr itself. It goes once you've read it.
 - Add to playlist goes through your folders: tap one to open it there and then.
 - "The" no longer counts when sorting by name, so The Beatles are under B. Your server's own list of words to ignore is used, which on Navidrome has "A", "Los" and "Les" in it too. Albums, artists and songs also skip any punctuation they start with.
 - Dragging a song in the queue, or a playlist you're reordering, scrolls the list when you get near the top or bottom.

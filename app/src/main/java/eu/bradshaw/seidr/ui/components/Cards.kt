@@ -46,8 +46,10 @@ fun CoverCard(
     art: (@Composable (Modifier) -> Unit)? = null,
     /** Before the subtitle, on its line (Listening now's bars). */
     subtitleLead: (@Composable () -> Unit)? = null,
+    /** Held: it can be hidden (Home's Featured section). */
+    onHold: (() -> Unit)? = null,
 ) {
-    Column(modifier.width(140.dp).rememberedFocus().highlightClickable(onClick = onClick).padding(eu.bradshaw.seidr.ui.CardPadding)) {
+    Column(modifier.width(140.dp).rememberedFocus().highlightClickable(onLongClickLabel = onHold?.let { stringResource(R.string.featured_hide) }, onLongClick = onHold, onClick = onClick).padding(eu.bradshaw.seidr.ui.CardPadding)) {
         val m = Modifier.fillMaxWidth().aspectRatio(1f).clip(if (round) CircleShape else eu.bradshaw.seidr.ui.CardArtShape)
         when {
             art != null -> art(m)

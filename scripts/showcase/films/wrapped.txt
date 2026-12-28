@@ -1,8 +1,6 @@
 restless
 # Each page waits for its tap; the left edge goes back a page.
 loop 240 12 75:1138
-before tap Library
-before drag 48%,79% 0% -60% 1
 before tap "Wrapped! YEAR"
 before tap "Play the story"
 before sleep 1

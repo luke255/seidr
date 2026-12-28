@@ -75,4 +75,7 @@ if n not in ex:
     ids=[t["id"] for t in top]; rest=[i for i in loved if i not in ids]
     ex[n]=sub("createPlaylist",name=n,songId=(ids+rest)[:100])["playlist"]["id"]
     sub("updatePlaylist",playlistId=ex[n],comment=json.dumps(w,ensure_ascii=False))
+# in Featured beside it, whatever the day
+prof=sub("createPlaylist",name="Seidr: Profile")["playlist"]["id"]
+sub("updatePlaylist",playlistId=prof,public="true",comment=json.dumps({"v":1,"at":1,"set":{"season."+ex["Roadtrip"]:{"v":"01-01/12-31","t":1}}}))
 json.dump(ex,open(OUT,"w"))

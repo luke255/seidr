@@ -214,6 +214,15 @@ and "Rules that must hold" before changing sync or playback.
   `/api/song` and `/api/scrobble`, strictly: no play log means no Hot, and a list it
   can't work out is an error, never an empty one. Their stars (and Loved's) are in
   `StockStars`.
+- **`data/Featured`** (Home's top row; rules in `FeaturedRules`, pure, tested, and the same on Linux): this season's
+  Wrapped! (the invitation to its story until that has played), unread announcements, playlists being featured, then
+  those in season. All of it is entries among a person's synced settings, one for each thing: `season.<id>` and
+  `featured.<id>` (until when) in their public list, counting only for playlists they own, and `hide.<what>` in their
+  private one, naming the year or week so the next one shows. **Never another hidden playlist for such things**: older
+  versions would list it as an ordinary one. Only admins are offered Feature, which lasts a week; the server can't be asked
+  whether somebody else is one, so nothing checks it.
+- **`data/Announcements`**: what Seiðr itself has to say, bundled, never fetched. Each says who it's for (`Audience`:
+  admins, kids too, TVs, who had it before a version, until when). Read is `hide.news:<id>`, so never reuse an id.
 - **`data/HiddenLists`**: Seiðr's own messages between devices (`Seidr: Listening`,
   `Profile`, `Settings`, `Queue`) are comments on playlists that are never shown, synced
   or kept in history. After writing one, `ring` it: Navidrome announces nothing when a
@@ -290,9 +299,9 @@ and "Rules that must hold" before changing sync or playback.
   (`WrappedRules.extras`, also hidden: unfinished ones and another device's twin).
   Only one owned by the user it names, with stats that read, counts; anything
   else stays an ordinary playlist, and a bad field only drops its page.
-  `Library.wrapped` is the user's own; `playlists` gives them a short name, hides
-  other people's always and past years' from 1 February (Home's bottom row has
-  them). Read-only to the user (Save a copy works), no star, no history, ranked order
+  `Library.wrapped` is the user's own, by a short name; `playlists` has nobody's, so look in both to find one
+  by its id. They're in a folder called Wrapped (`WrappedRules.folder`, `ui/screens/WrappedFolderScreen`) that only
+  Seiðr has: a real one would put its name in front of theirs, which is what they're known by. Read-only to the user (Save a copy works), no star, no history, ranked order
   by default. `ui/wrapped/WrappedStory` is the story, an overlay
   (`AppActions.wrapped`) that opens itself once per device (`WrappedSeen`). Its
   music (`playback/StoryMusic`) is a separate player on the device showing it,

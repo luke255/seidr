@@ -97,7 +97,10 @@ import eu.bradshaw.seidr.ui.components.label
 import eu.bradshaw.seidr.data.AlbumSort
 import eu.bradshaw.seidr.data.ArtistSort
 import eu.bradshaw.seidr.data.Listed
+import eu.bradshaw.seidr.data.FeaturedRules
 import eu.bradshaw.seidr.data.PlaylistSort
+import eu.bradshaw.seidr.data.WrappedRules
+import androidx.compose.material.icons.filled.CalendarMonth
 import eu.bradshaw.seidr.ui.components.ArtistImage
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.ListRow
@@ -186,6 +189,7 @@ enum class LibTab(@StringRes val label: Int, @StringRes val searchHint: Int) {
 class LibraryView {
     var tab by mutableStateOf(LibTab.PLAYLISTS)
     var downloadedOnly by mutableStateOf(false)
+    var seasonalOnly by mutableStateOf(false)
     var searching by mutableStateOf(false)
     var query by mutableStateOf("")
 
@@ -193,11 +197,12 @@ class LibraryView {
     var shown by mutableIntStateOf(0)
         private set
 
-    /** [tab], everything in it, from the top: no search, no Downloaded filter. */
+    /** [tab], everything in it, from the top: no search, Downloaded or Seasonal filter. */
     fun show(tab: LibTab) {
         this.tab = tab
         shown++
         downloadedOnly = false
+        seasonalOnly = false
         searching = false
         query = ""
     }
@@ -252,6 +257,12 @@ fun LibraryScreen() {
     val guest = graph.guestAccount
     val anyOthers = !guest && playlists.orEmpty().any(graph.library::isOthers)
     val othersOnly = withShared && anyOthers
+    val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
+    val said = rememberSaid()
+    val seasonal = remember(playlists, said, othersOnly, guest) {
+        playlists.orEmpty().filter { graph.library.isOthers(it) == (othersOnly || guest) && FeaturedRules.season(it, said) != null }.mapTo(HashSet()) { it.id }
+    }
+    val seasonalOnly = view.seasonalOnly && seasonal.isNotEmpty()
     val sources by graph.downloads.sources.collectAsStateWithLifecycle()
     val downloads by graph.downloads.all.collectAsStateWithLifecycle()
     val server by graph.settings.server.collectAsStateWithLifecycle()
@@ -293,7 +304,7 @@ fun LibraryScreen() {
         }
 
         // One row of chips: what to show, then (phones) only what's downloaded, then
-        // (playlists, if anyone else has some) other people's instead of yours.
+        // (playlists, if there are any) only the seasonal ones, and other people's instead of yours.
         val pills = rememberScrollState()
         Row(
             Modifier.fillMaxWidth().fadeScrollEdges(pills).horizontalScroll(pills).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -306,6 +317,12 @@ fun LibraryScreen() {
                 FilterPill(stringResource(R.string.library_downloaded), downloadedOnly, { view.downloadedOnly = !downloadedOnly }, icon = {
                     Icon(Icons.Filled.ArrowCircleDown, null, Modifier.size(16.dp),
                         tint = if (downloadedOnly) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary)
+                })
+            }
+            if (tab == LibTab.PLAYLISTS && seasonal.isNotEmpty()) {
+                FilterPill(stringResource(R.string.library_seasonal), seasonalOnly, { view.seasonalOnly = !seasonalOnly }, icon = {
+                    Icon(Icons.Filled.CalendarMonth, null, Modifier.size(16.dp),
+                        tint = if (seasonalOnly) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary)
                 })
             }
             if (tab == LibTab.PLAYLISTS && anyOthers) {
@@ -342,12 +359,16 @@ fun LibraryScreen() {
                         // show whatever's downloaded: something in them may be.
                         val shown = list.filter {
                             graph.library.isOthers(it) == (othersOnly || guest) && (!downloadedOnly || it.id in offlinePlaylists || folders.isFolder(it.id)) &&
-                                matches(it.name) && (q.isNotEmpty() || folders.parent(it.id) == null)
+                                matches(it.name) && (if (seasonalOnly) it.id in seasonal else q.isNotEmpty() || folders.parent(it.id) == null)
+                        } + if (othersOnly || seasonalOnly) emptyList() else {
+                            // The Wrapped folder, and to a search what's in it.
+                            listOfNotNull(WrappedRules.folder(wrapped)).filter { matches(it.name) } +
+                                if (q.isEmpty()) emptyList() else wrapped.map { it.playlist }.filter { matches(it.name) && (!downloadedOnly || it.id in offlinePlaylists) }
                         }
                         // The built-in ones are yours, so they go with your playlists.
-                        val built = if (othersOnly) emptyList() else stock.keys.filter { (!downloadedOnly || it in offlineStock) && matches(it.title) }
+                        val built = if (othersOnly || seasonalOnly) emptyList() else stock.keys.filter { (!downloadedOnly || it in offlineStock) && matches(it.title) }
                         // Where the order places them, as on Home.
-                        val items = playlistSort.sort(shown, folders.lastPlayed(lastPlayed), built, lastLoved).map { l ->
+                        val items = playlistSort.sort(shown, WrappedRules.lastPlayed(folders.lastPlayed(lastPlayed), wrapped), built, lastLoved).map { l ->
                             val p = when (l) {
                                 is Listed.Server -> l.playlist
                                 is Listed.BuiltIn -> return@map LibItem(
@@ -361,7 +382,7 @@ fun LibraryScreen() {
                                 p.id, p.name, listOfNotNull(owner, folders.path(p.id), playlistFacts(p, folders)).joinToString(" · "),
                                 gridSubtitle = owner ?: folders.path(p.id) ?: playlistFacts(p, folders),
                                 badge = if (p.id in offlinePlaylists) Badge.DOWNLOADED else null,
-                                art = { m -> PlaylistCover(p.id, p.coverArt, m) }, onClick = { actions.open(Route.Playlist(p.id)) },
+                                art = { m -> PlaylistCover(p.id, p.coverArt, m) }, onClick = { actions.openPlaylist(p.id) },
                             )
                         }
                         LibContent(items, grid, empty = emptyText(q, downloadedOnly), order = playlistSort.key)

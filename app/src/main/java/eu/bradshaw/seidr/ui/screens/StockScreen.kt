@@ -1,19 +1,13 @@
 package eu.bradshaw.seidr.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -178,22 +169,14 @@ fun StockScreen(stock: Stock) {
 
 /** A built-in playlist's art: its sign on the theme's colours. */
 @Composable
-fun StockArt(stock: Stock, modifier: Modifier) {
-    Box(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(4)).background(
-            Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiaryContainer))
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        val sign = when (stock) {
-            Stock.LOVED -> Icons.Filled.Favorite
-            Stock.ANTHEMS -> Icons.Filled.EmojiEvents
-            Stock.HOT -> Icons.Filled.LocalFireDepartment
-            Stock.REDISCOVER -> Icons.Filled.Explore
-        }
-        Icon(sign, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxSize(0.4f))
-    }
-}
+fun StockArt(stock: Stock, modifier: Modifier) = SignArt(
+    when (stock) {
+        Stock.LOVED -> Icons.Filled.Favorite
+        Stock.ANTHEMS -> Icons.Filled.EmojiEvents
+        Stock.HOT -> Icons.Filled.LocalFireDepartment
+        Stock.REDISCOVER -> Icons.Filled.Explore
+    }, modifier,
+)
 
 @Composable
 fun LovedArt(modifier: Modifier) = StockArt(Stock.LOVED, modifier)

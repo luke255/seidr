@@ -57,6 +57,7 @@ fun playlistsText(n: Int): String = pluralStringResource(R.plurals.folder_playli
 /** What a playlist has in it: songs, or for a folder how many playlists (and, if it plays as one, songs). */
 @Composable
 fun playlistFacts(p: Playlist, folders: FolderTree): String = when {
+    p.id == eu.bradshaw.seidr.data.WrappedRules.FOLDER -> playlistsText(p.songCount)
     folders.isPlain(p.id) -> playlistsText(folders.children(p.id).size)
     folders.isFolder(p.id) -> playlistsText(folders.children(p.id).size) + " · " + songsText(p.songCount)
     else -> songsText(p.songCount)
@@ -192,11 +193,10 @@ fun PickPlaylistsDialog(folder: String?, onDismiss: () -> Unit, onPick: (List<St
     val graph = LocalActions.current.graph
     val tree by graph.library.folders.collectAsStateWithLifecycle()
     val playlists by graph.library.playlists.collectAsStateWithLifecycle()
-    val wrapped by graph.library.wrapped.collectAsStateWithLifecycle()
     var picked by remember { mutableStateOf(emptyList<String>()) }
-    val choices = remember(tree, playlists, wrapped, folder) {
+    val choices = remember(tree, playlists, folder) {
         playlists.orEmpty().filter { p ->
-            !graph.library.isOthers(p) && wrapped.none { it.id == p.id } && (folder == null || (tree.parent(p.id) != folder && tree.canMove(p.id, folder)))
+            !graph.library.isOthers(p) && (folder == null || (tree.parent(p.id) != folder && tree.canMove(p.id, folder)))
         }.sortedWith(playlistOrder { tree[it.id]?.name ?: it.name })
     }
     AlertDialog(

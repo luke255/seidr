@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">À la une</string>
+    <string name="featured_hide">Masquer de « À la une »</string>
+    <string name="featured_hidden">Masqué de « À la une »</string>
+    <string name="featured_switch">Mettre à la une</string>
+    <string name="featured_now">À la une chez tout le monde jusqu\'au %1$s</string>
+    <string name="season_menu">Saisonnière</string>
+    <string name="season_title">Playlist saisonnière</string>
+    <string name="season_about">Entre ces dates, chaque année, elle est à la une sur l\'accueil.</string>
+    <string name="season_from">Du</string>
+    <string name="season_to">Au</string>
+    <string name="season_none">Pas saisonnière</string>
+    <string name="library_seasonal">De saison</string>
+    <string name="news_title">Annonces</string>
+    <string name="news_open">Ouvrir le site web</string>
+    <string name="news_linux_title">Seiðr pour Linux</string>
+    <string name="news_linux_text">Seiðr fonctionne maintenant aussi sur les ordinateurs Linux, avec les mêmes playlists, réglages et file d\'attente que vos autres appareils. Disponible sur seidr.bradshaw.eu.</string>
+</resources>

@@ -40,6 +40,7 @@ import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.rememberedFocus
 import eu.bradshaw.seidr.ui.wrapped.WrappedShow
 import java.time.LocalDate
+import java.time.MonthDay
 import eu.bradshaw.seidr.ui.LocalIsTv
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.components.PickedPicture
@@ -108,7 +109,12 @@ import eu.bradshaw.seidr.ui.wrapped.WrappedCover
 import eu.bradshaw.seidr.ui.wrapped.WrappedPageBackdrop
 import eu.bradshaw.seidr.ui.wrapped.wrappedLook
 import eu.bradshaw.seidr.ui.components.TrackSortButton
+import eu.bradshaw.seidr.data.Featured
+import eu.bradshaw.seidr.data.FeaturedRules
 import eu.bradshaw.seidr.data.TrackOrder
+import eu.bradshaw.seidr.sync.EditResult
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Campaign
 import eu.bradshaw.seidr.data.TrackSort
 import eu.bradshaw.seidr.ui.components.HeaderFacts
 import eu.bradshaw.seidr.ui.components.approvedCount
@@ -220,6 +226,13 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     // With a remote, the way down from the playlists would skip the narrow sort button.
     val sortFocus = remember { FocusRequester() }
     var moving by remember { mutableStateOf(false) }
+    // The part of the year it's for, and whether it's featured for everyone, as its owner says.
+    val said = rememberSaid()
+    val season = FeaturedRules.season(playlist, said)
+    val isFeatured = FeaturedRules.until(playlist, said, System.currentTimeMillis()) != null
+    val featuredHere = rememberFeatured().find { it is Featured.OfPlaylist && it.playlist.id == playlist.id || it is Featured.Year && it.wrapped.id == playlist.id }
+    val canFeature = rememberAdmin(ask = canShare)
+    var seasoning by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
 
     var editing by remember { mutableStateOf(false) }
@@ -244,6 +257,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val removeLabel = stringResource(R.string.playlist_remove_from_this)
     val renamed = stringResource(R.string.playlist_renamed)
     val deleted = stringResource(R.string.playlist_deleted, playlist.name)
+    val featuredNow = stringResource(R.string.featured_now, dayText(MonthDay.from(LocalDate.now().plusDays(7))))
     val sharedNow = stringResource(R.string.playlist_shared_now)
     val unsharedNow = stringResource(R.string.playlist_unshared_now)
     val copied = stringResource(R.string.playlist_copied, playlist.name)
@@ -329,6 +343,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     folders.path(playlist.id),
                     if (isFolder) playlistsText(folders.children(playlist.id).size) else if (smart) stringResource(R.string.smart_badge) else null,
                     if (mine && playlist.public) stringResource(R.string.playlist_shared) else null,
+                    season?.let(::seasonText),
                     songsText(playlist.songCount).takeUnless { plain },
                     approvedCount(songs).takeUnless { plain },
                     formatLongDuration(playlist.duration).takeUnless { plain },
@@ -376,7 +391,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
         ),
         showMenu = !editing,
         // After Download (the layout's): the switches, then the edits, then Delete.
-        menu = if (!(editable || ownSmart || canShare || canCopy)) null else { close ->
+        menu = if (!(editable || ownSmart || canShare || canCopy || (featuredHere != null && !graph.readOnly))) null else { close ->
             if (canShare) {
                 DropdownMenuItem({ Text(stringResource(if (isFolder) R.string.folder_share else R.string.playlist_share)) }, leadingIcon = { Icon(Icons.Filled.Share, null) },
                     trailingIcon = { Switch(playlist.public, null, Modifier.scale(0.8f)) },
@@ -385,10 +400,26 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         val share = !playlist.public
                         actions.launch {
                             actions.report(graph.folders.setShared(playlist.id, share), if (share) sharedNow else unsharedNow)
+                            if (!share && isFeatured) graph.featured.feature(playlist.id, false)
                             vm.load()
                             runCatching { graph.library.refreshPlaylists() }
                         }
                     })
+                // For everyone's Home, so it's shared too.
+                if (canFeature) DropdownMenuItem({ Text(stringResource(R.string.featured_switch)) }, leadingIcon = { Icon(Icons.Filled.Campaign, null) },
+                    trailingIcon = { Switch(isFeatured, null, Modifier.scale(0.8f)) },
+                    onClick = {
+                        close()
+                        actions.launch {
+                            val r = if (isFeatured || playlist.public) EditResult.Applied else graph.folders.setShared(playlist.id, true)
+                            if (r == EditResult.Applied) graph.featured.feature(playlist.id, !isFeatured)
+                            // Taken off, the switch says so.
+                            if (!isFeatured) actions.report(r, featuredNow)
+                            if (!playlist.public) { vm.load(); runCatching { graph.library.refreshPlaylists() } }
+                        }
+                    })
+                DropdownMenuItem({ Text(stringResource(R.string.season_menu)) }, leadingIcon = { Icon(Icons.Filled.CalendarMonth, null) },
+                    onClick = { close(); seasoning = true })
             }
             if (isFolder && canMove) {
                 DropdownMenuItem({ Text(stringResource(R.string.folder_combine)) }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, null) },
@@ -429,6 +460,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                         onClick = { close(); actions.launch { editPicture(pictureRemoved) { graph.playlistPictures.remove(playlist.id) } } })
                 }
             }
+            if (featuredHere != null && !graph.readOnly) HideFromFeatured(featuredHere.hides, close = close)
             if (canCopy) {
                 DropdownMenuItem({ Text(stringResource(R.string.playlist_save_copy)) }, leadingIcon = { Icon(Icons.Filled.LibraryAdd, null) },
                     onClick = {
@@ -537,6 +569,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.playlist_cancel)) } },
         )
     }
+    if (seasoning) SeasonDialog(season, { seasoning = false }) { graph.featured.setSeason(playlist.id, it) }
     if (moving) MoveToFolderDialog(playlist) { moving = false }
     if (adding) PickPlaylistsDialog(playlist.id, onDismiss = { adding = false }) { ids ->
         actions.launch { actions.report(graph.folders.move(ids, playlist.id), graph.app.getString(R.string.menu_added_to, playlist.name)) }
@@ -596,6 +629,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                             if (id == null) actions.toast(restoreFailed)
                             else {
                                 graph.history.restored(playlist.id, id)
+                                graph.featured.restored(playlist.id, id)
                                 if (before != null) graph.folders.putBack(id, place)
                                 runCatching { graph.library.refreshPlaylists() }
                                 actions.toast(restored)

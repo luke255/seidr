@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Uitgelicht</string>
+    <string name="featured_hide">Verbergen uit Uitgelicht</string>
+    <string name="featured_hidden">Verborgen uit Uitgelicht</string>
+    <string name="featured_switch">Uitlichten</string>
+    <string name="featured_now">Bij iedereen in Uitgelicht tot en met %1$s</string>
+    <string name="season_menu">Seizoensgebonden</string>
+    <string name="season_title">Seizoensplaylist</string>
+    <string name="season_about">Tussen deze dagen staat hij elk jaar in Uitgelicht op Home.</string>
+    <string name="season_from">Van</string>
+    <string name="season_to">Tot en met</string>
+    <string name="season_none">Niet seizoensgebonden</string>
+    <string name="library_seasonal">Seizoen</string>
+    <string name="news_title">Mededelingen</string>
+    <string name="news_open">Website openen</string>
+    <string name="news_linux_title">Seiðr voor Linux</string>
+    <string name="news_linux_text">Seiðr werkt nu ook op Linux-computers, met dezelfde playlists, instellingen en wachtrij als op je andere apparaten. Je vindt het op seidr.bradshaw.eu.</string>
+</resources>

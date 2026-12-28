@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Рекомендуемое</string>
+    <string name="featured_hide">Скрыть из Рекомендуемого</string>
+    <string name="featured_hidden">Скрыто из Рекомендуемого</string>
+    <string name="featured_switch">Рекомендовать</string>
+    <string name="featured_now">В Рекомендуемом у всех до %1$s</string>
+    <string name="season_menu">Сезонный</string>
+    <string name="season_title">Сезонный плейлист</string>
+    <string name="season_about">Каждый год между этими днями он в Рекомендуемом на главной.</string>
+    <string name="season_from">С</string>
+    <string name="season_to">По</string>
+    <string name="season_none">Не сезонный</string>
+    <string name="library_seasonal">Сезонные</string>
+    <string name="news_title">Объявления</string>
+    <string name="news_open">Открыть сайт</string>
+    <string name="news_linux_title">Seiðr для Linux</string>
+    <string name="news_linux_text">Seiðr теперь работает и на компьютерах с Linux, с теми же плейлистами, настройками и очередью, что и на других ваших устройствах. Скачать можно на seidr.bradshaw.eu.</string>
+</resources>

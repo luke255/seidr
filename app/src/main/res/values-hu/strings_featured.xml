@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Kiemelt</string>
+    <string name="featured_hide">Elrejtés a Kiemeltből</string>
+    <string name="featured_hidden">Elrejtve a Kiemeltből</string>
+    <string name="featured_switch">Kiemelés</string>
+    <string name="featured_now">Mindenkinél a Kiemeltben, eddig: %1$s</string>
+    <string name="season_menu">Szezonális</string>
+    <string name="season_title">Szezonális lejátszási lista</string>
+    <string name="season_about">E két nap között minden évben a Kezdőlap Kiemelt részében van.</string>
+    <string name="season_from">Ettől</string>
+    <string name="season_to">Eddig</string>
+    <string name="season_none">Nem szezonális</string>
+    <string name="library_seasonal">Szezonális</string>
+    <string name="news_title">Közlemények</string>
+    <string name="news_open">Webhely megnyitása</string>
+    <string name="news_linux_title">Seiðr Linuxra</string>
+    <string name="news_linux_text">A Seiðr már Linuxos számítógépeken is fut, ugyanazokkal a lejátszási listákkal, beállításokkal és várólistával, mint a többi eszközödön. Letölthető innen: seidr.bradshaw.eu.</string>
+</resources>

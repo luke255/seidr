@@ -261,6 +261,8 @@ internal class WrappedYear private constructor(val year: Int) {
     }
 
     companion object {
+        /** The folder of all of them, whose cover has no year on it: a look none of them has, as none is from before 1900. */
+        const val NONE = 1895
         /** A cover is drawn on a square this big, then scaled. */
         const val SIDE = 600.0
         private const val FIRST_HUE = (300 - 130) * 360.0 / 285

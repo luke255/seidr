@@ -105,8 +105,9 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
         if (graph.library.wrapped.value.any { it.id == playlistId }) playlistSort(playlistId, default = TrackOrder(TrackSort.CUSTOM)) else playlistSort(playlistId)
     }
 
+    /** Every one, Wrapped!s too. */
     private suspend fun playlists(): List<Playlist> =
-        graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()
+        (graph.library.cachedPlaylists() ?: fetchOrNull { graph.library.refreshPlaylists() }.orEmpty()) + graph.library.wrapped.value.map { it.playlist }
 
     /** [playlists] without the folders that don't play. */
     private suspend fun playablePlaylists() = playlists().filterNot { graph.library.folders.value.isPlain(it.id) }
@@ -222,7 +223,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
     private fun queue(songs: List<Song>, start: Int, name: String, shuffle: Boolean, playlistId: String? = null): MediaSession.MediaItemsWithStartPosition? {
         // The playlist's own picture, if it has one, travels with the queue (see QueueEntry.ctxArt).
         val art = playlistId?.takeIf { it in graph.playlistPictures.ids.value }
-            ?.let { id -> graph.library.cachedPlaylists()?.firstOrNull { it.id == id }?.coverArt }
+            ?.let { id -> (graph.library.cachedPlaylists().orEmpty() + graph.library.wrapped.value.map { it.playlist }).firstOrNull { it.id == id }?.coverArt }
         val entries = songs.mapIndexed { i, s -> s.toEntry(ctxIndex = i, ctxName = name, ctxPlaylist = playlistId, ctxArt = art) }
         val (all, first) = KidGate.queue(entries, entries.getOrNull(start), graph.kids.current, graph.status.online.value,
             graph.downloads::isDownloaded)

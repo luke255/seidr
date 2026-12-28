@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Προτεινόμενα</string>
+    <string name="featured_hide">Απόκρυψη από τα Προτεινόμενα</string>
+    <string name="featured_hidden">Αποκρύφτηκε από τα Προτεινόμενα</string>
+    <string name="featured_switch">Προβολή στα Προτεινόμενα</string>
+    <string name="featured_now">Στα Προτεινόμενα όλων έως %1$s</string>
+    <string name="season_menu">Εποχιακή</string>
+    <string name="season_title">Εποχιακή playlist</string>
+    <string name="season_about">Ανάμεσα σε αυτές τις ημέρες, κάθε χρόνο, είναι στα Προτεινόμενα στην Αρχική.</string>
+    <string name="season_from">Από</string>
+    <string name="season_to">Έως</string>
+    <string name="season_none">Όχι εποχιακή</string>
+    <string name="library_seasonal">Εποχιακές</string>
+    <string name="news_title">Ανακοινώσεις</string>
+    <string name="news_open">Άνοιγμα ιστοτόπου</string>
+    <string name="news_linux_title">Seiðr για Linux</string>
+    <string name="news_linux_text">Το Seiðr τρέχει πλέον και σε υπολογιστές Linux, με τις ίδιες playlist, ρυθμίσεις και ουρά όπως στις άλλες συσκευές σου. Βρες το στο seidr.bradshaw.eu.</string>
+</resources>

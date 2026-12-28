@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Destacat</string>
+    <string name="featured_hide">Amaga de Destacat</string>
+    <string name="featured_hidden">Amagat de Destacat</string>
+    <string name="featured_switch">Destaca</string>
+    <string name="featured_now">A Destacat per a tothom (data final: %1$s)</string>
+    <string name="season_menu">De temporada</string>
+    <string name="season_title">Llista de temporada</string>
+    <string name="season_about">Entre aquests dies, cada any, surt a Destacat a l\'Inici.</string>
+    <string name="season_from">Des de</string>
+    <string name="season_to">Fins a</string>
+    <string name="season_none">No és de temporada</string>
+    <string name="library_seasonal">De temporada</string>
+    <string name="news_title">Novetats</string>
+    <string name="news_open">Obre el lloc web</string>
+    <string name="news_linux_title">Seiðr per a Linux</string>
+    <string name="news_linux_text">Seiðr ara també funciona en ordinadors Linux, amb les mateixes llistes, configuració i cua que als altres dispositius. El trobaràs a seidr.bradshaw.eu.</string>
+</resources>

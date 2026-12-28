@@ -96,7 +96,8 @@ class SearchVm(private val graph: Graph) : ViewModel() {
             try {
                 result = graph.library.search(q.trim())
                 val pls = graph.library.playlists.value ?: runCatching { graph.library.refreshPlaylists() }.getOrDefault(emptyList())
-                playlists = pls.filter { it.name.contains(q.trim(), ignoreCase = true) }
+                // Every year's Wrapped! too, though they're in a folder of their own.
+                playlists = (pls + graph.library.wrapped.value.map { it.playlist }).filter { it.name.contains(q.trim(), ignoreCase = true) }
                 error = null
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e // the next letter was typed

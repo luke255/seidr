@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import eu.bradshaw.seidr.data.WrappedRules
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.components.Cover
 import eu.bradshaw.seidr.ui.theme.ArtScheme
@@ -109,11 +110,11 @@ fun WrappedPageBackdrop(year: Int, modifier: Modifier) {
     }
 }
 
-/** A playlist's cover in a list: the moving one for the user's own Wrapped!s, else its picture. */
+/** A playlist's cover in a list: the moving one for the user's own Wrapped!s and their folder, else its picture. */
 @Composable
 fun PlaylistCover(id: String, coverArt: String?, modifier: Modifier, size: Int = 300) {
     val wrapped by LocalActions.current.graph.library.wrapped.collectAsStateWithLifecycle()
-    val year = wrapped.find { it.id == id }?.year
+    val year = if (id == WrappedRules.FOLDER) WrappedYear.NONE else wrapped.find { it.id == id }?.year
     if (year != null) WrappedCover(year, modifier) else Cover(coverArt, modifier, size = size)
 }
 
@@ -150,7 +151,7 @@ private const val SIDE = WrappedYear.SIDE.toFloat()
 
 /** Draws [look]'s cover. [spill]: with no ground, fading out up to this far beyond the square; null draws the ground. */
 private class CoverPainter(private val look: WrappedYear, measurer: TextMeasurer, private val spill: Float?) {
-    private val words = listOf("Wrapped!", "${look.year}").mapIndexed { i, s ->
+    private val words = listOfNotNull("Wrapped!", "${look.year}".takeIf { look.year != WrappedYear.NONE }).mapIndexed { i, s ->
         measurer.measure(s, TextStyle(look.lettering[i], 100.sp, FontWeight.Black), density = Density(1f))
     }
     private val wave = waveBrush(look, 0f, SIDE, spill ?: 0f)
@@ -172,7 +173,7 @@ private class CoverPainter(private val look: WrappedYear, measurer: TextMeasurer
         look.ribbons.forEachIndexed { i, r -> ribbon(r, i, t) }
         for (f in look.flakes) flake(f, t)
         word(words[0], 120f, 486f)
-        word(words[1], 466f, 262f)
+        words.getOrNull(1)?.let { word(it, 466f, 262f) }
     }
 
     /** Swaying a little about where it lies, each in its own time. */

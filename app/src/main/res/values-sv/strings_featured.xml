@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Utvalt</string>
+    <string name="featured_hide">Dölj från Utvalt</string>
+    <string name="featured_hidden">Dold från Utvalt</string>
+    <string name="featured_switch">Lyft fram</string>
+    <string name="featured_now">I Utvalt hos alla till %1$s</string>
+    <string name="season_menu">Säsongsbunden</string>
+    <string name="season_title">Säsongsspellista</string>
+    <string name="season_about">Mellan de här dagarna finns den i Utvalt på Hem varje år.</string>
+    <string name="season_from">Från</string>
+    <string name="season_to">Till</string>
+    <string name="season_none">Inte säsongsbunden</string>
+    <string name="library_seasonal">Säsong</string>
+    <string name="news_title">Meddelanden</string>
+    <string name="news_open">Öppna webbplatsen</string>
+    <string name="news_linux_title">Seiðr för Linux</string>
+    <string name="news_linux_text">Seiðr finns nu även för Linuxdatorer, med samma spellistor, inställningar och kö som på dina andra enheter. Hämta det på seidr.bradshaw.eu.</string>
+</resources>

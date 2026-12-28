@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Doporučené</string>
+    <string name="featured_hide">Skrýt z Doporučených</string>
+    <string name="featured_hidden">Skryto z Doporučených</string>
+    <string name="featured_switch">Doporučit</string>
+    <string name="featured_now">U všech v Doporučených do %1$s</string>
+    <string name="season_menu">Sezónní</string>
+    <string name="season_title">Sezónní playlist</string>
+    <string name="season_about">Mezi těmito dny je každý rok na Domů v Doporučených.</string>
+    <string name="season_from">Od</string>
+    <string name="season_to">Do</string>
+    <string name="season_none">Není sezónní</string>
+    <string name="library_seasonal">Sezónní</string>
+    <string name="news_title">Oznámení</string>
+    <string name="news_open">Otevřít web</string>
+    <string name="news_linux_title">Seiðr pro Linux</string>
+    <string name="news_linux_text">Seiðr teď běží i na počítačích s Linuxem, se stejnými playlisty, nastavením a frontou jako na ostatních zařízeních. Najdete ho na seidr.bradshaw.eu.</string>
+</resources>

@@ -138,6 +138,9 @@ class Phone:
     def fresh(self):
         """As first installed, but for the visualiser's presets (36 MB)."""
         self.sh(f"am force-stop {PKG}; run-as {PKG} sh -c 'rm -rf files shared_prefs databases cache no_backup/androidx.work*'")
+        # Announcements are for whoever had an older version, and would be in every picture of Home.
+        self.sh(f"run-as {PKG} sh -c 'mkdir -p shared_prefs; cat > shared_prefs/device.xml'",
+                input='<map><long name="firstVersion" value="999999999" /></map>')
 
     def start(self):
         self.sh(f"am start -W -n {PKG}/eu.bradshaw.seidr.MainActivity")

@@ -16,7 +16,7 @@
 # "-". Pictures names stills (docs/screenshots) and clips (docs/clips), without
 # their extensions, or "-". A row with nowhere at all needs its reason in Notes.
 #
-# Reviewed for: 1.22.1
+# Reviewed for: 1.23.0
 #
 # Feature	README	Website	Pictures	Notes
 Downloads that follow the server	Downloads stay in step with your server	Downloads stay in step with your server	collections	
@@ -24,6 +24,7 @@ Original files, or less on mobile data	Original quality	Original quality	-
 Playlist editing, offline too	Edit playlists anywhere	Edit playlists anywhere	collections	
 Smart playlists	Smart playlists	Smart playlists	-	
 Playlist folders	Playlist folders	Playlist folders	-	In collections only as the menu's Move to folder
+Featured and seasonal playlists	Seasonal playlists	-	-	The website's line and the new pictures wait for 1.23.0 itself
 Anthems, Hot and Rediscover	Playlists from your own plays	Playlists from your own plays	-	
 Seiðr for Linux	Linux version	On Linux	linux-home linux-album linux-lyrics linux-queue	Its own README says what it does
 Home and Library	-	-	02-home 04-library browse	The pictures say it

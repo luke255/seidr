@@ -49,6 +49,9 @@ class AppActions(
     /** The Wrapped! story playing over everything (Now Playing and the queue can cover it); null when there's none. */
     var wrapped by mutableStateOf<eu.bradshaw.seidr.ui.wrapped.WrappedShow?>(null)
 
+    /** A playlist as it's listed, where the folder of Wrapped!s is one. */
+    fun openPlaylist(id: String) = open(if (id == eu.bradshaw.seidr.data.WrappedRules.FOLDER) Route.WrappedFolder else Route.Playlist(id))
+
     fun open(route: Route) {
         nowPlayingOpen = false
         queueOpen = false

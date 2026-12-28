@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">In evidenza</string>
+    <string name="featured_hide">Nascondi da In evidenza</string>
+    <string name="featured_hidden">Nascosto da In evidenza</string>
+    <string name="featured_switch">Metti in evidenza</string>
+    <string name="featured_now">In evidenza per tutti (scadenza: %1$s)</string>
+    <string name="season_menu">Stagionale</string>
+    <string name="season_title">Playlist stagionale</string>
+    <string name="season_about">Tra questi giorni, ogni anno, è in evidenza nella Home.</string>
+    <string name="season_from">Dal</string>
+    <string name="season_to">Al</string>
+    <string name="season_none">Non stagionale</string>
+    <string name="library_seasonal">Stagionali</string>
+    <string name="news_title">Annunci</string>
+    <string name="news_open">Apri il sito web</string>
+    <string name="news_linux_title">Seiðr per Linux</string>
+    <string name="news_linux_text">Seiðr ora funziona anche sui computer Linux, con le stesse playlist, impostazioni e coda degli altri tuoi dispositivi. Lo trovi su seidr.bradshaw.eu.</string>
+</resources>

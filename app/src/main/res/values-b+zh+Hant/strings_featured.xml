@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">精選</string>
+    <string name="featured_hide">從精選中隱藏</string>
+    <string name="featured_hidden">已從精選中隱藏</string>
+    <string name="featured_switch">設為精選</string>
+    <string name="featured_now">在所有人的精選中顯示至%1$s</string>
+    <string name="season_menu">季節性</string>
+    <string name="season_title">季節性播放清單</string>
+    <string name="season_about">每年的這段期間，它會顯示在首頁的精選中。</string>
+    <string name="season_from">從</string>
+    <string name="season_to">到</string>
+    <string name="season_none">非季節性</string>
+    <string name="library_seasonal">季節性</string>
+    <string name="news_title">公告</string>
+    <string name="news_open">開啟網站</string>
+    <string name="news_linux_title">Linux 版 Seiðr</string>
+    <string name="news_linux_text">Seiðr 現在也能在 Linux 電腦上使用，播放清單、設定和佇列都與你的其他裝置相同。請前往 seidr.bradshaw.eu 取得。</string>
+</resources>

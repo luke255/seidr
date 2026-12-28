@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Empfohlen</string>
+    <string name="featured_hide">Aus „Empfohlen“ ausblenden</string>
+    <string name="featured_hidden">Aus „Empfohlen“ ausgeblendet</string>
+    <string name="featured_switch">Empfehlen</string>
+    <string name="featured_now">Bis %1$s bei allen unter „Empfohlen“</string>
+    <string name="season_menu">Saisonal</string>
+    <string name="season_title">Saisonale Playlist</string>
+    <string name="season_about">Zwischen diesen Tagen steht sie jedes Jahr auf Start unter „Empfohlen“.</string>
+    <string name="season_from">Von</string>
+    <string name="season_to">Bis</string>
+    <string name="season_none">Nicht saisonal</string>
+    <string name="library_seasonal">Saisonal</string>
+    <string name="news_title">Neuigkeiten</string>
+    <string name="news_open">Website öffnen</string>
+    <string name="news_linux_title">Seiðr für Linux</string>
+    <string name="news_linux_text">Seiðr läuft jetzt auch auf Linux-Computern, mit denselben Playlists, Einstellungen und derselben Warteschlange wie auf deinen anderen Geräten. Du bekommst es auf seidr.bradshaw.eu.</string>
+</resources>

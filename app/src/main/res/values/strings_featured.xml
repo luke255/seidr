@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home's first section: what's worth a look now. -->
+    <string name="home_featured">Featured</string>
+    <!-- Takes one thing out of the Featured section, for this person only. -->
+    <string name="featured_hide">Hide from Featured</string>
+    <string name="featured_hidden">Hidden from Featured</string>
+    <!-- A switch in a playlist's menu, for whoever runs the server: it shows in everyone's Featured section. -->
+    <string name="featured_switch">Feature</string>
+    <!-- Said once it's switched on. %1$s is the last day of it, 4 January say -->
+    <string name="featured_now">In everyone\'s Featured until %1$s</string>
+    <!-- In a playlist's menu: opens where the days of the year it's for are chosen. -->
+    <string name="season_menu">Seasonal</string>
+    <string name="season_title">Seasonal playlist</string>
+    <string name="season_about">Between these days, every year, it\'s in Featured on Home.</string>
+    <!-- Above a day of the year, 25 November say. -->
+    <string name="season_from">From</string>
+    <string name="season_to">To</string>
+    <string name="season_none">Not seasonal</string>
+    <!-- A filter, beside Downloaded and Shared: only the playlists for a part of the year. -->
+    <string name="library_seasonal">Seasonal</string>
+    <!-- What Seiðr itself has to say. -->
+    <string name="news_title">Announcements</string>
+    <string name="news_open">Open the website</string>
+    <string name="news_linux_title">Seiðr for Linux</string>
+    <string name="news_linux_text">Seiðr runs on Linux computers too now, with the same playlists, settings and queue as your other devices. Get it from seidr.bradshaw.eu.</string>
+</resources>

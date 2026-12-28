@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_featured">Destacado</string>
+    <string name="featured_hide">Ocultar de Destacado</string>
+    <string name="featured_hidden">Oculto de Destacado</string>
+    <string name="featured_switch">Destacar</string>
+    <string name="featured_now">En Destacado para todos hasta el %1$s</string>
+    <string name="season_menu">De temporada</string>
+    <string name="season_title">Playlist de temporada</string>
+    <string name="season_about">Entre estos días, todos los años, aparece en Destacado en Inicio.</string>
+    <string name="season_from">Desde</string>
+    <string name="season_to">Hasta</string>
+    <string name="season_none">No es de temporada</string>
+    <string name="library_seasonal">De temporada</string>
+    <string name="news_title">Novedades</string>
+    <string name="news_open">Abrir el sitio web</string>
+    <string name="news_linux_title">Seiðr para Linux</string>
+    <string name="news_linux_text">Seiðr ya funciona también en ordenadores con Linux, con las mismas playlists, ajustes y cola que en tus otros dispositivos. Consíguelo en seidr.bradshaw.eu.</string>
+</resources>

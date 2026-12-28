@@ -45,6 +45,9 @@ There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the G
 - **Smart playlists** (Navidrome): make them and edit their rules, in groups
   that match all or any, with a sort and a limit. Rules Seiðr doesn't know
   are kept exactly as they are, and every change can be undone.
+- **Seasonal playlists:** say which days of the year a playlist is for, and it's
+  featured on Home then, every year, for everyone you share it with. Whoever
+  runs the server can feature one for a week.
 - **Playlists from your own plays** (Navidrome): Anthems, Hot and Rediscover
   keep themselves up to date, and download like any other.
 - **Changes show up straight away**, even ones made on another device.
@@ -267,8 +270,8 @@ some things go with it: the kids' lists hold what you've approved, and
 | Playlist | What it's for | Who can see it | How to stop it |
 | --- | --- | --- | --- |
 | `Seidr: Listening` | What each of your devices is playing, for Listening now: the song, which playlist, the device's name | Public | Private listening, in Now Playing's ⋮ menu |
-| `Seidr: Profile` | Your profile picture and colour | Public | No switch |
-| `Seidr: Settings` | Your settings, the order of your playlists and when you last played each, on all your devices | Private | No switch |
+| `Seidr: Profile` | Your profile picture and colour, and which of your playlists are seasonal or featured | Public | No switch |
+| `Seidr: Settings` | Your settings, the order of your playlists, when you last played each and what you've hidden from Featured, on all your devices | Private | No switch |
 | `Seidr: Queue` | Your queue, so your other devices can show it | Private | Settings → One queue on all your devices (with Advanced settings on), on each device |
 | `Seidr: Queue` | A queue you're sharing, or have asked to join; removed afterwards | Public | Only there while you share |
 | `Seidr: Kids Approved`, `Seidr: Kids Safe Titles`, `Seidr: Kids Safe Art` | What your kids and guests may hear and see | Public | Only made when you add a kid or guest |

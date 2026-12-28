@@ -251,6 +251,7 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
     val playlists by actions.graph.library.playlists.collectAsStateWithLifecycle()
+    val wrapped by actions.graph.library.wrapped.collectAsStateWithLifecycle()
     fun go(route: Route) { onDismiss(); actions.open(route) }
     // Only someone near can be joined.
     val around by actions.graph.connect.around.collectAsStateWithLifecycle()
@@ -273,7 +274,7 @@ fun ListeningDialog(listeners: List<Listener>, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 listeners.forEachIndexed { i, l ->
                     if (i > 0) HorizontalDivider()
-                    ListenerDetails(l, now, playlists.orEmpty().find { it.id == l.playlistId }?.name, ::go)
+                    ListenerDetails(l, now, (playlists.orEmpty() + wrapped.map { it.playlist }).find { it.id == l.playlistId }?.name, ::go)
                     val share = actions.graph.share
                     val joined by share.joined.collectAsStateWithLifecycle()
                     if (joined == null) share.someone(l)?.takeIf { s -> s.deviceId in around || near.any { it.deviceId == s.deviceId } }?.let { s -> AskToJoin(s) }

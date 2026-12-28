@@ -114,8 +114,25 @@ object WrappedRules {
             unfinished + (done - listOfNotNull(keep).toSet())
         }.mapTo(HashSet()) { it.id }
 
-    /** Current until the end of the January after; then it moves to Home's row of past years. */
+    /** Current until the end of the January after; then it's only in the Wrapped folder. */
     fun isCurrent(year: Int, today: LocalDate): Boolean = !today.isAfter(LocalDate.of(year + 1, 1, 31))
+
+    /** The folder's id, which no playlist on the server has. */
+    const val FOLDER = "wrapped"
+    /** Like the feature's name, not translated. */
+    const val FOLDER_NAME = "Wrapped"
+
+    /**
+     * The folder all of them are in. Only Seiðr's: on the server a playlist in a folder is named with its path, and these are
+     * known by their names. Its `songCount` is how many are in it. [list]: the user's own, newest first; null if there are none.
+     */
+    fun folder(list: List<Wrapped>): Playlist? = list.firstOrNull()?.let {
+        Playlist(FOLDER, FOLDER_NAME, owner = it.playlist.owner, readonly = true, songCount = list.size, changed = list.mapNotNull { w -> w.playlist.changed }.maxOrNull())
+    }
+
+    /** [last] played, with the folder as recent as the latest of [list]. */
+    fun lastPlayed(last: Map<String, Long>, list: List<Wrapped>): Map<String, Long> =
+        list.mapNotNull { last[it.id] }.maxOrNull()?.let { last + (FOLDER to it) } ?: last
 
     private fun parsed(text: String?): JsonObject? = text?.trim()?.takeIf { it.startsWith("{") && it.length <= MAX_COMMENT }
         ?.let { runCatching { json.parseToJsonElement(it) }.getOrNull() } as? JsonObject
