@@ -17,6 +17,8 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
@@ -43,6 +45,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import eu.bradshaw.seidr.ui.selectToEdit
 import eu.bradshaw.seidr.ui.ignoreHeldSelect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -117,6 +122,8 @@ fun AddToPlaylistDialog() {
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     val created = stringResource(R.string.menu_created, name.trim())
+    // The folders that are open.
+    var open by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(Unit) { runCatching { graph.library.refreshPlaylists() } }
     val dismiss = { actions.addToPlaylist = null }
 
@@ -153,17 +160,25 @@ fun AddToPlaylistDialog() {
                 }
                 // A Wrapped! is as its maker left it.
                 val editable = playlists.orEmpty().filter { p -> wrapped.none { it.id == p.id } }.filter { !it.readonly && (me == null || it.ownedBy(me)) }
-                items(editable, key = { it.id }) { p ->
+                val byId = playlists.orEmpty().associateBy { it.id }
+                items(folders.rows(byId.keys.toList(), editable.mapTo(HashSet()) { it.id }, open), key = { it.id }) { row ->
+                    val p = byId[row.id] ?: return@items
+                    val isOpen = row.id in open
+                    val toggle = { open = if (isOpen) open - row.id else open + row.id }
                     Row(
-                        Modifier.fillMaxWidth().clickable {
-                            dismiss()
-                            actions.addTo(p.id, p.name, songs.map { it.id })
-                        }.padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth()
+                            // Screen readers say which it is from the action that's offered.
+                            .then(if (!row.folder) Modifier else Modifier.semantics { if (isOpen) collapse { toggle(); true } else expand { toggle(); true } })
+                            .clickable {
+                                if (row.folder) toggle()
+                                else { dismiss(); actions.addTo(p.id, p.name, songs.map { it.id }) }
+                            }.padding(start = 20.dp * minOf(row.depth, 4), top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Cover(p.coverArt, Modifier.size(40.dp), size = 120)
                         Spacer(Modifier.width(12.dp))
-                        NameAndPath(p.name, folders.path(p.id))
+                        Text(p.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (row.folder) Icon(if (isOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

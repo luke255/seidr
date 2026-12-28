@@ -6,7 +6,7 @@ import android.text.format.DateUtils
 import eu.bradshaw.seidr.ui.wrapped.PlaylistCover
 import eu.bradshaw.seidr.data.Stock
 import eu.bradshaw.seidr.data.WrappedRules
-import eu.bradshaw.seidr.data.nameOrder
+import eu.bradshaw.seidr.data.playlistOrder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -205,7 +205,7 @@ fun DownloadsScreen() {
                     fun stock(s: OfflineSource) = Stock.entries.find { it.sourceId == s.id }
                     // One in a folder is named with its path on the server.
                     fun name(s: OfflineSource) = folders.takeIf { s.type == SourceType.PLAYLIST && it.parent(s.serverId) != null }?.short(s.serverId) ?: s.name
-                    sources.values.sortedWith(nameOrder { stock(it)?.title ?: name(it) }).forEachIndexed { i, s ->
+                    sources.values.sortedWith(playlistOrder { stock(it)?.title ?: name(it) }).forEachIndexed { i, s ->
                         val built = stock(s)
                         if (i > 0) CardDivider()
                         val u = usage[s.id]

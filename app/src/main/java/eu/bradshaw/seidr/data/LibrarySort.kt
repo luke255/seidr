@@ -19,7 +19,7 @@ enum class PlaylistSort(val key: String) {
 
     /** [playlists] in this order. */
     fun sort(playlists: List<Playlist>, lastPlayed: Map<String, Long>): List<Playlist> {
-        val byName = nameOrder<Playlist> { it.name }
+        val byName = playlistOrder<Playlist> { it.name }
         return when (this) {
             RECENT -> playlists.sortedWith(compareByDescending<Playlist> { recency(it, lastPlayed) }.then(byName))
             NAME -> playlists.sortedWith(byName)
@@ -72,8 +72,8 @@ enum class AlbumSort(val key: String) {
     NAME("name"), ARTIST("artist"), ADDED("added"), YEAR("year"), PLAYS("plays");
 
     fun sort(albums: List<Album>): List<Album> {
-        val artist = nameOrder<Album> { it.artistLine }
-        val name = nameOrder<Album> { it.name }
+        val artist = titleOrder<Album> { it.artistLine }
+        val name = titleOrder<Album> { it.name }
         val rest = artist.then(name)
         return albums.sortedWith(
             when (this) {
@@ -96,7 +96,7 @@ enum class ArtistSort(val key: String) {
 
     /** [plays]: each artist's plays, by id (Navidrome counts per album, so it's the sum of theirs). */
     fun sort(artists: List<Artist>, plays: () -> Map<String?, Long>): List<Artist> {
-        val name = nameOrder<Artist> { it.name }
+        val name = titleOrder<Artist> { it.name }
         return when (this) {
             NAME -> artists.sortedWith(name)
             ALBUMS -> artists.sortedWith(compareByDescending<Artist> { it.albumCount }.then(name))

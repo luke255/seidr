@@ -15,7 +15,7 @@ enum class TrackSort(val key: String, val firstDescending: Boolean = false) {
     /** [songs] in this order, each with its index in the playlist (which removes go by). */
     fun sort(songs: List<Song>, descending: Boolean = firstDescending): List<IndexedValue<Song>> {
         val all = songs.withIndex().toList()
-        fun by(name: (Song) -> String?) = nameOrder<IndexedValue<Song>> { name(it.value).orEmpty() }
+        fun by(name: (Song) -> String?) = titleOrder<IndexedValue<Song>> { name(it.value).orEmpty() }
         fun Comparator<IndexedValue<Song>>.way() = if (descending) reversed() else this
         val inAlbum = compareBy<IndexedValue<Song>> { it.value.discNumber ?: 0 }.thenBy { it.value.track ?: 0 }
         val rest = by { it.artistLine }.then(by { it.album }).then(inAlbum)

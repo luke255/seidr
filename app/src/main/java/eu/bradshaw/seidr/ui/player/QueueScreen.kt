@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -107,7 +106,6 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
 
     // Local mirror so drags feel immediate; the player gets one move on release.
     val local = remember(ui.queue, ui.index) { mutableStateListOf<QueueEntry>().apply { addAll(ui.queue) } }
-    var dragFrom by remember { mutableIntStateOf(-1) }
     var dragKey by remember { mutableStateOf<String?>(null) }
     val userKeys = remember(ui.queue, ui.index) { ui.userRange.map { ui.queue[it].key }.toSet() }
     // Earlier tracks can't be dragged, nor dragged into.
@@ -119,18 +117,19 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
             val f = local.indexOfFirst { it.key == from }
             val t = local.indexOfFirst { it.key == to }
             if (f >= 0 && t >= 0) {
-                if (dragKey != from) { dragKey = from as String; dragFrom = ui.queue.indexOfFirst { it.key == from } }
+                dragKey = from as String
                 local.add(t, local.removeAt(f))
             }
         },
         canMoveTo = { from, to -> to is String && to in upcomingKeys && ((from in userKeys) == (to in userKeys)) },
         onDragEnd = {
             val key = dragKey
-            if (key != null && dragFrom >= 0) {
+            if (key != null) {
+                val dragFrom = ui.queue.indexOfFirst { it.key == key }
                 val to = local.indexOfFirst { it.key == key }
-                if (to >= 0 && to != dragFrom) player.moveQueueItem(dragFrom, to)
+                if (dragFrom >= 0 && to >= 0 && to != dragFrom) player.moveQueueItem(dragFrom, to)
             }
-            dragKey = null; dragFrom = -1
+            dragKey = null
         },
     )
 
@@ -219,8 +218,9 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 }
                 items(user, key = { it.key }) { e ->
                     val remove: () -> Unit = { player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }
-                    SwipeRemove(onRemove = remove) {
-                        QueueRow(e, playing = false, modifier = Modifier.reorderable(reorder, e.key),
+                    // The whole of it moves, or what's behind the row would show, and the rows after it would cover it.
+                    SwipeRemove(onRemove = remove, Modifier.reorderable(reorder, e.key)) {
+                        QueueRow(e, playing = false,
                             onClick = { player.skipTo(ui.queue.indexOfFirst { it.key == e.key }) },
                             onRemove = remove, lifted = reorder.draggingKey == e.key,
                             handle = Modifier.dragHandle(reorder, e.key))
@@ -231,8 +231,9 @@ fun QueueScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 item(key = "h:ctx") { Header(stringResource(R.string.queue_next_from, ui.contextName ?: stringResource(R.string.queue_fallback_context))) }
                 items(after, key = { it.key }) { e ->
                     val remove: () -> Unit = { player.removeQueueItem(ui.queue.indexOfFirst { it.key == e.key }) }
-                    SwipeRemove(onRemove = remove) {
-                        QueueRow(e, playing = false, modifier = Modifier.reorderable(reorder, e.key),
+                    // The whole of it moves, or what's behind the row would show, and the rows after it would cover it.
+                    SwipeRemove(onRemove = remove, Modifier.reorderable(reorder, e.key)) {
+                        QueueRow(e, playing = false,
                             onClick = { player.skipTo(ui.queue.indexOfFirst { it.key == e.key }) },
                             onRemove = remove, lifted = reorder.draggingKey == e.key,
                             handle = Modifier.dragHandle(reorder, e.key))
@@ -251,7 +252,7 @@ private fun Header(text: String) {
 }
 
 @Composable
-private fun SwipeRemove(onRemove: () -> Unit, content: @Composable () -> Unit) {
+private fun SwipeRemove(onRemove: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
     LaunchedEffect(state.currentValue) {
         if (state.currentValue != SwipeToDismissBoxValue.Settled) onRemove()
@@ -260,7 +261,7 @@ private fun SwipeRemove(onRemove: () -> Unit, content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.CenterEnd) {
             Icon(Icons.Filled.Delete, stringResource(R.string.common_remove), tint = MaterialTheme.colorScheme.error)
         }
-    }) { content() }
+    }, modifier = modifier) { content() }
 }
 
 @Composable

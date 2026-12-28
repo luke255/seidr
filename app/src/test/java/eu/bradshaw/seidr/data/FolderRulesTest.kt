@@ -160,4 +160,16 @@ class FolderRulesTest {
             assertEquals(unsure, null, FolderRules.madeOf(rules, "d"))
         }
     }
+
+    /** Linux's folders.rs has the same case. */
+    @Test fun `picking a playlist goes through the folders`() {
+        val lists = listOf(list("f", "Rock"), list("a", "Rock - Live"), list("g", "Rock - Old"), list("b", "Rock - Old - 70s"), list("e", "Smart"), list("s", "Smart - One"), list("z", "Gym"))
+        val t = FolderTree(lists, mapOf("f" to listOf("a", "g"), "g" to listOf("b"), "e" to listOf("s")))
+        fun rows(vararg open: String) = t.rows(lists.map { it.id }, setOf("a", "b", "z"), open.toSet()).joinToString(" ") { "${it.id}${it.depth}${if (it.folder) "+" else ""}" }
+        // Nothing in Smart can be picked, so it isn't there.
+        assertEquals("f0+ z0", rows())
+        assertEquals("f0+ a1 g1+ z0", rows("f"))
+        assertEquals("f0+ a1 g1+ b2 z0", rows("f", "g"))
+        assertEquals("f0+ z0", rows("g"))
+    }
 }

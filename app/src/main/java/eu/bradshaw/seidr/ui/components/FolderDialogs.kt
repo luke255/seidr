@@ -44,7 +44,7 @@ import eu.bradshaw.seidr.data.FolderTree
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.db.DownloadState
 import eu.bradshaw.seidr.data.db.SourceType
-import eu.bradshaw.seidr.data.nameOrder
+import eu.bradshaw.seidr.data.playlistOrder
 import eu.bradshaw.seidr.sync.EditResult
 import eu.bradshaw.seidr.ui.LocalActions
 import eu.bradshaw.seidr.ui.screens.songsText
@@ -145,7 +145,7 @@ fun MoveToFolderDialog(playlist: Playlist, onDismiss: () -> Unit) {
     }
     val folders = remember(tree, playlists, playlist.id) {
         playlists.orEmpty().filter { !graph.library.isOthers(it) && it.id != current && tree.canMove(playlist.id, it.id) }
-            .sortedWith(nameOrder { tree[it.id]?.name ?: it.name })
+            .sortedWith(playlistOrder { tree[it.id]?.name ?: it.name })
     }
     // It would leave its folder with nothing.
     val emptied = remember(tree, playlist.id) { tree.emptied(playlist.id).lastOrNull() }
@@ -197,7 +197,7 @@ fun PickPlaylistsDialog(folder: String?, onDismiss: () -> Unit, onPick: (List<St
     val choices = remember(tree, playlists, wrapped, folder) {
         playlists.orEmpty().filter { p ->
             !graph.library.isOthers(p) && wrapped.none { it.id == p.id } && (folder == null || (tree.parent(p.id) != folder && tree.canMove(p.id, folder)))
-        }.sortedWith(nameOrder { tree[it.id]?.name ?: it.name })
+        }.sortedWith(playlistOrder { tree[it.id]?.name ?: it.name })
     }
     AlertDialog(
         onDismissRequest = onDismiss,

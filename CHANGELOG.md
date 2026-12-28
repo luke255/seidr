@@ -4,6 +4,13 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.23.0
+
+- Add to playlist goes through your folders: tap one to open it there and then.
+- "The" no longer counts when sorting by name, so The Beatles are under B. Your server's own list of words to ignore is used, which on Navidrome has "A", "Los" and "Les" in it too. Albums, artists and songs also skip any punctuation they start with.
+- Dragging a song in the queue, or a playlist you're reordering, scrolls the list when you get near the top or bottom.
+- Fixed: a song being dragged in the queue went behind the ones below it.
+
 ## 1.22.1
 
 - Fixed: what you're playing could go missing from Listening now for everyone else when two of your devices changed at the same moment.

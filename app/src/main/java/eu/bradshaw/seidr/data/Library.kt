@@ -322,7 +322,9 @@ class Library(
     suspend fun artists(refresh: Boolean = false): List<Artist> {
         val e = epoch()
         val all = artistsCache.takeUnless { refresh }
-            ?: api.getArtists().ok().artists?.index.orEmpty().flatMap { it.artist }.also { ifStill(e) { artistsCache = it } }
+            ?: api.getArtists().ok().artists.let { a ->
+                a?.index.orEmpty().flatMap { it.artist }.also { ifStill(e) { artistsCache = it; SortName.listen(a?.ignoredArticles) } }
+            }
         return kid?.artists(all) ?: all
     }
 

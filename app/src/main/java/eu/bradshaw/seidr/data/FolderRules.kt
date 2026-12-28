@@ -151,6 +151,22 @@ class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
         return name.removePrefix(prefix(folder)).ifBlank { name }
     }
 
+    /**
+     * Rows for picking from [choices]: what's [listed] at the top, in that order, and under each folder in
+     * [open] what's in it. A folder with none of them in it isn't there.
+     */
+    fun rows(listed: List<String>, choices: Set<String>, open: Set<String>): List<FolderRow> {
+        fun under(ids: List<String>, depth: Int): List<FolderRow> = ids.flatMap { id ->
+            when {
+                isFolder(id) -> if (descendants(id).none { it in choices }) emptyList()
+                    else listOf(FolderRow(id, depth, folder = true)) + if (id in open) under(children(id), depth + 1) else emptyList()
+                id in choices -> listOf(FolderRow(id, depth, folder = false))
+                else -> emptyList()
+            }
+        }
+        return under(listed.filter { parent(it) == null }, 0)
+    }
+
     /** The folders [id] is in, outermost first ("Decades › 90s"), or null at the top. */
     fun path(id: String): String? = ancestors(id).ifEmpty { null }?.reversed()?.joinToString(" › ") { short(it) }
 
@@ -190,3 +206,6 @@ class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
         val NONE = FolderTree(emptyList(), emptyMap())
     }
 }
+
+/** One of [FolderTree.rows]: how many folders deep it is, and whether it's one itself. */
+data class FolderRow(val id: String, val depth: Int, val folder: Boolean)

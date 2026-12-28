@@ -137,7 +137,7 @@ data class Artist(
 )
 
 @Serializable
-data class ArtistsIndex(val index: List<ArtistIndexEntry> = emptyList())
+data class ArtistsIndex(val index: List<ArtistIndexEntry> = emptyList(), val ignoredArticles: String? = null)
 
 @Serializable
 data class ArtistIndexEntry(val name: String = "", val artist: List<Artist> = emptyList())
