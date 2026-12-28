@@ -125,6 +125,12 @@ object ListeningRules {
         return StatusList(devices = if (status == null) kept else kept + (deviceId to status))
     }
 
+    /** Whether [list] still says [status] of this device. One that's stopped needn't be in it. */
+    fun stands(list: StatusList?, deviceId: String, status: DeviceStatus): Boolean {
+        val there = list?.devices?.get(deviceId)
+        return if (status.state == DeviceStatus.STOP) there == null || there.state == DeviceStatus.STOP else there?.at == status.at
+    }
+
     /**
      * Everyone else listening at [now], playing first. [lists] is the playlist
      * listing (status lists are found in it by name, owned by whoever they

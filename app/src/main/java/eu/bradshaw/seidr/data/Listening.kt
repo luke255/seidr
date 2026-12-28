@@ -8,7 +8,12 @@ import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.NotSubsonicException
 import eu.bradshaw.seidr.data.api.SubsonicException
 import eu.bradshaw.seidr.data.api.ok
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,10 +25,12 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
@@ -113,6 +120,7 @@ class Listening(private val graph: Graph) {
 
     private val writeLock = Mutex()
     private val lists = StatusLists()
+    private val looks by lazy { Looks(graph.scope, writeLock, lists, graph.connect.deviceId) }
     /** What this device last wrote; null before the first write. */
     private var sent: DeviceStatus? = null
     /** The latest wanted, kept to retry once the server's back. */
@@ -135,7 +143,7 @@ class Listening(private val graph: Graph) {
 
     init {
         graph.scope.launch {
-            graph.status.online.collect { online -> if (online) { wanted?.let { publish(it) }; settle() } }
+            graph.status.online.collect { online -> if (online) { wanted?.let { publish(it) }; settle(); writeLock.withLock { looks.start() } } }
         }
         // Opted out: the list goes.
         graph.scope.launch {
@@ -143,7 +151,7 @@ class Listening(private val graph: Graph) {
         }
         graph.scope.launch {
             combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect {
-                writeLock.withLock { lists.forget(); sent = null; wanted = null; owedForGuest = null }
+                writeLock.withLock { looks.stop(); lists.forget(); sent = null; wanted = null; owedForGuest = null }
                 settle()
             }
         }
@@ -166,8 +174,10 @@ class Listening(private val graph: Graph) {
             val login = graph.login ?: return
             // Nothing played yet (a queue restored at start, say) is no reason to make a list.
             val create = status.state != DeviceStatus.STOP || sent != null
-            if (attempt { lists.write(graph.client.strict, login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) } }) {
+            val api = graph.client.strictFor(login)
+            if (attempt { lists.write(api, login.username, create) { list, now -> ListeningRules.withDevice(list, graph.connect.deviceId, status, now) } }) {
                 sent = status
+                looks.after(api, status) { sharing.value && graph.status.online.value && graph.login == login }
                 (status.song ?: was?.song)?.let { announce(it, status) }
             }
         }
@@ -218,6 +228,7 @@ class Listening(private val graph: Graph) {
         // Back on meanwhile. [sharing] may be a moment behind a change of account.
         if (sharing.value) return@withLock
         wanted = null
+        looks.stop()
         val song = sent?.takeIf { it.state != DeviceStatus.STOP }?.song ?: owed.orEmpty()
         // Before it's tried: the app may be gone by the time it could be.
         owed = song
@@ -248,7 +259,10 @@ class Listening(private val graph: Graph) {
         val login = graph.login ?: return
         if (!sharing.value || sent == null) return
         val api = graph.client.strictFor(login)
+        val looking = looks.stop()
         graph.scope.launch {
+            // It may be saying what played, which isn't to come after this.
+            looking?.join()
             val now = System.currentTimeMillis()
             val stopped = DeviceStatus(graph.connect.name, graph.connect.kind, state = DeviceStatus.STOP, at = now, until = now)
             runCatching {
@@ -268,6 +282,65 @@ class Listening(private val graph: Graph) {
         /** In case no word comes: the server may not be Navidrome. */
         const val POLL_MS = 30_000L
         const val GATHER_MS = 300L
+    }
+}
+
+/**
+ * Each device writes the whole list, so one that had read it before this one wrote puts back what was there.
+ * So it's looked at again a moment later, and said again if need be: [LOOKS] times at most for each piece of news,
+ * as a server may not keep it as it was written. [lock] is held by whoever calls [after] and [start].
+ */
+internal class Looks(
+    private val scope: CoroutineScope,
+    private val lock: Mutex,
+    private val lists: StatusLists,
+    private val device: String,
+    private val afterMs: Long = AFTER_MS,
+) {
+    private class News(val api: SubsonicApi, val status: DeviceStatus, val still: () -> Boolean) { var left = LOOKS }
+
+    @Volatile private var news: News? = null
+    @Volatile private var job: Job? = null
+
+    /** [status] has just been written. [still]: it may be said again. */
+    fun after(api: SubsonicApi, status: DeviceStatus, still: () -> Boolean) {
+        news = News(api, status, still)
+        start()
+    }
+
+    /** Looks, if that's still owed (the server was out of reach, say). */
+    fun start() {
+        job?.cancel()
+        val n = news?.takeIf { it.left > 0 } ?: return
+        job = scope.launch {
+            while (n.left > 0) {
+                delay(afterMs)
+                lock.withLock {
+                    if (news !== n || !n.still()) return@launch
+                    n.left--
+                    try {
+                        if (!lists.sayAgain(n.api, device, n.status)) n.left = 0
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.i("Listening", "couldn't look again: $e")
+                        return@launch
+                    }
+                }
+            }
+        }
+    }
+
+    /** What was said last isn't to be said again. Returns what may be doing so right now. */
+    fun stop(): Job? {
+        news = null
+        return job?.also { it.cancel() }
+    }
+
+    companion object {
+        /** By now another device has written what it was going to. */
+        const val AFTER_MS = 2_000L
+        const val LOOKS = 3
     }
 }
 
@@ -295,6 +368,29 @@ internal class StatusLists {
             return true
         }
         return false
+    }
+
+    /**
+     * Says [status] again if the list no longer does. True if it had to. A list that's gone stays gone:
+     * they went private on another device.
+     */
+    suspend fun sayAgain(api: SubsonicApi, device: String, status: DeviceStatus): Boolean {
+        val at = id ?: return false
+        try {
+            val pl = api.getPlaylist(at).ok().playlist ?: return false
+            val list = ListeningRules.parse(pl.comment)
+            if (ListeningRules.stands(list, device, status)) return false
+            currentCoroutineContext().ensureActive()
+            // Once it's on its way, whoever stops this can wait for it.
+            withContext(NonCancellable) {
+                api.updatePlaylist(at, comment = ListeningRules.encode(ListeningRules.withDevice(list, device, status, System.currentTimeMillis()))).ok()
+            }
+        } catch (e: SubsonicException) {
+            if (e.code == NOT_FOUND) return false
+            throw e
+        }
+        HiddenLists.ring(api, at)
+        return true
     }
 
     /** Deletes it, looked up afresh. Nothing's read back, so whichever of their devices is last, it stays gone. */
