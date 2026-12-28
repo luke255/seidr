@@ -72,9 +72,9 @@ the comment can't be read at all, the playlist is treated like any other.
 ## What Seiðr does with them
 
 Home shows a card for a new one, and the story plays when it's first opened
-on each device, or any time from its page. After 31 January it moves from the
-other playlists to a row at the bottom of Home. They can't be edited
-in Seiðr, though Save a copy makes one that's yours to change. It draws its
+on each device, or any time from its page. It's in Home's Featured section until
+31 January, and every year's is in a folder called Wrapped with your other
+playlists, which is only in Seiðr, not on the server. They can't be edited in Seiðr, though Save a copy makes one that's yours to change. It draws its
 own moving cover for them, different every year. If a playlist has no picture,
 Seiðr gives it a still of that cover for other apps (Navidrome 0.61 or later);
 one you give it stays, but only shows in other apps. To
