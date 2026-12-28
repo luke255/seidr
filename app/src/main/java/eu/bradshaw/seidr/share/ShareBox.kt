@@ -67,13 +67,14 @@ internal class ShareBox(private val api: SubsonicApi, private val public: Boolea
          * Removes what this device ([deviceId]) left behind if it was cut off part-way. A list is made before
          * it says anything, so one that says nothing may be another of their devices' that's doing that right now:
          * those are left, and returned (when each last changed, by id) for [sweepBlank] in a while.
+         * So are those it's to [keep], by id.
          */
-        suspend fun sweep(api: SubsonicApi, me: String, deviceId: String): Map<String, String?> {
+        suspend fun sweep(api: SubsonicApi, me: String, deviceId: String, keep: (String) -> Boolean = { false }): Map<String, String?> {
             val blank = mutableMapOf<String, String?>()
             for (p in listsOf(api, me)) {
                 if (p.comment.isNullOrBlank()) { blank[p.id] = p.changed; continue }
                 val note = ShareRules.decode(p.comment)
-                if ((note?.ask?.device ?: note?.room?.device) == deviceId) api.deletePlaylist(p.id).ok()
+                if ((note?.ask?.device ?: note?.room?.device) == deviceId && !keep(p.id)) api.deletePlaylist(p.id).ok()
             }
             return blank
         }

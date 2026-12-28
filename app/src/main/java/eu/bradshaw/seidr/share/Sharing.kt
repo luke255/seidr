@@ -41,6 +41,9 @@ class Sharing(private val graph: Graph) {
         me != null && lists.orEmpty().any { ListeningRules.isStatusList(it.name) && it.owner != null && !ShareRules.same(it.owner, me.username) }
     }.distinctUntilChanged()
 
+    /** Lists that say where a queue went: they go by themselves, once everyone's had time to read them. */
+    internal val moved: MutableSet<ShareBox> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     internal val _requests = MutableStateFlow<List<Request>>(emptyList())
     /** Waiting for an answer, here or where this device's music plays. */
     val requests: StateFlow<List<Request>> = _requests.asStateFlow()

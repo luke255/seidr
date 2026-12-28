@@ -138,7 +138,7 @@ class ShareSession(
         val login = login ?: return
         sweeping = graph.scope.launch {
             val api = graph.client.strictFor(login)
-            val blank = runCatching { ShareBox.sweep(api, login.username, connect.deviceId) }.onFailure { untidy = true }.getOrNull()
+            val blank = runCatching { ShareBox.sweep(api, login.username, connect.deviceId) { id -> share.moved.any { it.list == id } } }.onFailure { untidy = true }.getOrNull()
             // Not part of [sweeping]: nothing waits for this.
             if (!blank.isNullOrEmpty()) graph.scope.launch {
                 delay(ShareBox.JUST_MADE_MS)
@@ -787,7 +787,10 @@ class ShareSession(
         sent = null
         stopHosting()
         // Not this scope: it may be going. The list stays until everyone's had time to read it.
-        if (b != null) graph.scope.launch { runCatching { b.put(last, news = true) }; delay(MOVING_MS); b.close() }
+        if (b != null) {
+            share.moved += b
+            graph.scope.launch { runCatching { b.put(last, news = true) }; delay(MOVING_MS); b.close(); share.moved -= b }
+        }
     }
 
     /** They were in the queue where it last played ([moveTo]). */

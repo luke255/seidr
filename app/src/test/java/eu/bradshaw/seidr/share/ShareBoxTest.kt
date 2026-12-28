@@ -11,7 +11,7 @@ class ShareBoxTest {
     private val server = TinyServer { call, p ->
         when (call) {
             "getPlaylists" -> TinyServer.ok(""""playlists":{"playlist":[${lists.entries.joinToString(",") { (id, l) ->
-                """{"id":"$id","name":"${ShareRules.NAME}","owner":"sam","comment":"${l.first}","changed":"${l.second}"}""" }}]}""")
+                """{"id":"$id","name":"${ShareRules.NAME}","owner":"sam","comment":"${l.first.replace("\"", "\\\"")}","changed":"${l.second}"}""" }}]}""")
             "deletePlaylist" -> { lists.remove(p["id"]!!.first()); TinyServer.ok() }
             else -> TinyServer.no(0)
         }
@@ -28,5 +28,13 @@ class ShareBoxTest {
         lists["busy"] = "" to "2"
         ShareBox.sweepBlank(api, "sam", blank)
         assertEquals(setOf("theirs", "new", "busy"), lists.keys.toSet())
+    }
+
+    /** Music that went to another device and came straight back: a guest may not have read yet where it went. */
+    @Test fun aListThatSaysWhereTheMusicWentIsLeftToBeRead() = runBlocking {
+        val room = Room("me", emptyList(), SharedState(), 1, "key", movedTo = "tablet")
+        lists += mapOf("moved" to (ShareRules.encode(ShareNote(room = room)) to "1"), "old" to (ShareRules.encode(ShareNote(room = room)) to "1"))
+        ShareBox.sweep(api, "sam", "me") { it == "moved" }
+        assertEquals(setOf("moved"), lists.keys.toSet())
     }
 }
