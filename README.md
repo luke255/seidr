@@ -225,6 +225,12 @@ Navidrome.
 - **Google Play.** Seiðr has no Google Play services and comes from GitHub
   Releases (or Obtainium).
 
+## Say hello
+
+Seiðr has no analytics, so the only way I'll know you use it is if you tell me.
+If you feel like it, [say hello](https://github.com/luke255/seidr/discussions/7):
+what you play it on, and what you'd miss or change.
+
 ## Problems?
 
 [Open an issue](https://github.com/luke255/seidr/issues/new/choose). Turn on
