@@ -159,6 +159,12 @@ class FeaturedStore(context: Context, private val user: StateFlow<String?>, scop
         if (user == this.user.value) _said.value = now
     }
 
+    /** They've signed out. Kept, it would come back as new the next time, over what's changed since. */
+    fun forget(user: String) {
+        prefs.edit { remove(user) }
+        if (user == this.user.value) _said.value = emptyMap()
+    }
+
     private fun set(vararg changes: Pair<String, JsonElement?>) { user.value?.let { take(it, changes.toMap()) } }
 
     fun hide(what: List<String>, on: Boolean = true) = set(*what.map { FeaturedRules.HIDE + it to if (on) JsonPrimitive(true) else null }.toTypedArray())
