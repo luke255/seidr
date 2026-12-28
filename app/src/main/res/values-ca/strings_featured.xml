@@ -16,4 +16,5 @@
     <string name="news_open">Obre el lloc web</string>
     <string name="news_linux_title">Seiðr per a Linux</string>
     <string name="news_linux_text">Seiðr ara també funciona en ordinadors Linux, amb les mateixes llistes, configuració i cua que als altres dispositius. El trobaràs a seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr no recull dades d\'ús, així que només sabré que el fas servir si m\'ho dius. Si et ve de gust, saluda a GitHub: on el fas servir, què trobaries a faltar i què canviaries.</string>
 </resources>

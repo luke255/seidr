@@ -16,4 +16,5 @@
     <string name="news_open">Άνοιγμα ιστοτόπου</string>
     <string name="news_linux_title">Seiðr για Linux</string>
     <string name="news_linux_text">Το Seiðr τρέχει πλέον και σε υπολογιστές Linux, με τις ίδιες playlist, ρυθμίσεις και ουρά όπως στις άλλες συσκευές σου. Βρες το στο seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Το Seiðr δεν συλλέγει στατιστικά χρήσης, οπότε θα μάθω ότι το χρησιμοποιείς μόνο αν μου το πεις. Αν θέλεις, πες ένα γεια στο GitHub: πού το χρησιμοποιείς, τι θα σου έλειπε και τι θα άλλαζες.</string>
 </resources>

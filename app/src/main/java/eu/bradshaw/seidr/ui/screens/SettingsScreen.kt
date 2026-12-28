@@ -98,6 +98,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.bradshaw.seidr.BuildConfig
+import eu.bradshaw.seidr.data.Announcements
 import eu.bradshaw.seidr.data.BadKind
 import eu.bradshaw.seidr.data.BadReports
 import eu.bradshaw.seidr.ui.LocalActions
@@ -125,9 +126,6 @@ import eu.bradshaw.seidr.update.Versions
 import eu.bradshaw.seidr.ui.components.TrackSortButton
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import kotlin.math.roundToInt
-
-/** The discussion where people say they use Seiðr, for every app. */
-private const val SAY_HELLO = "https://github.com/luke255/seidr/discussions/7"
 
 @Composable
 fun SettingsScreen() {
@@ -343,11 +341,11 @@ fun SettingsScreen() {
                 CardDivider()
                 CardItem(Icons.Outlined.Description, stringResource(R.string.settings_licences), stringResource(R.string.settings_licences_hint),
                     trailing = { Chevron() }) { actions.open(Route.Licences) }
-                // Only ever here, for whoever goes looking: never a prompt or a badge. A TV has nothing to open it with.
+                // Here for whoever goes looking, and announced once to whoever runs the server (Announcements). A TV has nothing to open it with.
                 if (!tv && !kid && !guest) {
                     CardDivider()
                     CardItem(Icons.Outlined.WavingHand, stringResource(R.string.settings_say_hello), stringResource(R.string.settings_say_hello_hint)) {
-                        runCatching { uris.openUri(SAY_HELLO) }.onFailure { actions.toast(SAY_HELLO) }
+                        runCatching { uris.openUri(Announcements.SAY_HELLO) }.onFailure { actions.toast(Announcements.SAY_HELLO) }
                     }
                 }
                 if (advanced) {

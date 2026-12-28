@@ -40,7 +40,12 @@ data class Announcement(val id: String, @StringRes val title: Int, @StringRes va
 
 /** Every [Announcement], newest first. To make one: its words in `strings_featured`, and a line here. */
 object Announcements {
+    /** The discussion where people say they use Seiðr, for every app. */
+    const val SAY_HELLO = "https://github.com/luke255/seidr/discussions/7"
+
     val ALL = listOf(
+        // Not on TVs, which have nothing to open it with. Linux has it too, under the same id: read on one, it's read on both.
+        Announcement("hello", R.string.settings_say_hello, R.string.news_hello_text, Audience(admins = true, tv = false), SAY_HELLO),
         Announcement("linux", R.string.news_linux_title, R.string.news_linux_text, Audience(admins = true, hadBefore = "1.23.0"), "https://seidr.bradshaw.eu"),
     )
 

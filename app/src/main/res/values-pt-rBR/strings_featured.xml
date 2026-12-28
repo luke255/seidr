@@ -16,4 +16,5 @@
     <string name="news_open">Abrir o site</string>
     <string name="news_linux_title">Seiðr para Linux</string>
     <string name="news_linux_text">O Seiðr agora também funciona em computadores Linux, com as mesmas playlists, configurações e fila dos seus outros dispositivos. Baixe em seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">O Seiðr não coleta dados de uso, então só vou saber que você o usa se me contar. Se quiser, diga olá no GitHub: onde você o usa, do que sentiria falta e o que mudaria.</string>
 </resources>

@@ -16,4 +16,5 @@
     <string name="news_open">Åpne nettstedet</string>
     <string name="news_linux_title">Seiðr for Linux</string>
     <string name="news_linux_text">Seiðr kjører nå også på Linux-datamaskiner, med de samme spillelistene, innstillingene og køen som på de andre enhetene dine. Last den ned fra seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr samler ikke inn bruksdata, så jeg får bare vite at du bruker den hvis du forteller meg det. Hvis du har lyst, si hei på GitHub: hva du bruker den på, og hva du ville savnet eller endret.</string>
 </resources>

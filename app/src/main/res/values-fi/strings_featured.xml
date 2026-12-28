@@ -16,4 +16,5 @@
     <string name="news_open">Avaa verkkosivusto</string>
     <string name="news_linux_title">Seiðr Linuxille</string>
     <string name="news_linux_text">Seiðr toimii nyt myös Linux-tietokoneilla, ja soittolistat, asetukset ja jono ovat samat kuin muilla laitteillasi. Hae se osoitteesta seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr ei kerää käyttötietoja, joten tiedän sinun käyttävän sitä vain, jos kerrot siitä minulle. Jos siltä tuntuu, sano hei GitHubissa: millä käytät sitä ja mitä jäisit kaipaamaan tai muuttaisit.</string>
 </resources>

@@ -16,4 +16,5 @@
     <string name="news_open">Website openen</string>
     <string name="news_linux_title">Seiðr voor Linux</string>
     <string name="news_linux_text">Seiðr werkt nu ook op Linux-computers, met dezelfde playlists, instellingen en wachtrij als op je andere apparaten. Je vindt het op seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr verzamelt geen gebruiksgegevens, dus ik weet alleen dat je het gebruikt als je het me vertelt. Als je zin hebt, zeg dan hallo op GitHub: waarop je het gebruikt, en wat je zou missen of veranderen.</string>
 </resources>

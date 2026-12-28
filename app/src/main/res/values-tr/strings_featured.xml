@@ -16,4 +16,5 @@
     <string name="news_open">Web sitesini aç</string>
     <string name="news_linux_title">Linux için Seiðr</string>
     <string name="news_linux_text">Seiðr artık Linux bilgisayarlarda da çalışıyor; çalma listelerin, ayarların ve sıran diğer cihazlarındakiyle aynı. seidr.bradshaw.eu adresinden edinebilirsin.</string>
+    <string name="news_hello_text">Seiðr kullanım verisi toplamaz; bu yüzden onu kullandığını ancak bana söylersen bilebilirim. İstersen GitHub\'da merhaba de: neyde kullandığını, neyin eksikliğini hissedeceğini ve neyi değiştireceğini yaz.</string>
 </resources>

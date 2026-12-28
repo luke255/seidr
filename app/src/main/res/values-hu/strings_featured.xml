@@ -16,4 +16,5 @@
     <string name="news_open">Webhely megnyitása</string>
     <string name="news_linux_title">Seiðr Linuxra</string>
     <string name="news_linux_text">A Seiðr már Linuxos számítógépeken is fut, ugyanazokkal a lejátszási listákkal, beállításokkal és várólistával, mint a többi eszközödön. Letölthető innen: seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">A Seiðr nem gyűjt használati adatokat, így csak akkor tudom meg, hogy használod, ha elmondod. Ha van kedved, köszönj be a GitHubon: min használod, mi hiányozna, és min változtatnál.</string>
 </resources>

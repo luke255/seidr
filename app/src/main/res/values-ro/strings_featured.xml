@@ -16,4 +16,5 @@
     <string name="news_open">Deschide site-ul</string>
     <string name="news_linux_title">Seiðr pentru Linux</string>
     <string name="news_linux_text">Seiðr rulează acum și pe calculatoare cu Linux, cu aceleași playlisturi, setări și coadă ca pe celelalte dispozitive ale tale. Îl găsești la seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr nu colectează date de utilizare, așa că voi afla că îl folosești doar dacă îmi spui. Dacă ai chef, salută-mă pe GitHub: pe ce îl folosești, ce ți-ar lipsi și ce ai schimba.</string>
 </resources>

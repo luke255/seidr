@@ -16,4 +16,5 @@
     <string name="news_open">ウェブサイトを開く</string>
     <string name="news_linux_title">Linux版Seiðr</string>
     <string name="news_linux_text">SeiðrがLinuxパソコンでも使えるようになりました。プレイリスト、設定、キューは他のデバイスと同じです。seidr.bradshaw.euから入手できます。</string>
+    <string name="news_hello_text">Seiðrは利用状況のデータを一切収集していないので、使っていることは教えてもらわないとわかりません。よかったらGitHubでひとこと送ってください。何で使っているか、なくなったら困るところや変えてほしいところなど、何でもどうぞ。</string>
 </resources>

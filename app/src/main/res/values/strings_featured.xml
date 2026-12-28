@@ -24,4 +24,6 @@
     <string name="news_open">Open the website</string>
     <string name="news_linux_title">Seiðr for Linux</string>
     <string name="news_linux_text">Seiðr runs on Linux computers too now, with the same playlists, settings and queue as your other devices. Get it from seidr.bradshaw.eu.</string>
+    <!-- An announcement, titled settings_say_hello, for whoever runs the server. "Me" is Seiðr's developer; its button is news_open -->
+    <string name="news_hello_text">Seiðr has no analytics, so the only way I\'ll know you use it is if you tell me. If you feel like it, say hello on GitHub: what you play it on, and what you\'d miss or change.</string>
 </resources>

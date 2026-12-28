@@ -16,4 +16,5 @@
     <string name="news_open">Otevřít web</string>
     <string name="news_linux_title">Seiðr pro Linux</string>
     <string name="news_linux_text">Seiðr teď běží i na počítačích s Linuxem, se stejnými playlisty, nastavením a frontou jako na ostatních zařízeních. Najdete ho na seidr.bradshaw.eu.</string>
+    <string name="news_hello_text">Seiðr nesbírá žádné statistiky, takže se o tom, že ho používáš, dozvím, jen když mi to řekneš. Jestli máš chuť, pozdrav mě na GitHubu: na čem ho používáš, co by ti chybělo a co bys změnil(a).</string>
 </resources>
