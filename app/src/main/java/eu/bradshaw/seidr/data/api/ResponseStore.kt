@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.data.api
 
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Last-seen copies of read-only API responses, so screens can still show a
@@ -20,12 +21,23 @@ class ResponseStore(private val dir: File) {
         return File(dir, "$hash.json")
     }
 
-    fun put(key: String, body: String) {
+    private val asks = AtomicLong()
+    /** Which ask each key's response was to. */
+    private val newest = HashMap<String, Long>()
+
+    /** For [put], taken before the server's asked: an older answer can arrive after a newer one. */
+    fun ask(): Long = asks.incrementAndGet()
+
+    /** False if there's an answer to a later [ask] here, which stays. */
+    @Synchronized fun put(key: String, body: String, ask: Long = ask()): Boolean {
+        if ((newest[key] ?: 0) > ask) return false
         val f = file(key)
         val tmp = File(dir, f.name + ".tmp")
         // Synced before the rename, or a crash or power cut can leave an empty file in its place.
         java.io.FileOutputStream(tmp).use { it.write(body.toByteArray()); it.fd.sync() }
         tmp.renameTo(f)
+        newest[key] = ask
+        return true
     }
 
     fun get(key: String): String? = file(key).takeIf { it.isFile }?.readText()?.takeIf { it.isNotEmpty() }

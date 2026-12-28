@@ -104,12 +104,14 @@ class SubsonicClient(
             // Known offline: answer from the last-seen copy at once rather than wait out a
             // connect timeout. SeidrApp's probe notices when the server is back.
             if (!status.online.value) store.get(key)?.let { return@Interceptor cached(it) }
+            val ask = store.ask()
             try {
                 val resp = chain.proceed(req)
                 if (resp.code in UNAVAILABLE) store.get(key)?.let { resp.close(); return@Interceptor cached(it) }
                 if (!resp.isSuccessful) return@Interceptor resp
-                val body = resp.body.string()
-                if (body.contains("\"status\":\"ok\"")) runCatching { store.put(key, body) }
+                var body = resp.body.string()
+                // Something asked later has its answer already: this one would put a screen back to how it was.
+                if (body.contains("\"status\":\"ok\"")) runCatching { if (!store.put(key, body, ask)) store.get(key)?.let { body = it } }
                 resp.newBuilder().body(body.toResponseBody("application/json".toMediaType())).build()
             } catch (e: IOException) {
                 // Cancelled: nobody's waiting for it, and after a switch the copy isn't theirs.
