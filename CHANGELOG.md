@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.22.1
+
+- Fixed: what you're playing could go missing from Listening now for everyone else when two of your devices changed at the same moment.
+- Fixed: on a slow connection, a playlist you'd just changed could go back for a while to how it was before.
+- Fixed: someone listening together with you could be dropped when the music went to another device and straight back.
+
 ## 1.22.0
 
 - Playlist folders, as deep as you like: Decades, with 90s in it, with Alt in that. Make one from Library's + button, or use Move to folder in a playlist's ⋮ menu. A folder can just keep playlists together, or combine their songs and play as one: Combine songs in its ⋮ menu switches between the two. Downloading one downloads everything in it, and follows its playlists as they change. Sharing one shares what's in it. Needs Navidrome.
