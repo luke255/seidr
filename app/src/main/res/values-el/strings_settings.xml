@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Οι αλλαγές κάθε έκδοσης</string>
     <string name="settings_licences">Άδειες ανοιχτού κώδικα</string>
     <string name="settings_licences_hint">Το Seiðr είναι ελεύθερο λογισμικό (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Πες ένα γεια</string>
+    <string name="settings_say_hello_hint">Πες μου πού το χρησιμοποιείς. Ανοίγει το GitHub</string>
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">ΝΕΟ</string>
 

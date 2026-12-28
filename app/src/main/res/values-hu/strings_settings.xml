@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Az egyes verziók változásai</string>
     <string name="settings_licences">Nyílt forráskódú licencek</string>
     <string name="settings_licences_hint">A Seiðr szabad szoftver (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Köszönj be</string>
+    <string name="settings_say_hello_hint">Írd meg nekem, min használod. Megnyitja a GitHubot</string>
     <string name="settings_build">%1$d. build</string>
     <string name="settings_new_badge">ÚJ</string>
 

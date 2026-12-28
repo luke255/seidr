@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Schimbările din fiecare versiune</string>
     <string name="settings_licences">Licențe open-source</string>
     <string name="settings_licences_hint">Seiðr este software liber (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Salută-mă</string>
+    <string name="settings_say_hello_hint">Spune-mi pe ce îl folosești. Deschide GitHub</string>
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NOU</string>
 

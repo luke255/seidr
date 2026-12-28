@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">버전별 변경 사항</string>
     <string name="settings_licences">오픈소스 라이선스</string>
     <string name="settings_licences_hint">Seiðr는 자유 소프트웨어예요(GNU GPL 3.0)</string>
+    <string name="settings_say_hello">인사하기</string>
+    <string name="settings_say_hello_hint">어떤 기기에서 사용하는지 알려 주세요. GitHub가 열립니다</string>
     <string name="settings_build">빌드 %1$d</string>
     <string name="settings_new_badge">NEW</string>
 

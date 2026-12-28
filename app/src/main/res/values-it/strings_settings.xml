@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Le modifiche di ogni versione</string>
     <string name="settings_licences">Licenze open source</string>
     <string name="settings_licences_hint">Seiðr è software libero (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Fatti vivo</string>
+    <string name="settings_say_hello_hint">Dimmi su cosa lo usi. Apre GitHub</string>
     <string name="settings_build">Build %1$d</string>
     <string name="settings_new_badge">NUOVO</string>
 

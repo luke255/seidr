@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Ändringar i varje version</string>
     <string name="settings_licences">Licenser för öppen källkod</string>
     <string name="settings_licences_hint">Seiðr är fri programvara (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Säg hej</string>
+    <string name="settings_say_hello_hint">Berätta för mig vad du använder det på. Öppnar GitHub</string>
     <string name="settings_build">Bygge %1$d</string>
     <string name="settings_new_badge">NY</string>
 

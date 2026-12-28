@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Canvis de cada versió</string>
     <string name="settings_licences">Llicències de codi obert</string>
     <string name="settings_licences_hint">Seiðr és programari lliure (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Digues hola</string>
+    <string name="settings_say_hello_hint">Explica\'m on el fas servir. Obre GitHub</string>
     <string name="settings_build">Compilació %1$d</string>
     <string name="settings_new_badge">NOU</string>
 

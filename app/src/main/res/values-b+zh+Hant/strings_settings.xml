@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">各版本的變更</string>
     <string name="settings_licences">開放原始碼授權</string>
     <string name="settings_licences_hint">Seiðr 是自由軟體（GNU GPL 3.0）</string>
+    <string name="settings_say_hello">打個招呼</string>
+    <string name="settings_say_hello_hint">告訴我你在什麼裝置上使用。會開啟 GitHub</string>
     <string name="settings_build">版本號碼 %1$d</string>
     <string name="settings_new_badge">新</string>
 

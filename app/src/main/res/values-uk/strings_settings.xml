@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Зміни в кожній версії</string>
     <string name="settings_licences">Ліцензії відкритого ПЗ</string>
     <string name="settings_licences_hint">Seiðr — вільне програмне забезпечення (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Привітайтеся</string>
+    <string name="settings_say_hello_hint">Розкажіть мені, на чому ви його використовуєте. Відкриється GitHub</string>
     <string name="settings_build">Збірка %1$d</string>
     <string name="settings_new_badge">НОВЕ</string>
 

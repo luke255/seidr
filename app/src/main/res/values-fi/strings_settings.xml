@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Kunkin version muutokset</string>
     <string name="settings_licences">Avoimen lähdekoodin lisenssit</string>
     <string name="settings_licences_hint">Seiðr on vapaa ohjelmisto (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Sano hei</string>
+    <string name="settings_say_hello_hint">Kerro minulle, millä käytät sitä. Avaa GitHubin</string>
     <string name="settings_build">Koontiversio %1$d</string>
     <string name="settings_new_badge">UUSI</string>
 

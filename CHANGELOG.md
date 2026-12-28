@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.23.1
+
+- Seiðr has no analytics, so if you'd like me to know you use it, there's now Settings → About → Say hello. It opens a discussion on GitHub.
+
 ## 1.23.0
 
 - Home has a Featured section at the top, for what's worth a look now. Hold anything in it to hide it.

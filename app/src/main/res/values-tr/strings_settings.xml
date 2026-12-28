@@ -40,6 +40,8 @@
     <string name="settings_whats_new_hint">Her sürümdeki değişiklikler</string>
     <string name="settings_licences">Açık kaynak lisansları</string>
     <string name="settings_licences_hint">Seiðr özgür bir yazılımdır (GNU GPL 3.0)</string>
+    <string name="settings_say_hello">Merhaba de</string>
+    <string name="settings_say_hello_hint">Bana neyde kullandığını anlat. GitHub\'ı açar</string>
     <string name="settings_build">Derleme %1$d</string>
     <string name="settings_new_badge">YENİ</string>
 

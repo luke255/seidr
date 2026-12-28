@@ -49,6 +49,9 @@
     <string name="settings_whats_new_hint">Changes in each version</string>
     <string name="settings_licences">Open-source licences</string>
     <string name="settings_licences_hint">Seiðr is free software (GNU GPL 3.0)</string>
+    <!-- Settings → About. "Me" is Seiðr's developer; it opens a discussion on GitHub -->
+    <string name="settings_say_hello">Say hello</string>
+    <string name="settings_say_hello_hint">Tell me what you play it on. Opens GitHub</string>
     <!-- %1$s is the app version name, e.g. 1.2.3 -->
     <string name="settings_app_version" translatable="false">Seiðr %1$s</string>
     <!-- %1$d is the build number -->

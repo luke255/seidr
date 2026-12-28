@@ -56,6 +56,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VpnKey
+import androidx.compose.material.icons.outlined.WavingHand
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
@@ -82,6 +83,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.flow.first
@@ -124,11 +126,15 @@ import eu.bradshaw.seidr.ui.components.TrackSortButton
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import kotlin.math.roundToInt
 
+/** The discussion where people say they use Seiðr, for every app. */
+private const val SAY_HELLO = "https://github.com/luke255/seidr/discussions/7"
+
 @Composable
 fun SettingsScreen() {
     val actions = LocalActions.current
     val graph = actions.graph
     val context = LocalContext.current
+    val uris = LocalUriHandler.current
     val theme by graph.settings.theme.collectAsStateWithLifecycle()
     var signOut by remember { mutableStateOf(false) }
     val tv = LocalIsTv.current
@@ -337,6 +343,13 @@ fun SettingsScreen() {
                 CardDivider()
                 CardItem(Icons.Outlined.Description, stringResource(R.string.settings_licences), stringResource(R.string.settings_licences_hint),
                     trailing = { Chevron() }) { actions.open(Route.Licences) }
+                // Only ever here, for whoever goes looking: never a prompt or a badge. A TV has nothing to open it with.
+                if (!tv && !kid && !guest) {
+                    CardDivider()
+                    CardItem(Icons.Outlined.WavingHand, stringResource(R.string.settings_say_hello), stringResource(R.string.settings_say_hello_hint)) {
+                        runCatching { uris.openUri(SAY_HELLO) }.onFailure { actions.toast(SAY_HELLO) }
+                    }
+                }
                 if (advanced) {
                     CardDivider()
                     CardItem(Icons.Outlined.BugReport, stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_hint),
