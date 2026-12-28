@@ -185,7 +185,7 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <h3>Linux</h3>
 <p class="needs">A Flatpak, for 64-bit Intel and AMD computers</p>
 <a class="button" id="flatpak" href="https://flatpak.seidr.bradshaw.eu/seidr.flatpakref">Install<span class="sr"> for Linux</span></a>
-<p class="also"><a href="#install-linux">How to install it</a></p>
+<p class="also">or <a href="#install-linux">with one command</a>, if you use Bazaar</p>
 </div>
 <div class="app">
 <img src="icons/tv.svg" width="64" height="64" alt="">
@@ -289,9 +289,10 @@ if (/Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgen
 <h2>Questions</h2>
 
 <h3 id="install-linux">How do I install it on Linux?</h3>
-<p>You need <a href="https://flatpak.org/setup/">Flatpak</a>, which many distributions come with. Press <a href="#download">Install</a> under Download, then open the file you get with your software app. Or use a terminal, in the folder it's in:</p>
-<p><code>flatpak install --user seidr.flatpakref</code></p>
-<p>That adds Seiðr's repository as well, for updates. The GNOME parts it needs come from Flathub, if you don't have them yet.</p>
+<p>You need <a href="https://flatpak.org/setup/">Flatpak</a>, which many distributions come with. The surest way is this, in a terminal. Say yes to what it asks:</p>
+<p><code>flatpak install --user https://flatpak.seidr.bradshaw.eu/seidr.flatpakref</code></p>
+<p>Or press <a href="#download">Install</a> under Download, and open the file you get with your software app. <strong>Bazaar</strong> (on Bluefin, Bazzite and others) says "Could not find app", as it only opens these files for repositories you already have, so use the command there.</p>
+<p>Either way, Seiðr's repository is added as well, for updates. The GNOME parts it needs come from Flathub, if you don't have them yet.</p>
 
 <h3>How does it update?</h3>
 <p>On Android, Seiðr offers a new version when there is one, and you can turn that off. On Linux it doesn't check for itself: updates come with your other Flatpaks', or when you run <code>flatpak update</code>.</p>
