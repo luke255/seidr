@@ -184,8 +184,8 @@ footer { color: var(--soft); font-size: 0.9rem; max-width: 44em; margin: 48px au
 <img src="icons/linux.svg" width="64" height="64" alt="">
 <h3>Linux</h3>
 <p class="needs">A Flatpak, for 64-bit Intel and AMD computers</p>
-<a class="button" id="flatpak" href="https://flatpak.seidr.bradshaw.eu/seidr.flatpak">Install<span class="sr"> for Linux</span></a>
-<p class="also">or <a href="#install-linux">with one command</a></p>
+<a class="button" id="flatpak" href="https://flatpak.seidr.bradshaw.eu/seidr.flatpakref">Install<span class="sr"> for Linux</span></a>
+<p class="also">Using Bazaar? <a href="https://flatpak.seidr.bradshaw.eu/seidr.flatpak">Get this file</a></p>
 </div>
 <div class="app">
 <img src="icons/tv.svg" width="64" height="64" alt="">
@@ -290,9 +290,9 @@ if (/Linux/.test(navigator.userAgent) && !/Android|CrOS/.test(navigator.userAgen
 <h2>Questions</h2>
 
 <h3 id="install-linux">How do I install it on Linux?</h3>
-<p>You need <a href="https://flatpak.org/setup/">Flatpak</a>, which many distributions come with. Press <a href="#download">Install</a> under Download, then open the file you get with your software app. Or use a terminal, and say yes to what it asks:</p>
+<p>You need <a href="https://flatpak.org/setup/">Flatpak</a>, which many distributions come with. Press <a href="#download">Install</a> under Download, then open the file you get with your software app. Bazaar, the one on Bluefin and Bazzite, can't open that file, so <a href="https://flatpak.seidr.bradshaw.eu/seidr.flatpak">get this one</a> for it. Or use a terminal, and say yes to what it asks:</p>
 <p><code>flatpak install --user https://flatpak.seidr.bradshaw.eu/seidr.flatpakref</code></p>
-<p>Either way, Seiðr's repository is added as well, for updates. The GNOME parts it needs come from Flathub, if you don't have them yet.</p>
+<p>Whichever you choose, Seiðr's repository is added as well, for updates. The GNOME parts it needs come from Flathub, if you don't have them yet.</p>
 
 <h3>How does it update?</h3>
 <p>On Android, Seiðr offers a new version when there is one, and you can turn that off. On Linux it doesn't check for itself: updates come with your other Flatpaks', or when you run <code>flatpak update</code>.</p>
