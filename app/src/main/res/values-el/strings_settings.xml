@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Αυτός ο διακομιστής βρίσκεται στο διαδίκτυο, αλλά η διεύθυνσή του αρχίζει με http://, οπότε τα στοιχεία σύνδεσης και η μουσική σου ταξιδεύουν χωρίς κρυπτογράφηση. Οποιοσδήποτε στη διαδρομή θα μπορούσε να τα διαβάσει και να ξαναχρησιμοποιήσει τα στοιχεία σου. Χρησιμοποίησε διεύθυνση https://, αν ο διακομιστής σου έχει.</string>
     <string name="login_connect_anyway">Σύνδεση παρ’ όλα αυτά</string>
     <string name="login_go_back">Πίσω</string>
+    <string name="login_lists_title">Playlist στον διακομιστή σου</string>
+    <string name="login_lists_message">Το Seiðr κρατά μερικές playlist στον διακομιστή σου, με ονόματα που αρχίζουν με «Seidr:», ώστε οι συσκευές σου να μοιράζονται τις ρυθμίσεις, την ουρά και αυτό που παίζεις. Το Seiðr τις κρύβει, αλλά άλλες εφαρμογές θα τις εμφανίζουν. Άλλα άτομα στον διακομιστή σου μπορούν να δουν κάποιες, όπως αυτή με ό,τι παίζεις.</string>
     <string name="login_heading">Συνδέσου στον διακομιστή σου Navidrome</string>
     <string name="login_server_url">URL διακομιστή</string>
     <string name="login_username">Όνομα χρήστη</string>

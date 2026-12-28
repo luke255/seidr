@@ -267,7 +267,8 @@ guest's included.
 
 Subsonic servers have nowhere for an app to keep things, so Seiðr uses
 playlists: mostly empty ones, with a short note in the description. Seiðr
-hides them, but **other apps and Navidrome's own web player show them**. A
+hides them, but **other apps and Navidrome's own web player show them**, so it
+tells you before the first login on an account makes any. A
 public one can be read by everyone on your server, and an admin can read private
 ones too. If you delete one, Seiðr makes it again when it next needs it, but
 some things go with it: the kids' lists hold what you've approved, and

@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Serverul acesta e pe internet, dar adresa lui începe cu http://, așa că datele tale de autentificare și muzica circulă necriptat. Oricine de pe traseu le-ar putea citi și ți-ar putea folosi datele de autentificare. Folosește o adresă https://, dacă serverul tău are una.</string>
     <string name="login_connect_anyway">Conectează oricum</string>
     <string name="login_go_back">Înapoi</string>
+    <string name="login_lists_title">Playlisturi pe serverul tău</string>
+    <string name="login_lists_message">Seiðr păstrează câteva playlisturi pe serverul tău, cu nume care încep cu „Seidr:”, pentru ca dispozitivele tale să partajeze setările, coada și ce asculți. Seiðr le ascunde, dar alte aplicații le vor afișa. Alte persoane de pe serverul tău pot vedea unele dintre ele, cum ar fi ce asculți.</string>
     <string name="login_heading">Conectează-te la serverul tău Navidrome</string>
     <string name="login_server_url">Adresa URL a serverului</string>
     <string name="login_username">Nume de utilizator</string>

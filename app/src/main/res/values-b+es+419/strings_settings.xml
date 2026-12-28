@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Este servidor está en internet, pero su dirección empieza con http://, así que tus datos de acceso y tu música viajan sin cifrar. Cualquiera en el camino podría leerlos y reutilizar tus datos de acceso. Usa una dirección https:// si tu servidor la tiene.</string>
     <string name="login_connect_anyway">Conectar de todos modos</string>
     <string name="login_go_back">Volver</string>
+    <string name="login_lists_title">Playlists en tu servidor</string>
+    <string name="login_lists_message">Seiðr guarda algunas playlists en tu servidor, con nombres que empiezan por «Seidr:», para que tus dispositivos compartan tus ajustes, tu cola y lo que estás escuchando. Seiðr las oculta, pero otras apps las mostrarán. Otras personas de tu servidor pueden ver algunas, como la de lo que estás escuchando.</string>
     <string name="login_heading">Conéctate a tu servidor Navidrome</string>
     <string name="login_server_url">URL del servidor</string>
     <string name="login_username">Usuario</string>

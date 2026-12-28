@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Цей сервер доступний з інтернету, але його адреса починається з http://, тож ваші логін, пароль і музика передаються без шифрування. Будь-хто дорогою може їх прочитати й скористатися вашим логіном. Якщо сервер має адресу https://, використовуйте її.</string>
     <string name="login_connect_anyway">Усе одно під’єднатися</string>
     <string name="login_go_back">Назад</string>
+    <string name="login_lists_title">Плейлисти на вашому сервері</string>
+    <string name="login_lists_message">Seiðr зберігає на вашому сервері кілька плейлистів, назви яких починаються з «Seidr:», щоб ваші пристрої мали спільні налаштування, чергу й відомості про те, що ви слухаєте. Seiðr їх приховує, але інші застосунки їх показуватимуть. Інші користувачі вашого сервера бачать деякі з них, наприклад те, що ви слухаєте.</string>
     <string name="login_heading">Під’єднайтеся до свого сервера Navidrome</string>
     <string name="login_server_url">Адреса сервера (URL)</string>
     <string name="login_username">Ім’я користувача</string>

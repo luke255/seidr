@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Tento server je na internetu, ale jeho adresa začíná na http://, takže tvoje přihlašovací údaje i hudba putují nešifrovaně. Kdokoli po cestě si je může přečíst a tvoje přihlášení zneužít. Pokud má server adresu https://, použij ji.</string>
     <string name="login_connect_anyway">Přesto připojit</string>
     <string name="login_go_back">Zpět</string>
+    <string name="login_lists_title">Playlisty na serveru</string>
+    <string name="login_lists_message">Seiðr si na serveru ukládá několik playlistů s názvy začínajícími „Seidr:“, aby vaše zařízení mohla sdílet nastavení, frontu a to, co právě hraje. Seiðr je skrývá, ale jiné aplikace je zobrazí. Ostatní lidé na serveru některé z nich uvidí, například to, co právě posloucháte.</string>
     <string name="login_heading">Připoj se ke svému serveru Navidrome</string>
     <string name="login_server_url">Adresa URL serveru</string>
     <string name="login_username">Uživatelské jméno</string>

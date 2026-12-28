@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">此伺服器位於網際網路上，但位址以 http:// 開頭，因此你的登入資訊和音樂會以未加密的方式傳輸。途中的任何人都可能讀取這些內容並盜用你的登入資訊。如果伺服器有 https:// 位址，請改用該位址。</string>
     <string name="login_connect_anyway">仍要連線</string>
     <string name="login_go_back">返回</string>
+    <string name="login_lists_title">伺服器上的播放清單</string>
+    <string name="login_lists_message">Seiðr 會在你的伺服器上保存幾個名稱以「Seidr:」開頭的播放清單，讓你的裝置共用設定、佇列和正在播放的內容。Seiðr 會隱藏它們，但其他應用程式會顯示。伺服器上的其他人可以看到其中一些，例如你正在播放的內容。</string>
     <string name="login_heading">連線到你的 Navidrome 伺服器</string>
     <string name="login_server_url">伺服器網址</string>
     <string name="login_username">使用者名稱</string>

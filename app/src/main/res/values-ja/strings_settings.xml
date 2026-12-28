@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">このサーバーはインターネット上にありますが、アドレスがhttp://で始まっているため、ログイン情報と音楽は暗号化されずに送られます。途中で誰かに読み取られ、ログイン情報を悪用されるおそれがあります。サーバーにhttps://のアドレスがあれば、そちらを使ってください。</string>
     <string name="login_connect_anyway">このまま接続</string>
     <string name="login_go_back">戻る</string>
+    <string name="login_lists_title">サーバー上のプレイリスト</string>
+    <string name="login_lists_message">Seiðrは、設定、キュー、再生中の曲をデバイス間で共有するために、名前が「Seidr:」で始まるプレイリストをいくつかサーバーに保存します。Seiðrでは表示されませんが、他のアプリには表示されます。再生中の曲など、一部はサーバーのほかのユーザーにも見えます。</string>
     <string name="login_heading">Navidromeサーバーに接続</string>
     <string name="login_server_url">サーバーのURL</string>
     <string name="login_username">ユーザー名</string>

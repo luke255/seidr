@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import eu.bradshaw.seidr.Graph
 import eu.bradshaw.seidr.ui.pair.deviceName
 import eu.bradshaw.seidr.data.ServerConfig
@@ -91,6 +92,12 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
     // An http:// server on the open internet: confirm before signing in.
     var exposed by remember { mutableStateOf<ServerConfig?>(null) }
 
+    // Nobody on this account has used Seiðr yet: say what it keeps on the server, before it does.
+    var telling by remember { mutableStateOf<ServerConfig?>(null) }
+
+    // Not this screen's scope: signing in takes the screen away.
+    suspend fun signIn(config: ServerConfig) = graph.scope.launch { graph.accounts.signIn(config) }.join()
+
     fun connect(config: ServerConfig = ServerConfig(Settings.normaliseUrl(url), user.trim(), pass), anyway: Boolean = false) {
         busy = true; error = null
         scope.launch {
@@ -98,8 +105,9 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
             if (!anyway && withContext(Dispatchers.IO) { PlainHttp.exposed(config.url) }) exposed = config
             else {
                 error = Account.probe(graph, context, config)
-                // Not this screen's scope: signing in takes the screen away.
-                if (error == null) graph.scope.launch { graph.accounts.signIn(config) }.join()
+                if (error == null) {
+                    if (Account.tellOfLists(graph, config)) telling = config else signIn(config)
+                }
             }
             busy = false
         }
@@ -125,6 +133,23 @@ fun LoginScreen(graph: Graph, onBack: () -> Unit) {
             },
             confirmButton = { TextButton(onClick = { exposed = null; connect(config, anyway = true) }) { Text(stringResource(R.string.login_connect_anyway)) } },
             dismissButton = { TextButton(onClick = { exposed = null }) { Text(stringResource(R.string.login_go_back)) } },
+        )
+    }
+
+    telling?.let { config ->
+        AlertDialog(
+            onDismissRequest = { telling = null },
+            properties = DialogProperties(dismissOnClickOutside = false),
+            title = { Text(stringResource(R.string.login_lists_title)) },
+            text = { Text(stringResource(R.string.login_lists_message), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton(onClick = {
+                    telling = null
+                    busy = true
+                    scope.launch { signIn(config); busy = false }
+                }) { Text(stringResource(R.string.vis_continue)) }
+            },
+            dismissButton = { TextButton(onClick = { telling = null }) { Text(stringResource(R.string.login_cancel)) } },
         )
     }
 

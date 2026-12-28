@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Tämä palvelin on internetissä, mutta sen osoitteen alussa on http://, joten kirjautumistietosi ja musiikkisi kulkevat salaamattomina. Kuka tahansa matkan varrella voi lukea ne ja käyttää kirjautumistietojasi. Käytä https://-osoitetta, jos palvelimellasi on sellainen.</string>
     <string name="login_connect_anyway">Yhdistä silti</string>
     <string name="login_go_back">Palaa takaisin</string>
+    <string name="login_lists_title">Soittolistat palvelimellasi</string>
+    <string name="login_lists_message">Seiðr pitää palvelimellasi muutamaa soittolistaa, joiden nimen alussa on ”Seidr:”, jotta laitteesi voivat jakaa asetuksesi, jonosi ja sen, mitä toistat. Seiðr piilottaa ne, mutta muut sovellukset näyttävät ne. Muut palvelimesi käyttäjät näkevät niistä osan, esimerkiksi sen, mitä toistat.</string>
     <string name="login_heading">Yhdistä Navidrome-palvelimeesi</string>
     <string name="login_server_url">Palvelimen osoite</string>
     <string name="login_username">Käyttäjätunnus</string>

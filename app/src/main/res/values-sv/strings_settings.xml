@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Den här servern ligger på internet, men adressen börjar med http://, så din inloggning och din musik skickas okrypterat. Vem som helst längs vägen kan läsa dem och återanvända din inloggning. Använd en https://-adress om servern har en.</string>
     <string name="login_connect_anyway">Anslut ändå</string>
     <string name="login_go_back">Gå tillbaka</string>
+    <string name="login_lists_title">Spellistor på din server</string>
+    <string name="login_lists_message">Seiðr har några spellistor på din server, med namn som börjar med ”Seidr:”, så att dina enheter kan dela dina inställningar, din kö och det du spelar. Seiðr döljer dem, men andra appar visar dem. Andra på din server kan se några av dem, till exempel vad du spelar.</string>
     <string name="login_heading">Anslut till din Navidrome-server</string>
     <string name="login_server_url">Server-URL</string>
     <string name="login_username">Användarnamn</string>

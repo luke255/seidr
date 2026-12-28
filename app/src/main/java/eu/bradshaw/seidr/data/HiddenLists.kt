@@ -1,6 +1,7 @@
 package eu.bradshaw.seidr.data
 
 import android.util.Log
+import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.SubsonicApi
 import eu.bradshaw.seidr.data.api.ok
 import eu.bradshaw.seidr.share.ShareRules
@@ -12,6 +13,12 @@ import kotlinx.coroutines.CancellationException
  */
 object HiddenLists {
     fun isOne(name: String) = ListeningRules.isStatusList(name) || SyncedList.isOne(name) || ShareRules.isShareList(name)
+
+    /**
+     * Whether signing in as [user] would be what first puts these on the server, whose playlists are [all]: they're told
+     * before it does, since every other app shows them.
+     */
+    fun newTo(all: List<Playlist>, user: String) = all.none { isOne(it.name) && it.ownedBy(user) }
 
     /**
      * Makes the server name [list], which has just been written, to every open app

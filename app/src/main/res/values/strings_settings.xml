@@ -114,6 +114,9 @@
     <string name="login_unencrypted_message">This server is on the internet, but its address starts with http://, so your login and music travel unencrypted. Anyone along the way could read them and reuse your login. Use an https:// address if your server has one.</string>
     <string name="login_connect_anyway">Connect anyway</string>
     <string name="login_go_back">Go back</string>
+    <!-- Before the first login of an account that hasn't used Seiðr. “Seidr:” is how the playlists' names begin: never translate or respell it -->
+    <string name="login_lists_title">Playlists on your server</string>
+    <string name="login_lists_message">Seiðr keeps a few playlists on your server, with names starting “Seidr:”, so your devices can share your settings, your queue and what you\'re playing. Seiðr hides them, but other apps will show them. Other people on your server can see some of them, such as what you\'re playing.</string>
     <string name="login_heading">Connect to your Navidrome server</string>
     <string name="login_server_url">Server URL</string>
     <string name="login_server_url_placeholder" translatable="false">https://music.example.com</string>

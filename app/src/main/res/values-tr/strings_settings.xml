@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Bu sunucu internette, ama adresi http:// ile başlıyor; yani giriş bilgilerin ve müziğin şifrelenmeden gidip geliyor. Yol üzerindeki herkes bunları okuyabilir ve giriş bilgilerini kullanabilir. Sunucunun varsa https:// ile başlayan bir adres kullan.</string>
     <string name="login_connect_anyway">Yine de bağlan</string>
     <string name="login_go_back">Geri dön</string>
+    <string name="login_lists_title">Sunucundaki çalma listeleri</string>
+    <string name="login_lists_message">Seiðr, cihazların ayarlarını, kuyruğunu ve çaldıklarını paylaşabilsin diye sunucunda adı “Seidr:” ile başlayan birkaç çalma listesi tutar. Seiðr bunları gizler ama diğer uygulamalar gösterir. Sunucundaki diğer kişiler bunlardan bazılarını, örneğin ne çaldığını görebilir.</string>
     <string name="login_heading">Navidrome sunucuna bağlan</string>
     <string name="login_server_url">Sunucu URL’si</string>
     <string name="login_username">Kullanıcı adı</string>

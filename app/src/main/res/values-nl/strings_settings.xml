@@ -84,6 +84,8 @@
     <string name="login_unencrypted_message">Deze server staat op internet, maar het adres begint met http://, dus je inloggegevens en muziek gaan onversleuteld over de lijn. Iedereen onderweg kan ze lezen en je inloggegevens hergebruiken. Gebruik een https://-adres als je server er een heeft.</string>
     <string name="login_connect_anyway">Toch verbinden</string>
     <string name="login_go_back">Terug</string>
+    <string name="login_lists_title">Playlists op je server</string>
+    <string name="login_lists_message">Seiðr bewaart een paar playlists op je server, met namen die beginnen met ‘Seidr:’, zodat je apparaten je instellingen, je wachtrij en wat je afspeelt kunnen delen. Seiðr verbergt ze, maar andere apps tonen ze wel. Andere mensen op je server kunnen sommige ervan zien, zoals wat je afspeelt.</string>
     <string name="login_heading">Verbind met je Navidrome-server</string>
     <string name="login_server_url">Server-URL</string>
     <string name="login_username">Gebruikersnaam</string>

@@ -32,6 +32,23 @@ object Account {
         }
     }
 
+    /**
+     * Whether to say, before signing in with [config], that Seiðr will put playlists of its own on the server. Not if they're
+     * there, nor for a kid or the guest here, whose grown-up was told. If the server can't say, they're told.
+     */
+    suspend fun tellOfLists(graph: Graph, config: ServerConfig): Boolean {
+        if (config.kidOf != null || graph.settings.profiles.value.any {
+                it.kidOf != null && ProfileRules.urlKey(it.url) == ProfileRules.urlKey(config.url) && it.username.trim().equals(config.username.trim(), ignoreCase = true)
+            }) return false
+        return try {
+            HiddenLists.newTo(graph.client.strictFor(config).getPlaylists().ok().playlists?.playlist.orEmpty(), config.username)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.i("Login", "couldn't look for Seiðr's playlists: $e")
+            true
+        }
+    }
+
     /** Whether the server takes [config]'s password; null if it couldn't be asked. */
     suspend fun accepted(graph: Graph, context: Context, config: ServerConfig): Boolean? = try {
         SubsonicClient({ config }, "", graph.baseHttp, ResponseStore(File(context.cacheDir, "login-probe")), graph.status).strict.ping().ok()
