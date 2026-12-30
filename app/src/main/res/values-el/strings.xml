@@ -39,6 +39,7 @@
     <string name="connect_lost_why">Χάθηκε η σύνδεση με τη συσκευή %1$s: %2$s</string>
     <string name="connect_peer_other_account">Στη συσκευή %1$s έχει συνδεθεί κάποιος άλλος</string>
     <string name="connect_peer_changed">Στη συσκευή %1$s μόλις έγινε σύνδεση ή αποσύνδεση. Δοκίμασε ξανά σε λίγο.</string>
+    <string name="connect_firewalled">Δεν βρέθηκε η συσκευή %1$s. Ίσως την εμποδίζει ένα τείχος προστασίας: το Seiðr εκεί μπορεί να σας δείξει τι να κάνετε.</string>
     <string name="connect_peer_unreachable">Δεν βρέθηκε η συσκευή %1$s. Είναι ανοιχτό εκεί το Seiðr;</string>
     <string name="connect_playback_not_ready">Η αναπαραγωγή δεν είναι έτοιμη ακόμα</string>
     <string name="connect_device_fallback">Συσκευή Seiðr</string>

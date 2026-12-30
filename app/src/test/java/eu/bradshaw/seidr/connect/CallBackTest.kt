@@ -3,6 +3,7 @@ package eu.bradshaw.seidr.connect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.Closeable
@@ -48,6 +49,13 @@ class CallBackTest {
         val from = System.nanoTime()
         assertNull(CallBack.connect(here, wall(), callsBack = true) { _, _ -> null })
         assertTrue((System.nanoTime() - from) / 1_000_000 < CallBack.BACK_MS / 2)
+    }
+
+    @Test fun `asked in vain, a firewall is to blame, unless nobody was home`() {
+        // Turned away: it isn't open there.
+        assertNull(CallBack.connect(here, wall(), callsBack = true) { _, _ -> Closeable {} })
+        // Nothing goes there at all.
+        assertThrows(KeptOutException::class.java) { CallBack.connect(listOf("255.255.255.255"), 1, callsBack = true) { _, _ -> Closeable {} } }
     }
 
     @Test fun `it's what Seiðr for Linux takes`() {

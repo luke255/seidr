@@ -43,6 +43,7 @@
     <string name="connect_lost_why">Ztraceno spojení se zařízením %1$s: %2$s</string>
     <string name="connect_peer_other_account">Na zařízení %1$s je přihlášený někdo jiný</string>
     <string name="connect_peer_changed">Na zařízení %1$s se někdo přihlásil nebo odhlásil. Zkus to za chvilku znovu.</string>
+    <string name="connect_firewalled">Zařízení %1$s není dostupné. Možná na něm překáží firewall: Seiðr na něm ti ukáže, co s tím.</string>
     <string name="connect_peer_unreachable">Zařízení %1$s není dostupné. Je na něm otevřený Seiðr?</string>
     <string name="connect_playback_not_ready">Přehrávání ještě není připravené</string>
     <string name="connect_device_fallback">Zařízení Seiðr</string>

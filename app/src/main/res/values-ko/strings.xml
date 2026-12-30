@@ -37,6 +37,7 @@
     <string name="connect_lost_why">%1$s 연결이 끊겼어요: %2$s</string>
     <string name="connect_peer_other_account">%1$s에는 다른 계정이 로그인되어 있어요</string>
     <string name="connect_peer_changed">%1$s에서 로그인하거나 로그아웃했어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="connect_firewalled">%1$s에 연결할 수 없어요. 그 기기의 방화벽이 막고 있을 수 있어요. 그 기기의 Seiðr에서 해결 방법을 볼 수 있어요.</string>
     <string name="connect_peer_unreachable">%1$s에 연결할 수 없어요. 그 기기에서 Seiðr가 열려 있나요?</string>
     <string name="connect_playback_not_ready">아직 재생할 준비가 안 됐어요</string>
     <string name="connect_device_fallback">Seiðr 기기</string>

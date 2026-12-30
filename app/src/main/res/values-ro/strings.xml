@@ -41,6 +41,7 @@
     <string name="connect_lost_why">S-a pierdut legătura cu %1$s: %2$s</string>
     <string name="connect_peer_other_account">Pe %1$s e autentificat altcineva</string>
     <string name="connect_peer_changed">Pe %1$s tocmai s-a schimbat contul. Încearcă din nou peste o clipă.</string>
+    <string name="connect_firewalled">Nu s-a putut ajunge la %1$s. Poate că îl blochează un firewall: Seiðr de acolo îți poate arăta ce să faci.</string>
     <string name="connect_peer_unreachable">Nu s-a putut ajunge la %1$s. E deschis Seiðr acolo?</string>
     <string name="connect_playback_not_ready">Redarea nu e încă pregătită</string>
     <string name="connect_device_fallback">Dispozitiv Seiðr</string>

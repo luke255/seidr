@@ -39,6 +39,7 @@
     <string name="connect_lost_why">Megszakadt a kapcsolat (%1$s): %2$s</string>
     <string name="connect_peer_other_account">Ezen az eszközön valaki más van bejelentkezve: %1$s</string>
     <string name="connect_peer_changed">Ezen az eszközön be- vagy kijelentkeztek: %1$s. Próbáld újra egy pillanat múlva.</string>
+    <string name="connect_firewalled">Nem érhető el: %1$s. Talán egy tűzfal van az útban rajta: az ottani Seiðr megmutatja, mit tegyél.</string>
     <string name="connect_peer_unreachable">Nem érhető el: %1$s. Meg van nyitva rajta a Seiðr?</string>
     <string name="connect_playback_not_ready">A lejátszás még nem áll készen</string>
     <string name="connect_device_fallback">Seiðr-eszköz</string>

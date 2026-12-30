@@ -30,9 +30,11 @@ internal object CallBack {
     /** What the call back starts with, so nobody else's is taken for it. It's no secret: who it is is for the handshake to show. */
     fun preface(request: String): ByteArray = "SLCB$request".toByteArray()
 
-    /** Calls each of [hosts] at [port] in turn. If none answers and it [callsBack], [ask]s it to: null if it can't be asked. */
+    /** Calls each of [hosts] at [port] in turn. If none answers and it [callsBack], [ask]s it to: null if it can't be asked.
+     * Asked in vain, it's a [KeptOutException], unless Seiðr is only closed there. */
     fun connect(hosts: List<String>, port: Int, callsBack: Boolean, ask: (request: String, port: Int) -> Closeable?): Socket? {
         var from = 0
+        var closed = false
         for (host in hosts) {
             val s = Socket()
             try {
@@ -41,12 +43,18 @@ internal object CallBack {
                 from = s.localPort
                 s.connect(InetSocketAddress(host, port), if (callsBack) FIRST_MS else Connect.CONNECT_TIMEOUT_MS)
                 return s
-            } catch (_: IOException) {
+            } catch (e: IOException) {
+                // Turned away by the computer itself: Seiðr isn't open there.
+                closed = e is java.net.ConnectException && "refused" in e.message.orEmpty().lowercase(java.util.Locale.ROOT)
                 // Closed, or the call back couldn't come to its port.
                 runCatching { s.close() }
             }
         }
-        return if (callsBack && from != 0) await(from, ask) else null
+        if (!callsBack || from == 0) return null
+        var asked = false
+        val back = await(from) { request, p -> ask(request, p).also { asked = it != null } }
+        if (back == null && asked && !closed) throw KeptOutException()
+        return back
     }
 
     private fun await(port: Int, ask: (String, Int) -> Closeable?): Socket? = try {

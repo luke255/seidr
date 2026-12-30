@@ -499,6 +499,9 @@ class SignedInOrOutException : IOException("signed in or out since it was found"
 /** The peer takes no guests now, and says so under its own long-term key: it's true if that's the key it's known by ([HostKeys.isIt]). */
 class RefusedException : IOException("it takes no guests any more")
 
+/** It's there, but can't be called and couldn't call back ([CallBack]): most likely its firewall. */
+class KeptOutException : IOException("something keeps calls from it, and to it")
+
 /** It's one of this person's own, but too old to be called ([Peer.old]). */
 class OldDeviceException : IOException("it needs updating first")
 

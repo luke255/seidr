@@ -340,7 +340,11 @@ class Connect(
      */
     suspend fun takeLockOff(peer: Peer, me: Profile, lists: suspend () -> List<Playlist>, confirm: suspend (account: String, device: String) -> Boolean): LockResult = withContext(Dispatchers.IO) {
         val known = lists()
-        val socket = connectTo(peer) ?: return@withContext LockResult.Failed(str(R.string.connect_peer_unreachable, peer.name))
+        val socket = try {
+            connectTo(peer) ?: throw IOException("unreachable")
+        } catch (e: IOException) {
+            return@withContext LockResult.Failed(dialError(peer, e))
+        }
         try {
             // It may have to ask the server first.
             socket.soTimeout = LOCK_ANSWER_TIMEOUT_MS
@@ -432,7 +436,7 @@ class Connect(
     internal suspend fun dialShare(deviceId: String, session: String, hostKey: String): ConnectChannel? {
         val peer = nearby[deviceId] ?: return null
         return withContext(Dispatchers.IO) {
-            val socket = connectTo(peer) ?: return@withContext null
+            val socket = runCatching { connectTo(peer) }.getOrNull() ?: return@withContext null
             try {
                 socket.soTimeout = READ_TIMEOUT_MS
                 socket.tcpNoDelay = true
@@ -476,6 +480,7 @@ class Connect(
         is WrongAccountException -> str(R.string.connect_peer_other_account, peer.name)
         is OldDeviceException -> str(R.string.connect_update_first, peer.name)
         is SignedInOrOutException, is RefusedException -> str(R.string.connect_peer_changed, peer.name)
+        is KeptOutException -> str(R.string.connect_firewalled, peer.name)
         else -> str(R.string.connect_peer_unreachable, peer.name)
     }
 

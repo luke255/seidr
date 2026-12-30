@@ -41,6 +41,7 @@
     <string name="connect_lost_why">Connexion à %1$s perdue : %2$s</string>
     <string name="connect_peer_other_account">%1$s est connecté au compte de quelqu\'un d\'autre</string>
     <string name="connect_peer_changed">Quelqu\'un vient de se connecter ou de se déconnecter sur %1$s. Réessayez dans un instant.</string>
+    <string name="connect_firewalled">Impossible de joindre %1$s. Un pare-feu y fait peut-être obstacle : Seiðr peut vous y montrer que faire.</string>
     <string name="connect_peer_unreachable">Impossible de joindre %1$s. Seiðr y est-il ouvert ?</string>
     <string name="connect_playback_not_ready">La lecture n\'est pas encore prête</string>
     <string name="connect_device_fallback">Appareil Seiðr</string>
