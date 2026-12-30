@@ -37,7 +37,7 @@
     <string name="connect_lost_why">與 %1$s 的連線已中斷：%2$s</string>
     <string name="connect_peer_other_account">%1$s 登入的是其他帳號</string>
     <string name="connect_peer_changed">%1$s 剛登入或登出，請稍後再試。</string>
-    <string name="connect_firewalled">無法連線到 %1$s。可能是它上面的防火牆在阻擋：那邊的 Seiðr 可以告訴你該怎麼做。</string>
+    <string name="connect_firewalled">無法連線到 %1$s。它上面的 Seiðr 有開啟嗎？如果已開啟，可能是防火牆在阻擋：那邊的 Seiðr 可以告訴你該怎麼做。</string>
     <string name="connect_peer_unreachable">無法連線到 %1$s。它上面的 Seiðr 有開啟嗎？</string>
     <string name="connect_playback_not_ready">播放尚未就緒</string>
     <string name="connect_device_fallback">Seiðr 裝置</string>

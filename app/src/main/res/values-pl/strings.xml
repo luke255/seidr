@@ -43,7 +43,7 @@
     <string name="connect_lost_why">Utracono połączenie z urządzeniem %1$s: %2$s</string>
     <string name="connect_peer_other_account">Na urządzeniu %1$s zalogowany jest ktoś inny</string>
     <string name="connect_peer_changed">Na urządzeniu %1$s ktoś się zalogował lub wylogował. Spróbuj ponownie za chwilę.</string>
-    <string name="connect_firewalled">Nie udało się połączyć z urządzeniem %1$s. Może przeszkadzać zapora na nim: Seiðr pokaże tam, co zrobić.</string>
+    <string name="connect_firewalled">Nie udało się połączyć z urządzeniem %1$s. Czy Seiðr jest na nim otwarty? Jeśli tak, może przeszkadzać zapora: Seiðr pokaże tam, co zrobić.</string>
     <string name="connect_peer_unreachable">Nie udało się połączyć z urządzeniem %1$s. Czy Seiðr jest na nim otwarty?</string>
     <string name="connect_playback_not_ready">Odtwarzanie nie jest jeszcze gotowe</string>
     <string name="connect_device_fallback">Urządzenie Seiðr</string>

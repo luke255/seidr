@@ -39,7 +39,7 @@
     <string name="connect_lost_why">Verbindung zu %1$s verloren: %2$s</string>
     <string name="connect_peer_other_account">Auf %1$s ist jemand anderes angemeldet</string>
     <string name="connect_peer_changed">Auf %1$s hat sich jemand an- oder abgemeldet. Versuch es gleich noch einmal.</string>
-    <string name="connect_firewalled">%1$s ist nicht erreichbar. Vielleicht ist dort eine Firewall im Weg: Seiðr zeigt dir dort, was zu tun ist.</string>
+    <string name="connect_firewalled">%1$s ist nicht erreichbar. Ist Seiðr dort geöffnet? Falls ja, ist vielleicht eine Firewall im Weg: Seiðr zeigt dir dort, was zu tun ist.</string>
     <string name="connect_peer_unreachable">%1$s ist nicht erreichbar. Ist Seiðr dort geöffnet?</string>
     <string name="connect_playback_not_ready">Die Wiedergabe ist noch nicht bereit</string>
     <string name="connect_device_fallback">Seiðr-Gerät</string>

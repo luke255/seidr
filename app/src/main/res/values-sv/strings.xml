@@ -39,7 +39,7 @@
     <string name="connect_lost_why">Tappade kontakten med %1$s: %2$s</string>
     <string name="connect_peer_other_account">%1$s är inloggad som någon annan</string>
     <string name="connect_peer_changed">%1$s har loggat in eller ut. Försök igen om en stund.</string>
-    <string name="connect_firewalled">Kunde inte nå %1$s. En brandvägg på den är kanske i vägen: Seiðr där kan visa vad du ska göra.</string>
+    <string name="connect_firewalled">Kunde inte nå %1$s. Är Seiðr öppet där? I så fall är kanske en brandvägg i vägen: Seiðr där kan visa vad du ska göra.</string>
     <string name="connect_peer_unreachable">Kunde inte nå %1$s. Är Seiðr öppet där?</string>
     <string name="connect_playback_not_ready">Uppspelningen är inte redo än</string>
     <string name="connect_device_fallback">Seiðr-enhet</string>

@@ -37,7 +37,7 @@
     <string name="connect_lost_why">%1$sとの接続が切れました：%2$s</string>
     <string name="connect_peer_other_account">%1$sは別のアカウントでサインインしています</string>
     <string name="connect_peer_changed">%1$sでサインインまたはサインアウトが行われました。少し待ってからもう一度お試しください。</string>
-    <string name="connect_firewalled">%1$sに接続できませんでした。そちらのファイアウォールが原因かもしれません。対処方法はそのデバイスのSeiðrで確認できます。</string>
+    <string name="connect_firewalled">%1$sに接続できませんでした。そちらでSeiðrを開いていますか？開いている場合は、ファイアウォールが原因かもしれません。対処方法はそのデバイスのSeiðrで確認できます。</string>
     <string name="connect_peer_unreachable">%1$sに接続できませんでした。そちらでSeiðrを開いていますか？</string>
     <string name="connect_playback_not_ready">再生の準備がまだできていません</string>
     <string name="connect_device_fallback">Seiðrデバイス</string>

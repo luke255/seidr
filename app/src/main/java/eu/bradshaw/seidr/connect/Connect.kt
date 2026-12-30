@@ -458,7 +458,7 @@ class Connect(
 
     /** What this device was last playing on, and the session: to pick up again after a restart. */
     @kotlinx.serialization.Serializable
-    internal data class Casting(val peer: Peer, val session: String, val account: String)
+    internal data class Casting(val peer: Peer, val session: String, val account: String, val callsBack: Boolean = false)
     internal var casting: Casting?
         get() = prefs.getString("casting", null)?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString(Casting.serializer(), it) }.getOrNull() }
         set(value) { prefs.edit().putString("casting", value?.let { kotlinx.serialization.json.Json.encodeToString(Casting.serializer(), it) }).apply() }
@@ -643,7 +643,7 @@ class Connect(
     private val nearby = java.util.concurrent.ConcurrentHashMap<String, Peer>()
 
     /** The ids of those that call back when they're asked to ([CallBack]). */
-    private val callsBack: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    internal val callsBack: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Ids by service name, of those there now. */
     private val ids = mutableMapOf<String, String>()

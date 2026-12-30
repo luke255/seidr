@@ -41,7 +41,7 @@
     <string name="connect_lost_why">S\'ha perdut la connexió amb %1$s: %2$s</string>
     <string name="connect_peer_other_account">A %1$s hi ha iniciat la sessió una altra persona</string>
     <string name="connect_peer_changed">Algú ha iniciat o tancat la sessió a %1$s. Torna-ho a provar d\'aquí a un moment.</string>
-    <string name="connect_firewalled">No s\'ha pogut connectar amb %1$s. Potser hi ha un tallafoc que ho impedeix: el Seiðr d\'allà us pot mostrar què cal fer.</string>
+    <string name="connect_firewalled">No s\'ha pogut connectar amb %1$s. Hi tens Seiðr obert? Si és així, potser ho impedeix un tallafoc: el Seiðr d\'allà us pot mostrar què cal fer.</string>
     <string name="connect_peer_unreachable">No s\'ha pogut connectar amb %1$s. Hi tens Seiðr obert?</string>
     <string name="connect_playback_not_ready">La reproducció encara no està a punt</string>
     <string name="connect_device_fallback">Dispositiu Seiðr</string>

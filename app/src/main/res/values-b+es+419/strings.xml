@@ -41,7 +41,7 @@
     <string name="connect_lost_why">Se perdió la conexión con %1$s: %2$s</string>
     <string name="connect_peer_other_account">En %1$s inició sesión otra persona</string>
     <string name="connect_peer_changed">Alguien inició o cerró sesión en %1$s. Intenta de nuevo en un momento.</string>
-    <string name="connect_firewalled">No se pudo conectar con %1$s. Puede que lo impida un firewall: Seiðr puede mostrarte ahí qué hacer.</string>
+    <string name="connect_firewalled">No se pudo conectar con %1$s. ¿Está abierto Seiðr ahí? Si lo está, puede que lo impida un firewall: Seiðr puede mostrarte ahí qué hacer.</string>
     <string name="connect_peer_unreachable">No se pudo conectar con %1$s. ¿Está abierto Seiðr ahí?</string>
     <string name="connect_playback_not_ready">La reproducción aún no está lista</string>
     <string name="connect_device_fallback">Dispositivo Seiðr</string>

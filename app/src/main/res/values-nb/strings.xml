@@ -39,7 +39,7 @@
     <string name="connect_lost_why">Mistet kontakten med %1$s: %2$s</string>
     <string name="connect_peer_other_account">%1$s er logget inn som noen andre</string>
     <string name="connect_peer_changed">%1$s har logget inn eller ut. Prøv igjen om litt.</string>
-    <string name="connect_firewalled">Fikk ikke kontakt med %1$s. En brannmur på den er kanskje i veien: Seiðr der kan vise deg hva du skal gjøre.</string>
+    <string name="connect_firewalled">Fikk ikke kontakt med %1$s. Er Seiðr åpen der? I så fall er kanskje en brannmur i veien: Seiðr der kan vise deg hva du skal gjøre.</string>
     <string name="connect_peer_unreachable">Fikk ikke kontakt med %1$s. Er Seiðr åpen der?</string>
     <string name="connect_playback_not_ready">Avspillingen er ikke klar ennå</string>
     <string name="connect_device_fallback">Seiðr-enhet</string>

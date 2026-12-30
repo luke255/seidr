@@ -44,8 +44,8 @@ internal object CallBack {
                 s.connect(InetSocketAddress(host, port), if (callsBack) FIRST_MS else Connect.CONNECT_TIMEOUT_MS)
                 return s
             } catch (e: IOException) {
-                // Turned away by the computer itself: Seiðr isn't open there.
-                closed = e is java.net.ConnectException && "refused" in e.message.orEmpty().lowercase(java.util.Locale.ROOT)
+                // Turned away by the computer itself, at any of them: Seiðr isn't open there.
+                if (e is java.net.ConnectException && "refused" in e.message.orEmpty().lowercase(java.util.Locale.ROOT)) closed = true
                 // Closed, or the call back couldn't come to its port.
                 runCatching { s.close() }
             }

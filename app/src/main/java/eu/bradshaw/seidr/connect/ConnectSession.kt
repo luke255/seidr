@@ -329,7 +329,7 @@ class ConnectSession(
         if (local.playWhenReady) local.pause()
         setSessionPlayer(next.player)
         connect._active.value = next.peer
-        connect.casting = Connect.Casting(next.peer, next.session, graph.settings.active.value?.id.orEmpty())
+        connect.casting = Connect.Casting(next.peer, next.session, graph.settings.active.value?.id.orEmpty(), next.peer.id in connect.callsBack)
         next.player.state?.let { graph.share.session?.mirror(it.members.orEmpty(), it.requests) }
         if (old?.session == next.session) old.unsent.forEach(next::send)
         old?.takeIf { it !== next }?.close()
@@ -954,6 +954,7 @@ class ConnectSession(
     private suspend fun pickUp() {
         val c = connect.casting ?: return
         if (c.account != graph.settings.active.value?.id) { connect.casting = null; return }
+        if (c.callsBack) connect.callsBack += c.peer.id
         for (attempt in 1..TRIES) {
             when (val o = openLink(connect.whereabouts(c.peer), c.session, resume = true)) {
                 is Opened.Yes -> {

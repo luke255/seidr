@@ -39,7 +39,7 @@
     <string name="connect_lost_why">Verbinding met %1$s verbroken: %2$s</string>
     <string name="connect_peer_other_account">Op %1$s is iemand anders aangemeld</string>
     <string name="connect_peer_changed">Op %1$s is net iemand aan- of afgemeld. Probeer het zo nog eens.</string>
-    <string name="connect_firewalled">%1$s is niet bereikbaar. Misschien zit daar een firewall in de weg: Seiðr kan je daar laten zien wat je moet doen.</string>
+    <string name="connect_firewalled">%1$s is niet bereikbaar. Staat Seiðr daar open? Zo ja, dan zit er misschien een firewall in de weg: Seiðr kan je daar laten zien wat je moet doen.</string>
     <string name="connect_peer_unreachable">%1$s is niet bereikbaar. Staat Seiðr daar open?</string>
     <string name="connect_playback_not_ready">Het afspelen is nog niet klaar</string>
     <string name="connect_device_fallback">Seiðr-apparaat</string>

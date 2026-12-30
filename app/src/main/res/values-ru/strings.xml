@@ -43,7 +43,7 @@
     <string name="connect_lost_why">Связь с устройством %1$s потеряна: %2$s</string>
     <string name="connect_peer_other_account">На устройстве %1$s вошёл кто-то другой</string>
     <string name="connect_peer_changed">На устройстве %1$s кто-то вошёл или вышел. Повторите попытку чуть позже.</string>
-    <string name="connect_firewalled">Не удалось связаться с устройством %1$s. Возможно, мешает брандмауэр на нём: Seiðr там подскажет, что делать.</string>
+    <string name="connect_firewalled">Не удалось связаться с устройством %1$s. Seiðr на нём открыт? Если да, возможно, мешает брандмауэр: Seiðr там подскажет, что делать.</string>
     <string name="connect_peer_unreachable">Не удалось связаться с устройством %1$s. Seiðr на нём открыт?</string>
     <string name="connect_playback_not_ready">Воспроизведение ещё не готово</string>
     <string name="connect_device_fallback">Устройство Seiðr</string>
