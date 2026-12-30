@@ -479,17 +479,25 @@ class Connect(
         else -> str(R.string.connect_peer_unreachable, peer.name)
     }
 
-    private fun connectTo(peer: Peer): Socket? {
-        for (host in peer.hosts) {
-            val s = Socket()
-            try {
-                s.connect(InetSocketAddress(host, peer.port), CONNECT_TIMEOUT_MS)
-                return s
-            } catch (_: IOException) {
-                runCatching { s.close() }
-            }
+    /** By the first of its addresses that answers, or by a call back from it, if a firewall is in the way ([CallBack]). */
+    private fun connectTo(peer: Peer): Socket? = CallBack.connect(peer.hosts, peer.port, peer.id in callsBack) { request, port -> askBack(peer, request, port) }
+
+    /** Asks [peer] to call [port] here, until it's closed. */
+    private fun askBack(peer: Peer, request: String, port: Int): java.io.Closeable? {
+        if (!lanAllowed()) return null
+        Log.i(TAG, "${peer.name} can't be called: asking it to call back")
+        val info = NsdServiceInfo().apply {
+            serviceName = request
+            serviceType = CallBack.SERVICE_TYPE
+            this.port = port
+            setAttribute("to", peer.id)
+            setAttribute("c", request)
         }
-        return null
+        val listener = Registration(CallBack.SERVICE_TYPE)
+        // On its own, as the account's advert is.
+        val asks = runCatching { app.apart().getSystemService(NsdManager::class.java).also { it.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener) } }
+            .onFailure { Log.w(TAG, "can't ask to be called back", it) }.getOrNull() ?: return null
+        return java.io.Closeable { runCatching { asks.unregisterService(listener) } }
     }
 
     /**
@@ -590,15 +598,18 @@ class Connect(
             for ((k, v) in whose) setAttribute(k, v)
             emulatorLanHost?.let { setAttribute("h", it) }
         }
-        val listener = object : NsdManager.RegistrationListener {
-            override fun onServiceRegistered(info: NsdServiceInfo) { Log.i(TAG, "advertised as ${info.serviceName} on $port") }
-            override fun onRegistrationFailed(info: NsdServiceInfo, error: Int) { Log.w(TAG, "advertising failed: $error") }
-            override fun onServiceUnregistered(info: NsdServiceInfo) {}
-            override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) {}
-        }
+        val listener = Registration("port $port")
         registration = listener
         runCatching { advertiser.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener) }
             .onFailure { Log.w(TAG, "advertising failed", it); registration = null }
+    }
+
+    /** Only says how it went. */
+    private class Registration(private val what: String) : NsdManager.RegistrationListener {
+        override fun onServiceRegistered(info: NsdServiceInfo) { Log.i(TAG, "advertised as ${info.serviceName}: $what") }
+        override fun onRegistrationFailed(info: NsdServiceInfo, error: Int) { Log.w(TAG, "advertising failed: $error ($what)") }
+        override fun onServiceUnregistered(info: NsdServiceInfo) {}
+        override fun onUnregistrationFailed(info: NsdServiceInfo, error: Int) {}
     }
 
     /** Stops advertising for good (the service is going). */
@@ -625,6 +636,9 @@ class Connect(
     private val infos = mutableMapOf<String, NsdServiceInfo>()
     /** Every Seiðr on the network, whoever is signed in, by its id: for [dialShare]. */
     private val nearby = java.util.concurrent.ConcurrentHashMap<String, Peer>()
+
+    /** The ids of those that call back when they're asked to ([CallBack]). */
+    private val callsBack: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /** Ids by service name, of those there now. */
     private val ids = mutableMapOf<String, String>()
@@ -684,6 +698,7 @@ class Connect(
             info.addresses.sortedBy { if (it is Inet4Address) 0 else 1 }.mapNotNull { it.hostAddress?.substringBefore('%') }).distinct()
         if (id != null && id != deviceId && hosts.isNotEmpty() && info.port > 0)
             nearby[id] = Peer(id, attr("n").orEmpty(), hosts, info.port, attr("k") ?: Peer.KIND_PHONE).also { ids[name] = id; _around.value = ids.values.toSet() }
+        if (id != null) { if (attr("b") == "1") callsBack += id else callsBack -= id }
         val whose = who?.let { Advert.whose(attr("a"), attr("g"), it.own, it.oldTag) }
         if (id == null || id == deviceId || whose == null || hosts.isEmpty() || info.port <= 0) {
             found.remove(name)

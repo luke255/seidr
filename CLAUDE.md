@@ -365,7 +365,7 @@ and "Rules that must hold" before changing sync or playback.
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger
   sync or screen reloads; on any failure it backs off and polling carries on.
 - **`connect/`**: Connect (LAN only; the rules are at the top of `ConnectProtocol.kt`). Each install advertises `_seidr._tcp`
-  over mDNS. Signed in, it's tagged from `ConnectKeys.own` (username + password, not the URL, and the
+  over mDNS. One that's found but can't be called, for its firewall, is asked to call back (`CallBack`, tested; only Seiðr for Linux does, with `b=1`). Signed in, it's tagged from `ConnectKeys.own` (username + password, not the URL, and the
   secret their devices share) and frames are AES-GCM under a per-connection key from it.
   The secret (`data/ConnectSecret`, pure, tested) is 32 random bytes in `Seidr: Settings`, made only when the server has just shown
   there's none, and used only once it's been read back. **Not known yet isn't the same as none**: until the server's been asked, a device

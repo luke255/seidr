@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.23.2
+
+- Signing in a computer running Seiðr for Linux, or playing on it, works even if the computer has a firewall. It needs the newest Seiðr for Linux too.
+
 ## 1.23.1
 
 - Logging in for the first time tells you about the few playlists Seiðr keeps on your server, before it makes any. Other apps show them.
