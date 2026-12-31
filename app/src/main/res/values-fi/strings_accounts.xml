@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Samalla kirjataan ulos: %1$s.</string>
     <string name="accounts_sign_out_message">Toisto pysähtyy, ja lataukset, joita mikään muu tili täällä ei käytä, poistetaan.</string>
     <string name="accounts_sign_out_message_tv">Toisto pysähtyy tällä laitteella.</string>
-    <string name="accounts_kids_and_guests">Lapset ja vieraat</string>
     <string name="accounts_guest">Vieras</string>
     <string name="accounts_add_guest">Lisää vierastili</string>
     <string name="accounts_add_guest_hint">Vierailijoille: vain lasten musiikkia, eikä mitään voi muuttaa</string>

@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">다음 계정도 로그아웃돼요: %1$s</string>
     <string name="accounts_sign_out_message">재생이 멈추고 여기서 다른 계정이 쓰지 않는 다운로드는 삭제돼요.</string>
     <string name="accounts_sign_out_message_tv">이 기기에서 재생이 멈춰요.</string>
-    <string name="accounts_kids_and_guests">어린이와 손님</string>
     <string name="accounts_guest">손님</string>
     <string name="accounts_add_guest">손님 계정 추가</string>
     <string name="accounts_add_guest_hint">방문자용: 어린이 음악만 들을 수 있고 아무것도 바꿀 수 없어요</string>

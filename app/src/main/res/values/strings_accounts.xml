@@ -71,7 +71,6 @@
     <string name="accounts_sign_out_message_tv">Playback stops on this device.</string>
 
     <!-- The guest account -->
-    <string name="accounts_kids_and_guests">Kids and guests</string>
     <string name="accounts_guest">Guest</string>
     <string name="accounts_add_guest">Add a guest account</string>
     <string name="accounts_add_guest_hint">For visitors: kids\' music only, and nothing can be changed</string>

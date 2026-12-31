@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Hiermee worden ook afgemeld: %1$s.</string>
     <string name="accounts_sign_out_message">Het afspelen stopt en downloads die geen ander account hier gebruikt worden verwijderd.</string>
     <string name="accounts_sign_out_message_tv">Het afspelen stopt op dit apparaat.</string>
-    <string name="accounts_kids_and_guests">Kinderen en gasten</string>
     <string name="accounts_guest">Gast</string>
     <string name="accounts_add_guest">Gastaccount toevoegen</string>
     <string name="accounts_add_guest_hint">Voor bezoek: alleen kindermuziek, en niets kan worden gewijzigd</string>

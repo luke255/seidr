@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Cela déconnecte aussi : %1$s.</string>
     <string name="accounts_sign_out_message">La lecture s\'arrête et les téléchargements qu\'aucun autre compte n\'utilise ici sont supprimés.</string>
     <string name="accounts_sign_out_message_tv">La lecture s\'arrête sur cet appareil.</string>
-    <string name="accounts_kids_and_guests">Enfants et invités</string>
     <string name="accounts_guest">Invité</string>
     <string name="accounts_add_guest">Ajouter un compte invité</string>
     <string name="accounts_add_guest_hint">Pour les visiteurs : uniquement la musique pour enfants, et rien ne peut être modifié</string>

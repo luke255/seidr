@@ -4,8 +4,9 @@
     <string name="settings_appearance">Wygląd</string>
     <string name="settings_visualiser">Wizualizacja</string>
     <string name="settings_vis_item">Informacje o utworze i presety</string>
-    <string name="settings_vis_item_hint">Co widać na wizualizacji; ulubione i ukryte presety</string>
-    <string name="settings_playback_downloads">Odtwarzanie i pobieranie</string>
+    <string name="settings_downloads_data">Pobieranie i dane</string>
+    <string name="settings_your_devices">Twoje urządzenia</string>
+    <string name="settings_backup_connection">Kopia zapasowa i połączenie</string>
     <string name="settings_background_playback">Odtwarzanie w tle</string>
     <string name="settings_battery_off">Bez ograniczeń: optymalizacja baterii jest wyłączona</string>
     <string name="settings_battery_tap">Dotknij, aby Seiðr mógł działać bez ograniczeń. Inaczej menedżery baterii w niektórych telefonach zatrzymują muzykę.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Prywatne playlisty innych osób</string>
     <string name="settings_others_private_hint">Jesteś administratorem, więc serwer pokazuje Ci playlisty wszystkich. Wyłącz, aby nie trafiały do Twojej biblioteki.</string>
 
-    <string name="settings_reporting">Zgłaszanie</string>
     <string name="settings_report_problems">Zgłaszaj problemy</string>
     <string name="settings_report_problems_hint">Dodaje „Zgłoś problem” do menu ⋮ każdego utworu</string>
     <string name="settings_report_info">Wadliwy plik, zła okładka lub błędny tekst trafia na serwerową playlistę %1$s, %2$s lub %3$s, żeby osoba opiekująca się serwerem mogła to naprawić. Utwory z %1$s są pomijane, dopóki nie zostaną naprawione.</string>

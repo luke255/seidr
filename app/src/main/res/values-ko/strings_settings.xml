@@ -4,8 +4,9 @@
     <string name="settings_appearance">모양</string>
     <string name="settings_visualiser">비주얼라이저</string>
     <string name="settings_vis_item">곡 정보 및 프리셋</string>
-    <string name="settings_vis_item_hint">위에 표시할 정보, 좋아요 표시한 프리셋과 숨긴 프리셋</string>
-    <string name="settings_playback_downloads">재생 및 다운로드</string>
+    <string name="settings_downloads_data">다운로드 및 데이터</string>
+    <string name="settings_your_devices">내 기기</string>
+    <string name="settings_backup_connection">백업 및 연결</string>
     <string name="settings_background_playback">백그라운드 재생</string>
     <string name="settings_battery_off">제한 없음: 배터리 최적화가 꺼져 있어요</string>
     <string name="settings_battery_tap">탭해서 Seiðr를 제한 없이 실행하도록 허용하세요. 그러지 않으면 일부 휴대전화의 배터리 관리 기능이 음악을 멈출 수 있어요.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">다른 사람의 비공개 플레이리스트</string>
     <string name="settings_others_private_hint">관리자라서 서버가 모든 사람의 플레이리스트를 보여 줘요. 끄면 내 보관함에 표시되지 않아요.</string>
 
-    <string name="settings_reporting">신고</string>
     <string name="settings_report_problems">문제 신고</string>
     <string name="settings_report_problems_hint">각 곡의 ⋮ 메뉴에 문제 신고를 추가해요</string>
     <string name="settings_report_info">파일 문제, 잘못된 앨범 아트, 깨진 가사는 서버의 %1$s, %2$s, %3$s 플레이리스트 중 하나에 추가되어 서버 관리자가 고칠 수 있어요. %1$s에 있는 곡은 고쳐질 때까지 건너뛰어요.</string>

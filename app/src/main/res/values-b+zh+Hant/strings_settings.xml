@@ -4,8 +4,9 @@
     <string name="settings_appearance">外觀</string>
     <string name="settings_visualiser">視覺化效果</string>
     <string name="settings_vis_item">曲目資訊和預設集</string>
-    <string name="settings_vis_item_hint">疊加顯示的內容；最愛和已隱藏的預設集</string>
-    <string name="settings_playback_downloads">播放和下載</string>
+    <string name="settings_downloads_data">下載和數據用量</string>
+    <string name="settings_your_devices">你的裝置</string>
+    <string name="settings_backup_connection">備份和連線</string>
     <string name="settings_background_playback">背景播放</string>
     <string name="settings_battery_off">不受限制：電池效能最佳化已關閉</string>
     <string name="settings_battery_tap">輕觸即可允許 Seiðr 不受限制地執行。否則部分手機的電池管理功能會讓音樂停止。</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">其他人的私人播放清單</string>
     <string name="settings_others_private_hint">你是管理員，所以伺服器會向你顯示所有人的播放清單。關閉後，它們不會出現在你的音樂庫中。</string>
 
-    <string name="settings_reporting">回報</string>
     <string name="settings_report_problems">回報問題</string>
     <string name="settings_report_problems_hint">在每首歌曲的 ⋮ 選單中加入「回報問題」</string>
     <string name="settings_report_info">檔案損壞、封面錯誤或歌詞有問題的歌曲會加入伺服器上的 %1$s、%2$s 或 %3$s 播放清單，由伺服器的管理者修正。%1$s 中的歌曲在修正前會被略過。</string>

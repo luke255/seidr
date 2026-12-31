@@ -4,8 +4,9 @@
     <string name="settings_appearance">Apparence</string>
     <string name="settings_visualiser">Visualiseur</string>
     <string name="settings_vis_item">Infos du titre et préréglages</string>
-    <string name="settings_vis_item_hint">Ce qui s\'affiche par-dessus ; préréglages favoris et masqués</string>
-    <string name="settings_playback_downloads">Lecture et téléchargements</string>
+    <string name="settings_downloads_data">Téléchargements et données</string>
+    <string name="settings_your_devices">Vos appareils</string>
+    <string name="settings_backup_connection">Sauvegarde et connexion</string>
     <string name="settings_background_playback">Lecture en arrière-plan</string>
     <string name="settings_battery_off">Sans restriction : l\'optimisation de la batterie est désactivée</string>
     <string name="settings_battery_tap">Touchez pour laisser Seiðr fonctionner sans restriction. Sinon, le gestionnaire de batterie de certains téléphones arrête la musique.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Playlists privées des autres</string>
     <string name="settings_others_private_hint">En tant qu\'admin, le serveur vous montre celles de tout le monde. Désactivé, elles restent hors de votre bibliothèque.</string>
 
-    <string name="settings_reporting">Signalements</string>
     <string name="settings_report_problems">Signaler des problèmes</string>
     <string name="settings_report_problems_hint">Ajoute Signaler un problème au menu ⋮ de chaque titre</string>
     <string name="settings_report_info">Un fichier abîmé, une mauvaise pochette ou des paroles défectueuses vont dans la playlist %1$s, %2$s ou %3$s du serveur, pour que la personne qui s\'en occupe les corrige. Les titres de %1$s sont ignorés jusqu\'à leur correction.</string>

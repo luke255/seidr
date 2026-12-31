@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Isso também sai de: %1$s.</string>
     <string name="accounts_sign_out_message">A reprodução para e os downloads que nenhuma outra conta usa aqui são removidos.</string>
     <string name="accounts_sign_out_message_tv">A reprodução para neste dispositivo.</string>
-    <string name="accounts_kids_and_guests">Crianças e convidados</string>
     <string name="accounts_guest">Convidado</string>
     <string name="accounts_add_guest">Adicionar uma conta de convidado</string>
     <string name="accounts_add_guest_hint">Para visitas: só música infantil, e nada pode ser alterado</string>

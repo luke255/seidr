@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Si esce anche da: %1$s.</string>
     <string name="accounts_sign_out_message">La riproduzione si ferma e i download che nessun altro account usa qui vengono rimossi.</string>
     <string name="accounts_sign_out_message_tv">La riproduzione si ferma su questo dispositivo.</string>
-    <string name="accounts_kids_and_guests">Bambini e ospiti</string>
     <string name="accounts_guest">Ospite</string>
     <string name="accounts_add_guest">Aggiungi un account ospite</string>
     <string name="accounts_add_guest_hint">Per chi è in visita: solo musica per bambini, e non si può modificare nulla</string>

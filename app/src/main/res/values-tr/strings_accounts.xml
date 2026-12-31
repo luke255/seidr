@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Şunların oturumu da kapanır: %1$s.</string>
     <string name="accounts_sign_out_message">Çalma durur ve buradaki başka hiçbir hesabın kullanmadığı indirilenler kaldırılır.</string>
     <string name="accounts_sign_out_message_tv">Bu cihazda çalma durur.</string>
-    <string name="accounts_kids_and_guests">Çocuklar ve misafirler</string>
     <string name="accounts_guest">Misafir</string>
     <string name="accounts_add_guest">Misafir hesabı ekle</string>
     <string name="accounts_add_guest_hint">Ziyaretçiler için: yalnızca çocuk müzikleri, hiçbir şey değiştirilemez</string>

@@ -4,8 +4,9 @@
     <string name="settings_appearance">Utseende</string>
     <string name="settings_visualiser">Visualisering</string>
     <string name="settings_vis_item">Låtinfo og preset</string>
-    <string name="settings_vis_item_hint">Hva som vises oppå; favoritter og skjulte preset</string>
-    <string name="settings_playback_downloads">Avspilling og nedlastinger</string>
+    <string name="settings_downloads_data">Nedlastinger og data</string>
+    <string name="settings_your_devices">Enhetene dine</string>
+    <string name="settings_backup_connection">Sikkerhetskopi og tilkobling</string>
     <string name="settings_background_playback">Avspilling i bakgrunnen</string>
     <string name="settings_battery_off">Ubegrenset: batterioptimalisering er av</string>
     <string name="settings_battery_tap">Trykk for å la Seiðr kjøre uten begrensninger. Ellers stopper batteristyringen på noen telefoner musikken.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Andres private spillelister</string>
     <string name="settings_others_private_hint">Du er administrator, så serveren viser deg alles. Av holder dem utenfor biblioteket ditt.</string>
 
-    <string name="settings_reporting">Rapportering</string>
     <string name="settings_report_problems">Rapporter problemer</string>
     <string name="settings_report_problems_hint">Legger til Rapporter et problem i ⋮-menyen for hver låt</string>
     <string name="settings_report_info">En dårlig fil, feil omslag eller ødelagt sangtekst havner på serverens spilleliste %1$s, %2$s eller %3$s, slik at den som drifter serveren, kan fikse det. Låter i %1$s hoppes over til de er fikset.</string>

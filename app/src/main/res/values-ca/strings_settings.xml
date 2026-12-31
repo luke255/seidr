@@ -4,8 +4,9 @@
     <string name="settings_appearance">Aparença</string>
     <string name="settings_visualiser">Visualitzador</string>
     <string name="settings_vis_item">Dades de la cançó i presets</string>
-    <string name="settings_vis_item_hint">Què s\'hi mostra a sobre; presets preferits i amagats</string>
-    <string name="settings_playback_downloads">Reproducció i baixades</string>
+    <string name="settings_downloads_data">Baixades i dades</string>
+    <string name="settings_your_devices">Els teus dispositius</string>
+    <string name="settings_backup_connection">Còpia de seguretat i connexió</string>
     <string name="settings_background_playback">Reproducció en segon pla</string>
     <string name="settings_battery_off">Sense restriccions: l\'optimització de la bateria està desactivada</string>
     <string name="settings_battery_tap">Toca perquè Seiðr funcioni sense restriccions. Si no, el gestor de bateria d\'alguns telèfons atura la música.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Llistes privades d\'altres persones</string>
     <string name="settings_others_private_hint">Ets administrador, i per això el servidor et mostra les de tothom. Desactivat, queden fora de la teva biblioteca.</string>
 
-    <string name="settings_reporting">Avisos de problemes</string>
     <string name="settings_report_problems">Informa de problemes</string>
     <string name="settings_report_problems_hint">Afegeix Informa d\'un problema al menú ⋮ de cada cançó</string>
     <string name="settings_report_info">Un fitxer malmès, una portada equivocada o una lletra incorrecta van a la llista %1$s, %2$s o %3$s del servidor, perquè qui el gestiona ho arregli. Les cançons de %1$s se salten fins que s\'hagin arreglat.</string>

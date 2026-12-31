@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Damit werden auch abgemeldet: %1$s.</string>
     <string name="accounts_sign_out_message">Die Wiedergabe stoppt, und Downloads, die hier kein anderes Konto nutzt, werden entfernt.</string>
     <string name="accounts_sign_out_message_tv">Die Wiedergabe auf diesem Gerät stoppt.</string>
-    <string name="accounts_kids_and_guests">Kinder und Gäste</string>
     <string name="accounts_guest">Gast</string>
     <string name="accounts_add_guest">Gastkonto hinzufügen</string>
     <string name="accounts_add_guest_hint">Für Besuch: nur Kindermusik, und nichts lässt sich ändern</string>

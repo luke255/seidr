@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">同時也會登出：%1$s。</string>
     <string name="accounts_sign_out_message">播放會停止，此裝置上其他帳號都不用的下載內容會被移除。</string>
     <string name="accounts_sign_out_message_tv">此裝置上的播放會停止。</string>
-    <string name="accounts_kids_and_guests">兒童與訪客</string>
     <string name="accounts_guest">訪客</string>
     <string name="accounts_add_guest">新增訪客帳號</string>
     <string name="accounts_add_guest_hint">供來訪者使用：只有兒童音樂，且無法變更任何內容</string>

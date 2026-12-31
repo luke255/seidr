@@ -4,8 +4,9 @@
     <string name="settings_appearance">Aparência</string>
     <string name="settings_visualiser">Visualizador</string>
     <string name="settings_vis_item">Dados da música e presets</string>
-    <string name="settings_vis_item_hint">O que aparece por cima; presets curtidos e ocultos</string>
-    <string name="settings_playback_downloads">Reprodução e downloads</string>
+    <string name="settings_downloads_data">Downloads e dados</string>
+    <string name="settings_your_devices">Seus dispositivos</string>
+    <string name="settings_backup_connection">Backup e conexão</string>
     <string name="settings_background_playback">Reprodução em segundo plano</string>
     <string name="settings_battery_off">Sem restrições: a otimização de bateria está desativada</string>
     <string name="settings_battery_tap">Toque para deixar o Seiðr funcionar sem restrições. Senão, o gerenciador de bateria de alguns celulares interrompe a música.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Playlists privadas de outras pessoas</string>
     <string name="settings_others_private_hint">Como você é admin, o servidor mostra as de todo mundo. Desativado, elas ficam fora da sua biblioteca.</string>
 
-    <string name="settings_reporting">Problemas</string>
     <string name="settings_report_problems">Informar problemas</string>
     <string name="settings_report_problems_hint">Adiciona Informar um problema ao menu ⋮ de cada música</string>
     <string name="settings_report_info">Um arquivo com defeito, uma capa errada ou uma letra com problema vai para a playlist %1$s, %2$s ou %3$s do servidor, para quem cuida dele corrigir. As músicas em %1$s são puladas até serem corrigidas.</string>

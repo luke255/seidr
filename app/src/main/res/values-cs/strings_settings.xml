@@ -4,8 +4,9 @@
     <string name="settings_appearance">Vzhled</string>
     <string name="settings_visualiser">Vizualizace</string>
     <string name="settings_vis_item">Informace o skladbě a presety</string>
-    <string name="settings_vis_item_hint">Co se přes ni zobrazuje; oblíbené a skryté presety</string>
-    <string name="settings_playback_downloads">Přehrávání a stahování</string>
+    <string name="settings_downloads_data">Stahování a data</string>
+    <string name="settings_your_devices">Vaše zařízení</string>
+    <string name="settings_backup_connection">Záloha a připojení</string>
     <string name="settings_background_playback">Přehrávání na pozadí</string>
     <string name="settings_battery_off">Bez omezení: optimalizace baterie je vypnutá</string>
     <string name="settings_battery_tap">Klepnutím povolíš aplikaci Seiðr běžet bez omezení. Správa baterie v některých telefonech jinak hudbu zastavuje.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Soukromé playlisty ostatních</string>
     <string name="settings_others_private_hint">Jsi správce, takže ti server ukazuje playlisty všech. Když to vypneš, ve tvé knihovně nebudou.</string>
 
-    <string name="settings_reporting">Hlášení</string>
     <string name="settings_report_problems">Hlásit problémy</string>
     <string name="settings_report_problems_hint">Přidá „Nahlásit problém“ do nabídky ⋮ u každé skladby</string>
     <string name="settings_report_info">Vadný soubor, špatný obal nebo rozbitý text se na serveru zařadí do playlistu %1$s, %2$s nebo %3$s, aby to ten, kdo se o server stará, opravil. Skladby v %1$s se přeskakují, dokud nejsou opravené.</string>

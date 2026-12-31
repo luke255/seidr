@@ -4,8 +4,9 @@
     <string name="settings_appearance">Utseende</string>
     <string name="settings_visualiser">Visualisering</string>
     <string name="settings_vis_item">Låtinfo och förinställningar</string>
-    <string name="settings_vis_item_hint">Vad som visas ovanpå; gillade och dolda förinställningar</string>
-    <string name="settings_playback_downloads">Uppspelning och nedladdningar</string>
+    <string name="settings_downloads_data">Nedladdningar och data</string>
+    <string name="settings_your_devices">Dina enheter</string>
+    <string name="settings_backup_connection">Säkerhetskopia och anslutning</string>
     <string name="settings_background_playback">Uppspelning i bakgrunden</string>
     <string name="settings_battery_off">Obegränsad: batterioptimering är av</string>
     <string name="settings_battery_tap">Tryck för att låta Seiðr köras utan begränsningar. Annars stoppar batterihanteringen i vissa telefoner musiken.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Andras privata spellistor</string>
     <string name="settings_others_private_hint">Du är administratör, så servern visar dig allas. Av håller dem borta från ditt bibliotek.</string>
 
-    <string name="settings_reporting">Rapportering</string>
     <string name="settings_report_problems">Rapportera problem</string>
     <string name="settings_report_problems_hint">Lägger till Rapportera ett problem i varje låts ⋮-meny</string>
     <string name="settings_report_info">En trasig fil, fel omslag eller trasig låttext hamnar på serverns spellista %1$s, %2$s eller %3$s, så att den som sköter servern kan åtgärda det. Låtar i %1$s hoppas över tills de är åtgärdade.</string>

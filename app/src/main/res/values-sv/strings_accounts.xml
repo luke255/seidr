@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Det här loggar också ut: %1$s.</string>
     <string name="accounts_sign_out_message">Uppspelningen stoppas och nedladdningar som inget annat konto här använder tas bort.</string>
     <string name="accounts_sign_out_message_tv">Uppspelningen stoppas på den här enheten.</string>
-    <string name="accounts_kids_and_guests">Barn och gäster</string>
     <string name="accounts_guest">Gäst</string>
     <string name="accounts_add_guest">Lägg till ett gästkonto</string>
     <string name="accounts_add_guest_hint">För besökare: bara barnens musik, och inget kan ändras</string>

@@ -4,8 +4,9 @@
     <string name="settings_appearance">Görünüm</string>
     <string name="settings_visualiser">Görselleştirici</string>
     <string name="settings_vis_item">Parça bilgisi ve ön ayarlar</string>
-    <string name="settings_vis_item_hint">Üzerinde neler görünür; beğenilen ve gizlenen ön ayarlar</string>
-    <string name="settings_playback_downloads">Çalma ve indirmeler</string>
+    <string name="settings_downloads_data">İndirmeler ve veri</string>
+    <string name="settings_your_devices">Cihazların</string>
+    <string name="settings_backup_connection">Yedek ve bağlantı</string>
     <string name="settings_background_playback">Arka planda çalma</string>
     <string name="settings_battery_off">Kısıtlama yok: pil optimizasyonu kapalı</string>
     <string name="settings_battery_tap">Seiðr’in kısıtlama olmadan çalışması için dokun. Yoksa bazı telefonların pil yöneticileri müziği durdurur.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Başkalarının özel çalma listeleri</string>
     <string name="settings_others_private_hint">Yöneticisin, bu yüzden sunucu sana herkesinkini gösterir. Kapalıyken kitaplığına girmezler.</string>
 
-    <string name="settings_reporting">Bildirme</string>
     <string name="settings_report_problems">Sorunları bildir</string>
     <string name="settings_report_problems_hint">Her şarkının ⋮ menüsüne Sorun bildir seçeneğini ekler</string>
     <string name="settings_report_info">Bozuk bir dosya, yanlış bir kapak veya hatalı sözler, sunucuyla ilgilenen kişi düzeltsin diye sunucudaki %1$s, %2$s veya %3$s çalma listesine eklenir. Şu listedeki şarkılar düzeltilene kadar atlanır: %1$s.</string>

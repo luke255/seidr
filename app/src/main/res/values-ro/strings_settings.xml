@@ -4,8 +4,9 @@
     <string name="settings_appearance">Aspect</string>
     <string name="settings_visualiser">Vizualizator</string>
     <string name="settings_vis_item">Informații despre piesă și preseturi</string>
-    <string name="settings_vis_item_hint">Ce apare peste el; preseturi favorite și ascunse</string>
-    <string name="settings_playback_downloads">Redare și descărcări</string>
+    <string name="settings_downloads_data">Descărcări și date</string>
+    <string name="settings_your_devices">Dispozitivele tale</string>
+    <string name="settings_backup_connection">Copie de rezervă și conexiune</string>
     <string name="settings_background_playback">Redare în fundal</string>
     <string name="settings_battery_off">Fără restricții: optimizarea bateriei e dezactivată</string>
     <string name="settings_battery_tap">Atinge ca să lași Seiðr să ruleze fără restricții. Altfel, pe unele telefoane gestionarea bateriei oprește muzica.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Playlisturile private ale altora</string>
     <string name="settings_others_private_hint">Ești administrator, așa că serverul ți le arată pe ale tuturor. Dezactivat, rămân în afara bibliotecii tale.</string>
 
-    <string name="settings_reporting">Semnalări</string>
     <string name="settings_report_problems">Semnalează probleme</string>
     <string name="settings_report_problems_hint">Adaugă Semnalează o problemă în meniul ⋮ al fiecărei melodii</string>
     <string name="settings_report_info">Un fișier stricat, o copertă greșită sau versuri greșite ajung în playlistul %1$s, %2$s sau %3$s de pe server, ca să le repare cine se ocupă de el. Melodiile din %1$s sunt sărite până sunt reparate.</string>

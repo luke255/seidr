@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Αποσυνδέονται επίσης: %1$s.</string>
     <string name="accounts_sign_out_message">Η αναπαραγωγή σταματά και οι λήψεις που δεν χρησιμοποιεί άλλος λογαριασμός εδώ καταργούνται.</string>
     <string name="accounts_sign_out_message_tv">Η αναπαραγωγή σταματά σε αυτή τη συσκευή.</string>
-    <string name="accounts_kids_and_guests">Παιδιά και επισκέπτες</string>
     <string name="accounts_guest">Επισκέπτης</string>
     <string name="accounts_add_guest">Προσθήκη λογαριασμού επισκέπτη</string>
     <string name="accounts_add_guest_hint">Για επισκέπτες: μόνο παιδική μουσική, και τίποτα δεν αλλάζει</string>

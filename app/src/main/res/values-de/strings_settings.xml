@@ -4,8 +4,9 @@
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_visualiser">Visualizer</string>
     <string name="settings_vis_item">Songinfo und Presets</string>
-    <string name="settings_vis_item_hint">Was darüber angezeigt wird; Lieblings- und ausgeblendete Presets</string>
-    <string name="settings_playback_downloads">Wiedergabe und Downloads</string>
+    <string name="settings_downloads_data">Downloads und Daten</string>
+    <string name="settings_your_devices">Deine Geräte</string>
+    <string name="settings_backup_connection">Sicherung und Verbindung</string>
     <string name="settings_background_playback">Wiedergabe im Hintergrund</string>
     <string name="settings_battery_off">Uneingeschränkt: Akkuoptimierung ist aus</string>
     <string name="settings_battery_tap">Tippe, damit Seiðr uneingeschränkt laufen darf. Sonst stoppt die Akkuverwaltung mancher Handys die Musik.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Private Playlists anderer</string>
     <string name="settings_others_private_hint">Weil du Admin bist, zeigt dir der Server die Playlists aller. Ausgeschaltet bleiben sie aus deiner Bibliothek draußen.</string>
 
-    <string name="settings_reporting">Meldungen</string>
     <string name="settings_report_problems">Probleme melden</string>
     <string name="settings_report_problems_hint">Fügt „Problem melden“ zum ⋮-Menü jedes Songs hinzu</string>
     <string name="settings_report_info">Eine kaputte Datei, ein falsches Cover oder fehlerhafter Songtext kommt auf die Server-Playlist %1$s, %2$s oder %3$s, damit es beheben kann, wer den Server betreibt. Songs in %1$s werden übersprungen, bis sie repariert sind.</string>

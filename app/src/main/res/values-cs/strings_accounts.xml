@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Odhlásí se také: %1$s.</string>
     <string name="accounts_sign_out_message">Přehrávání se zastaví a stažené skladby, které tu žádný jiný účet nepoužívá, se odeberou.</string>
     <string name="accounts_sign_out_message_tv">Přehrávání na tomto zařízení se zastaví.</string>
-    <string name="accounts_kids_and_guests">Děti a hosté</string>
     <string name="accounts_guest">Host</string>
     <string name="accounts_add_guest">Přidat účet pro hosty</string>
     <string name="accounts_add_guest_hint">Pro návštěvy: jen hudba pro děti a nic nejde změnit</string>

@@ -118,7 +118,7 @@ There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the G
 ### Kids' accounts
 
 - **Music for the kids, filtered by you.** Give each child their own
-  Navidrome account (not an admin), add it in Settings → Kids, then sign their
+  Navidrome account (not an admin), add it in Settings → Accounts, then sign their
   phone or tablet in from yours with Settings → Sign in a device. It becomes a
   kid's device, and any device it signs in becomes one too.
 - **You decide what they see and hear.** Adding a kid creates three public
@@ -141,7 +141,7 @@ There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the G
 - **Clean mode** plays only what you've approved for the kids on your own
   device, for when they're in the car. It comes on by itself when a kid joins
   your queue.
-- **A guest account for visitors.** Settings → Kids and guests can create one,
+- **A guest account for visitors.** Settings → Accounts can create one,
   with a random password nobody needs to know. Guests hear what you've approved
   for kids and the playlists people share, and can't change anything.
 
@@ -286,7 +286,7 @@ some things go with it: the kids' lists hold what you've approved, and
 | `Seidr: Queue` | A queue you're sharing, or have asked to join; removed afterwards | Public | Only there while you share |
 | `Seidr: Kids Approved`, `Seidr: Kids Safe Titles`, `Seidr: Kids Safe Art` | What your kids and guests may hear and see | Public | Only made when you add a kid or guest |
 | `Seidr: Wrapped! <year> (<name>)` | Your year in music, with its numbers | Private | No switch: delete it, and that device won't make it again |
-| `Bad: Songs`, `Bad: Art`, `Bad: Lyrics` | Problems you've reported, for whoever looks after the server | As your server makes them | Off unless you turn on Settings → Reporting (with Advanced settings on) |
+| `Bad: Songs`, `Bad: Art`, `Bad: Lyrics` | Problems you've reported, for whoever looks after the server | As your server makes them | Off unless you turn on Settings → Report problems (with Advanced settings on) |
 
 Timing you've nudged for a song's lyrics is kept as a bookmark on that song. A
 guest account writes none of these.

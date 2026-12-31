@@ -186,7 +186,7 @@ class Settings(context: Context, private val tv: Boolean = eu.bradshaw.seidr.ui.
     val playlistSorts: StateFlow<Map<String, String>> = _playlistSorts.asStateFlow()
 
     private val _playlistSortDefault = MutableStateFlow(readSortDefault())
-    /** How a playlist lists its songs until one is chosen for it (Settings → Library). */
+    /** How a playlist lists its songs until one is chosen for it (Settings → Appearance). */
     val playlistSortDefault: StateFlow<TrackOrder> = _playlistSortDefault.asStateFlow()
 
     /** [playlistId]'s order: its own choice, else the default. */

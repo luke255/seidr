@@ -34,9 +34,9 @@ import java.time.LocalDate
  */
 class Library(
     private val client: SubsonicClient,
-    /** Leave out the "Seidr: Kids …" playlists (Settings → Kids, on by default). */
+    /** Leave out the "Seidr: Kids …" playlists (Settings → Accounts, on by default). */
     private val hideKids: StateFlow<Boolean>,
-    /** Leave out the "Bad: " playlists (Settings → Reporting, on by default). */
+    /** Leave out the "Bad: " playlists (Settings → Library, on by default). */
     private val hideBad: StateFlow<Boolean>,
     /** The username in use (signed in, else the guest's), lowercased ([ProfileRules.nameInUse]). */
     private val user: StateFlow<String?>,

@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Dette logger også ut: %1$s.</string>
     <string name="accounts_sign_out_message">Avspillingen stopper, og nedlastinger som ingen annen konto her bruker, fjernes.</string>
     <string name="accounts_sign_out_message_tv">Avspillingen stopper på denne enheten.</string>
-    <string name="accounts_kids_and_guests">Barn og gjester</string>
     <string name="accounts_guest">Gjest</string>
     <string name="accounts_add_guest">Legg til en gjestekonto</string>
     <string name="accounts_add_guest_hint">For besøkende: bare barnas musikk, og ingenting kan endres</string>

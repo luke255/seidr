@@ -6,8 +6,9 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_visualiser">Visualiser</string>
     <string name="settings_vis_item">Track info and presets</string>
-    <string name="settings_vis_item_hint">What shows over it; loved and hidden presets</string>
-    <string name="settings_playback_downloads">Playback and downloads</string>
+    <string name="settings_downloads_data">Downloads and data</string>
+    <string name="settings_your_devices">Your devices</string>
+    <string name="settings_backup_connection">Backup and connection</string>
     <string name="settings_background_playback">Background playback</string>
     <string name="settings_battery_off">Unrestricted: battery optimisation is off</string>
     <string name="settings_battery_tap">Tap to let Seiðr run unrestricted. Some phones\' battery managers stop music otherwise.</string>
@@ -20,7 +21,6 @@
     <string name="settings_others_private_hint">You\'re an admin, so the server shows you everyone\'s. Off keeps them out of your library.</string>
 
     <!-- Settings: Reporting -->
-    <string name="settings_reporting">Reporting</string>
     <string name="settings_report_problems">Report problems</string>
     <string name="settings_report_problems_hint">Adds Report a problem to each song\'s ⋮ menu</string>
     <!-- %1$s, %2$s, %3$s are the exact names of three playlists on the server ("Bad: Songs", "Bad: Art", "Bad: Lyrics"). Do not translate them; they are matched against the server. -->

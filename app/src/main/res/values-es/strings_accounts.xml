@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">También se cierra la sesión de: %1$s.</string>
     <string name="accounts_sign_out_message">La reproducción se detiene y se quitan las descargas que ninguna otra cuenta usa aquí.</string>
     <string name="accounts_sign_out_message_tv">La reproducción se detiene en este dispositivo.</string>
-    <string name="accounts_kids_and_guests">Niños e invitados</string>
     <string name="accounts_guest">Invitado</string>
     <string name="accounts_add_guest">Añadir una cuenta de invitado</string>
     <string name="accounts_add_guest_hint">Para las visitas: solo música infantil, y no se puede cambiar nada</string>

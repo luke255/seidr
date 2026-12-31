@@ -118,7 +118,7 @@ class Graph(val app: Application) {
         guestNow = { settings.server.value == null && guest.value != null },
     )
 
-    /** Settings → Reporting, which kids don't get. */
+    /** Settings → Report problems, which kids don't get. */
     private val badReportsOn = kotlinx.coroutines.flow.combine(settings.badReports, settings.server) { on, s -> on && s?.isKid != true }
         .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, settings.badReports.value && settings.server.value?.isKid != true)
 

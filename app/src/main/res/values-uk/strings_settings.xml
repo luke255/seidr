@@ -4,8 +4,9 @@
     <string name="settings_appearance">Вигляд</string>
     <string name="settings_visualiser">Візуалізація</string>
     <string name="settings_vis_item">Відомості про пісню та пресети</string>
-    <string name="settings_vis_item_hint">Що показувати поверх; вподобані й сховані пресети</string>
-    <string name="settings_playback_downloads">Відтворення й завантаження</string>
+    <string name="settings_downloads_data">Завантаження і дані</string>
+    <string name="settings_your_devices">Ваші пристрої</string>
+    <string name="settings_backup_connection">Резервна копія та підключення</string>
     <string name="settings_background_playback">Фонове відтворення</string>
     <string name="settings_battery_off">Без обмежень: оптимізацію батареї вимкнено</string>
     <string name="settings_battery_tap">Торкніться, щоб дозволити Seiðr працювати без обмежень. Інакше на деяких телефонах диспетчер батареї зупиняє музику.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Чужі приватні плейлисти</string>
     <string name="settings_others_private_hint">Ви адміністратор, тож сервер показує вам плейлисти всіх. Вимкніть, щоб їх не було у вашій бібліотеці.</string>
 
-    <string name="settings_reporting">Повідомлення про проблеми</string>
     <string name="settings_report_problems">Повідомляти про проблеми</string>
     <string name="settings_report_problems_hint">Додає пункт «Повідомити про проблему» до меню ⋮ кожної пісні</string>
     <string name="settings_report_info">Пошкоджений файл, хибна обкладинка чи зіпсований текст потрапляє до плейлиста %1$s, %2$s або %3$s на сервері, щоб той, хто ним опікується, усе виправив. Пісні з %1$s пропускаються, доки їх не виправлять.</string>

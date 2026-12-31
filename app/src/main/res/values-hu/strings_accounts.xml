@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Ezzel őt is kijelentkezteted: %1$s.</string>
     <string name="accounts_sign_out_message">A lejátszás leáll, és az itt más fiók által nem használt letöltések törlődnek.</string>
     <string name="accounts_sign_out_message_tv">A lejátszás leáll ezen az eszközön.</string>
-    <string name="accounts_kids_and_guests">Gyerekek és vendégek</string>
     <string name="accounts_guest">Vendég</string>
     <string name="accounts_add_guest">Vendégfiók hozzáadása</string>
     <string name="accounts_add_guest_hint">Látogatóknak: csak gyerekzene, és semmit sem lehet módosítani</string>

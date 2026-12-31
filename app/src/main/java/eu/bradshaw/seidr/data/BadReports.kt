@@ -30,7 +30,7 @@ enum class BadKind(val playlistName: String, val noun: String) {
 }
 
 /**
- * Opt-in (Settings → Reporting) link to the "Bad: " playlists that an outside
+ * Opt-in (Settings → Report problems) link to the "Bad: " playlists that an outside
  * process works through, created if missing. Reporting adds the song to the
  * matching playlist; "Bad: " playlists are hidden from screens; songs in
  * Bad: Songs are kept out of the queue ([skipped]; `PlaybackService` hides
@@ -41,7 +41,7 @@ enum class BadKind(val playlistName: String, val noun: String) {
  * yet on the server (in flight, or queued offline in `pending_edit`) counts.
  */
 class BadReports(
-    /** Settings → Reporting is on (and this isn't a kid's login). */
+    /** Settings → Report problems is on (and this isn't a kid's login). */
     val enabled: StateFlow<Boolean>,
     private val library: Library,
     private val editorNow: () -> PlaylistEditor,

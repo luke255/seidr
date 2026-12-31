@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Також буде виконано вихід: %1$s.</string>
     <string name="accounts_sign_out_message">Відтворення зупиниться, а завантажене, яким тут не користується інший обліковий запис, буде вилучено.</string>
     <string name="accounts_sign_out_message_tv">Відтворення на цьому пристрої зупиниться.</string>
-    <string name="accounts_kids_and_guests">Діти та гості</string>
     <string name="accounts_guest">Гість</string>
     <string name="accounts_add_guest">Додати гостьовий обліковий запис</string>
     <string name="accounts_add_guest_hint">Для гостей: лише дитяча музика, і нічого не можна змінити</string>

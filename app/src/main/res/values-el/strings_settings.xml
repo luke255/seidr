@@ -4,8 +4,9 @@
     <string name="settings_appearance">Εμφάνιση</string>
     <string name="settings_visualiser">Οπτικοποίηση</string>
     <string name="settings_vis_item">Πληροφορίες κομματιού και preset</string>
-    <string name="settings_vis_item_hint">Τι εμφανίζεται από πάνω· αγαπημένα και κρυμμένα preset</string>
-    <string name="settings_playback_downloads">Αναπαραγωγή και λήψεις</string>
+    <string name="settings_downloads_data">Λήψεις και δεδομένα</string>
+    <string name="settings_your_devices">Οι συσκευές σου</string>
+    <string name="settings_backup_connection">Αντίγραφο ασφαλείας και σύνδεση</string>
     <string name="settings_background_playback">Αναπαραγωγή στο παρασκήνιο</string>
     <string name="settings_battery_off">Χωρίς περιορισμούς: η βελτιστοποίηση μπαταρίας είναι ανενεργή</string>
     <string name="settings_battery_tap">Πάτησε για να εκτελείται το Seiðr χωρίς περιορισμούς. Αλλιώς, σε ορισμένα τηλέφωνα η διαχείριση μπαταρίας σταματά τη μουσική.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Ιδιωτικές playlist άλλων</string>
     <string name="settings_others_private_hint">Είσαι διαχειριστής, οπότε ο διακομιστής σού δείχνει τις playlist όλων. Όταν είναι ανενεργό, μένουν εκτός της βιβλιοθήκης σου.</string>
 
-    <string name="settings_reporting">Αναφορές</string>
     <string name="settings_report_problems">Αναφορά προβλημάτων</string>
     <string name="settings_report_problems_hint">Προσθέτει την «Αναφορά προβλήματος» στο μενού ⋮ κάθε τραγουδιού</string>
     <string name="settings_report_info">Ένα χαλασμένο αρχείο, ένα λάθος εξώφυλλο ή προβληματικοί στίχοι μπαίνουν στην playlist %1$s, %2$s ή %3$s του διακομιστή, για να τα διορθώσει όποιος τον φροντίζει. Τα τραγούδια της %1$s παραλείπονται μέχρι να διορθωθούν.</string>

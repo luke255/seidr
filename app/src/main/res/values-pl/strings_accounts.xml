@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Wylogowane zostaną też: %1$s.</string>
     <string name="accounts_sign_out_message">Odtwarzanie się zatrzyma, a pobrane utwory, których nie używa tu żadne inne konto, zostaną usunięte.</string>
     <string name="accounts_sign_out_message_tv">Odtwarzanie na tym urządzeniu się zatrzyma.</string>
-    <string name="accounts_kids_and_guests">Dzieci i goście</string>
     <string name="accounts_guest">Gość</string>
     <string name="accounts_add_guest">Dodaj konto gościa</string>
     <string name="accounts_add_guest_hint">Dla odwiedzających: tylko muzyka dla dzieci i niczego nie można zmienić</string>

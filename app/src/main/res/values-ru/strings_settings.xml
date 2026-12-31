@@ -4,8 +4,9 @@
     <string name="settings_appearance">Оформление</string>
     <string name="settings_visualiser">Визуализация</string>
     <string name="settings_vis_item">Сведения о треке и пресеты</string>
-    <string name="settings_vis_item_hint">Что показывать поверх; любимые и скрытые пресеты</string>
-    <string name="settings_playback_downloads">Воспроизведение и скачивание</string>
+    <string name="settings_downloads_data">Скачивание и трафик</string>
+    <string name="settings_your_devices">Ваши устройства</string>
+    <string name="settings_backup_connection">Резервная копия и подключение</string>
     <string name="settings_background_playback">Фоновое воспроизведение</string>
     <string name="settings_battery_off">Без ограничений: оптимизация батареи выключена</string>
     <string name="settings_battery_tap">Нажмите, чтобы разрешить Seiðr работать без ограничений. Иначе на некоторых телефонах менеджер батареи останавливает музыку.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Чужие приватные плейлисты</string>
     <string name="settings_others_private_hint">Вы администратор, поэтому сервер показывает вам плейлисты всех пользователей. Выключите, чтобы их не было в медиатеке.</string>
 
-    <string name="settings_reporting">Сообщения о проблемах</string>
     <string name="settings_report_problems">Сообщать о проблемах</string>
     <string name="settings_report_problems_hint">Добавляет пункт «Сообщить о проблеме» в меню ⋮ каждого трека</string>
     <string name="settings_report_info">Битый файл, неверная обложка или испорченный текст попадает в плейлист %1$s, %2$s или %3$s на сервере, чтобы тот, кто за ним следит, всё исправил. Треки из %1$s пропускаются, пока их не исправят.</string>

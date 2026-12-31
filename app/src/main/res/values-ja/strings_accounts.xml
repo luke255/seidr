@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">次のアカウントもサインアウトします：%1$s</string>
     <string name="accounts_sign_out_message">再生が止まり、ここでほかのアカウントが使っていないダウンロードは削除されます。</string>
     <string name="accounts_sign_out_message_tv">このデバイスでの再生が止まります。</string>
-    <string name="accounts_kids_and_guests">子どもとゲスト</string>
     <string name="accounts_guest">ゲスト</string>
     <string name="accounts_add_guest">ゲストアカウントを追加</string>
     <string name="accounts_add_guest_hint">来客用：子ども向けの音楽だけで、何も変更できません</string>

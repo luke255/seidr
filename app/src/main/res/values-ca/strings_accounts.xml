@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">També es tanca la sessió de: %1$s.</string>
     <string name="accounts_sign_out_message">La reproducció s\'atura i es treuen les baixades que cap altre compte no fa servir aquí.</string>
     <string name="accounts_sign_out_message_tv">La reproducció s\'atura en aquest dispositiu.</string>
-    <string name="accounts_kids_and_guests">Infants i convidats</string>
     <string name="accounts_guest">Convidat</string>
     <string name="accounts_add_guest">Afegeix un compte de convidat</string>
     <string name="accounts_add_guest_hint">Per a les visites: només música infantil, i no es pot canviar res</string>

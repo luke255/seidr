@@ -59,11 +59,11 @@ import eu.bradshaw.seidr.ui.selectToEdit
 import kotlinx.coroutines.launch
 
 /**
- * Settings → Kids (grown-ups only): kids' logins this device keeps, purely
+ * Settings → Accounts, below the rest (grown-ups only): kids' logins this device keeps, purely
  * so Sign in a device can sign their devices in. Kids never see them.
  */
 @Composable
-fun KidAccountsSection() {
+fun KidAccountsCard() {
     val actions = LocalActions.current
     val graph = actions.graph
     val kids by graph.settings.kidLogins.collectAsStateWithLifecycle()
@@ -75,8 +75,7 @@ fun KidAccountsSection() {
     // Admins can have a kid's account made, rather than needing one.
     val admin by produceState(false, own) { value = own?.let { Account.isAdmin(graph, it) } == true }
 
-    CardLabel(stringResource(R.string.accounts_kids_and_guests))
-    CardGroup {
+    CardGroup(Modifier.padding(top = 8.dp)) {
         kids.forEach { kid ->
             CardItem(if (kid.guest) Icons.Outlined.PersonOutline else Icons.Outlined.ChildCare, kid.name, if (kid.guest) stringResource(R.string.accounts_guest_summary) else null, trailing = {
                 IconButton(onClick = { removing = kid }) { Icon(Icons.Outlined.Close, stringResource(R.string.kids_remove_description, kid.name)) }

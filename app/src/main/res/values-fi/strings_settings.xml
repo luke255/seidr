@@ -4,8 +4,9 @@
     <string name="settings_appearance">Ulkoasu</string>
     <string name="settings_visualiser">Visualisointi</string>
     <string name="settings_vis_item">Kappaleen tiedot ja esiasetukset</string>
-    <string name="settings_vis_item_hint">Mitä sen päällä näkyy; tykätyt ja piilotetut esiasetukset</string>
-    <string name="settings_playback_downloads">Toisto ja lataukset</string>
+    <string name="settings_downloads_data">Lataukset ja data</string>
+    <string name="settings_your_devices">Laitteesi</string>
+    <string name="settings_backup_connection">Varmuuskopio ja yhteys</string>
     <string name="settings_background_playback">Taustatoisto</string>
     <string name="settings_battery_off">Rajoittamaton: akun optimointi on pois päältä</string>
     <string name="settings_battery_tap">Napauta, jos haluat Seiðrin toimivan ilman rajoituksia. Muuten joidenkin puhelinten akunhallinta pysäyttää musiikin.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Muiden yksityiset soittolistat</string>
     <string name="settings_others_private_hint">Olet ylläpitäjä, joten palvelin näyttää sinulle kaikkien listat. Kun tämä on pois päältä, ne pysyvät poissa kirjastostasi.</string>
 
-    <string name="settings_reporting">Ongelmailmoitukset</string>
     <string name="settings_report_problems">Ilmoita ongelmista</string>
     <string name="settings_report_problems_hint">Lisää jokaisen kappaleen ⋮-valikkoon kohdan Ilmoita ongelmasta</string>
     <string name="settings_report_info">Viallinen tiedosto, väärä kansikuva tai virheelliset sanoitukset lisätään palvelimen soittolistalle %1$s, %2$s tai %3$s, jotta palvelimen ylläpitäjä voi korjata ne. Soittolistan %1$s kappaleet ohitetaan, kunnes ne on korjattu.</string>

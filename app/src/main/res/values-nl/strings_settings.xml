@@ -4,8 +4,9 @@
     <string name="settings_appearance">Uiterlijk</string>
     <string name="settings_visualiser">Visualizer</string>
     <string name="settings_vis_item">Nummerinfo en presets</string>
-    <string name="settings_vis_item_hint">Wat eroverheen staat; favoriete en verborgen presets</string>
-    <string name="settings_playback_downloads">Afspelen en downloads</string>
+    <string name="settings_downloads_data">Downloads en data</string>
+    <string name="settings_your_devices">Je apparaten</string>
+    <string name="settings_backup_connection">Back-up en verbinding</string>
     <string name="settings_background_playback">Afspelen op de achtergrond</string>
     <string name="settings_battery_off">Onbeperkt: batterijoptimalisatie staat uit</string>
     <string name="settings_battery_tap">Tik om Seiðr onbeperkt te laten draaien. Anders stopt het batterijbeheer van sommige telefoons de muziek.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Privéplaylists van anderen</string>
     <string name="settings_others_private_hint">Als beheerder laat de server je die van iedereen zien. Uit houdt ze buiten je bibliotheek.</string>
 
-    <string name="settings_reporting">Meldingen</string>
     <string name="settings_report_problems">Problemen melden</string>
     <string name="settings_report_problems_hint">Zet Probleem melden in het ⋮-menu van elk nummer</string>
     <string name="settings_report_info">Een kapot bestand, een verkeerde hoes of een foute songtekst komt op de playlist %1$s, %2$s of %3$s van de server, zodat wie de server beheert het kan oplossen. Nummers in %1$s worden overgeslagen tot ze in orde zijn.</string>

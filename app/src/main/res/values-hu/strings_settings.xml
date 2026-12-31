@@ -4,8 +4,9 @@
     <string name="settings_appearance">Megjelenés</string>
     <string name="settings_visualiser">Vizualizáció</string>
     <string name="settings_vis_item">Száminformációk és presetek</string>
-    <string name="settings_vis_item_hint">Mi látszik fölötte; kedvelt és elrejtett presetek</string>
-    <string name="settings_playback_downloads">Lejátszás és letöltések</string>
+    <string name="settings_downloads_data">Letöltések és adatforgalom</string>
+    <string name="settings_your_devices">Eszközeid</string>
+    <string name="settings_backup_connection">Biztonsági mentés és kapcsolat</string>
     <string name="settings_background_playback">Lejátszás a háttérben</string>
     <string name="settings_battery_off">Korlátozás nélkül: az akkumulátor-optimalizálás ki van kapcsolva</string>
     <string name="settings_battery_tap">Koppints, hogy a Seiðr korlátozás nélkül futhasson. Egyes telefonok akkumulátorkezelője különben leállítja a zenét.</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">Mások privát lejátszási listái</string>
     <string name="settings_others_private_hint">Rendszergazda vagy, ezért a szerver mindenkiét megmutatja neked. Kikapcsolva nem kerülnek be a könyvtáradba.</string>
 
-    <string name="settings_reporting">Hibajelentés</string>
     <string name="settings_report_problems">Hibák jelentése</string>
     <string name="settings_report_problems_hint">Minden dal ⋮ menüjébe felveszi a Hiba jelentése pontot</string>
     <string name="settings_report_info">A hibás fájl, a rossz borító vagy a hibás dalszöveg a szerver %1$s, %2$s vagy %3$s lejátszási listájára kerül, hogy a szerver üzemeltetője kijavíthassa. A(z) %1$s listán lévő dalokat kihagyjuk, amíg ki nem javítják őket.</string>

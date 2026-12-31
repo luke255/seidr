@@ -162,20 +162,20 @@ and "Rules that must hold" before changing sync or playback.
   app-data storage, so each is a bookmark on the song (position 0, comment
   `Seidr lyrics offset: +650ms`), synced every pass. Comment-less bookmarks
   (resume points) may be replaced; any other comment is never touched.
-- **`data/BadReports`** (opt-in, Settings → Reporting, kept per server and login;
+- **`data/BadReports`** (opt-in, Settings → Report problems, kept per server and login;
   switched on at sign-in when the login owns Bad: playlists): reports songs to the
   server's `Bad: Songs` / `Bad: Art` / `Bad: Lyrics` playlists (created if
   two strict fetches agree one is missing), for whoever looks after the
   server to fix and remove. `Library.playlists` hides every "Bad:" and kids'
-  playlist (each switch, in Reporting and Kids, can show them; never to a kid),
+  playlist (each switch, in Library and Accounts, can show them; never to a kid),
   and other users' private ones (admins get them) unless Settings → Library
   asks (`allPlaylists` hides neither). `PlaybackService` hides `Bad: Songs` entries from the queue and
   puts them back in place when they leave that list (`HiddenQueue`, saved in
   the queue file). The server's lists are the truth, plus unconfirmed edits (in
   flight or in `pending_edit`).
 - **`data/Kids`** (kid mode): a `ServerConfig` with `kidOf` is a kid's
-  login, set through Connect sign-in or by a grown-up adding it (Settings → Kids
-  and guests), which also puts the kid on that device's picker. `KidRules` (pure) come
+  login, set through Connect sign-in or by a grown-up adding it (Settings →
+  Accounts), which also puts the kid on that device's picker. `KidRules` (pure) come
   from the public playlists `Seidr: Kids Approved` / `Safe Titles` /
   `Safe Art`, trusted only when owned by `kidOf` (created, public, when a
   kid is added; hidden from everyone's browsing); missing counts as empty,
@@ -322,7 +322,7 @@ and "Rules that must hold" before changing sync or playback.
   page has the story's look and backdrop (`ArtPage`'s `fixed`). Both stop
   while covered (`LocalCovered`), in the background or with animations off. A
   screen that never stops moving can't be read by `uiautomator`.
-- **`data/ClientCert`** (Settings → Connection): a client certificate for
+- **`data/ClientCert`** (Settings → Backup and connection): a client certificate for
   servers behind a proxy that asks for one, from one of two sources (choosing
   one clears the other): Android's KeyChain (only the alias is kept, in
   `device`), or a .p12 imported in the app (`ui/components/CertImport`) for
@@ -543,6 +543,7 @@ and "Rules that must hold" before changing sync or playback.
     actions end with the Settings cog). Home has no header.
   - Settings shows only what most people change; the rest is behind Advanced settings
     (`Settings.advanced`, per person, synced), which hides and never resets. Decide which a new setting is.
+    Its sections and their order are the same on Linux (`Part` there): move something in both.
   - `AppActions` (via `LocalActions`) is how screens navigate, play, toast
     and open the add-to-playlist dialog.
   - Pictures from the server go through `CoverImage` (in `Cover.kt`), which tries again when the

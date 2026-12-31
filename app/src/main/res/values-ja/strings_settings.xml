@@ -4,8 +4,9 @@
     <string name="settings_appearance">外観</string>
     <string name="settings_visualiser">ビジュアライザー</string>
     <string name="settings_vis_item">曲情報とプリセット</string>
-    <string name="settings_vis_item_hint">重ねて表示する情報、お気に入りと非表示のプリセット</string>
-    <string name="settings_playback_downloads">再生とダウンロード</string>
+    <string name="settings_downloads_data">ダウンロードとデータ通信</string>
+    <string name="settings_your_devices">自分のデバイス</string>
+    <string name="settings_backup_connection">バックアップと接続</string>
     <string name="settings_background_playback">バックグラウンド再生</string>
     <string name="settings_battery_off">制限なし：バッテリーの最適化はオフです</string>
     <string name="settings_battery_tap">タップすると、Seiðrを制限なしで実行できるようにします。そうしないと、機種によってはバッテリー管理機能が音楽を止めてしまいます。</string>
@@ -16,7 +17,6 @@
     <string name="settings_others_private">ほかの人の非公開プレイリスト</string>
     <string name="settings_others_private_hint">あなたは管理者なので、サーバーから全員のプレイリストが届きます。オフにするとライブラリに表示されません。</string>
 
-    <string name="settings_reporting">報告</string>
     <string name="settings_report_problems">問題を報告する</string>
     <string name="settings_report_problems_hint">各曲の ⋮ メニューに「問題を報告」を追加します</string>
     <string name="settings_report_info">ファイルの不具合、間違ったアートワーク、崩れた歌詞は、サーバーの%1$s、%2$s、%3$sのいずれかのプレイリストに追加され、サーバーの管理者が修正できるようになります。%1$sにある曲は、修正されるまでスキップされます。</string>

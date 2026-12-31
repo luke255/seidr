@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Также будет выполнен выход: %1$s.</string>
     <string name="accounts_sign_out_message">Воспроизведение остановится, а скачанное, которым здесь не пользуется другой аккаунт, будет удалено.</string>
     <string name="accounts_sign_out_message_tv">Воспроизведение на этом устройстве остановится.</string>
-    <string name="accounts_kids_and_guests">Дети и гости</string>
     <string name="accounts_guest">Гость</string>
     <string name="accounts_add_guest">Добавить гостевой аккаунт</string>
     <string name="accounts_add_guest_hint">Для гостей: только детская музыка, и ничего нельзя изменить</string>

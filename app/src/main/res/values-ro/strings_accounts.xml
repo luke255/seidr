@@ -55,7 +55,6 @@
     <string name="accounts_sign_out_with">Se iese și din: %1$s.</string>
     <string name="accounts_sign_out_message">Redarea se oprește, iar descărcările pe care nu le folosește niciun alt cont de aici sunt eliminate.</string>
     <string name="accounts_sign_out_message_tv">Redarea se oprește pe acest dispozitiv.</string>
-    <string name="accounts_kids_and_guests">Copii și invitați</string>
     <string name="accounts_guest">Invitat</string>
     <string name="accounts_add_guest">Adaugă un cont de invitat</string>
     <string name="accounts_add_guest_hint">Pentru vizitatori: doar muzica pentru copii, și nimic nu poate fi modificat</string>
