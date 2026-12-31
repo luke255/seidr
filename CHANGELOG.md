@@ -9,6 +9,7 @@ them, not how.
 - Song radio plays a song and then others that sound like it: choose Start song radio in a song's menu. Your server needs Navidrome's AudioMuse-AI plugin, or another like it. Without one, it isn't in the menu.
 - Journey to another song, in the same menu, plays songs that lead little by little from one to the other. It needs the plugin too.
 - Artists have a Similar artists row, if your server knows any.
+- If the song is already playing when you start its radio, or a journey from it, it plays on and only what comes after it changes.
 
 ## 1.23.2
 

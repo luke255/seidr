@@ -217,7 +217,7 @@ and "Rules that must hold" before changing sync or playback.
 - **`data/Sonic`** (rules in `SonicRules`, pure, tested, and the same on Linux): song radio and journeys, from OpenSubsonic's
   `sonicSimilarity`, which Navidrome lists with a plugin for it (AudioMuse-AI's). **The server's list is used as it comes**: never
   shuffled, sampled, or mixed from several asks (Luke's rule), so no radio of a playlist or album. Navidrome answers for a song
-  that hasn't been analysed with an error 0. Similar artists (`getArtistInfo2`) need no plugin.
+  that hasn't been analysed with an error 0. Begun from the song that's playing, it plays on (`PlayerConnection.playFrom`). Similar artists (`getArtistInfo2`) need no plugin.
 - **`data/Featured`** (Home's top row; rules in `FeaturedRules`, pure, tested, and the same on Linux): this season's
   Wrapped! (the invitation to its story until that has played), unread announcements, playlists being featured, then
   those in season. All of it is entries among a person's synced settings, one for each thing: `season.<id>` and

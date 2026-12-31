@@ -932,7 +932,13 @@ class ShareSession(
                 op.shuffle?.let(::shuffleFlag)
                 // What they'd left in "Next in queue" keeps the name of whoever put it there.
                 val names = queueOf(p).associate { it.key to it.by }
-                p.setMediaItems(op.entries.take(most).apart().map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }, 0, op.positionMs.coerceAtLeast(0))
+                val items = op.entries.take(most).apart().map { e -> (if (e.key in names) e.copy(by = names[e.key]) else mark(e)).toMediaItem(graph) }
+                if (items.first().mediaId == p.currentMediaItem?.mediaId && p.playbackState != Player.STATE_ENDED) {
+                    // It's another queue around the same song, which plays on.
+                    p.removeMediaItems(current + 1, p.mediaItemCount)
+                    p.removeMediaItems(0, current)
+                    p.addMediaItems(items.drop(1))
+                } else p.setMediaItems(items, 0, op.positionMs.coerceAtLeast(0))
                 p.prepare()
             }
             is ShareOp.Add -> {

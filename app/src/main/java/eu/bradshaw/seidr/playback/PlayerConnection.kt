@@ -55,8 +55,20 @@ data class PlayerUi(
     /** [contextPlaylist]'s own picture, as whoever started it saw it. */
     val contextArt: String? get() = contextEntry?.ctxArt
 
-    private val contextEntry: QueueEntry? get() = current?.takeIf { it.ctxName != null }
-        ?: queue.drop(index + 1).firstOrNull { !it.user }
+    /** What comes next says, as the current one may be from what was playing before (`PlayerConnection.playFrom`). */
+    private val contextEntry: QueueEntry? get() = queue.drop(index + 1).firstOrNull { !it.user }
+        ?: current?.takeIf { it.ctxName != null }
+
+    /**
+     * The queue for playing [all], which begins with the current song: that one, as it is, then "Next in queue", then the
+     * rest of [all]. Null if the current song's another.
+     */
+    fun carryingOn(all: List<QueueEntry>): List<QueueEntry>? {
+        val cur = current?.takeIf { it.songId == all.firstOrNull()?.songId } ?: return null
+        // It keeps the place it had in what it's from, so they're numbered on from that, for undoing a shuffle.
+        val from = cur.ctxIndex.coerceAtLeast(0)
+        return listOf(cur) + userRange.map { queue[it] } + all.drop(1).mapIndexed { i, e -> e.copy(ctxIndex = from + 1 + i) }
+    }
 }
 
 /**
@@ -203,6 +215,27 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
 
         withController { c ->
             c.setMediaItems(timeline.map { it.toMediaItem(graph) }, startIndex, 0)
+            c.prepare()
+            c.play()
+        }
+    }
+
+    /** [songs] in order, with shuffle off. If the first of them is the current song, it plays on from where it is. */
+    fun playFrom(songs: List<Song>, name: String) {
+        if (graph.share.limited || songs.firstOrNull()?.id != _ui.value.current?.songId) return playContext(songs, 0, name, shuffle = false)
+        if (graph.own.asksFirst { playFrom(songs, name) }) return
+        val online = graph.status.online.value || graph.share.joined.value != null
+        val kid = graph.kids.current
+        val all = songs.filterIndexed { i, s -> i == 0 || (kid == null || !s.locked && kid.playable(s.id)) && (online || graph.downloads.isDownloaded(s.id)) }
+            .mapIndexed { i, s -> s.toEntry(user = false, ctxIndex = i, ctxName = name) }
+        withController { c ->
+            val queue = _ui.value.takeIf { c.playbackState != Player.STATE_ENDED && c.currentMediaItem?.mediaId == it.current?.key }?.carryingOn(all)
+                ?: return@withController playContext(songs, 0, name, shuffle = false)
+            savedShuffle = null
+            setShuffleFlag(false)
+            // This device may see only part of the queue, so all of it's replaced. The one playing it lets the song be.
+            if (graph.share.joined.value != null || graph.own.following.value) c.setMediaItems(queue.map { it.toMediaItem(graph) }, 0, c.currentPosition)
+            else replaceAround(c, c.currentMediaItemIndex, history = emptyList(), upcoming = queue.drop(1))
             c.prepare()
             c.play()
         }

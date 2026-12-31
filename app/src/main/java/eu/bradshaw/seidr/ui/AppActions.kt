@@ -95,7 +95,7 @@ class AppActions(
         finding = scope.launch {
             try {
                 val songs = find()
-                if (songs.isEmpty()) toast(graph.app.getString(none)) else player.playContext(songs, 0, name, shuffle = false)
+                if (songs.isEmpty()) toast(graph.app.getString(none)) else player.playFrom(songs, name)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (_: Exception) {
