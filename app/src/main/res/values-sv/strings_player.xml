@@ -119,6 +119,14 @@
     <string name="menu_unlove">Sluta gilla</string>
     <string name="menu_add_to_playlist">Lägg till i spellista</string>
     <string name="menu_add_to_queue">Lägg till i kön</string>
+    <string name="menu_song_radio">Starta låtradio</string>
+    <string name="menu_radio_of">Låtradio: %1$s</string>
+    <string name="menu_radio_none">Servern vet inte vad som låter som den här låten. Om den är ny kanske den inte har analyserats än.</string>
+    <string name="menu_journey">Resa till en annan låt…</string>
+    <string name="menu_journey_title">Var ska den sluta?</string>
+    <string name="menu_journey_about">Spelar låtar som steg för steg leder från ”%1$s” till den du väljer.</string>
+    <string name="menu_journey_hint">Sök efter en låt</string>
+    <string name="menu_journey_none">Servern hittade ingen väg mellan låtarna. Om någon av dem är ny kanske den inte har analyserats än.</string>
     <string name="menu_go_to_album">Gå till album</string>
     <string name="menu_go_to_artist">Gå till artist</string>
     <string name="menu_share_picture">Dela som bild</string>

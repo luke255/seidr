@@ -211,6 +211,7 @@
     <string name="artist_albums">Albums</string>
     <string name="artist_singles">Singles and EPs</string>
     <string name="artist_appears_on">Appears on</string>
+    <string name="artist_similar">Similar artists</string>
 
     <!-- Album -->
     <!-- Disc heading in a multi-disc album. %1$s is the disc number. -->

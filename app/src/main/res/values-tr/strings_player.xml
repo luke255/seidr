@@ -119,6 +119,14 @@
     <string name="menu_unlove">Beğenmekten vazgeç</string>
     <string name="menu_add_to_playlist">Çalma listesine ekle</string>
     <string name="menu_add_to_queue">Sıraya ekle</string>
+    <string name="menu_song_radio">Şarkı radyosunu başlat</string>
+    <string name="menu_radio_of">Şarkı radyosu: %1$s</string>
+    <string name="menu_radio_none">Sunucu bu şarkıya neyin benzediğini bilmiyor. Şarkı yeniyse henüz analiz edilmemiş olabilir.</string>
+    <string name="menu_journey">Başka bir şarkıya yolculuk…</string>
+    <string name="menu_journey_title">Nerede bitsin?</string>
+    <string name="menu_journey_about">“%1$s” şarkısından seçtiğiniz şarkıya adım adım götüren şarkılar çalar.</string>
+    <string name="menu_journey_hint">Şarkı bul</string>
+    <string name="menu_journey_none">Sunucu bu şarkılar arasında bir yol bulamadı. Biri yeniyse henüz analiz edilmemiş olabilir.</string>
     <string name="menu_go_to_album">Albüme git</string>
     <string name="menu_go_to_artist">Sanatçıya git</string>
     <string name="menu_share_picture">Resim olarak paylaş</string>

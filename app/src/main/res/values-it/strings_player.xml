@@ -122,6 +122,14 @@
     <string name="menu_unlove">Non mi piace più</string>
     <string name="menu_add_to_playlist">Aggiungi a una playlist</string>
     <string name="menu_add_to_queue">Aggiungi alla coda</string>
+    <string name="menu_song_radio">Avvia radio del brano</string>
+    <string name="menu_radio_of">Radio del brano: %1$s</string>
+    <string name="menu_radio_none">Il server non sa cosa somiglia a questo brano. Se è nuovo, potrebbe non essere ancora stato analizzato.</string>
+    <string name="menu_journey">Viaggio verso un altro brano…</string>
+    <string name="menu_journey_title">Dove deve finire?</string>
+    <string name="menu_journey_about">Riproduce brani che portano poco a poco da “%1$s” a quello che scegli.</string>
+    <string name="menu_journey_hint">Cerca un brano</string>
+    <string name="menu_journey_none">Il server non ha trovato un percorso tra questi brani. Se uno è nuovo, potrebbe non essere ancora stato analizzato.</string>
     <string name="menu_go_to_album">Vai all\'album</string>
     <string name="menu_go_to_artist">Vai all\'artista</string>
     <string name="menu_share_picture">Condividi come immagine</string>

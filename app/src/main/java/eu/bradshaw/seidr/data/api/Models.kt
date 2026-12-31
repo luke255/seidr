@@ -36,7 +36,16 @@ data class SubsonicResponse(
     val user: User? = null,
     val scanStatus: ScanStatus? = null,
     val nowPlaying: NowPlayingList? = null,
+    val sonicMatch: List<SonicMatch> = emptyList(),
+    val artistInfo2: ArtistInfo? = null,
 )
+
+/** One of the songs that sound like another, or on the way between two (OpenSubsonic `sonicSimilarity`). */
+@Serializable
+data class SonicMatch(val entry: Song? = null)
+
+@Serializable
+data class ArtistInfo(val similarArtist: List<Artist> = emptyList())
 
 @Serializable
 data class NowPlayingList(val entry: List<NowPlayingEntry> = emptyList())

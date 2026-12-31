@@ -192,6 +192,7 @@
     <string name="artist_albums">Alba</string>
     <string name="artist_singles">Singly a EP</string>
     <string name="artist_appears_on">Objevuje se na</string>
+    <string name="artist_similar">Podobní interpreti</string>
 
     <string name="album_disc">Disk %1$s</string>
 

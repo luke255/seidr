@@ -119,6 +119,14 @@
     <string name="menu_unlove">Gefällt mir nicht mehr</string>
     <string name="menu_add_to_playlist">Zu Playlist hinzufügen</string>
     <string name="menu_add_to_queue">Zur Warteschlange hinzufügen</string>
+    <string name="menu_song_radio">Songradio starten</string>
+    <string name="menu_radio_of">Songradio: %1$s</string>
+    <string name="menu_radio_none">Der Server weiß nicht, was diesem Song ähnlich klingt. Ist er neu, wurde er vielleicht noch nicht analysiert.</string>
+    <string name="menu_journey">Reise zu einem anderen Song…</string>
+    <string name="menu_journey_title">Wo soll sie enden?</string>
+    <string name="menu_journey_about">Spielt Songs, die nach und nach von „%1$s“ zu dem führen, den du auswählst.</string>
+    <string name="menu_journey_hint">Song suchen</string>
+    <string name="menu_journey_none">Der Server hat keinen Weg zwischen diesen Songs gefunden. Ist einer davon neu, wurde er vielleicht noch nicht analysiert.</string>
     <string name="menu_go_to_album">Zum Album</string>
     <string name="menu_go_to_artist">Zum Künstler</string>
     <string name="menu_share_picture">Als Bild teilen</string>

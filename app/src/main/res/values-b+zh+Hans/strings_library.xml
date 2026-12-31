@@ -162,6 +162,7 @@
     <string name="artist_albums">专辑</string>
     <string name="artist_singles">单曲和 EP</string>
     <string name="artist_appears_on">参与作品</string>
+    <string name="artist_similar">相似歌手</string>
 
     <string name="album_disc">碟片 %1$s</string>
 

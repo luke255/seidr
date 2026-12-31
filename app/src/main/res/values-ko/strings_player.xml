@@ -116,6 +116,14 @@
     <string name="menu_unlove">좋아요 취소</string>
     <string name="menu_add_to_playlist">플레이리스트에 추가</string>
     <string name="menu_add_to_queue">대기열에 추가</string>
+    <string name="menu_song_radio">곡 라디오 시작</string>
+    <string name="menu_radio_of">곡 라디오: %1$s</string>
+    <string name="menu_radio_none">서버가 이 곡과 비슷한 곡을 알지 못합니다. 새로 추가된 곡이라면 아직 분석되지 않았을 수 있습니다.</string>
+    <string name="menu_journey">다른 곡으로 떠나는 여행…</string>
+    <string name="menu_journey_title">어디에서 끝날까요?</string>
+    <string name="menu_journey_about">‘%1$s’에서 선택한 곡까지 조금씩 이어지는 곡을 재생합니다.</string>
+    <string name="menu_journey_hint">곡 찾기</string>
+    <string name="menu_journey_none">서버가 두 곡을 잇는 길을 찾지 못했습니다. 새로 추가된 곡이 있다면 아직 분석되지 않았을 수 있습니다.</string>
     <string name="menu_go_to_album">앨범으로 이동</string>
     <string name="menu_go_to_artist">아티스트로 이동</string>
     <string name="menu_share_picture">이미지로 공유</string>

@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.data
 
 import eu.bradshaw.seidr.data.api.Album
 import eu.bradshaw.seidr.data.api.Artist
+import eu.bradshaw.seidr.data.api.Envelope
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.data.api.SearchResult
 import eu.bradshaw.seidr.data.api.Song
@@ -519,6 +520,32 @@ class Library(
         val top = runCatching { api.getTopSongs(artistName, if (k == null) 10 else 50).ok().topSongs?.song.orEmpty() }.getOrDefault(emptyList())
         return k?.songs(top)?.take(10) ?: top
     }
+
+    /** Song radio: [from] and what the server says sounds like it (`Sonic`). Empty if it can't say; throws if it's out of reach. */
+    suspend fun songRadio(from: Song): List<Song> {
+        val k = kid
+        val found = sonic { api.getSonicSimilarTracks(from.id, if (k == null) SonicRules.RADIO else SonicRules.RADIO_KID) }
+        return SonicRules.radio(from, k?.songs(found) ?: found)
+    }
+
+    /** The songs that lead from one song to another. Empty if there's no way; throws if the server's out of reach. */
+    suspend fun journey(from: String, to: String): List<Song> {
+        val found = sonic { api.findSonicPath(from, to, SonicRules.JOURNEY) }
+        return SonicRules.journey(kid?.songs(found) ?: found)
+    }
+
+    /** Navidrome answers for a song that hasn't been analysed with an error of its own. */
+    private suspend fun sonic(ask: suspend () -> Envelope): List<Song> = try {
+        ask().ok().sonicMatch.mapNotNull { it.entry }
+    } catch (_: SubsonicException) { emptyList() }
+
+    /** Those on the server that are like [id], as its agents have it. None is all a failure means. */
+    suspend fun similarArtists(id: String): List<Artist> = try {
+        val list = SonicRules.artists(id, api.getArtistInfo2(id, 20).ok().artistInfo2?.similarArtist.orEmpty())
+        kid?.artists(list) ?: list
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) { emptyList() }
 
     /** Optimistic: flips the heart, then writes to the server; reverts on failure. */
     suspend fun setSongStarred(id: String, starred: Boolean): Boolean {

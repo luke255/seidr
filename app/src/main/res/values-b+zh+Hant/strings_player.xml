@@ -116,6 +116,14 @@
     <string name="menu_unlove">移出最愛</string>
     <string name="menu_add_to_playlist">加入播放清單</string>
     <string name="menu_add_to_queue">加入待播清單</string>
+    <string name="menu_song_radio">開始歌曲電台</string>
+    <string name="menu_radio_of">歌曲電台：%1$s</string>
+    <string name="menu_radio_none">伺服器不知道哪些歌曲與這首相似。如果是新加入的歌曲，可能尚未分析。</string>
+    <string name="menu_journey">前往另一首歌曲的旅程…</string>
+    <string name="menu_journey_title">要在哪首歌曲結束？</string>
+    <string name="menu_journey_about">播放從「%1$s」一步步過渡到所選歌曲的歌曲。</string>
+    <string name="menu_journey_hint">尋找歌曲</string>
+    <string name="menu_journey_none">伺服器找不到這兩首歌曲之間的路線。如果其中有新加入的歌曲，可能尚未分析。</string>
     <string name="menu_go_to_album">前往專輯</string>
     <string name="menu_go_to_artist">前往藝人</string>
     <string name="menu_share_picture">以圖片分享</string>

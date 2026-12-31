@@ -74,6 +74,15 @@ interface SubsonicApi {
     suspend fun getTopSongs(@Query("artist") artist: String, @Query("count") count: Int = 10): Envelope
 
     /** OpenSubsonic `songLyrics` extension: synced and unsynced lyrics for one song. */
+    @GET("getArtistInfo2.view")
+    suspend fun getArtistInfo2(@Query("id") id: String, @Query("count") count: Int): Envelope
+
+    // OpenSubsonic `sonicSimilarity`: only where the server lists it (`Sonic`).
+    @GET("getSonicSimilarTracks.view")
+    suspend fun getSonicSimilarTracks(@Query("id") id: String, @Query("count") count: Int): Envelope
+    @GET("findSonicPath.view")
+    suspend fun findSonicPath(@Query("startSongId") from: String, @Query("endSongId") to: String, @Query("count") count: Int): Envelope
+
     @GET("getLyricsBySongId.view") suspend fun getLyricsBySongId(@Query("id") id: String): Envelope
 
     /** Plain Subsonic lyrics, matched by artist and title. Fallback for servers without the extension. */

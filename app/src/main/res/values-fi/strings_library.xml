@@ -172,6 +172,7 @@
     <string name="artist_albums">Albumit</string>
     <string name="artist_singles">Singlet ja EP:t</string>
     <string name="artist_appears_on">Mukana myös</string>
+    <string name="artist_similar">Samankaltaisia artisteja</string>
 
     <string name="album_disc">Levy %1$s</string>
 

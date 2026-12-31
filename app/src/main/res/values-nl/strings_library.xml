@@ -172,6 +172,7 @@
     <string name="artist_albums">Albums</string>
     <string name="artist_singles">Singles en ep\'s</string>
     <string name="artist_appears_on">Komt voor op</string>
+    <string name="artist_similar">Vergelijkbare artiesten</string>
 
     <string name="album_disc">Schijf %1$s</string>
 

@@ -119,6 +119,14 @@
     <string name="menu_unlove">Kedvelés visszavonása</string>
     <string name="menu_add_to_playlist">Hozzáadás lejátszási listához</string>
     <string name="menu_add_to_queue">Hozzáadás a sorhoz</string>
+    <string name="menu_song_radio">Dalrádió indítása</string>
+    <string name="menu_radio_of">Dalrádió: %1$s</string>
+    <string name="menu_radio_none">A szerver nem tudja, mi hasonlít erre a dalra. Ha új, lehet, hogy még nem lett elemezve.</string>
+    <string name="menu_journey">Utazás egy másik dalhoz…</string>
+    <string name="menu_journey_title">Hol érjen véget?</string>
+    <string name="menu_journey_about">Olyan dalokat játszik le, amelyek lépésről lépésre vezetnek innen: „%1$s”, az általad választott dalig.</string>
+    <string name="menu_journey_hint">Dal keresése</string>
+    <string name="menu_journey_none">A szerver nem talált utat a két dal között. Ha valamelyik új, lehet, hogy még nem lett elemezve.</string>
     <string name="menu_go_to_album">Ugrás az albumhoz</string>
     <string name="menu_go_to_artist">Ugrás az előadóhoz</string>
     <string name="menu_share_picture">Megosztás képként</string>

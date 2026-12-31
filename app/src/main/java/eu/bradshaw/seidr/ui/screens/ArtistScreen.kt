@@ -86,7 +86,12 @@ class ArtistVm(private val graph: Graph, val id: String) : ViewModel() {
     var state by mutableStateOf<Load<ArtistPage>>(Load.Loading)
         private set
 
+    /** Artists like this one. They come after the page, as the server may have to ask elsewhere. */
+    var similar by mutableStateOf<List<Artist>>(emptyList())
+        private set
+
     init {
+        viewModelScope.launch { similar = graph.library.similarArtists(id) }
         load()
         reloadOnChanges(graph) { load(quiet = true) }
     }
@@ -157,6 +162,7 @@ fun ArtistScreen(id: String) {
         val albumsTitle = stringResource(R.string.artist_albums)
         val singlesTitle = stringResource(R.string.artist_singles)
         val appearsOnTitle = stringResource(R.string.artist_appears_on)
+        val similarTitle = stringResource(R.string.artist_similar)
         Column(Modifier.fillMaxSize()) {
             BackTopBar(page.artist.name, showTitle = showTitle) {
                 StarButton(Star.OfArtist(page.artist.copy(album = emptyList()), null))
@@ -219,6 +225,14 @@ fun ArtistScreen(id: String) {
                 shelf(albumsTitle, page.albums) { actions.open(Route.Album(it)) }
                 shelf(singlesTitle, page.singles) { actions.open(Route.Album(it)) }
                 shelf(appearsOnTitle, page.appearsOn) { actions.open(Route.Album(it)) }
+                if (vm.similar.isNotEmpty()) {
+                    item(key = "h:similar") { SectionHeader(similarTitle) }
+                    item(key = "s:similar") {
+                        LazyRow(contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            items(vm.similar, key = { it.id }) { a -> CoverCard(a.name, null, a.coverArt, onClick = { actions.open(Route.Artist(a.id)) }, round = true) }
+                        }
+                    }
+                }
             }
         }
     }

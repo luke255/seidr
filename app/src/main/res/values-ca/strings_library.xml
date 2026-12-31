@@ -182,6 +182,7 @@
     <string name="artist_albums">Àlbums</string>
     <string name="artist_singles">Senzills i EP</string>
     <string name="artist_appears_on">Apareix a</string>
+    <string name="artist_similar">Artistes similars</string>
 
     <string name="album_disc">Disc %1$s</string>
 

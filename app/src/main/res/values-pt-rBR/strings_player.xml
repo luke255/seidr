@@ -122,6 +122,14 @@
     <string name="menu_unlove">Descurtir</string>
     <string name="menu_add_to_playlist">Adicionar à playlist</string>
     <string name="menu_add_to_queue">Adicionar à fila</string>
+    <string name="menu_song_radio">Iniciar rádio da música</string>
+    <string name="menu_radio_of">Rádio da música: %1$s</string>
+    <string name="menu_radio_none">O servidor não sabe o que é parecido com esta música. Se ela for nova, talvez ainda não tenha sido analisada.</string>
+    <string name="menu_journey">Viagem até outra música…</string>
+    <string name="menu_journey_title">Onde deve terminar?</string>
+    <string name="menu_journey_about">Toca músicas que levam aos poucos de “%1$s” até a que você escolher.</string>
+    <string name="menu_journey_hint">Buscar uma música</string>
+    <string name="menu_journey_none">O servidor não encontrou um caminho entre essas músicas. Se uma delas for nova, talvez ainda não tenha sido analisada.</string>
     <string name="menu_go_to_album">Ir para o álbum</string>
     <string name="menu_go_to_artist">Ir para o artista</string>
     <string name="menu_share_picture">Compartilhar como imagem</string>

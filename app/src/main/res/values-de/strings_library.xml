@@ -172,6 +172,7 @@
     <string name="artist_albums">Alben</string>
     <string name="artist_singles">Singles und EPs</string>
     <string name="artist_appears_on">Auch zu hören auf</string>
+    <string name="artist_similar">Ähnliche Künstler</string>
 
     <string name="album_disc">Disc %1$s</string>
 

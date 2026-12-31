@@ -162,6 +162,7 @@
     <string name="artist_albums">アルバム</string>
     <string name="artist_singles">シングルとEP</string>
     <string name="artist_appears_on">参加作品</string>
+    <string name="artist_similar">似ているアーティスト</string>
 
     <string name="album_disc">ディスク%1$s</string>
 

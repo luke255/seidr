@@ -162,6 +162,7 @@
     <string name="artist_albums">앨범</string>
     <string name="artist_singles">싱글 및 EP</string>
     <string name="artist_appears_on">참여 앨범</string>
+    <string name="artist_similar">비슷한 아티스트</string>
 
     <string name="album_disc">디스크 %1$s</string>
 

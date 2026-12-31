@@ -154,6 +154,14 @@
     <string name="menu_unlove">Unlove</string>
     <string name="menu_add_to_playlist">Add to playlist</string>
     <string name="menu_add_to_queue">Add to queue</string>
+    <string name="menu_song_radio">Start song radio</string>
+    <string name="menu_radio_of">Song radio: %1$s</string>
+    <string name="menu_radio_none">The server doesn\'t know what sounds like this song. If it\'s new, it may not have been analysed yet.</string>
+    <string name="menu_journey">Journey to another song…</string>
+    <string name="menu_journey_title">Where should it end?</string>
+    <string name="menu_journey_about">Plays songs that lead little by little from “%1$s” to the one you choose.</string>
+    <string name="menu_journey_hint">Find a song</string>
+    <string name="menu_journey_none">The server found no way between those songs. If one of them is new, it may not have been analysed yet.</string>
     <string name="menu_go_to_album">Go to album</string>
     <string name="menu_go_to_artist">Go to artist</string>
     <string name="menu_share_picture">Share as picture</string>

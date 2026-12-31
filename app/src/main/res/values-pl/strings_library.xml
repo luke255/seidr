@@ -192,6 +192,7 @@
     <string name="artist_albums">Albumy</string>
     <string name="artist_singles">Single i EP-ki</string>
     <string name="artist_appears_on">Występuje w</string>
+    <string name="artist_similar">Podobni wykonawcy</string>
 
     <string name="album_disc">Płyta %1$s</string>
 

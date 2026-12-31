@@ -192,6 +192,7 @@
     <string name="artist_albums">Альбомы</string>
     <string name="artist_singles">Синглы и EP</string>
     <string name="artist_appears_on">Участие в других релизах</string>
+    <string name="artist_similar">Похожие исполнители</string>
 
     <string name="album_disc">Диск %1$s</string>
 

@@ -125,6 +125,14 @@
     <string name="menu_unlove">Убрать из любимого</string>
     <string name="menu_add_to_playlist">Добавить в плейлист</string>
     <string name="menu_add_to_queue">Добавить в очередь</string>
+    <string name="menu_song_radio">Включить радио по песне</string>
+    <string name="menu_radio_of">Радио по песне: %1$s</string>
+    <string name="menu_radio_none">Сервер не знает, что похоже на эту песню. Если она новая, возможно, её ещё не проанализировали.</string>
+    <string name="menu_journey">Путешествие к другой песне…</string>
+    <string name="menu_journey_title">Где оно закончится?</string>
+    <string name="menu_journey_about">Играет песни, которые шаг за шагом ведут от «%1$s» к выбранной вами.</string>
+    <string name="menu_journey_hint">Найти песню</string>
+    <string name="menu_journey_none">Сервер не нашёл пути между этими песнями. Если одна из них новая, возможно, её ещё не проанализировали.</string>
     <string name="menu_go_to_album">Перейти к альбому</string>
     <string name="menu_go_to_artist">Перейти к исполнителю</string>
     <string name="menu_share_picture">Поделиться как изображением</string>

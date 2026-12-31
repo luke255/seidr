@@ -172,6 +172,7 @@
     <string name="artist_albums">Albumok</string>
     <string name="artist_singles">Kislemezek és EP-k</string>
     <string name="artist_appears_on">Közreműködik</string>
+    <string name="artist_similar">Hasonló előadók</string>
 
     <string name="album_disc">%1$s. lemez</string>
 

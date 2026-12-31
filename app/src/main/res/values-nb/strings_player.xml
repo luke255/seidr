@@ -119,6 +119,14 @@
     <string name="menu_unlove">Fjern favoritt</string>
     <string name="menu_add_to_playlist">Legg til i spilleliste</string>
     <string name="menu_add_to_queue">Legg til i kø</string>
+    <string name="menu_song_radio">Start sangradio</string>
+    <string name="menu_radio_of">Sangradio: %1$s</string>
+    <string name="menu_radio_none">Serveren vet ikke hva som ligner på denne sangen. Hvis den er ny, er den kanskje ikke analysert ennå.</string>
+    <string name="menu_journey">Reise til en annen sang…</string>
+    <string name="menu_journey_title">Hvor skal den ende?</string>
+    <string name="menu_journey_about">Spiller sanger som steg for steg leder fra «%1$s» til den du velger.</string>
+    <string name="menu_journey_hint">Finn en sang</string>
+    <string name="menu_journey_none">Serveren fant ingen vei mellom sangene. Hvis en av dem er ny, er den kanskje ikke analysert ennå.</string>
     <string name="menu_go_to_album">Gå til album</string>
     <string name="menu_go_to_artist">Gå til artist</string>
     <string name="menu_share_picture">Del som bilde</string>

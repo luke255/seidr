@@ -116,6 +116,14 @@
     <string name="menu_unlove">お気に入りから削除</string>
     <string name="menu_add_to_playlist">プレイリストに追加</string>
     <string name="menu_add_to_queue">キューに追加</string>
+    <string name="menu_song_radio">曲ラジオを開始</string>
+    <string name="menu_radio_of">曲ラジオ: %1$s</string>
+    <string name="menu_radio_none">この曲に似た曲がサーバーにはわかりません。新しい曲の場合は、まだ分析されていない可能性があります。</string>
+    <string name="menu_journey">別の曲への旅…</string>
+    <string name="menu_journey_title">どの曲で終わりますか?</string>
+    <string name="menu_journey_about">「%1$s」から選んだ曲まで、少しずつつながっていく曲を再生します。</string>
+    <string name="menu_journey_hint">曲を探す</string>
+    <string name="menu_journey_none">サーバーはこれらの曲をつなぐ道を見つけられませんでした。新しい曲がある場合は、まだ分析されていない可能性があります。</string>
     <string name="menu_go_to_album">アルバムに移動</string>
     <string name="menu_go_to_artist">アーティストに移動</string>
     <string name="menu_share_picture">画像として共有</string>

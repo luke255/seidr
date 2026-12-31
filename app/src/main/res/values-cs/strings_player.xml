@@ -125,6 +125,14 @@
     <string name="menu_unlove">Odebrat z oblíbených</string>
     <string name="menu_add_to_playlist">Přidat do playlistu</string>
     <string name="menu_add_to_queue">Přidat do fronty</string>
+    <string name="menu_song_radio">Spustit rádio skladby</string>
+    <string name="menu_radio_of">Rádio skladby: %1$s</string>
+    <string name="menu_radio_none">Server neví, co zní podobně jako tato skladba. Pokud je nová, možná ještě nebyla analyzována.</string>
+    <string name="menu_journey">Cesta k jiné skladbě…</string>
+    <string name="menu_journey_title">Kde má skončit?</string>
+    <string name="menu_journey_about">Přehraje skladby, které postupně vedou od „%1$s“ k té, kterou vyberete.</string>
+    <string name="menu_journey_hint">Najít skladbu</string>
+    <string name="menu_journey_none">Server mezi těmito skladbami nenašel cestu. Pokud je některá z nich nová, možná ještě nebyla analyzována.</string>
     <string name="menu_go_to_album">Přejít na album</string>
     <string name="menu_go_to_artist">Přejít na interpreta</string>
     <string name="menu_share_picture">Sdílet jako obrázek</string>

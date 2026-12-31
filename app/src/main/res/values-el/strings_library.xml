@@ -172,6 +172,7 @@
     <string name="artist_albums">Άλμπουμ</string>
     <string name="artist_singles">Single και EP</string>
     <string name="artist_appears_on">Συμμετέχει σε</string>
+    <string name="artist_similar">Παρόμοιοι καλλιτέχνες</string>
 
     <string name="album_disc">Δίσκος %1$s</string>
 

@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Image
@@ -70,6 +72,10 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
     val starred by actions.graph.library.starredSongs.collectAsStateWithLifecycle()
     val liked = song.id in starred
     val isTv = LocalIsTv.current
+    val sonic by actions.graph.sonic.on.collectAsStateWithLifecycle()
+    val online by actions.graph.status.online.collectAsStateWithLifecycle()
+    val joined by actions.graph.share.joined.collectAsStateWithLifecycle()
+    LaunchedEffect(expanded) { if (expanded) actions.graph.sonic.look() }
     val badOn by actions.graph.bad.enabled.collectAsStateWithLifecycle()
     var reporting by remember(expanded) { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, modifier = Modifier.ignoreHeldSelect()) {
@@ -88,6 +94,11 @@ fun TrackMenu(song: Song, expanded: Boolean, onDismiss: () -> Unit, extra: List<
             })
             if (!readOnly) add(item(stringResource(R.string.menu_add_to_playlist), Icons.AutoMirrored.Filled.PlaylistAdd) { actions.addToPlaylist = listOf(song) })
             add(item(stringResource(R.string.menu_add_to_queue), Icons.AutoMirrored.Filled.QueueMusic) { actions.queue(listOf(song)) })
+            // A kid in someone's queue can only add songs to it.
+            if (sonic && online && !song.locked && joined?.limited != true) {
+                add(item(stringResource(R.string.menu_song_radio), Icons.Filled.Radio) { actions.songRadio(song) })
+                add(item(stringResource(R.string.menu_journey), Icons.Filled.Route) { actions.journeyFrom = song })
+            }
             song.albumId?.let { id -> add(item(stringResource(R.string.menu_go_to_album), Icons.Filled.Album) { actions.open(Route.Album(id)) }) }
             song.artistId?.let { id -> add(item(stringResource(R.string.menu_go_to_artist), Icons.Filled.Person) { actions.open(Route.Artist(id)) }) }
             // TV has no share sheet worth the name.

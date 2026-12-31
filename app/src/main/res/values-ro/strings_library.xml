@@ -182,6 +182,7 @@
     <string name="artist_albums">Albume</string>
     <string name="artist_singles">Single-uri și EP-uri</string>
     <string name="artist_appears_on">Apare pe</string>
+    <string name="artist_similar">Artiști similari</string>
 
     <string name="album_disc">Discul %1$s</string>
 

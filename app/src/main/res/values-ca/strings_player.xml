@@ -122,6 +122,14 @@
     <string name="menu_unlove">Ja no m\'agrada</string>
     <string name="menu_add_to_playlist">Afegeix a una llista</string>
     <string name="menu_add_to_queue">Afegeix a la cua</string>
+    <string name="menu_song_radio">Inicia la ràdio de la cançó</string>
+    <string name="menu_radio_of">Ràdio de la cançó: %1$s</string>
+    <string name="menu_radio_none">El servidor no sap què s\'assembla a aquesta cançó. Si és nova, potser encara no s\'ha analitzat.</string>
+    <string name="menu_journey">Viatge a una altra cançó…</string>
+    <string name="menu_journey_title">On ha d\'acabar?</string>
+    <string name="menu_journey_about">Reprodueix cançons que porten a poc a poc de «%1$s» a la que triïs.</string>
+    <string name="menu_journey_hint">Cerca una cançó</string>
+    <string name="menu_journey_none">El servidor no ha trobat cap camí entre aquestes cançons. Si una és nova, potser encara no s\'ha analitzat.</string>
     <string name="menu_go_to_album">Ves a l\'àlbum</string>
     <string name="menu_go_to_artist">Ves a l\'artista</string>
     <string name="menu_share_picture">Comparteix com a imatge</string>

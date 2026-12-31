@@ -172,6 +172,7 @@
     <string name="artist_albums">Album</string>
     <string name="artist_singles">Singlar och EP</string>
     <string name="artist_appears_on">Medverkar på</string>
+    <string name="artist_similar">Liknande artister</string>
 
     <string name="album_disc">Skiva %1$s</string>
 

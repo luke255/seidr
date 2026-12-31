@@ -172,6 +172,7 @@
     <string name="artist_albums">Albümler</string>
     <string name="artist_singles">Single’lar ve EP’ler</string>
     <string name="artist_appears_on">Yer aldığı albümler</string>
+    <string name="artist_similar">Benzer sanatçılar</string>
 
     <string name="album_disc">Disk %1$s</string>
 

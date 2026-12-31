@@ -182,6 +182,7 @@
     <string name="artist_albums">Álbuns</string>
     <string name="artist_singles">Singles e EPs</string>
     <string name="artist_appears_on">Aparece em</string>
+    <string name="artist_similar">Artistas parecidos</string>
 
     <string name="album_disc">Disco %1$s</string>
 

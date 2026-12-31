@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.24.0
+
+- Song radio plays a song and then others that sound like it: choose Start song radio in a song's menu. Your server needs Navidrome's AudioMuse-AI plugin, or another like it. Without one, it isn't in the menu.
+- Journey to another song, in the same menu, plays songs that lead little by little from one to the other. It needs the plugin too.
+- Artists have a Similar artists row, if your server knows any.
+
 ## 1.23.2
 
 - Signing in a computer running Seiðr for Linux, or playing on it, works even if the computer has a firewall. It needs the newest Seiðr for Linux too.

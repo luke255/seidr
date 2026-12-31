@@ -172,6 +172,7 @@
     <string name="artist_albums">Album</string>
     <string name="artist_singles">Singler og EP-er</string>
     <string name="artist_appears_on">Medvirker på</string>
+    <string name="artist_similar">Lignende artister</string>
 
     <string name="album_disc">Plate %1$s</string>
 

@@ -142,6 +142,9 @@ class Graph(val app: Application) {
         if (list != null) folderStore.noted(list)
     }
 
+    /** Whether the server can say what sounds alike, for song radio and journeys. */
+    val sonic = eu.bradshaw.seidr.data.Sonic(settings.server, { settings.server.value }, status.returns, client::strictFor, scope)
+
     /** The guest account is in use. */
     val guestAccount: Boolean get() = settings.server.value?.guest == true
     /** The guest account's: the screens offer nothing that writes. */

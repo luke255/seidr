@@ -119,6 +119,14 @@
     <string name="menu_unlove">Poista tykkäys</string>
     <string name="menu_add_to_playlist">Lisää soittolistalle</string>
     <string name="menu_add_to_queue">Lisää jonoon</string>
+    <string name="menu_song_radio">Käynnistä kappaleradio</string>
+    <string name="menu_radio_of">Kappaleradio: %1$s</string>
+    <string name="menu_radio_none">Palvelin ei tiedä, mikä kuulostaa tältä kappaleelta. Jos se on uusi, sitä ei ehkä ole vielä analysoitu.</string>
+    <string name="menu_journey">Matka toiseen kappaleeseen…</string>
+    <string name="menu_journey_title">Mihin matka päättyy?</string>
+    <string name="menu_journey_about">Soittaa kappaleita, jotka johtavat vähitellen kappaleesta ”%1$s” valitsemaasi kappaleeseen.</string>
+    <string name="menu_journey_hint">Etsi kappale</string>
+    <string name="menu_journey_none">Palvelin ei löytänyt reittiä näiden kappaleiden välille. Jos jokin niistä on uusi, sitä ei ehkä ole vielä analysoitu.</string>
     <string name="menu_go_to_album">Siirry albumiin</string>
     <string name="menu_go_to_artist">Siirry artistiin</string>
     <string name="menu_share_picture">Jaa kuvana</string>

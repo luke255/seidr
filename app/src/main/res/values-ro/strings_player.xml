@@ -122,6 +122,14 @@
     <string name="menu_unlove">Nu-mi mai place</string>
     <string name="menu_add_to_playlist">Adaugă la un playlist</string>
     <string name="menu_add_to_queue">Adaugă în coadă</string>
+    <string name="menu_song_radio">Pornește radioul piesei</string>
+    <string name="menu_radio_of">Radioul piesei: %1$s</string>
+    <string name="menu_radio_none">Serverul nu știe ce seamănă cu această piesă. Dacă e nouă, poate că nu a fost încă analizată.</string>
+    <string name="menu_journey">Călătorie spre altă piesă…</string>
+    <string name="menu_journey_title">Unde să se termine?</string>
+    <string name="menu_journey_about">Redă piese care duc treptat de la „%1$s” la cea pe care o alegi.</string>
+    <string name="menu_journey_hint">Caută o piesă</string>
+    <string name="menu_journey_none">Serverul nu a găsit un drum între aceste piese. Dacă una e nouă, poate că nu a fost încă analizată.</string>
     <string name="menu_go_to_album">Mergi la album</string>
     <string name="menu_go_to_artist">Mergi la artist</string>
     <string name="menu_share_picture">Partajează ca imagine</string>

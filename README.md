@@ -50,6 +50,9 @@ There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the G
   runs the server can feature one for a week.
 - **Playlists from your own plays** (Navidrome): Anthems, Hot and Rediscover
   keep themselves up to date, and download like any other.
+- **Song radio** (Navidrome with an audio similarity plugin, such as
+  AudioMuse-AI's): play a song and others that sound like it, or a journey of
+  songs that lead from one to another.
 - **Changes show up straight away**, even ones made on another device.
 
 ### Now Playing

@@ -125,6 +125,14 @@
     <string name="menu_unlove">Usuń z ulubionych</string>
     <string name="menu_add_to_playlist">Dodaj do playlisty</string>
     <string name="menu_add_to_queue">Dodaj do kolejki</string>
+    <string name="menu_song_radio">Włącz radio utworu</string>
+    <string name="menu_radio_of">Radio utworu: %1$s</string>
+    <string name="menu_radio_none">Serwer nie wie, co brzmi podobnie do tego utworu. Jeśli jest nowy, być może nie został jeszcze przeanalizowany.</string>
+    <string name="menu_journey">Podróż do innego utworu…</string>
+    <string name="menu_journey_title">Gdzie ma się skończyć?</string>
+    <string name="menu_journey_about">Odtwarza utwory, które krok po kroku prowadzą od „%1$s” do wybranego przez ciebie.</string>
+    <string name="menu_journey_hint">Znajdź utwór</string>
+    <string name="menu_journey_none">Serwer nie znalazł drogi między tymi utworami. Jeśli któryś jest nowy, być może nie został jeszcze przeanalizowany.</string>
     <string name="menu_go_to_album">Przejdź do albumu</string>
     <string name="menu_go_to_artist">Przejdź do wykonawcy</string>
     <string name="menu_share_picture">Udostępnij jako obraz</string>

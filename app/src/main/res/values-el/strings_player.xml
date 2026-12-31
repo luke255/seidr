@@ -119,6 +119,14 @@
     <string name="menu_unlove">Δεν μου αρέσει πια</string>
     <string name="menu_add_to_playlist">Προσθήκη σε playlist</string>
     <string name="menu_add_to_queue">Προσθήκη στην ουρά</string>
+    <string name="menu_song_radio">Έναρξη ραδιοφώνου τραγουδιού</string>
+    <string name="menu_radio_of">Ραδιόφωνο τραγουδιού: %1$s</string>
+    <string name="menu_radio_none">Ο διακομιστής δεν γνωρίζει τι μοιάζει με αυτό το τραγούδι. Αν είναι νέο, ίσως δεν έχει αναλυθεί ακόμη.</string>
+    <string name="menu_journey">Ταξίδι σε άλλο τραγούδι…</string>
+    <string name="menu_journey_title">Πού να τελειώσει;</string>
+    <string name="menu_journey_about">Παίζει τραγούδια που οδηγούν σιγά σιγά από το «%1$s» σε αυτό που θα επιλέξετε.</string>
+    <string name="menu_journey_hint">Βρείτε ένα τραγούδι</string>
+    <string name="menu_journey_none">Ο διακομιστής δεν βρήκε διαδρομή ανάμεσα σε αυτά τα τραγούδια. Αν κάποιο είναι νέο, ίσως δεν έχει αναλυθεί ακόμη.</string>
     <string name="menu_go_to_album">Μετάβαση στο άλμπουμ</string>
     <string name="menu_go_to_artist">Μετάβαση στον καλλιτέχνη</string>
     <string name="menu_share_picture">Κοινοποίηση ως εικόνα</string>

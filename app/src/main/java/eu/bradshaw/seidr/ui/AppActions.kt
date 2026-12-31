@@ -32,6 +32,8 @@ class AppActions(
 
     /** Songs waiting for the "Add to playlist" picker, or null when it's closed. */
     var addToPlaylist by mutableStateOf<List<Song>?>(null)
+    /** The song a journey starts from, while its end is being picked (`JourneyDialog`), or null. */
+    var journeyFrom by mutableStateOf<Song?>(null)
     /** The card up to share (Share as picture, in song, album and playlist menus), or null. */
     var shareCard by mutableStateOf<eu.bradshaw.seidr.ui.components.ShareCard?>(null)
     /** A cover on its way to being this account's picture (Use as profile picture), or null. */
@@ -77,6 +79,29 @@ class AppActions(
 
     fun queue(songs: List<Song>) {
         if (player.addToQueue(songs)) toast(graph.app.resources.getQuantityString(R.plurals.menu_added_to_queue, songs.size, songs.size))
+    }
+
+    private var finding: kotlinx.coroutines.Job? = null
+
+    /** Plays [song], then the songs the server says sound like it. */
+    fun songRadio(song: Song) = playFound(graph.app.getString(R.string.menu_radio_of, song.title), R.string.menu_radio_none) { graph.library.songRadio(song) }
+
+    /** Plays the songs that lead from [from] to [to]. */
+    fun journey(from: Song, to: Song) = playFound("${from.title} → ${to.title}", R.string.menu_journey_none) { graph.library.journey(from.id, to.id) }
+
+    /** In the server's own order, so with shuffle off. A second one asked for takes the first's place. */
+    private fun playFound(name: String, none: Int, find: suspend () -> List<Song>) {
+        finding?.cancel()
+        finding = scope.launch {
+            try {
+                val songs = find()
+                if (songs.isEmpty()) toast(graph.app.getString(none)) else player.playContext(songs, 0, name, shuffle = false)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                toast(graph.app.getString(R.string.common_cant_reach_server))
+            }
+        }
     }
 
     fun toggleLike(songId: String) {
