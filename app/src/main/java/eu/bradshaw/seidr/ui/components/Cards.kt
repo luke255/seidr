@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,7 +120,33 @@ fun ListRow(
     }
 }
 
-/** A cell of a grid: art as wide as it is, with the name and a line under it (Library, a folder's page). */
+/** A playlist in a folder: like a song's row but bigger, with its picture at the end if it has one of its own ([art]). */
+@Composable
+fun FolderRow(title: String, subtitle: String, onClick: () -> Unit, art: (@Composable (Modifier) -> Unit)?, modifier: Modifier = Modifier, badge: (@Composable () -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp).then(modifier).rememberedFocus().highlightClickable(onClick = onClick)
+            .padding(eu.bradshaw.seidr.ui.RowPadding).defaultMinSize(minHeight = 64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
+                if (badge != null) {
+                    Spacer(Modifier.width(5.dp))
+                    badge()
+                }
+            }
+        }
+        if (art != null) {
+            Spacer(Modifier.width(12.dp))
+            art(Modifier.size(64.dp).clip(eu.bradshaw.seidr.ui.RowArtShape))
+        }
+    }
+}
+
+/** A cell of a grid: art as wide as it is, with the name and a line under it (Library, Wrapped's folder). */
 @Composable
 fun GridTile(
     title: String,

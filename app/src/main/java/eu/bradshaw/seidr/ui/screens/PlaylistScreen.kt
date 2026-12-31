@@ -94,7 +94,7 @@ import androidx.compose.ui.focus.focusRequester
 import eu.bradshaw.seidr.ui.components.CollectionLayout
 import eu.bradshaw.seidr.ui.components.FilterPill
 import eu.bradshaw.seidr.ui.components.DownloadedBadge
-import eu.bradshaw.seidr.ui.components.GridTile
+import eu.bradshaw.seidr.ui.components.FolderRow
 import eu.bradshaw.seidr.ui.components.playlistFacts
 import eu.bradshaw.seidr.ui.primaryFocus
 import eu.bradshaw.seidr.ui.components.MoveToFolderDialog
@@ -483,7 +483,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     onClick = { close(); confirmDelete = true })
             }
         },
-    ) { width ->
+    ) {
         if (editing) {
             itemsIndexed(order, key = { _, it -> it.first }) { _, (key, song) ->
                 // No placement animation on the dragged row: it already follows the finger.
@@ -502,26 +502,20 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
                     FilterPill(stringResource(R.string.library_downloaded), true, { actions.nav.library.downloadedOnly = false })
                 }
             }
-            // Two across on a phone; more where there's room.
-            val across = ((width - 20.dp) / 160.dp).toInt().coerceAtLeast(2)
-            val rows = inside.chunked(across)
-            itemsIndexed(rows, key = { _, row -> "p:${row.first().id}" }) { n, row ->
-                Row(Modifier.fillMaxWidth().padding(top = if (n == 0) 14.dp else 2.dp, start = 10.dp, end = 10.dp, bottom = 2.dp)) {
-                    row.forEachIndexed { i, p ->
-                        // With no play buttons, the first is where a remote starts.
-                        val start = if (plain && n == 0 && i == 0) Modifier.primaryFocus() else Modifier
-                        val down = if (n == rows.lastIndex && songs.size > 1 && !plain) Modifier.focusProperties {
-                            // Only while it's there to go to: further down than the screen, it isn't yet.
-                            if (listState.layoutInfo.visibleItemsInfo.any { it.key == "sort" }) down = sortFocus
-                        } else Modifier
-                        GridTile(
-                            p.name, playlistFacts(p, folders), onClick = { actions.open(Route.Playlist(p.id)) },
-                            art = { m -> PlaylistCover(p.id, p.coverArt, m) }, modifier = Modifier.weight(1f).then(start).then(down),
-                            badge = if (p.id in offlinePlaylists) { { DownloadedBadge() } } else null,
-                        )
-                    }
-                    repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
-                }
+            itemsIndexed(inside, key = { _, p -> "p:${p.id}" }) { n, p ->
+                // With no play buttons, the first is where a remote starts.
+                val start = if (plain && n == 0) Modifier.primaryFocus() else Modifier
+                val down = if (n == inside.lastIndex && songs.size > 1 && !plain) Modifier.focusProperties {
+                    // Only while it's there to go to: further down than the screen, it isn't yet.
+                    if (listState.layoutInfo.visibleItemsInfo.any { it.key == "sort" }) down = sortFocus
+                } else Modifier
+                FolderRow(
+                    p.name, playlistFacts(p, folders), onClick = { actions.open(Route.Playlist(p.id)) },
+                    // Only its own: the folder's is at the top already, and would be on every row.
+                    art = if (p.id in pictured) { { m -> PlaylistCover(p.id, p.coverArt, m) } } else null,
+                    modifier = start.then(down),
+                    badge = if (p.id in offlinePlaylists) { { DownloadedBadge() } } else null,
+                )
             }
             if (plain) return@CollectionLayout
             if (songs.size > 1) item(key = "sort") {
