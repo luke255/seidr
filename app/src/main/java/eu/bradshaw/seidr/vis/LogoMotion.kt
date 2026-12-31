@@ -10,11 +10,12 @@ import kotlin.math.sqrt
 
 /**
  * How luke255's logo moves: its red, green and blue circles are the music's
- * bass, mids and treble (lowest to highest, in light as in sound). A band's
+ * bass, mids and treble (lowest to highest, in light as in sound, until a drop). A band's
  * level swells and brightens its own circle, which stays where it is. They're
  * plain meters, the same for every song: nothing adapts, so a circle whose band
  * isn't there is still. When a quiet passage breaks into a loud one ([dropping]) the three fly
- * apart, go once round each other and slam back together. In silence it's
+ * apart, go once round each other and slam back together, each now with the band of the
+ * one before it, clockwise. In silence it's
  * the plain logo, dimmed and still.
  *
  * Pure: [step] with each frame's audio, then read [circles] and [shade].
@@ -51,6 +52,8 @@ class LogoMotion {
     private var rested = REST_S
     /** Seconds into a drop, or -1. */
     private var drop = -1f
+    /** How many drops there have been, of three: circle i has band i less this. */
+    private var turns = 0
     /** The white it lands in, fading. */
     private var landing = 0f
 
@@ -66,6 +69,7 @@ class LogoMotion {
             if (drop >= DROP_S) {
                 drop = -1f
                 landing = 1f
+                turns = (turns + 1) % 3
             }
         }
         place()
@@ -120,23 +124,29 @@ class LogoMotion {
     private fun place() {
         var apart = 0f
         var turn = 0f
+        // How far each circle has gone over to its next band.
+        var over = 0f
         if (dropping) {
             val u = (drop / DROP_S).coerceIn(0f, 1f)
             // Out in a burst, round, and back faster and faster.
             val back = ((u - 0.6f) / 0.4f).coerceIn(0f, 1f)
             apart = smooth(u / 0.3f) * (1f - back * back * back)
             turn = 2f * PI.toFloat() * smooth(u)
+            over = smooth(u)
         }
         shade = 1f - apart
         val c = cos(turn); val s = sin(turn)
         for (i in 0..2) {
-            val b = bands[i]
+            val now = bands[(i + 3 - turns) % 3]
+            val next = bands[(i + 2 - turns) % 3]
+            val swell = now.swell + (next.swell - now.swell) * over
             val reach = 1f + APART * apart / CENTRE
             val x = HOME[2 * i] * reach; val y = HOME[2 * i + 1] * reach
             circles[4 * i] = x * c - y * s
             circles[4 * i + 1] = x * s + y * c
-            circles[4 * i + 2] = RADIUS * (1f + SWELL * b.swell)
-            circles[4 * i + 3] = max(b.light, max(0.85f * apart, landing)).coerceIn(0f, 1f)
+            circles[4 * i + 2] = RADIUS * (1f + SWELL * swell)
+            // It goes with the size, eased the same: it swells rather than strobes, as some people are sensitive to flashing.
+            circles[4 * i + 3] = max(REST + (1f - REST) * swell, max(0.85f * apart, landing)).coerceIn(0f, 1f)
         }
     }
 
@@ -146,8 +156,6 @@ class LogoMotion {
         var level = 0f
         var swell = 0f
             private set
-        // It goes with the size, eased the same: it swells rather than strobes, as some people are sensitive to flashing.
-        val light get() = REST + (1f - REST) * swell
 
         fun move(dt: Float) {
             val db = 20f * log10(level.coerceAtLeast(1e-6f))

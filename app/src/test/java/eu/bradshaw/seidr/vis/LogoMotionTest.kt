@@ -48,7 +48,8 @@ class LogoMotionTest {
         assertTrue(light(0) > quiet.light(0) + 0.2f)
         play(3f) { 0.15 * tone(55.0, it) }
         quiet.play(3f) { 0.15 * quiet.tone(55.0, it) }
-        assertEquals(quiet.light(0), light(0), 0.02f)
+        // Louder than it had been was a drop, so the bass may be another circle's by now.
+        assertEquals((0..2).maxOf(quiet::light), (0..2).maxOf(::light), 0.02f)
     }
 
     @Test fun `silence is the plain logo, still`() {
@@ -105,6 +106,21 @@ class LogoMotionTest {
         play(4f, each = count) { 0.0 }
         assertEquals(-150.3f, motion.circles[0], 1f)
         assertEquals(-86.8f, motion.circles[1], 1f)
+    }
+
+    @Test fun `each drop hands every circle's band on, clockwise`() {
+        // Red, green, blue is clockwise: the bass goes from one to the next, and then round again.
+        for (bass in listOf(0, 1, 2, 0)) {
+            play(8f) { 0.04 * tone(55.0, it) }
+            assertFalse(motion.dropping)
+            val was = motion.circles.copyOf()
+            play(12f, each = {
+                // It goes over smoothly, with no jump in size.
+                for (i in 0..2) assertEquals(was[4 * i + 2], motion.circles[4 * i + 2], 12f)
+                motion.circles.copyInto(was)
+            }) { 0.5 * tone(55.0, it) }
+            for (i in 0..2) assertEquals("$bass", i == (bass + 1) % 3, light(i) > 0.9f)
+        }
     }
 
     @Test fun `a breath before the drop doesn't hide it`() {
