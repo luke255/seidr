@@ -48,6 +48,24 @@ class FolderRulesTest {
         assertEquals("pl-d", own.cover("d"))
     }
 
+    @Test fun `one with no picture chosen for it has its nearest folder's`() {
+        val all = lists.map { it.copy(coverArt = "pl-" + it.id) }
+        val top = FolderTree(all, listed, setOf("d"))
+        assertEquals(listOf("pl-d", "pl-d", "pl-d", "pl-gym"), listOf("d", "90", "alt", "gym").map(top::cover))
+        assertNull(top.picture("gym"))
+        val near = FolderTree(all, listed, setOf("d", "90", "80"))
+        assertEquals(listOf("pl-90", "pl-80"), listOf("alt", "80").map(near::picture))
+        assertEquals("pl-alt", FolderTree(all, listed, setOf("d", "alt")).cover("alt"))
+        assertEquals(all.map { it.id }.toSet() - "gym", top.pictured)
+        assertEquals("pl-alt", FolderTree(all, listed).cover("alt"))
+    }
+
+    @Test fun `a row of what was played has that, not its folder`() {
+        val last = mapOf("alt" to 5L)
+        assertEquals(listOf("d", "alt", "gym"), tree.shelf(lists, last).map { it.id })
+        assertEquals(listOf("alt", "d", "gym"), PlaylistSort.RECENT.sort(tree.shelf(lists, last), last).map { it.id })
+    }
+
     @Test fun `rules round trip, and an edit leaves the rest alone`() {
         assertEquals(json("""{"any":[{"inPlaylist":{"id":"a"}}]}"""), FolderRules.of(listOf("a")))
         val mixed = json("""{"any":[{"inPlaylist":{"id":"a"}},{"is":{"loved":true}},{"inPlaylist":{"id":"b"}}],"sort":"title","new":1}""")

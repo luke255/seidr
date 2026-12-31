@@ -363,7 +363,8 @@ and "Rules that must hold" before changing sync or playback.
   through `Folders`, never `Playlist.name` as shown. One marked `Seidr: plain folder` (`isPlain`) is the
   same on the server, but shown with no play buttons or songs, and left out of the car's lists;
   Combine songs in its menu (`setCombined`) changes only the comment. Navidrome refuses an empty folder: one that
-  would be left with nothing is deleted (`emptied`). It works a folder's songs out again only
+  would be left with nothing is deleted (`emptied`). A playlist with no picture chosen for it shows its nearest
+  folder's (`FolderTree.picture`; the server's mosaic isn't one), and Home's row has what was played, never its folder (`shelf`). It works a folder's songs out again only
   about 5 s after the last time, so `settle` looks again once a change inside has had time.
 - **`data/LiveEvents`**: while the app is on screen (or a queue is shared), listens to Navidrome's
   native `/api/events` stream (token from `NavidromeApi`). Events only trigger

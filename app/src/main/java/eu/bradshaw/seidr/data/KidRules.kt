@@ -113,11 +113,11 @@ class KidRules(val lists: KidLists) {
 
     /**
      * Filtered, and without its cover unless the grown-up or the kid gave it a
-     * picture (a mosaic could show any song's art); the three lists themselves never show.
+     * picture, or the folder it's in (a mosaic could show any song's art); the three lists themselves never show.
      */
     fun playlist(p: Playlist): Playlist? {
         if (isKidsList(p.name)) return null
-        return p.copy(coverArt = p.coverArt.takeIf { p.id in pictures }, entry = songs(p.entry))
+        return p.copy(coverArt = p.coverArt?.takeIf { p.id in pictures || coverAllowed(it) }, entry = songs(p.entry))
     }
 
     fun playlists(list: List<Playlist>): List<Playlist> = list.mapNotNull(::playlist)

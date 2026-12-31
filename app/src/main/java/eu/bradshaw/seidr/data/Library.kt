@@ -94,6 +94,10 @@ class Library(
     /** Which of [playlists] are folders, and what's in them. It has the names the server has. */
     val folders: StateFlow<FolderTree> = _folders.asStateFlow()
 
+    private val chosenPictures = MutableStateFlow<Set<String>>(emptySet())
+    /** Which playlists have a picture of their own, as [PlaylistPictures] knows: what's in a folder shows the folder's if it has none. */
+    fun picturesChosen(ids: Set<String>) { chosenPictures.value = ids }
+
     init {
         scope.launch { hideKids.collect { publishPlaylists() } }
         scope.launch { hideBad.collect { publishPlaylists() } }
@@ -101,6 +105,7 @@ class Library(
         scope.launch { user.collect { publishPlaylists() } }
         scope.launch { showOthersPrivate.collect { publishPlaylists() } }
         scope.launch { listedInFolders.collect { publishPlaylists() } }
+        scope.launch { chosenPictures.collect { publishPlaylists() } }
     }
 
     private fun shown(list: List<Playlist>): List<Playlist> {
@@ -112,7 +117,7 @@ class Library(
         }
     }
 
-    private fun visible(list: List<Playlist>): List<Playlist> = shown(list).let { visible(it, FolderTree(it, listedInFolders.value)) }
+    private fun visible(list: List<Playlist>): List<Playlist> = shown(list).let { visible(it, FolderTree(it, listedInFolders.value, chosenPictures.value)) }
 
     private fun visible(shown: List<Playlist>, tree: FolderTree): List<Playlist> {
         val today = LocalDate.now()
@@ -157,7 +162,7 @@ class Library(
     private fun publishPlaylists() {
         _wrapped.value = _allPlaylists.value?.let(::ownWrapped).orEmpty()
         val shown = _allPlaylists.value?.let(::shown)
-        val tree = FolderTree(shown.orEmpty(), listedInFolders.value)
+        val tree = FolderTree(shown.orEmpty(), listedInFolders.value, chosenPictures.value)
         _folders.value = tree
         _playlists.value = shown?.let { visible(it, tree) }
     }

@@ -10,6 +10,8 @@ them, not how.
 - Journey to another song, in the same menu, plays songs that lead little by little from one to the other. It needs the plugin too.
 - Artists have a Similar artists row, if your server knows any.
 - If the song is already playing when you start its radio, or a journey from it, it plays on and only what comes after it changes.
+- Home's Playlists row shows the playlist you played, not the folder it's in.
+- A playlist in a folder shows the folder's picture until you give it one of its own.
 
 ## 1.23.2
 

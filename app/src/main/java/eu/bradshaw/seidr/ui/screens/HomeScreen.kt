@@ -219,15 +219,16 @@ fun HomeScreen() {
                 // The user's own, then (on a shelf of their own) everyone else's.
                 // The guest has none of their own (nor the built-in ones): theirs is everyone else's.
                 val guest = graph.guestAccount
-                // What's in a folder is on the folder's page.
-                val (others, own) = playlists.orEmpty().filter { folders.parent(it.id) == null }.partition(graph.library::isOthers)
+                // What was played, not the folder it's in. What's in one and hasn't been is on the folder's page.
+                val (others, own) = folders.shelf(playlists.orEmpty(), lastPlayed).partition(graph.library::isOthers)
                 val shared = if (guest) emptyList() else others
                 val pls = if (guest) others else own
                 if (playlists != null && (!guest || pls.isNotEmpty())) {
                     item { if (featured.isEmpty()) SectionHeader(stringResource(R.string.home_playlists), top = 16.dp) else SectionHeader(stringResource(R.string.home_playlists)) }
                     item {
                         // Always most recent first, the built-in ones among them.
-                        val shelf = PlaylistSort.RECENT.sort(pls + listOfNotNull(WrappedRules.folder(wrapped)), WrappedRules.lastPlayed(folders.lastPlayed(lastPlayed), wrapped), stock.keys, lastLoved).take(SHELF)
+                        val years = wrapped.filter { it.id in lastPlayed }.map { it.playlist.copy(name = it.name) } + listOfNotNull(WrappedRules.folder(wrapped))
+                        val shelf = PlaylistSort.RECENT.sort(pls + years, lastPlayed, stock.keys, lastLoved).take(SHELF)
                         Shelf(shelfState(shelf.firstOrNull()?.key)) {
                             itemsIndexed(shelf, key = { _, l -> l.key }) { i, l ->
                                 val focus = if (i == 0 && featured.isEmpty()) Modifier.primaryFocus() else Modifier
@@ -406,5 +407,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.seeAll(onClick: () ->
 @Composable
 private fun playlistLine(p: Playlist, me: String?, folders: FolderTree): String =
     listOfNotNull(p.owner?.takeUnless { p.ownedBy(me) }?.let { stringResource(R.string.home_by_owner, it) },
+        folders.path(p.id),
         if (folders.isPlain(p.id)) playlistsText(folders.children(p.id).size) else if (p.id == WrappedRules.FOLDER) playlistsText(p.songCount) else songsText(p.songCount))
         .joinToString(" · ")

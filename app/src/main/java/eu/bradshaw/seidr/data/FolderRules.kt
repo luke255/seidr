@@ -92,9 +92,10 @@ object FolderRules {
 /**
  * Which playlist is in which folder, among [lists] (as the server names them), going by
  * each folder's [listed] ids. Every playlist has one folder at most and there are no
- * loops, whatever the rules say: other apps can write those too.
+ * loops, whatever the rules say: other apps can write those too. [chosen]: those with a
+ * picture somebody gave them, rather than the server's mosaic.
  */
-class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
+class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>, private val chosen: Set<String> = emptySet()) {
     private val byId = lists.associateBy { it.id }
     /** What each folder's rules name that's really there. */
     private val named: Map<String, List<String>> = listed.filterKeys { it in byId }.mapValues { (f, ids) ->
@@ -117,12 +118,17 @@ class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
     val isEmpty: Boolean get() = named.isEmpty()
     val folders: Set<String> get() = named.keys
     fun isFolder(id: String) = id in named
+    /** The picture chosen for [id], or for the nearest folder it's in that has one. Null: its mosaic will do. */
+    fun picture(id: String): String? = chain(id).firstOrNull { it in chosen }?.let { byId[it]?.coverArt }
+    /** Every playlist with a [picture]. */
+    val pictured: Set<String> by lazy { byId.keys.filterTo(HashSet()) { picture(it) != null } }
+
     /**
-     * Its cover, or for a folder without one, that of the first thing in it that has one.
+     * Its [picture] or cover, or for a folder without either, that of the first thing in it that has one.
      * Navidrome 0.66 can look for a new folder's before it has worked out its songs, and then
      * says for good that it has none.
      */
-    fun cover(id: String): String? = byId[id]?.coverArt ?: descendants(id).firstNotNullOfOrNull { byId[it]?.coverArt }
+    fun cover(id: String): String? = picture(id) ?: byId[id]?.coverArt ?: descendants(id).firstNotNullOfOrNull { byId[it]?.coverArt }
 
     /** A folder that's only for keeping playlists together: not played, and its songs not shown. */
     fun isPlain(id: String) = isFolder(id) && byId[id]?.comment?.trim() == FolderRules.PLAIN
@@ -193,6 +199,9 @@ class FolderTree(lists: List<Playlist>, listed: Map<String, List<String>>) {
 
     /** Whether [id] can go in [folder]: not into itself, nor anything under it. */
     fun canMove(id: String, folder: String): Boolean = isFolder(folder) && folder != id && id !in ancestors(folder)
+
+    /** Of [lists], those for a row of what was [last] played: what's in a folder counts once it's been played itself. */
+    fun shelf(lists: List<Playlist>, last: Map<String, Long>): List<Playlist> = lists.filter { parent(it.id) == null || it.id in last }
 
     /** [last] played, with a folder as recent as the latest thing in it. */
     fun lastPlayed(last: Map<String, Long>): Map<String, Long> {

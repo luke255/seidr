@@ -60,6 +60,7 @@ class PlaylistPictures(
     }
 
     init {
+        scope.launch { ids.collect(library::picturesChosen) }
         scope.launch {
             library.allPlaylists.filterNotNull()
                 .map { list -> key() to list.associate { it.id to it.coverArt } }

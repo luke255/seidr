@@ -224,7 +224,7 @@ fun DownloadsScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             val art = Modifier.size(48.dp).clip(RowArtShape)
-                            if (built != null) StockArt(built, art) else PlaylistCover(s.serverId, s.coverArt.takeIf { kid == null }, art, size = 160)
+                            if (built != null) StockArt(built, art) else PlaylistCover(s.serverId, folders.picture(s.serverId) ?: s.coverArt.takeIf { kid == null }, art, size = 160)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(built?.title ?: WrappedRules.displayName(name(s)), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

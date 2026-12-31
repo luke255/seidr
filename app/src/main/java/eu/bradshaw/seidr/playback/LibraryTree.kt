@@ -222,8 +222,7 @@ class LibraryTree(private val context: Context, private val graph: Graph) {
     /** The same queue rules as [PlayerConnection.playContext], minus "Next in queue". */
     private fun queue(songs: List<Song>, start: Int, name: String, shuffle: Boolean, playlistId: String? = null): MediaSession.MediaItemsWithStartPosition? {
         // The playlist's own picture, if it has one, travels with the queue (see QueueEntry.ctxArt).
-        val art = playlistId?.takeIf { it in graph.playlistPictures.ids.value }
-            ?.let { id -> (graph.library.cachedPlaylists().orEmpty() + graph.library.wrapped.value.map { it.playlist }).firstOrNull { it.id == id }?.coverArt }
+        val art = playlistId?.let(graph.library.folders.value::picture)
         val entries = songs.mapIndexed { i, s -> s.toEntry(ctxIndex = i, ctxName = name, ctxPlaylist = playlistId, ctxArt = art) }
         val (all, first) = KidGate.queue(entries, entries.getOrNull(start), graph.kids.current, graph.status.online.value,
             graph.downloads::isDownloaded)

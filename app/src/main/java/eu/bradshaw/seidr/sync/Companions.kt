@@ -53,7 +53,12 @@ class Companions(
             row.coverArt?.let(::add)
             albumCoverIdFor(row.coverArt, row.albumId)?.let(::add)
         }
-        for (source in sources) if (source.enabled) source.coverArt?.let(::add)
+        val folders = library.folders.value
+        for (source in sources) if (source.enabled) {
+            source.coverArt?.let(::add)
+            // One in a folder may show the folder's.
+            folders.picture(source.serverId)?.let(::add)
+        }
     }
 
     /** Missing, or (for an id that doesn't change with the picture) old enough to check again. */

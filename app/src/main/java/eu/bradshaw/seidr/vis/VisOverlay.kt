@@ -190,7 +190,7 @@ fun playlistPicture(ui: PlayerUi, pictured: Set<String>, lookups: Boolean, playl
 
 /** [playlistPicture], now. */
 fun Graph.playlistPicture(): String? = playlistPicture(
-    player.ui.value, playlistPictures.ids.value, playlistPictures.supported.value, library.playlists.value, kids.current,
+    player.ui.value, library.folders.value.pictured, playlistPictures.supported.value, library.playlists.value, kids.current,
 )
 
 /**
@@ -226,11 +226,11 @@ fun VisOverlay(
     val headset = remember { XrVisualiserActivity.available(context) }
     val player = graph.player
     val playerUi by player.ui.collectAsStateWithLifecycle()
-    val pictured by graph.playlistPictures.ids.collectAsStateWithLifecycle()
+    val folders by graph.library.folders.collectAsStateWithLifecycle()
     val lookups by graph.playlistPictures.supported.collectAsStateWithLifecycle()
     val playlists by graph.library.playlists.collectAsStateWithLifecycle()
     val kidRules by graph.kids.rules.collectAsStateWithLifecycle()
-    val picture = playlistPicture(playerUi, pictured, lookups, playlists, kidRules?.let { graph.kids.current })
+    val picture = playlistPicture(playerUi, folders.pictured, lookups, playlists, kidRules?.let { graph.kids.current })
     // Its page goes when the playlist does (another context, or the picture taken off).
     LaunchedEffect(page, picture == null) { if (page == VisPage.PLAYLIST && picture == null) onPage(VisPage.TRACK) }
     // The Now Playing pieces the pages borrow look for these.

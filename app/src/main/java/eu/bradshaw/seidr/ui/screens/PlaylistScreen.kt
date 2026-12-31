@@ -270,9 +270,9 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
     val pictureChanged = stringResource(R.string.playlist_picture_changed)
     val pictureRemoved = stringResource(R.string.playlist_picture_removed)
 
-    // A picture of its own shows as it is; otherwise the classic mosaic of its albums.
+    // A picture of its own, or its folder's, shows as it is; otherwise the classic mosaic of its albums.
     val pictured by graph.playlistPictures.ids.collectAsStateWithLifecycle()
-    val picture = playlist.coverArt?.takeIf { playlist.id in pictured }
+    val picture = playlist.coverArt?.takeIf { playlist.id in pictured } ?: folders.picture(playlist.id)
     // Pictures are Navidrome's (0.61+), and need a photo picker (not on TV). The owner's
     // call, smart playlists included: their songs are the rules', but the picture isn't.
     val picturesOn by graph.playlistPictures.supported.collectAsStateWithLifecycle()
@@ -455,7 +455,7 @@ private fun PlaylistContent(playlist: Playlist, vm: PlaylistVm) {
             if (canPicture) {
                 DropdownMenuItem({ Text(stringResource(R.string.playlist_picture_change)) }, leadingIcon = { Icon(Icons.Filled.Image, null) },
                     onClick = { close(); pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
-                if (picture != null) {
+                if (playlist.id in pictured) {
                     DropdownMenuItem({ Text(stringResource(R.string.playlist_picture_remove)) }, leadingIcon = { Icon(Icons.Filled.HideImage, null) },
                         onClick = { close(); actions.launch { editPicture(pictureRemoved) { graph.playlistPictures.remove(playlist.id) } } })
                 }
