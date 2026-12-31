@@ -207,4 +207,14 @@
     <string name="login_hide_password">Jelszó elrejtése</string>
     <string name="settings_advanced">Speciális beállítások</string>
     <string name="settings_advanced_hint">További lehetőségeket mutat, például a lejátszást, a vizualizációt, a könyvtárat és a fiókok zárolását.</string>
+    <string name="backup_save">Beállítások biztonsági mentése</string>
+    <string name="backup_save_hint">Fájlba menti a tieidet és ezét az eszközét. Jelszavak, PIN-kódok és zene nélkül.</string>
+    <string name="backup_restore">Beállítások visszaállítása</string>
+    <string name="backup_restore_hint">Ezen vagy egy másik eszközön mentett fájlból</string>
+    <string name="backup_saved">Beállítások mentve</string>
+    <string name="backup_failed">Nem sikerült menteni a fájlt</string>
+    <string name="backup_ask">Visszaállítod a beállításaidat?</string>
+    <string name="backup_ask_text">Olyanok lesznek, amilyenek ekkor voltak: %1$s. A többi eszközödön is.</string>
+    <string name="backup_restored">Beállítások visszaállítva</string>
+    <string name="backup_unreadable">Ez nem Seiðr-beállításfájl, vagy újabb verzióból származik.</string>
 </resources>

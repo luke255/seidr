@@ -207,4 +207,14 @@
     <string name="login_hide_password">Nascondi password</string>
     <string name="settings_advanced">Impostazioni avanzate</string>
     <string name="settings_advanced_hint">Mostra altre opzioni, come la riproduzione, il visualizzatore, la libreria e il blocco degli account.</string>
+    <string name="backup_save">Esegui il backup delle impostazioni</string>
+    <string name="backup_save_hint">Salva le tue e quelle di questo dispositivo in un file. Senza password, PIN o musica.</string>
+    <string name="backup_restore">Ripristina le impostazioni</string>
+    <string name="backup_restore_hint">Da un file che hai salvato, su questo dispositivo o un altro</string>
+    <string name="backup_saved">Impostazioni salvate</string>
+    <string name="backup_failed">Impossibile salvare il file</string>
+    <string name="backup_ask">Ripristinare le tue impostazioni?</string>
+    <string name="backup_ask_text">Torneranno com\'erano il %1$s, anche sugli altri tuoi dispositivi.</string>
+    <string name="backup_restored">Impostazioni ripristinate</string>
+    <string name="backup_unreadable">Non è un file di impostazioni di Seiðr, oppure viene da una versione più recente.</string>
 </resources>

@@ -123,6 +123,7 @@ import eu.bradshaw.seidr.ui.theme.hasSystemColours
 import eu.bradshaw.seidr.ui.theme.colorSchemeFor
 import eu.bradshaw.seidr.update.Updater
 import eu.bradshaw.seidr.update.Versions
+import eu.bradshaw.seidr.ui.components.SettingsBackupItems
 import eu.bradshaw.seidr.ui.components.TrackSortButton
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import kotlin.math.roundToInt
@@ -349,6 +350,10 @@ fun SettingsScreen() {
                     }
                 }
                 if (advanced) {
+                    if (!tv && !kid && !guest) {
+                        CardDivider()
+                        SettingsBackupItems()
+                    }
                     CardDivider()
                     CardItem(Icons.Outlined.BugReport, stringResource(R.string.settings_share_log), stringResource(R.string.settings_share_log_hint),
                         trailing = { Chevron() }) { actions.open(Route.Log) }

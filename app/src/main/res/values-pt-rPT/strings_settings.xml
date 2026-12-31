@@ -207,4 +207,14 @@
     <string name="login_hide_password">Ocultar palavra-passe</string>
     <string name="settings_advanced">Definições avançadas</string>
     <string name="settings_advanced_hint">Mostra mais opções, como a reprodução, o visualizador, a biblioteca e o bloqueio de contas.</string>
+    <string name="backup_save">Fazer cópia das definições</string>
+    <string name="backup_save_hint">Guarda as suas e as deste dispositivo num ficheiro. Sem palavras-passe, PIN ou música.</string>
+    <string name="backup_restore">Restaurar definições</string>
+    <string name="backup_restore_hint">De um ficheiro que guardou, neste dispositivo ou noutro</string>
+    <string name="backup_saved">Definições guardadas</string>
+    <string name="backup_failed">Não foi possível guardar o ficheiro</string>
+    <string name="backup_ask">Restaurar as suas definições?</string>
+    <string name="backup_ask_text">Voltam a ser como eram em %1$s, também nos seus outros dispositivos.</string>
+    <string name="backup_restored">Definições restauradas</string>
+    <string name="backup_unreadable">Esse não é um ficheiro de definições do Seiðr, ou é de uma versão mais recente.</string>
 </resources>

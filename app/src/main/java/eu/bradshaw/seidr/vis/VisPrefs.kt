@@ -91,6 +91,15 @@ class VisPrefs(private val context: Context, user: StateFlow<String?>, scope: Co
 
     val hiddenPaths: Set<String> get() = banned + tooHeavy
 
+    /** Those the user hid, without the ones too heavy for this device. */
+    val bannedPaths: Set<String> get() = banned
+
+    /** All of the user's at once, from a file of settings. Null leaves them as they are. */
+    fun choose(loved: Set<String>?, hidden: Set<String>?) = updateMine {
+        loved?.let { putStringSet(LOVED, it) }
+        hidden?.let { putStringSet(BANNED, it) }
+    }
+
     private val banned get() = mine.getStringSet(BANNED, emptySet()).orEmpty()
     private val tooHeavy get() = prefs.getStringSet(TOO_HEAVY, emptySet()).orEmpty()
 

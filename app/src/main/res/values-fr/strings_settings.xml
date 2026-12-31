@@ -207,4 +207,14 @@
     <string name="login_hide_password">Masquer le mot de passe</string>
     <string name="settings_advanced">Paramètres avancés</string>
     <string name="settings_advanced_hint">Affiche plus d\'options, comme la lecture, le visualiseur, votre bibliothèque et le verrouillage des comptes.</string>
+    <string name="backup_save">Sauvegarder les paramètres</string>
+    <string name="backup_save_hint">Enregistre les vôtres et ceux de cet appareil dans un fichier. Sans mots de passe, codes PIN ni musique.</string>
+    <string name="backup_restore">Restaurer les paramètres</string>
+    <string name="backup_restore_hint">Depuis un fichier enregistré sur cet appareil ou un autre</string>
+    <string name="backup_saved">Paramètres enregistrés</string>
+    <string name="backup_failed">Impossible d\'enregistrer le fichier</string>
+    <string name="backup_ask">Restaurer vos paramètres ?</string>
+    <string name="backup_ask_text">Ils redeviendront ce qu\'ils étaient le %1$s, sur vos autres appareils aussi.</string>
+    <string name="backup_restored">Paramètres restaurés</string>
+    <string name="backup_unreadable">Ce n\'est pas un fichier de paramètres Seiðr, ou il vient d\'une version plus récente.</string>
 </resources>

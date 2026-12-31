@@ -407,6 +407,9 @@ class Settings(context: Context) {
         return out
     }
 
+    /** The names [chosen] can have, besides each playlist's order. */
+    val syncedNames: Set<String> get() = SYNCED
+
     /** Whether [name] is one [chosen] knows about. */
     fun syncs(name: String): Boolean = name in SYNCED || name.startsWith(SORT_PREFIX)
 

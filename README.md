@@ -160,7 +160,7 @@ There's a [Linux version](https://github.com/luke255/seidr-linux) too, for the G
 ### Also
 
 - **Colour themes:** Material You, a neutral dark look, or one of 16 colours.
-- **Your settings follow you** to your other devices (Navidrome).
+- **Your settings follow you** to your other devices (Navidrome), and you can save them to a file and restore them.
 - **Share a song, album or playlist as a picture**, in its cover's colours.
 - **Client certificates**, for servers behind a proxy that asks for one.
 - **Report problems** (optional): flag a song with a bad file, wrong art or

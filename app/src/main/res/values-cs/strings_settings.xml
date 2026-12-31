@@ -207,4 +207,14 @@
     <string name="login_hide_password">Skrýt heslo</string>
     <string name="settings_advanced">Pokročilá nastavení</string>
     <string name="settings_advanced_hint">Zobrazí další možnosti, například přehrávání, vizualizaci, knihovnu a zámky účtů.</string>
+    <string name="backup_save">Zálohovat nastavení</string>
+    <string name="backup_save_hint">Uloží vaše nastavení a nastavení tohoto zařízení do souboru. Bez hesel, PINů a hudby.</string>
+    <string name="backup_restore">Obnovit nastavení</string>
+    <string name="backup_restore_hint">Ze souboru uloženého na tomto nebo jiném zařízení</string>
+    <string name="backup_saved">Nastavení uloženo</string>
+    <string name="backup_failed">Soubor se nepodařilo uložit</string>
+    <string name="backup_ask">Obnovit vaše nastavení?</string>
+    <string name="backup_ask_text">Vrátí se do stavu, v jakém bylo %1$s, i na vašich ostatních zařízeních.</string>
+    <string name="backup_restored">Nastavení obnoveno</string>
+    <string name="backup_unreadable">Tohle není soubor s nastavením Seiðr, nebo je z novější verze.</string>
 </resources>

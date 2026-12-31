@@ -207,4 +207,14 @@
     <string name="login_hide_password">Ocultar contraseña</string>
     <string name="settings_advanced">Configuración avanzada</string>
     <string name="settings_advanced_hint">Muestra más opciones, como la reproducción, el visualizador, tu biblioteca y el bloqueo de cuentas.</string>
+    <string name="backup_save">Hacer copia de la configuración</string>
+    <string name="backup_save_hint">Guarda la tuya y la de este dispositivo en un archivo. Sin contraseñas, PIN ni música.</string>
+    <string name="backup_restore">Restaurar la configuración</string>
+    <string name="backup_restore_hint">Desde un archivo que guardaste, en este dispositivo o en otro</string>
+    <string name="backup_saved">Configuración guardada</string>
+    <string name="backup_failed">No se pudo guardar el archivo</string>
+    <string name="backup_ask">¿Restaurar tu configuración?</string>
+    <string name="backup_ask_text">Volverá a como estaba el %1$s, también en tus otros dispositivos.</string>
+    <string name="backup_restored">Configuración restaurada</string>
+    <string name="backup_unreadable">Ese no es un archivo de configuración de Seiðr, o es de una versión más nueva.</string>
 </resources>

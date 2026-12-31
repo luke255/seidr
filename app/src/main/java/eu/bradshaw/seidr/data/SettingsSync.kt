@@ -308,6 +308,30 @@ class SettingsSync(private val graph: Graph) {
         }
     }
 
+    /** [p]'s, for a file. What's still the default is in it too, so that restoring goes back to that. */
+    suspend fun toKeep(p: Profile): Map<String, SyncedValue> = lock.withLock {
+        settings.syncedNames.associateWith { SyncedValue() } + SyncedList.entries.flatMap { noted(p, it).entries }.associate { it.key to it.value }
+    }
+
+    /**
+     * [changes], from a file, are [p]'s choices now: they go to their other devices as any would.
+     * [colour] is one only for this device; [JsonNull]: it had none of its own. Null: that isn't said.
+     */
+    suspend fun restore(p: Profile, changes: Map<String, JsonElement?>, colour: JsonElement?) {
+        lock.withLock {
+            noted(p, SyncedList.PROFILE) // so what an older version kept isn't written over
+            if (colour == JsonNull) settings.setThemeHere(p.user, false)
+            take(p, if (settings.themeHere(p.user)) changes - SyncedRules.THEME else changes)
+            (colour as? JsonPrimitive)?.takeIf { it.isString }?.let {
+                // The one for everywhere counts first.
+                noted(p, SyncedList.PROFILE)
+                settings.setThemeHere(p.user, true)
+                settings.choose(p.user, mapOf(SyncedRules.THEME to it))
+            }
+        }
+        touched.value++
+    }
+
     /** The key of one of the devices of whoever's using this one, by its Connect id. */
     fun deviceKey(id: String): String? =
         current()?.let { p -> known(p, SyncedList.PROFILE) }?.let { DeviceKeys.read(it, System.currentTimeMillis())[id] }

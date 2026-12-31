@@ -207,4 +207,14 @@
     <string name="login_hide_password">パスワードを隠す</string>
     <string name="settings_advanced">詳細設定</string>
     <string name="settings_advanced_hint">再生、ビジュアライザー、ライブラリ、アカウントのロックなど、ほかの設定も表示します。</string>
+    <string name="backup_save">設定をバックアップ</string>
+    <string name="backup_save_hint">あなたの設定とこのデバイスの設定をファイルに保存します。パスワード、PIN、音楽は含まれません。</string>
+    <string name="backup_restore">設定を復元</string>
+    <string name="backup_restore_hint">このデバイスまたは別のデバイスで保存したファイルから</string>
+    <string name="backup_saved">設定を保存しました</string>
+    <string name="backup_failed">ファイルを保存できませんでした</string>
+    <string name="backup_ask">設定を復元しますか?</string>
+    <string name="backup_ask_text">ほかのデバイスも含めて、%1$sの時点の設定に戻ります。</string>
+    <string name="backup_restored">設定を復元しました</string>
+    <string name="backup_unreadable">Seiðr の設定ファイルではないか、新しいバージョンのものです。</string>
 </resources>

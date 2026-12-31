@@ -207,4 +207,14 @@
     <string name="login_hide_password">Ukryj hasło</string>
     <string name="settings_advanced">Ustawienia zaawansowane</string>
     <string name="settings_advanced_hint">Pokazuje więcej opcji, takich jak odtwarzanie, wizualizacja, biblioteka i blokady kont.</string>
+    <string name="backup_save">Utwórz kopię ustawień</string>
+    <string name="backup_save_hint">Zapisuje w pliku ustawienia twoje i tego urządzenia. Bez haseł, kodów PIN i muzyki.</string>
+    <string name="backup_restore">Przywróć ustawienia</string>
+    <string name="backup_restore_hint">Z pliku zapisanego na tym lub innym urządzeniu</string>
+    <string name="backup_saved">Zapisano ustawienia</string>
+    <string name="backup_failed">Nie udało się zapisać pliku</string>
+    <string name="backup_ask">Przywrócić twoje ustawienia?</string>
+    <string name="backup_ask_text">Będą takie jak w dniu %1$s, także na twoich innych urządzeniach.</string>
+    <string name="backup_restored">Przywrócono ustawienia</string>
+    <string name="backup_unreadable">To nie jest plik z ustawieniami Seiðr albo pochodzi z nowszej wersji.</string>
 </resources>

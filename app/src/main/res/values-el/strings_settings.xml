@@ -207,4 +207,14 @@
     <string name="login_hide_password">Απόκρυψη κωδικού</string>
     <string name="settings_advanced">Σύνθετες ρυθμίσεις</string>
     <string name="settings_advanced_hint">Εμφανίζει περισσότερες επιλογές, όπως αναπαραγωγή, οπτικοποίηση, βιβλιοθήκη και κλείδωμα λογαριασμών.</string>
+    <string name="backup_save">Αντίγραφο ασφαλείας ρυθμίσεων</string>
+    <string name="backup_save_hint">Αποθηκεύει τις δικές σου και αυτής της συσκευής σε ένα αρχείο. Χωρίς κωδικούς, PIN ή μουσική.</string>
+    <string name="backup_restore">Επαναφορά ρυθμίσεων</string>
+    <string name="backup_restore_hint">Από ένα αρχείο που αποθήκευσες, σε αυτή ή σε άλλη συσκευή</string>
+    <string name="backup_saved">Οι ρυθμίσεις αποθηκεύτηκαν</string>
+    <string name="backup_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου</string>
+    <string name="backup_ask">Επαναφορά των ρυθμίσεών σου;</string>
+    <string name="backup_ask_text">Θα γίνουν όπως ήταν στις %1$s, και στις άλλες συσκευές σου.</string>
+    <string name="backup_restored">Οι ρυθμίσεις επαναφέρθηκαν</string>
+    <string name="backup_unreadable">Αυτό δεν είναι αρχείο ρυθμίσεων του Seiðr ή προέρχεται από νεότερη έκδοση.</string>
 </resources>

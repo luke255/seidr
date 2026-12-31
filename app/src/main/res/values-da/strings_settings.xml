@@ -207,4 +207,14 @@
     <string name="login_hide_password">Skjul adgangskode</string>
     <string name="settings_advanced">Avancerede indstillinger</string>
     <string name="settings_advanced_hint">Viser flere muligheder, f.eks. afspilning, visualisering, dit bibliotek og kontolåse.</string>
+    <string name="backup_save">Sikkerhedskopiér indstillinger</string>
+    <string name="backup_save_hint">Gemmer dine og denne enheds i en fil. Ingen adgangskoder, pinkoder eller musik.</string>
+    <string name="backup_restore">Gendan indstillinger</string>
+    <string name="backup_restore_hint">Fra en fil, du har gemt, på denne enhed eller en anden</string>
+    <string name="backup_saved">Indstillinger gemt</string>
+    <string name="backup_failed">Filen kunne ikke gemmes</string>
+    <string name="backup_ask">Vil du gendanne dine indstillinger?</string>
+    <string name="backup_ask_text">De bliver, som de var den %1$s, også på dine andre enheder.</string>
+    <string name="backup_restored">Indstillinger gendannet</string>
+    <string name="backup_unreadable">Det er ikke en fil med Seiðr-indstillinger, eller også er den fra en nyere version.</string>
 </resources>

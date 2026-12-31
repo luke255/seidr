@@ -207,4 +207,14 @@
     <string name="login_hide_password">Wachtwoord verbergen</string>
     <string name="settings_advanced">Geavanceerde instellingen</string>
     <string name="settings_advanced_hint">Toont meer opties, zoals afspelen, de visualizer, je bibliotheek en accountvergrendeling.</string>
+    <string name="backup_save">Back-up van instellingen maken</string>
+    <string name="backup_save_hint">Slaat die van jou en van dit apparaat op in een bestand. Zonder wachtwoorden, pincodes of muziek.</string>
+    <string name="backup_restore">Instellingen terugzetten</string>
+    <string name="backup_restore_hint">Uit een bestand dat je hebt opgeslagen, op dit of een ander apparaat</string>
+    <string name="backup_saved">Instellingen opgeslagen</string>
+    <string name="backup_failed">Kan het bestand niet opslaan</string>
+    <string name="backup_ask">Je instellingen terugzetten?</string>
+    <string name="backup_ask_text">Ze worden weer zoals ze waren op %1$s, ook op je andere apparaten.</string>
+    <string name="backup_restored">Instellingen teruggezet</string>
+    <string name="backup_unreadable">Dat is geen bestand met Seiðr-instellingen, of het komt van een nieuwere versie.</string>
 </resources>

@@ -229,6 +229,7 @@ class Graph(val app: Application) {
 
     /** Settings that follow each person to their other devices. */
     val settingsSync = eu.bradshaw.seidr.data.SettingsSync(this)
+    val settingsFile = eu.bradshaw.seidr.data.SettingsFile(this)
     val albumPlays = AlbumPlays(app) { user.value }
 
     val lyricsOffsets = LyricsOffsets(app, { settings.active.value?.id }, { id -> settings.profile(id)?.let { client.strictFor(it.config) } }, scope)

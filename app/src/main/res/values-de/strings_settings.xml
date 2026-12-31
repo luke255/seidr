@@ -207,4 +207,14 @@
     <string name="login_hide_password">Passwort verbergen</string>
     <string name="settings_advanced">Erweiterte Einstellungen</string>
     <string name="settings_advanced_hint">Zeigt weitere Optionen, etwa für Wiedergabe, Visualizer, Bibliothek und Kontosperren.</string>
+    <string name="backup_save">Einstellungen sichern</string>
+    <string name="backup_save_hint">Speichert deine und die dieses Geräts in einer Datei. Ohne Passwörter, PINs oder Musik.</string>
+    <string name="backup_restore">Einstellungen wiederherstellen</string>
+    <string name="backup_restore_hint">Aus einer Datei, die du auf diesem oder einem anderen Gerät gespeichert hast</string>
+    <string name="backup_saved">Einstellungen gespeichert</string>
+    <string name="backup_failed">Die Datei konnte nicht gespeichert werden</string>
+    <string name="backup_ask">Deine Einstellungen wiederherstellen?</string>
+    <string name="backup_ask_text">Sie sind dann wieder wie am %1$s, auch auf deinen anderen Geräten.</string>
+    <string name="backup_restored">Einstellungen wiederhergestellt</string>
+    <string name="backup_unreadable">Das ist keine Datei mit Seiðr-Einstellungen, oder sie stammt aus einer neueren Version.</string>
 </resources>

@@ -207,4 +207,14 @@
     <string name="login_hide_password">Ascunde parola</string>
     <string name="settings_advanced">Setări avansate</string>
     <string name="settings_advanced_hint">Afișează mai multe opțiuni, precum redarea, vizualizatorul, biblioteca și blocarea conturilor.</string>
+    <string name="backup_save">Fă o copie a setărilor</string>
+    <string name="backup_save_hint">Salvează setările tale și ale acestui dispozitiv într-un fișier. Fără parole, PIN-uri sau muzică.</string>
+    <string name="backup_restore">Restabilește setările</string>
+    <string name="backup_restore_hint">Dintr-un fișier salvat de tine, pe acest dispozitiv sau pe altul</string>
+    <string name="backup_saved">Setări salvate</string>
+    <string name="backup_failed">Fișierul nu a putut fi salvat</string>
+    <string name="backup_ask">Restabilești setările tale?</string>
+    <string name="backup_ask_text">Revin la cum erau pe %1$s, și pe celelalte dispozitive ale tale.</string>
+    <string name="backup_restored">Setări restabilite</string>
+    <string name="backup_unreadable">Acesta nu este un fișier cu setări Seiðr sau provine dintr-o versiune mai nouă.</string>
 </resources>

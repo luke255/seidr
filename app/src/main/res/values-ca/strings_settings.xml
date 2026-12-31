@@ -207,4 +207,14 @@
     <string name="login_hide_password">Amaga la contrasenya</string>
     <string name="settings_advanced">Configuració avançada</string>
     <string name="settings_advanced_hint">Mostra més opcions, com ara la reproducció, el visualitzador, la biblioteca i el bloqueig de comptes.</string>
+    <string name="backup_save">Fes una còpia de la configuració</string>
+    <string name="backup_save_hint">Desa la teva i la d\'aquest dispositiu en un fitxer. Sense contrasenyes, PIN ni música.</string>
+    <string name="backup_restore">Restaura la configuració</string>
+    <string name="backup_restore_hint">D\'un fitxer que vas desar, en aquest dispositiu o en un altre</string>
+    <string name="backup_saved">S\'ha desat la configuració</string>
+    <string name="backup_failed">No s\'ha pogut desar el fitxer</string>
+    <string name="backup_ask">Vols restaurar la teva configuració?</string>
+    <string name="backup_ask_text">Tornarà a ser com era el %1$s, també als teus altres dispositius.</string>
+    <string name="backup_restored">S\'ha restaurat la configuració</string>
+    <string name="backup_unreadable">Això no és un fitxer de configuració de Seiðr, o és d\'una versió més nova.</string>
 </resources>

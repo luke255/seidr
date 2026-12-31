@@ -207,4 +207,14 @@
     <string name="login_hide_password">비밀번호 숨기기</string>
     <string name="settings_advanced">고급 설정</string>
     <string name="settings_advanced_hint">재생, 비주얼라이저, 보관함, 계정 잠금 등 더 많은 설정을 표시합니다.</string>
+    <string name="backup_save">설정 백업</string>
+    <string name="backup_save_hint">내 설정과 이 기기의 설정을 파일로 저장합니다. 비밀번호, PIN, 음악은 포함되지 않습니다.</string>
+    <string name="backup_restore">설정 복원</string>
+    <string name="backup_restore_hint">이 기기나 다른 기기에서 저장한 파일에서</string>
+    <string name="backup_saved">설정을 저장했습니다</string>
+    <string name="backup_failed">파일을 저장할 수 없습니다</string>
+    <string name="backup_ask">설정을 복원할까요?</string>
+    <string name="backup_ask_text">다른 기기에서도 %1$s 당시의 설정으로 돌아갑니다.</string>
+    <string name="backup_restored">설정을 복원했습니다</string>
+    <string name="backup_unreadable">Seiðr 설정 파일이 아니거나 더 새로운 버전에서 만든 파일입니다.</string>
 </resources>

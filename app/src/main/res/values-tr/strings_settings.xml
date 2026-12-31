@@ -207,4 +207,14 @@
     <string name="login_hide_password">Parolayı gizle</string>
     <string name="settings_advanced">Gelişmiş ayarlar</string>
     <string name="settings_advanced_hint">Oynatma, görselleştirici, kitaplığın ve hesap kilitleri gibi daha fazla seçenek gösterir.</string>
+    <string name="backup_save">Ayarları yedekle</string>
+    <string name="backup_save_hint">Senin ve bu cihazın ayarlarını bir dosyaya kaydeder. Parola, PIN veya müzik içermez.</string>
+    <string name="backup_restore">Ayarları geri yükle</string>
+    <string name="backup_restore_hint">Bu cihazda veya başka birinde kaydettiğin bir dosyadan</string>
+    <string name="backup_saved">Ayarlar kaydedildi</string>
+    <string name="backup_failed">Dosya kaydedilemedi</string>
+    <string name="backup_ask">Ayarların geri yüklensin mi?</string>
+    <string name="backup_ask_text">Diğer cihazlarında da %1$s tarihindeki hâline döner.</string>
+    <string name="backup_restored">Ayarlar geri yüklendi</string>
+    <string name="backup_unreadable">Bu bir Seiðr ayar dosyası değil ya da daha yeni bir sürümden.</string>
 </resources>

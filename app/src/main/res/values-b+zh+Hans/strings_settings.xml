@@ -207,4 +207,14 @@
     <string name="login_hide_password">隐藏密码</string>
     <string name="settings_advanced">高级设置</string>
     <string name="settings_advanced_hint">显示更多选项，例如播放、可视化效果、音乐库和账号锁定。</string>
+    <string name="backup_save">备份设置</string>
+    <string name="backup_save_hint">将你的设置和此设备的设置保存到文件。不含密码、PIN 码或音乐。</string>
+    <string name="backup_restore">恢复设置</string>
+    <string name="backup_restore_hint">从你在此设备或其他设备上保存的文件恢复</string>
+    <string name="backup_saved">设置已保存</string>
+    <string name="backup_failed">无法保存文件</string>
+    <string name="backup_ask">恢复你的设置？</string>
+    <string name="backup_ask_text">设置将恢复到 %1$s 时的状态，你的其他设备也一样。</string>
+    <string name="backup_restored">设置已恢复</string>
+    <string name="backup_unreadable">这不是 Seiðr 的设置文件，或者来自更新的版本。</string>
 </resources>

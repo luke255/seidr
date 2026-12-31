@@ -207,4 +207,14 @@
     <string name="login_hide_password">Скрыть пароль</string>
     <string name="settings_advanced">Расширенные настройки</string>
     <string name="settings_advanced_hint">Показывает больше параметров: воспроизведение, визуализация, медиатека, блокировка аккаунтов и другие.</string>
+    <string name="backup_save">Сохранить копию настроек</string>
+    <string name="backup_save_hint">Сохраняет в файл ваши настройки и настройки этого устройства. Без паролей, PIN-кодов и музыки.</string>
+    <string name="backup_restore">Восстановить настройки</string>
+    <string name="backup_restore_hint">Из файла, сохранённого на этом или другом устройстве</string>
+    <string name="backup_saved">Настройки сохранены</string>
+    <string name="backup_failed">Не удалось сохранить файл</string>
+    <string name="backup_ask">Восстановить ваши настройки?</string>
+    <string name="backup_ask_text">Они станут такими, какими были на дату %1$s, в том числе на других ваших устройствах.</string>
+    <string name="backup_restored">Настройки восстановлены</string>
+    <string name="backup_unreadable">Это не файл настроек Seiðr, или он из более новой версии.</string>
 </resources>

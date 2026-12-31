@@ -243,6 +243,9 @@ and "Rules that must hold" before changing sync or playback.
   device is, never Wi-Fi, mDNS or what it says of itself.** It compares rather than being told, so to sync something more, add it to
   `local` and `take`. Never secrets, nor what's about the device (Wi-Fi only, locks);
   Connect's is the one exception, worth nothing without the password.
+- **`data/SettingsBackup`** (pure, tested; Settings → Back up settings): a JSON file of the same `{name: {v, t}}`, plus this device's own
+  under `here`. Linux reads and writes the same file, so a name means the same in both. Restoring counts as choosing now, so it
+  reaches a person's other devices. Never Connect's secret, device keys, logins or locks. A new per-device setting goes in `SettingsFile`, both ways.
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining the
   queue of someone near, on the same Wi-Fi (`Connect.around`) or in Bluetooth range
   (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who
