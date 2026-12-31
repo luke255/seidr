@@ -1,10 +1,45 @@
 package eu.bradshaw.seidr.data
 
 import eu.bradshaw.seidr.Graph
+import eu.bradshaw.seidr.update.Updater
+import eu.bradshaw.seidr.vis.VisPrefs
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+
+/** One of this device's own settings in the file: what's in it for it, and putting that back. One entry for both, so neither can be forgotten. */
+class HereSetting(val name: String, val get: () -> JsonElement, val put: (SettingsBackup) -> Unit)
+
+/** Every one of them (`SettingsKeptTest` fails for a new setting that's neither here nor said there to be left out). */
+fun hereSettings(s: Settings, vis: VisPrefs): List<HereSetting> {
+    fun switch(name: String, now: StateFlow<Boolean>, set: (Boolean) -> Unit) =
+        HereSetting(name, { JsonPrimitive(now.value) }) { b -> b.on(name)?.let(set) }
+    // Null is a choice like the others: Seiðr decides.
+    fun choice(name: String, now: StateFlow<Boolean?>, set: (Boolean?) -> Unit) =
+        HereSetting(name, { now.value?.let(::JsonPrimitive) ?: JsonNull }) { b -> if (b.unset(name)) set(null) else b.on(name)?.let(set) }
+    fun texts(name: String, now: () -> Set<String>, set: (Set<String>) -> Unit) =
+        HereSetting(name, { JsonArray(now().sorted().map(::JsonPrimitive)) }) { b -> b.texts(name)?.let(set) }
+    return listOf(
+        switch("wifi_only", s.wifiOnly, s::setWifiOnly),
+        switch("save_mobile_data", s.saveMobileData, s::setSaveMobileData),
+        choice("replay_gain", s.replayGainChoice, s::setReplayGain),
+        switch("keep_awake", s.keepAwake, s::setKeepAwake),
+        switch("plays_in_background", s.playsInBackground, s::setPlaysInBackground),
+        switch("one_queue", s.oneQueue, s::setOneQueue),
+        switch("anyone_plays", s.anyonePlays, s::setAnyonePlays),
+        choice("ask_who", s.askWho, s::setAskWho),
+        switch("auto_update", s.autoUpdate, s::setAutoUpdate),
+        switch("betas", s.betas, s::setBetas),
+        switch("reporting", s.badReports, s::setBadReports),
+        switch("vis_info", vis.showInfo, vis::setShowInfo),
+        switch("vis_stats", vis.showStats, vis::setShowStats),
+        switch("vis_quality_first", vis.qualityFirst, vis::setQualityFirst),
+        texts("vis_loved", { vis.lovedPaths }) { vis.choose(it, null) },
+        texts("vis_hidden", { vis.bannedPaths }) { vis.choose(null, it) },
+    )
+}
 
 /**
  * Makes and takes back a [SettingsBackup], for whoever's in use. Not in it: logins, PINs, certificates,
@@ -16,51 +51,23 @@ class SettingsFile(private val graph: Graph) {
     suspend fun make(): String? {
         val p = me() ?: return null
         val s = graph.settings
-        val vis = graph.visPrefs
-        fun on(v: Boolean?): JsonElement = v?.let(::JsonPrimitive) ?: JsonNull
-        fun all(v: Set<String>) = JsonArray(v.sorted().map(::JsonPrimitive))
-        return SettingsBackup.write(SettingsBackup(at = System.currentTimeMillis(), set = graph.settingsSync.toKeep(p), here = mapOf(
-            "theme_here" to if (s.themeHere(p.userKey)) JsonPrimitive(s.themeOf(p)) else JsonNull,
-            "wifi_only" to on(s.wifiOnly.value),
-            "save_mobile_data" to on(s.saveMobileData.value),
-            "replay_gain" to on(s.replayGainChoice.value),
-            "keep_awake" to on(s.keepAwake.value),
-            "plays_in_background" to on(s.playsInBackground.value),
-            "one_queue" to on(s.oneQueue.value),
-            "anyone_plays" to on(s.anyonePlays.value),
-            "ask_who" to on(s.askWho.value),
-            "auto_update" to on(s.autoUpdate.value),
-            "betas" to on(s.betas.value),
-            "reporting" to on(s.badReports.value),
-            "vis_info" to on(vis.showInfo.value),
-            "vis_stats" to on(vis.showStats.value),
-            "vis_quality_first" to on(vis.qualityFirst.value),
-            "vis_loved" to all(vis.lovedPaths),
-            "vis_hidden" to all(vis.bannedPaths),
-        )))
+        // A colour only for this device goes with the person's others (`SettingsSync.restore`).
+        val colour = THEME_HERE to if (s.themeHere(p.userKey)) JsonPrimitive(s.themeOf(p)) else JsonNull
+        return SettingsBackup.write(SettingsBackup(at = System.currentTimeMillis(), set = graph.settingsSync.toKeep(p),
+            here = hereSettings(s, graph.visPrefs).associate { it.name to it.get() } + colour))
     }
 
     /** Whoever's in use has what's in [b] now, on all their devices; this one has its own back too. */
     suspend fun restore(b: SettingsBackup) {
         val p = me() ?: return
         val playlists = graph.library.allPlaylists.value?.mapTo(HashSet()) { it.id }?.apply { Stock.entries.forEach { add(it.sourceId); add(it.key) } }
-        graph.settingsSync.restore(p, b.changes(playlists), b.here["theme_here"])
+        graph.settingsSync.restore(p, b.changes(playlists), b.here[THEME_HERE])
         val s = graph.settings
-        b.on("wifi_only")?.let { if (it != s.wifiOnly.value) { s.setWifiOnly(it); graph.sync.requeueDownloads() } }
-        b.on("save_mobile_data")?.let(s::setSaveMobileData)
-        b.on("replay_gain")?.let(s::setReplayGain)
-        b.on("keep_awake")?.let(s::setKeepAwake)
-        b.on("plays_in_background")?.let(s::setPlaysInBackground)
-        b.on("one_queue")?.let(s::setOneQueue)
-        b.on("anyone_plays")?.let(s::setAnyonePlays)
-        b.on("ask_who")?.let(s::setAskWho)
-        b.on("auto_update")?.let(s::setAutoUpdate)
-        b.on("betas")?.let(s::setBetas)
-        b.on("reporting")?.let(s::setBadReports)
-        val vis = graph.visPrefs
-        b.on("vis_info")?.let(vis::setShowInfo)
-        b.on("vis_stats")?.let(vis::setShowStats)
-        b.on("vis_quality_first")?.let(vis::setQualityFirst)
-        vis.choose(b.texts("vis_loved"), b.texts("vis_hidden"))
+        val (wifiOnly, betas) = s.wifiOnly.value to s.betas.value
+        hereSettings(s, graph.visPrefs).forEach { it.put(b) }
+        if (s.wifiOnly.value != wifiOnly) graph.sync.requeueDownloads()
+        if (s.betas.value != betas) Updater.channelChanged()
     }
+
+    companion object { const val THEME_HERE = "theme_here" }
 }

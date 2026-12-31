@@ -245,7 +245,7 @@ and "Rules that must hold" before changing sync or playback.
   Connect's is the one exception, worth nothing without the password.
 - **`data/SettingsBackup`** (pure, tested; Settings → Back up settings): a JSON file of the same `{name: {v, t}}`, plus this device's own
   under `here`. Linux reads and writes the same file, so a name means the same in both. Restoring counts as choosing now, so it
-  reaches a person's other devices. Never Connect's secret, device keys, logins or locks. A new per-device setting goes in `SettingsFile`, both ways.
+  reaches a person's other devices. Never Connect's secret, device keys, logins or locks. A new per-device setting goes in `hereSettings`; `SettingsKeptTest` fails until it does.
 - **`share/`** (queue sharing; rules in `ShareRules`, pure, tested): joining the
   queue of someone near, on the same Wi-Fi (`Connect.around`) or in Bluetooth range
   (`ui/player/TogetherDialog`, with its own button in Now Playing where the server has other listeners; Play on is only for places). It goes through the server, which vouches for who

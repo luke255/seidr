@@ -41,12 +41,11 @@ data class KidLogin(val username: String, val password: String, val guest: Boole
  * ([active]). How things look is each person's own ([own], by [Profile.userKey]);
  * what this device does (Wi-Fi only, updates) is shared.
  */
-class Settings(context: Context) {
+class Settings(context: Context, private val tv: Boolean = eu.bradshaw.seidr.ui.isTv(context)) {
     /** Backed up and moved to a new phone (`data_extraction_rules.xml`), so nothing secret or device-specific. */
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     /** This device's own flags: never backed up. */
     private val device = context.getSharedPreferences("device", Context.MODE_PRIVATE)
-    private val tv = eu.bradshaw.seidr.ui.isTv(context)
     private val secrets = Secrets(context, legacy = prefs)
 
     /** The Keystore wouldn't encrypt a login, so it's stored plain (see [Secrets]). */
@@ -463,8 +462,8 @@ class Settings(context: Context) {
     /** Ask who's listening when the app opens, rather than carry on as the last one; null until chosen here (TVs ask, phones don't). */
     val askWho: StateFlow<Boolean?> = _askWho.asStateFlow()
 
-    fun setAskWho(value: Boolean) {
-        device.edit().putBoolean("ask_who", value).apply()
+    fun setAskWho(value: Boolean?) {
+        device.edit().apply { if (value == null) remove("ask_who") else putBoolean("ask_who", value) }.apply()
         _askWho.value = value
     }
 
@@ -518,8 +517,9 @@ class Settings(context: Context) {
         _wifiOnly.value = value
     }
 
-    fun setReplayGain(value: Boolean) {
-        prefs.edit().putBoolean("replay_gain", value).apply()
+    /** Null: `LoudnessCoverage` decides again. */
+    fun setReplayGain(value: Boolean?) {
+        prefs.edit().apply { if (value == null) remove("replay_gain") else putBoolean("replay_gain", value) }.apply()
         _replayGainChoice.value = value
     }
 

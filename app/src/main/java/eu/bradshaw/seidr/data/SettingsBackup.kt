@@ -33,7 +33,8 @@ data class SettingsBackup(
         }
 
     fun on(name: String): Boolean? = (here[name] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
-    fun text(name: String): String? = (here[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    /** It says there was no choice, which isn't the same as not saying. */
+    fun unset(name: String): Boolean = here[name] == JsonNull
     fun texts(name: String): Set<String>? = (here[name] as? JsonArray)?.mapNotNull { p -> (p as? JsonPrimitive)?.takeIf { it.isString }?.content }?.toSet()
 
     companion object {
