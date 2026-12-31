@@ -383,13 +383,15 @@ and "Rules that must hold" before changing sync or playback.
   `ConnectSession` (in `PlaybackService`) is both ends. Anyone near can call it: until they're let in they're the `Door`'s (threads, places and time of
   their own; tested), and whatever they send may only ever end their line, so nothing they say goes to a player or a screen unchecked (`sound`, `apart`):
   - **Receiver**: the sender's login comes with the music (`Guest`, held only in
-    `Graph.guest`, which the client falls back to; sync never uses it), its own account's
-    devices included. It holds the queue, logs the plays, announces Listening now and takes
+    `Graph.guest`, which the client falls back to; sync never uses it). It holds the queue, logs the plays, announces Listening now and takes
     joiners as that login, and never filters. Its screen is `SignedOutScreen`'s `GuestPlayer`:
     Now Playing and an editable queue, never the sender's library. Meanwhile it's still found, and can be taken back, by
     the account that was in use (`Connect.lend`; `Advert`, pure, tested). The session ends on
     `Release`, Disconnect, someone else's `Guest` or a sign-in, or 5 min after the queue does
     (at once with `once`). Its queue isn't saved and its scrobbles aren't queued for retry.
+  - **Receiver, its own account's music** while that account's in use (`OwnMusic`, pure, tested): nobody's put away and
+    `Graph.guest` stays empty. It's the account's own queue, saved and shown over its own library, and the session
+    (`ConnectSession.mine`) is only who controls it. `Release` or its end leave the queue there, paused.
   - **Sender**: a `RemotePlayer` (a `SimpleBasePlayer` sending `RemoteOp`s) goes in the
     media session, so app, notification and volume keys drive the remote. It may sleep or
     vanish: nothing stops there, and it comes back by session id (`Guest.resume`,

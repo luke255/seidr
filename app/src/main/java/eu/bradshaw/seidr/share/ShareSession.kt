@@ -600,7 +600,7 @@ class ShareSession(
         asking?.let { if (now - it.since > ASK_MS) { stopAsking(); refused(it.someone, R.string.share_no_answer, it.someone.user) } }
         beNear()
         // The kids have gone, and not just from the queue: in the car they're still listening.
-        if (!graph.receiving && graph.kids.cleanForKids && !inCar() && share._members.value.none { it.kid } && (cleaned || now - startedAt > SETTLE_MS)) graph.kids.cleanOff()
+        if (!fromElsewhere && graph.kids.cleanForKids && !inCar() && share._members.value.none { it.kid } && (cleaned || now - startedAt > SETTLE_MS)) graph.kids.cleanOff()
         guest?.let { g -> g.last?.let { reach(g, it) } }
         guest?.let { if (SystemClock.uptimeMillis() - it.heardAt > ShareRules.QUIET_MS) { leave(); say(R.string.connect_lost_connection, it.user) } }
     }
@@ -717,6 +717,9 @@ class ShareSession(
         if (graph.receiving) graph.scope.launch(Dispatchers.IO) { runCatching { graph.kids.keepOwn() }.onFailure { Log.i(TAG, "approved songs: $it") } }
     }
 
+    /** What's playing came from another device, which keeps it clean itself. */
+    private val fromElsewhere get() = graph.receiving || connectSession.sentHere
+
     /** Clean mode went on for a kid since this started: they needn't be given time to come back. */
     private var cleaned = false
 
@@ -724,7 +727,7 @@ class ShareSession(
     private fun cleanUp() = scope.launch {
         val kids = graph.kids
         // Whoever sent the music keeps it clean, from their own device.
-        if (graph.receiving || kids.isKid || kids.clean.value) return@launch
+        if (fromElsewhere || kids.isKid || kids.clean.value) return@launch
         val known = withContext(Dispatchers.IO) { kids.own() ?: runCatching { kids.keepOwn(); kids.own() }.getOrNull() }
         if (known?.lists?.approved.isNullOrEmpty() || !kids.setClean(true, forKids = true)) { Log.i(TAG, "no songs approved here, so no clean mode"); return@launch }
         cleaned = true

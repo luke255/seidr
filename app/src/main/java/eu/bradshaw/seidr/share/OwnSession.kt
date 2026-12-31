@@ -303,7 +303,8 @@ class OwnSession(
         // Someone's sending their queue here, and it isn't in yet: the last device's is meant to go on here, not win.
         if (graph.receiving && chosen == 0L) return
         val now = System.currentTimeMillis()
-        val rivals = OwnRules.rivals(chosen, graph.receiving, notes.values)
+        val sentHere = graph.receiving || connectSession.sentHere
+        val rivals = OwnRules.rivals(chosen, sentHere, notes.values)
         val v = OwnRules.decide(OwnRules.Mine(connect.deviceId, chosen, playing, where()), rivals, now)
         val was = outranked
         outranked = v != OwnRules.Verdict.Lead
@@ -313,7 +314,7 @@ class OwnSession(
         // It was paused here while that one played on: when that stops too, it's still the later of the two.
         winner?.hold?.let { if (chosen > it.chosen) { chosen = it.chosen - 1; remember() } }
         // A paused queue here needn't go anywhere, unless it's on a speaker, or is the music someone sent.
-        if (following == null && (playing || player() !== home || graph.receiving)) { winner?.let(::giveWay); return }
+        if (following == null && (playing || player() !== home || sentHere)) { winner?.let(::giveWay); return }
         when (v) {
             is OwnRules.Verdict.Follow -> if (following?.device == v.note.device) update(v.note) else show(v.note)
             is OwnRules.Verdict.Copy -> { step(aside = true); copy(v.note) }
@@ -329,6 +330,7 @@ class OwnSession(
         shareSession.moveTo(to.device.takeIf { OwnRules.took(members, to.hold!!) })
         scope.launch {
             try {
+                connectSession.endMine(null)
                 if (graph.receiving) connectSession.endGuest(null) else connectSession.putAway()
             } finally {
                 givingWay = false
@@ -487,6 +489,9 @@ class OwnSession(
         home.repeatMode = repeat
         shuffleFlag(shuffle)
     }
+
+    /** [entries] are about to be this device's queue: the account's own, sent here. */
+    fun replacing(entries: List<QueueEntry>) = keepEarlier(entries)
 
     /** What was last copied here: from where, its [OwnNote.rev], and what it said. */
     private var copy: OwnNote? = null

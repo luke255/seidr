@@ -14,6 +14,7 @@ them, not how.
 - A playlist in a folder shows the folder's picture until you give it one of its own.
 - A folder's page lists its playlists in rows, with a picture only for the ones that have their own.
 - Back up settings and Restore settings, in Settings → About with Advanced settings on, save your settings and this device's to a file and put them back. Seiðr for Linux can read it too. There are no passwords or PINs in it. Not on TVs.
+- Music you send to a TV or another device you're already signed in on no longer takes over the whole app there: Back closes Now Playing, and your library's behind it.
 
 ## 1.23.2
 
