@@ -167,48 +167,6 @@ class Connect(
         if (wantedPort > 0) advertise(wantedPort)
     }
 
-    init {
-        // PBKDF2 takes up to a second on a slow TV: never on the main thread, once per login.
-        // Dispatched (not immediate), so it starts after the rest of this class is set up.
-        main.launch(Dispatchers.Main) {
-            combine(settings.active, secretChanges) { p, _ -> p?.let { it.config to secretOf(it) } }.distinctUntilChanged().collectLatest { who ->
-                val (s, secret) = who ?: (null to OwnSecret.Unknown)
-                if (s == null) {
-                    keyState.value = AccountKey.SignedOut
-                } else {
-                    val stored = storedKey(s)
-                    if (stored != null) {
-                        keyState.value = ready(stored, secret)
-                    } else {
-                        keyState.value = AccountKey.Deriving
-                        // The secret may come meanwhile, and that shouldn't start it again.
-                        val work = deriving?.takeIf { it.first == s } ?: (s to main.async(Dispatchers.Default) {
-                            val started = android.os.SystemClock.elapsedRealtime()
-                            ConnectKeys.account(s.username, s.password)
-                                .also { Log.i(TAG, "account key derived in ${android.os.SystemClock.elapsedRealtime() - started} ms") }
-                        }).also { deriving = it }
-                        val key = work.second.await()
-                        deriving = null
-                        secrets.write(keyName(s), b64(ConnectKeys.loginId(s.username, s.password)) + ":" + b64(key))
-                        keyState.value = ready(key, secret)
-                    }
-                }
-                if (s != null) lent = null
-                // Advertising and discovery wait for the key; catch them up.
-                if (wantedPort > 0) advertise(wantedPort)
-                if (discoveryWanted) startDiscovery()
-                // Whose each device is depends on who's asking.
-                for ((name, info) in infos.toMap()) resolved(name, info)
-            }
-        }
-    }
-
-    init {
-        main.launch(Dispatchers.Main) {
-            settings.anyonePlays.drop(1).collect { if (wantedPort > 0) advertise(wantedPort) }
-        }
-    }
-
     /** This install's long-term key, which devices that play here remember ([changed]). */
     val identity: KeyPair by lazy {
         val f = KeyFactory.getInstance("EC")
@@ -762,6 +720,45 @@ class Connect(
         const val EMULATOR_PORT = 47317
         /** [eu.bradshaw.seidr.cast.CastRelay]'s port on an emulator, likewise. */
         const val EMULATOR_RELAY_PORT = 47318
+    }
+
+    // Last in the class: this runs at once on other threads, and must find everything above set up.
+    init {
+        // PBKDF2 takes up to a second on a slow TV: never on the main thread, once per login.
+        main.launch(Dispatchers.Main) {
+            combine(settings.active, secretChanges) { p, _ -> p?.let { it.config to secretOf(it) } }.distinctUntilChanged().collectLatest { who ->
+                val (s, secret) = who ?: (null to OwnSecret.Unknown)
+                if (s == null) {
+                    keyState.value = AccountKey.SignedOut
+                } else {
+                    val stored = storedKey(s)
+                    if (stored != null) {
+                        keyState.value = ready(stored, secret)
+                    } else {
+                        keyState.value = AccountKey.Deriving
+                        // The secret may come meanwhile, and that shouldn't start it again.
+                        val work = deriving?.takeIf { it.first == s } ?: (s to main.async(Dispatchers.Default) {
+                            val started = android.os.SystemClock.elapsedRealtime()
+                            ConnectKeys.account(s.username, s.password)
+                                .also { Log.i(TAG, "account key derived in ${android.os.SystemClock.elapsedRealtime() - started} ms") }
+                        }).also { deriving = it }
+                        val key = work.second.await()
+                        deriving = null
+                        secrets.write(keyName(s), b64(ConnectKeys.loginId(s.username, s.password)) + ":" + b64(key))
+                        keyState.value = ready(key, secret)
+                    }
+                }
+                if (s != null) lent = null
+                // Advertising and discovery wait for the key; catch them up.
+                if (wantedPort > 0) advertise(wantedPort)
+                if (discoveryWanted) startDiscovery()
+                // Whose each device is depends on who's asking.
+                for ((name, info) in infos.toMap()) resolved(name, info)
+            }
+        }
+        main.launch(Dispatchers.Main) {
+            settings.anyonePlays.drop(1).collect { if (wantedPort > 0) advertise(wantedPort) }
+        }
     }
 }
 

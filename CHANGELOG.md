@@ -16,6 +16,7 @@ them, not how.
 - Back up settings and Restore settings, in Settings → Backup and connection with Advanced settings on, save your settings and this device's to a file and put them back. Seiðr for Linux can read it too. There are no passwords or PINs in it. Not on TVs.
 - Music you send to a TV or another device you're already signed in on no longer takes over the whole app there: Back closes Now Playing, and your library's behind it.
 - Settings has new sections, so related things are together: Kids and guests are with Accounts, playlist order and the visualiser with Appearance, reporting problems with Library, and Your devices has One queue on all your devices and Let anyone play here. Nothing you've set has changed.
+- Fixed: on a TV, Seiðr could crash while the TV was starting, or when it was woken in the background, and then other devices couldn't find it until it was opened.
 
 ## 1.23.2
 

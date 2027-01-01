@@ -141,22 +141,6 @@ class Listening(private val graph: Graph) {
             else if (song != null || prefs.contains("listening_owed:${p.id}")) prefs.edit().putString("listening_owed:${p.id}", song).apply()
         }
 
-    init {
-        graph.scope.launch {
-            graph.status.online.collect { online -> if (online) { wanted?.let { publish(it) }; settle(); writeLock.withLock { looks.start() } } }
-        }
-        // Opted out: the list goes.
-        graph.scope.launch {
-            sharing.drop(1).collect { on -> if (!on) withdraw() }
-        }
-        graph.scope.launch {
-            combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect {
-                writeLock.withLock { looks.stop(); lists.forget(); sent = null; wanted = null; owedForGuest = null }
-                settle()
-            }
-        }
-    }
-
     /** Takes the list down if that's still owed from before. */
     private suspend fun settle() { if (owed != null) withdraw() }
 
@@ -282,6 +266,23 @@ class Listening(private val graph: Graph) {
         /** In case no word comes: the server may not be Navidrome. */
         const val POLL_MS = 30_000L
         const val GATHER_MS = 300L
+    }
+
+    // Last in the class: this runs at once on other threads, and must find everything above set up.
+    init {
+        graph.scope.launch {
+            graph.status.online.collect { online -> if (online) { wanted?.let { publish(it) }; settle(); writeLock.withLock { looks.start() } } }
+        }
+        // Opted out: the list goes.
+        graph.scope.launch {
+            sharing.drop(1).collect { on -> if (!on) withdraw() }
+        }
+        graph.scope.launch {
+            combine(graph.settings.server, graph.guest) { s, g -> s ?: g?.config }.distinctUntilChanged().drop(1).collect {
+                writeLock.withLock { looks.stop(); lists.forget(); sent = null; wanted = null; owedForGuest = null }
+                settle()
+            }
+        }
     }
 }
 

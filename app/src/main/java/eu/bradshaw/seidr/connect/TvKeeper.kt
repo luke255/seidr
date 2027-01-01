@@ -30,25 +30,39 @@ import eu.bradshaw.seidr.ui.isTv
 class TvKeeper : Service() {
     override fun onCreate() {
         super.onCreate()
+        toFront()
+        Graph.get(this).player.connect()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        toFront()
+        return START_STICKY
+    }
+
+    private fun toFront() {
         val n = NotificationCompat.Builder(this, Notifications.READY)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.login_idle_ready))
             .setOngoing(true)
             .setSilent(true)
             .build()
-        ServiceCompat.startForeground(this, Notifications.READY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        Graph.get(this).player.connect()
+        // Refused if it took so long to get here that Android's leave to do so ran out: the app being opened asks again.
+        runCatching { ServiceCompat.startForeground(this, Notifications.READY_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) }
+            .onFailure { Log.w(Connect.TAG, "Connect not kept ready: $it") }
     }
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = START_STICKY
 
     override fun onBind(intent: Intent?) = null
 
     companion object {
         fun start(context: Context) {
             if (!isTv(context)) return
-            // Refused when the process starts in the background; the boot or update receiver starts it then.
-            runCatching { context.startForegroundService(Intent(context, TvKeeper::class.java)) }
+            val keeper = Intent(context, TvKeeper::class.java)
+            // startForegroundService crashes the app unless this is up within 30 s, and while a slow TV starts, the player
+            // can keep the main thread longer than that (Bluetooth wakes it first). So that's only for where it's needed:
+            // before Android 12, a receiver may not start an ordinary one.
+            runCatching { context.startService(keeper) }
+                .recoverCatching { context.startForegroundService(keeper) }
+                // When the process starts in the background; the boot or update receiver starts it then.
                 .onFailure { Log.i(Connect.TAG, "Connect not kept ready yet: $it") }
         }
     }

@@ -98,16 +98,6 @@ class Library(
     /** Which playlists have a picture of their own, as [PlaylistPictures] knows: what's in a folder shows the folder's if it has none. */
     fun picturesChosen(ids: Set<String>) { chosenPictures.value = ids }
 
-    init {
-        scope.launch { hideKids.collect { publishPlaylists() } }
-        scope.launch { hideBad.collect { publishPlaylists() } }
-        scope.launch { kids.rules.collect { lastStock = 0; publishPlaylists() } }
-        scope.launch { user.collect { publishPlaylists() } }
-        scope.launch { showOthersPrivate.collect { publishPlaylists() } }
-        scope.launch { listedInFolders.collect { publishPlaylists() } }
-        scope.launch { chosenPictures.collect { publishPlaylists() } }
-    }
-
     private fun shown(list: List<Playlist>): List<Playlist> {
         // The kids' and Bad: lists run kid mode and reporting, and status lists carry Listening now; they're not for listening.
         val extra = extraWrapped(list)
@@ -617,6 +607,17 @@ class Library(
         /** Not an endpoint: the key the built-in playlists' last-seen songs are kept under. */
         const val STOCK_VIEW = "stock.view"
         const val STOCK_MS = 30 * 60_000L
+    }
+
+    // Last in the class: this runs at once on other threads, and must find everything above set up.
+    init {
+        scope.launch { hideKids.collect { publishPlaylists() } }
+        scope.launch { hideBad.collect { publishPlaylists() } }
+        scope.launch { kids.rules.collect { lastStock = 0; publishPlaylists() } }
+        scope.launch { user.collect { publishPlaylists() } }
+        scope.launch { showOthersPrivate.collect { publishPlaylists() } }
+        scope.launch { listedInFolders.collect { publishPlaylists() } }
+        scope.launch { chosenPictures.collect { publishPlaylists() } }
     }
 }
 
