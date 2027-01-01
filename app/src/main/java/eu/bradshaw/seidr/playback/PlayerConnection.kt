@@ -214,6 +214,7 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         val timeline = ordered.toMutableList().apply { addAll(startIndex + 1, keptUser) }
 
         withController { c ->
+            graph.own.picked()
             c.setMediaItems(timeline.map { it.toMediaItem(graph) }, startIndex, 0)
             c.prepare()
             c.play()
@@ -231,6 +232,7 @@ class PlayerConnection(private val context: Context, private val graph: Graph) {
         withController { c ->
             val queue = _ui.value.takeIf { c.playbackState != Player.STATE_ENDED && c.currentMediaItem?.mediaId == it.current?.key }?.carryingOn(all)
                 ?: return@withController playContext(songs, 0, name, shuffle = false)
+            graph.own.picked()
             savedShuffle = null
             setShuffleFlag(false)
             // This device may see only part of the queue, so all of it's replaced. The one playing it lets the song be.

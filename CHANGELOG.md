@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.24.1
+
+- Fixed: if you picked something new just as your music started on another of your devices, it could stop again straight away.
+
 ## 1.24.0
 
 - Song radio plays a song and then others that sound like it: choose Start song radio in a song's menu. Your server needs Navidrome's AudioMuse-AI plugin, or another like it. Without one, it isn't in the menu.

@@ -179,6 +179,12 @@ class OwnSession(
         changed(urgent = true)
     }
 
+    /**
+     * Something else is about to play here. While music's playing the player doesn't start, so [listener] won't say it was
+     * chosen, and a device that started just before, which hasn't been heard of yet, would win.
+     */
+    fun picked() { if (holder()?.playWhenReady == true) chose() }
+
     private var following0: Player? = null
 
     /** The session plays through [p] now. */

@@ -713,8 +713,8 @@ class PlaybackService : MediaLibraryService() {
                 return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
             }
             return future {
-                (if (browseId != null) tree.resolve(browseId) else tree.search(query!!))
-                    ?: throw IllegalArgumentException("Nothing to play for ${browseId ?: query}")
+                ((if (browseId != null) tree.resolve(browseId) else tree.search(query!!))
+                    ?: throw IllegalArgumentException("Nothing to play for ${browseId ?: query}")).also { graph.own.picked() }
             }
         }
 

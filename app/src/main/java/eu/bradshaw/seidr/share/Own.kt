@@ -45,6 +45,9 @@ class Own(private val graph: Graph) {
         q.then()
     }
 
+    /** Something new is about to play. Main thread. */
+    fun picked() { session?.picked() }
+
     fun playEarlier() { graph.scope.launch(Dispatchers.Main) { session?.playEarlier() } }
 
     /** Something changed on the server (`LiveEvents`). False if it can't matter here. */
