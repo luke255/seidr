@@ -117,6 +117,6 @@
     <string name="smart_op_in_the_last">is in the last</string>
     <string name="smart_op_not_in_the_last">isn\'t in the last</string>
     <string name="smart_op_in_the_range">is between</string>
-    <string name="smart_op_in_playlist">has the song</string>
-    <string name="smart_op_not_in_playlist">doesn\'t have the song</string>
+    <string name="smart_op_in_playlist">is in</string>
+    <string name="smart_op_not_in_playlist">isn\'t in</string>
 </resources>

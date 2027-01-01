@@ -107,6 +107,6 @@
     <string name="smart_op_in_the_last">är inom de senaste</string>
     <string name="smart_op_not_in_the_last">är inte inom de senaste</string>
     <string name="smart_op_in_the_range">är mellan</string>
-    <string name="smart_op_in_playlist">har låten</string>
-    <string name="smart_op_not_in_playlist">har inte låten</string>
+    <string name="smart_op_in_playlist">finns i</string>
+    <string name="smart_op_not_in_playlist">finns inte i</string>
 </resources>

@@ -113,6 +113,6 @@
     <string name="smart_op_in_the_last">за останні</string>
     <string name="smart_op_not_in_the_last">не за останні</string>
     <string name="smart_op_in_the_range">від і до</string>
-    <string name="smart_op_in_playlist">містить пісню</string>
-    <string name="smart_op_not_in_playlist">не містить пісню</string>
+    <string name="smart_op_in_playlist">у плейлисті</string>
+    <string name="smart_op_not_in_playlist">не в плейлисті</string>
 </resources>

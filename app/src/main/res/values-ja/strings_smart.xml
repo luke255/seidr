@@ -104,6 +104,6 @@
     <string name="smart_op_in_the_last">が直近：</string>
     <string name="smart_op_not_in_the_last">が直近以外：</string>
     <string name="smart_op_in_the_range">の範囲：</string>
-    <string name="smart_op_in_playlist">に曲を含む：</string>
-    <string name="smart_op_not_in_playlist">に曲を含まない：</string>
+    <string name="smart_op_in_playlist">次に含まれる：</string>
+    <string name="smart_op_not_in_playlist">次に含まれない：</string>
 </resources>

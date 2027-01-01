@@ -64,6 +64,12 @@ enum class SmartField(val key: String, val type: FieldType) {
 
     val ops: List<SmartOp> get() = SmartOp.entries.filter { type in it.types }
 
+    /** Navidrome keeps the time of these, not just the day, so none ever "is" a day: that matches nothing, and "is not" everything. */
+    private val timed: Boolean get() = this == DATE_ADDED || this == LAST_PLAYED || this == DATE_LOVED
+
+    /** The tests to choose from: those that can work, and [now], the one a rule has already. */
+    fun offered(now: SmartOp? = null): List<SmartOp> = ops.filter { it == now || !timed || (it != SmartOp.IS && it != SmartOp.IS_NOT) }
+
     /** Whether songs can be sorted by it (Navidrome sorts by any field but a playlist). */
     val sortable: Boolean get() = type != FieldType.PLAYLIST
 
@@ -115,6 +121,16 @@ data class Rule(val op: String, val field: String, val value: JsonElement) : Rul
         val f = smartField ?: return false
         val o = smartOp ?: return false
         return f.type in o.types && SmartValue.read(f.type, o, value) != null
+    }
+
+    /** It can't be meant: text with nothing in it (which matches everything, or nothing), or a range that ends before it starts. */
+    val senseless: Boolean get() {
+        if (!understood) return false
+        return when (val v = SmartValue.read(smartField!!.type, smartOp!!, value)) {
+            is SmartValue.Text -> v.text.isEmpty()
+            is SmartValue.Range -> v.backToFront
+            else -> false
+        }
     }
 }
 
@@ -249,6 +265,19 @@ object SmartRules {
 
     enum class Problem { EMPTY_GROUP, BAD_LIMIT }
 
+    /** Where the first [Rule.senseless] rule is, or null. Those there already, in [before], don't stop a save. */
+    fun senseless(c: SmartCriteria, before: SmartCriteria?): List<Int>? {
+        fun all(g: RuleGroup, at: List<Int>): List<Pair<List<Int>, Rule>> = g.items.flatMapIndexed { i, n ->
+            when {
+                n is RuleGroup -> all(n, at + i)
+                n is Rule && n.senseless -> listOf(at + i to n)
+                else -> emptyList()
+            }
+        }
+        val there = before?.let { all(it.root, emptyList()) }.orEmpty().map { it.second }.toMutableList()
+        return all(c.root, emptyList()).firstOrNull { !there.remove(it.second) }?.first
+    }
+
     /** A first rule for a new playlist or group: one the user then changes. */
     fun starter(): Rule = SmartValue.default(SmartField.ARTIST, SmartOp.CONTAINS)
 }
@@ -264,7 +293,13 @@ sealed interface SmartValue {
     data class Days(val days: Int) : SmartValue
     data class Bool(val yes: Boolean) : SmartValue
     data class PlaylistRef(val id: String) : SmartValue
-    data class Range(val from: SmartValue, val to: SmartValue) : SmartValue
+    data class Range(val from: SmartValue, val to: SmartValue) : SmartValue {
+        val backToFront: Boolean get() = when {
+            from is Number && to is Number -> from.n > to.n
+            from is Date && to is Date -> from.date > to.date
+            else -> false
+        }
+    }
 
     companion object {
         /** [value] read for [type] and [op], or null if it isn't what they take. */

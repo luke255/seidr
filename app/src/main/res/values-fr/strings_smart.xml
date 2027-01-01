@@ -110,6 +110,6 @@
     <string name="smart_op_in_the_last">date de moins de</string>
     <string name="smart_op_not_in_the_last">date de plus de</string>
     <string name="smart_op_in_the_range">est entre</string>
-    <string name="smart_op_in_playlist">contient le titre</string>
-    <string name="smart_op_not_in_playlist">ne contient pas le titre</string>
+    <string name="smart_op_in_playlist">est dans</string>
+    <string name="smart_op_not_in_playlist">n\'est pas dans</string>
 </resources>

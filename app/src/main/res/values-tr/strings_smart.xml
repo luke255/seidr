@@ -107,6 +107,6 @@
     <string name="smart_op_in_the_last">son dönem içinde:</string>
     <string name="smart_op_not_in_the_last">son dönem dışında:</string>
     <string name="smart_op_in_the_range">aralıktadır</string>
-    <string name="smart_op_in_playlist">şarkıyı içerir</string>
-    <string name="smart_op_not_in_playlist">şarkıyı içermez</string>
+    <string name="smart_op_in_playlist">şu listede:</string>
+    <string name="smart_op_not_in_playlist">şu listede değil:</string>
 </resources>

@@ -104,6 +104,6 @@
     <string name="smart_op_in_the_last">在最近</string>
     <string name="smart_op_not_in_the_last">不在最近</string>
     <string name="smart_op_in_the_range">介于</string>
-    <string name="smart_op_in_playlist">包含该歌曲</string>
-    <string name="smart_op_not_in_playlist">不包含该歌曲</string>
+    <string name="smart_op_in_playlist">属于</string>
+    <string name="smart_op_not_in_playlist">不属于</string>
 </resources>

@@ -110,6 +110,6 @@
     <string name="smart_op_in_the_last">este în ultimele</string>
     <string name="smart_op_not_in_the_last">nu este în ultimele</string>
     <string name="smart_op_in_the_range">este între</string>
-    <string name="smart_op_in_playlist">are melodia</string>
-    <string name="smart_op_not_in_playlist">nu are melodia</string>
+    <string name="smart_op_in_playlist">este în</string>
+    <string name="smart_op_not_in_playlist">nu este în</string>
 </resources>

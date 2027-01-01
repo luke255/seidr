@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
+## 1.24.2
+
+- In a smart playlist's rules, one about a playlist says that the song "is in" it or "isn't in" it. It said that the playlist "has the song", followed by the playlist's name.
+- A rule with nothing typed in it, or with a range that ends before it starts, can't be saved by mistake: Seiðr asks you to check it.
+- Date added, Last played and Date loved no longer offer "is" and "is not" a date. Your server keeps the time as well as the day, so those never worked. Rules that have one keep it.
+
 ## 1.24.1
 
 - When music from another device is playing and nobody's been picked on this one, Back from Now Playing goes to Who's listening? rather than closing Seiðr. The music plays on until you pick someone.

@@ -120,6 +120,8 @@ class SmartRulesVm(private val graph: Graph, val id: String?, initialName: Strin
     var unreadable by mutableStateOf(false)
         private set
     var saving by mutableStateOf(false)
+    /** The rule whose dialog is open. A new playlist opens on its first. */
+    internal var editing by mutableStateOf(if (id == null) Editing(listOf(0), SmartRules.starter(), adding = false) else null)
 
     init {
         if (id != null) load()
@@ -176,6 +178,11 @@ fun SmartRulesScreen(id: String?, initialName: String) {
             }
         }
         if (problem != null) return actions.toast(problem)
+        val wrong = if (vm.unreadable) null else SmartRules.senseless(vm.criteria, vm.seen?.let(SmartRules::parse))
+        if (wrong != null) {
+            vm.editing = Editing(wrong, SmartRules.at(vm.criteria.root, wrong) as Rule, adding = false, wrong = true)
+            return
+        }
         val name = vm.name.trim()
         vm.saving = true
         actions.launch {
@@ -251,16 +258,15 @@ fun SmartRulesScreen(id: String?, initialName: String) {
 /**
  * Where a rule being edited lives: an existing one at [path], or a new one added
  * to the group at [path] ([adding]), or the first of a new group added there
- * ([newGroup], which matches [any]).
+ * ([newGroup], which matches [any]). [wrong]: Save found something the matter
+ * with it, so its dialog says so at once.
  */
-private data class Editing(val path: List<Int>, val rule: Rule, val adding: Boolean, val newGroup: Boolean = false, val any: Boolean = false)
+internal data class Editing(
+    val path: List<Int>, val rule: Rule, val adding: Boolean, val newGroup: Boolean = false, val any: Boolean = false, val wrong: Boolean = false,
+)
 
 @Composable
 private fun Editor(vm: SmartRulesVm, playlists: List<Playlist>) {
-    // A new playlist opens on its first rule.
-    var editing by remember {
-        mutableStateOf(if (vm.id == null && vm.criteria.root.items.size == 1) Editing(listOf(0), SmartRules.starter(), adding = false) else null)
-    }
     var addingSort by remember { mutableStateOf(false) }
     val c = vm.criteria
     LazyColumn(Modifier.fillMaxSize(), contentPadding = bottomContentPadding(24.dp)) {
@@ -282,7 +288,7 @@ private fun Editor(vm: SmartRulesVm, playlists: List<Playlist>) {
                 c.root, emptyList(), playlists,
                 onChange = { path, node -> vm.criteria = c.copy(root = SmartRules.replace(c.root, path, node)) },
                 onRemove = { path -> vm.criteria = c.copy(root = SmartRules.remove(c.root, path)) },
-                onEdit = { editing = it },
+                onEdit = { vm.editing = it },
                 first = true,
             )
         }
@@ -331,9 +337,9 @@ private fun Editor(vm: SmartRulesVm, playlists: List<Playlist>) {
         }
     }
 
-    editing?.let { e ->
-        RuleDialog(e.rule, playlists, onDismiss = { editing = null }, onDone = { rule ->
-            editing = null
+    vm.editing?.let { e ->
+        RuleDialog(e.rule, playlists, e.wrong, onDismiss = { vm.editing = null }, onDone = { rule ->
+            vm.editing = null
             val root = vm.criteria.root
             vm.criteria = vm.criteria.copy(
                 root = when {
@@ -495,14 +501,14 @@ private fun sortLabel(field: String): String = when {
  * test and value afresh; changing the test keeps the value when it still fits.
  */
 @Composable
-private fun RuleDialog(start: Rule, playlists: List<Playlist>, onDismiss: () -> Unit, onDone: (Rule) -> Unit) {
+private fun RuleDialog(start: Rule, playlists: List<Playlist>, wrong: Boolean, onDismiss: () -> Unit, onDone: (Rule) -> Unit) {
     var rule by remember { mutableStateOf(start) }
     val field = rule.smartField ?: return
     val op = rule.smartOp ?: return
     // Text as typed, so a half-typed number isn't lost; checked on Done.
     var a by remember(rule.field, rule.op) { mutableStateOf(initialText(field.type, op, rule, 0)) }
     var b by remember(rule.field, rule.op) { mutableStateOf(initialText(field.type, op, rule, 1)) }
-    var error by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(wrong) }
 
     fun built(): Rule? {
         val v = SmartValue.read(field.type, op, rule.value)
@@ -525,9 +531,9 @@ private fun RuleDialog(start: Rule, playlists: List<Playlist>, onDismiss: () -> 
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Picker(stringResource(R.string.smart_field), fieldLabel(field), SmartField.entries, { fieldLabel(it) }, primary = true) { f ->
-                    if (f != field) rule = SmartValue.default(f, f.ops.first())
+                    if (f != field) { rule = SmartValue.default(f, f.offered().first()); error = false }
                 }
-                Picker(stringResource(R.string.smart_test), opLabel(op), field.ops, { opLabel(it) }) { o ->
+                Picker(stringResource(R.string.smart_test), opLabel(op), field.offered(op), { opLabel(it) }) { o ->
                     // What's typed so far comes along when it still fits.
                     if (o != op) rule = SmartValue.changeOp(built() ?: rule, o)
                 }
@@ -576,7 +582,7 @@ private fun RuleDialog(start: Rule, playlists: List<Playlist>, onDismiss: () -> 
             }
         },
         confirmButton = {
-            TextButton(onClick = { built()?.let(onDone) ?: run { error = true } }) { Text(stringResource(R.string.playlist_done)) }
+            TextButton(onClick = { built()?.takeUnless { it.senseless }?.let(onDone) ?: run { error = true } }) { Text(stringResource(R.string.playlist_done)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.playlist_cancel)) } },
     )

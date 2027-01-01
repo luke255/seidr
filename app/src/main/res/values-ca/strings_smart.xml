@@ -110,6 +110,6 @@
     <string name="smart_op_in_the_last">és dels últims</string>
     <string name="smart_op_not_in_the_last">no és dels últims</string>
     <string name="smart_op_in_the_range">és entre</string>
-    <string name="smart_op_in_playlist">té la cançó</string>
-    <string name="smart_op_not_in_playlist">no té la cançó</string>
+    <string name="smart_op_in_playlist">és a</string>
+    <string name="smart_op_not_in_playlist">no és a</string>
 </resources>

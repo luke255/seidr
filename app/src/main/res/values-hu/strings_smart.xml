@@ -107,6 +107,6 @@
     <string name="smart_op_in_the_last">az utolsó</string>
     <string name="smart_op_not_in_the_last">nem az utolsó</string>
     <string name="smart_op_in_the_range">tartomány</string>
-    <string name="smart_op_in_playlist">tartalmazza a dalt</string>
-    <string name="smart_op_not_in_playlist">nem tartalmazza a dalt</string>
+    <string name="smart_op_in_playlist">benne van:</string>
+    <string name="smart_op_not_in_playlist">nincs benne:</string>
 </resources>

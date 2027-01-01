@@ -107,6 +107,6 @@
     <string name="smart_op_in_the_last">on viimeisten</string>
     <string name="smart_op_not_in_the_last">ei ole viimeisten</string>
     <string name="smart_op_in_the_range">on välillä</string>
-    <string name="smart_op_in_playlist">sisältää kappaleen</string>
-    <string name="smart_op_not_in_playlist">ei sisällä kappaletta</string>
+    <string name="smart_op_in_playlist">on listalla</string>
+    <string name="smart_op_not_in_playlist">ei ole listalla</string>
 </resources>

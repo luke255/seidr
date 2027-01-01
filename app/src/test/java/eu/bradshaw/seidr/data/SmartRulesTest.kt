@@ -91,6 +91,27 @@ class SmartRulesTest {
         assertEquals(SmartRules.Problem.BAD_LIMIT, SmartRules.problem(c.copy(limit = 0)))
     }
 
+    @Test fun rulesThatCantBeMeantArentSaved() {
+        fun c(vararg r: String) = SmartRules.parse(obj("""{"all": [${r.joinToString()}]}"""))!!
+        val blank = """{"contains": {"title": ""}}"""
+        assertEquals(listOf(0), SmartRules.senseless(SmartCriteria(RuleGroup(false, listOf(SmartRules.starter()))), null))
+        assertEquals(listOf(1, 0), SmartRules.senseless(c("""{"is": {"loved": true}}""", """{"any": [{"inTheRange": {"year": [2009, 2000]}}]}"""), null))
+        assertEquals(listOf(0), SmartRules.senseless(c("""{"inTheRange": {"dateadded": ["2026-02-01", "2026-01-01"]}}"""), null))
+        assertNull(SmartRules.senseless(c("""{"inTheRange": {"year": [2000, 2000]}}""", """{"contains": {"lossysource": ""}}"""), null))
+        // One that was there already doesn't stop a save; another like it does.
+        assertNull(SmartRules.senseless(c("""{"is": {"loved": true}}""", blank), c(blank)))
+        assertEquals(listOf(1), SmartRules.senseless(c(blank, blank), c(blank)))
+    }
+
+    @Test fun aTimeIsNeverOfferedAsADay() {
+        for (f in listOf(SmartField.DATE_ADDED, SmartField.LAST_PLAYED, SmartField.DATE_LOVED)) {
+            assertEquals(f.ops - listOf(SmartOp.IS, SmartOp.IS_NOT), f.offered())
+            // A rule that has it already keeps it.
+            assertTrue(SmartOp.IS in f.offered(SmartOp.IS))
+        }
+        assertTrue(SmartOp.IS in SmartField.RELEASE_DATE.offered())
+    }
+
     @Test fun sortKeysFollowPrefixesAndOrder() {
         val c = SmartRules.parse(obj(real[0]))!!
         assertEquals(listOf(SortKey("dateAdded", true)), c.sortKeys)

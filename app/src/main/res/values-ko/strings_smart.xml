@@ -104,6 +104,6 @@
     <string name="smart_op_in_the_last">최근:</string>
     <string name="smart_op_not_in_the_last">최근 아님:</string>
     <string name="smart_op_in_the_range">범위:</string>
-    <string name="smart_op_in_playlist">곡 포함:</string>
-    <string name="smart_op_not_in_playlist">곡 포함 안 함:</string>
+    <string name="smart_op_in_playlist">포함된 곳:</string>
+    <string name="smart_op_not_in_playlist">포함되지 않은 곳:</string>
 </resources>

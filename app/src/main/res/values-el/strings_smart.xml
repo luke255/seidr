@@ -107,6 +107,6 @@
     <string name="smart_op_in_the_last">είναι στις τελευταίες</string>
     <string name="smart_op_not_in_the_last">δεν είναι στις τελευταίες</string>
     <string name="smart_op_in_the_range">είναι μεταξύ</string>
-    <string name="smart_op_in_playlist">έχει το τραγούδι</string>
-    <string name="smart_op_not_in_playlist">δεν έχει το τραγούδι</string>
+    <string name="smart_op_in_playlist">είναι στο</string>
+    <string name="smart_op_not_in_playlist">δεν είναι στο</string>
 </resources>
