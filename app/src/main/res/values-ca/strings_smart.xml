@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Límit</string>
     <string name="smart_limit">Màxim de cançons</string>
     <string name="smart_limit_none">Sense límit</string>
+    <string name="smart_limit_percent">Percentatge</string>
     <string name="smart_rule_title">Regla</string>
     <string name="smart_field">Camp</string>
     <string name="smart_test">Condició</string>
@@ -60,6 +61,7 @@
     <string name="smart_problem_name">Primer posa-li un nom.</string>
     <string name="smart_problem_empty_group">Cada grup necessita almenys una regla.</string>
     <string name="smart_problem_limit">El límit ha de ser com a mínim 1.</string>
+    <string name="smart_problem_percent">El percentatge ha de ser d\'1 a 100.</string>
     <string name="smart_problem_value">Revisa el valor.</string>
     <string name="smart_unreadable">Aquestes regles estan escrites d\'una manera que l\'app no pot editar. Es mantenen tal com són.</string>
     <string name="smart_not_smart">Aquesta no és una llista intel·ligent.</string>
@@ -97,6 +99,17 @@
     <string name="smart_field_file_type">Tipus de fitxer</string>
     <string name="smart_field_bitrate">Taxa de bits (kbps)</string>
     <string name="smart_field_file_path">Camí del fitxer</string>
+    <string name="smart_field_album_rating">Valoració de l\'àlbum</string>
+    <string name="smart_field_album_starred">Àlbum amb estrella</string>
+    <string name="smart_field_album_play_count">Reproduccions de l\'àlbum</string>
+    <string name="smart_field_artist_rating">Valoració de l\'artista</string>
+    <string name="smart_field_artist_starred">Artista amb estrella</string>
+    <string name="smart_field_artist_play_count">Reproduccions de l\'artista</string>
+    <string name="smart_field_date_modified">Data de modificació</string>
+    <string name="smart_field_codec">Còdec</string>
+    <string name="smart_field_sample_rate">Freqüència de mostreig (Hz)</string>
+    <string name="smart_field_bit_depth">Profunditat de bits</string>
+    <string name="smart_field_language">Idioma</string>
     <string name="smart_op_is">és</string>
     <string name="smart_op_is_not">no és</string>
     <string name="smart_op_contains">conté</string>
@@ -112,4 +125,6 @@
     <string name="smart_op_in_the_range">és entre</string>
     <string name="smart_op_in_playlist">és a</string>
     <string name="smart_op_not_in_playlist">no és a</string>
+    <string name="smart_op_is_missing">falta</string>
+    <string name="smart_op_is_present">hi és</string>
 </resources>

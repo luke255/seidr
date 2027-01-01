@@ -39,12 +39,12 @@ class SmartRulesTest {
         assertEquals("lossysource", lossy.field)
         assertFalse(lossy.understood)
         assertTrue((c.root.items[0] as Rule).understood)
-        val odd = SmartRules.parse(obj("""{"all": [{"isMissing": {"genre": true}}, {"is": {"title": 5}}, [1, 2], {"a": 1, "b": 2}]}"""))!!
+        val odd = SmartRules.parse(obj("""{"all": [{"isMissing": {"title": true}}, {"is": {"title": 5}}, [1, 2], {"a": 1, "b": 2}]}"""))!!
         assertFalse((odd.root.items[0] as Rule).understood)
         assertFalse((odd.root.items[1] as Rule).understood)
         assertTrue(odd.root.items[2] is RawRule)
         assertTrue(odd.root.items[3] is RawRule)
-        assertEquals(odd.toJson(), obj("""{"all": [{"isMissing": {"genre": true}}, {"is": {"title": 5}}, [1, 2], {"a": 1, "b": 2}]}"""))
+        assertEquals(odd.toJson(), obj("""{"all": [{"isMissing": {"title": true}}, {"is": {"title": 5}}, [1, 2], {"a": 1, "b": 2}]}"""))
     }
 
     @Test fun fieldNamesAreReadInAnyCase() {
@@ -104,7 +104,7 @@ class SmartRulesTest {
     }
 
     @Test fun aTimeIsNeverOfferedAsADay() {
-        for (f in listOf(SmartField.DATE_ADDED, SmartField.LAST_PLAYED, SmartField.DATE_LOVED)) {
+        for (f in listOf(SmartField.DATE_ADDED, SmartField.DATE_MODIFIED, SmartField.LAST_PLAYED, SmartField.DATE_LOVED)) {
             assertEquals(f.ops - listOf(SmartOp.IS, SmartOp.IS_NOT), f.offered())
             // A rule that has it already keeps it.
             assertTrue(SmartOp.IS in f.offered(SmartOp.IS))
@@ -157,6 +157,28 @@ class SmartRulesTest {
         assertTrue(s.understood)
         assertEquals(JsonObject(mapOf("all" to SmartRules.groupItems(RuleGroup(false, listOf(s))))),
             SmartCriteria(RuleGroup(false, listOf(s))).toJson())
+    }
+
+    @Test fun missingIsAskedOnlyOfWhatCanBe() {
+        fun rule(s: String) = SmartRules.parse(obj("""{"all": [$s]}"""))!!.root.items[0] as Rule
+        assertTrue(rule("""{"isMissing": {"genre": true}}""").understood)
+        assertTrue(rule("""{"isPresent": {"bpm": "true"}}""").understood)
+        assertFalse(rule("""{"isMissing": {"genre": false}}""").understood)
+        assertFalse(rule("""{"isMissing": {"year": true}}""").understood)
+        assertEquals(13, SmartField.entries.count { SmartOp.IS_MISSING in it.ops })
+        assertEquals(JsonPrimitive(true), SmartValue.changeOp(Rule("is", "genre", JsonPrimitive("Rock")), SmartOp.IS_MISSING).value)
+    }
+
+    @Test fun aLimitIsSongsOrAShareOfThem() {
+        val c = SmartRules.parse(obj("""{"all": [{"is": {"loved": true}}], "limitPercent": 10, "offset": 3}"""))!!
+        assertEquals(10, c.limitPercent)
+        val songs = c.withLimit(50, percent = false)
+        assertEquals(obj("""{"all": [{"is": {"loved": true}}], "limit": 50, "offset": 3}"""), songs.toJson())
+        assertNull(songs.limitPercent)
+        assertEquals(obj("""{"all": [{"is": {"loved": true}}], "limitPercent": 25, "offset": 3}"""), songs.withLimit(25, percent = true).toJson())
+        assertEquals(obj("""{"all": [{"is": {"loved": true}}], "offset": 3}"""), c.withLimit(null, percent = true).toJson())
+        assertNull(SmartRules.problem(c))
+        for (n in listOf(0, 101)) assertEquals(SmartRules.Problem.BAD_PERCENT, SmartRules.problem(c.withLimit(n, percent = true)))
     }
 
     @Test fun numbersAsTyped() {

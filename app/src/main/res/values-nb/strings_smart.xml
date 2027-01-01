@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Grense</string>
     <string name="smart_limit">Høyst antall låter</string>
     <string name="smart_limit_none">Ingen grense</string>
+    <string name="smart_limit_percent">Prosent</string>
     <string name="smart_rule_title">Regel</string>
     <string name="smart_field">Felt</string>
     <string name="smart_test">Betingelse</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Gi den et navn først.</string>
     <string name="smart_problem_empty_group">Hver gruppe trenger minst én regel.</string>
     <string name="smart_problem_limit">Grensen må være minst 1.</string>
+    <string name="smart_problem_percent">Prosenten må være fra 1 til 100.</string>
     <string name="smart_problem_value">Sjekk verdien.</string>
     <string name="smart_unreadable">Disse reglene er skrevet på en måte appen ikke kan redigere. De forblir uendret.</string>
     <string name="smart_not_smart">Dette er ikke en smart spilleliste.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Filtype</string>
     <string name="smart_field_bitrate">Bitrate (kbps)</string>
     <string name="smart_field_file_path">Filbane</string>
+    <string name="smart_field_album_rating">Albumets vurdering</string>
+    <string name="smart_field_album_starred">Album med stjerne</string>
+    <string name="smart_field_album_play_count">Albumets avspillinger</string>
+    <string name="smart_field_artist_rating">Artistens vurdering</string>
+    <string name="smart_field_artist_starred">Artist med stjerne</string>
+    <string name="smart_field_artist_play_count">Artistens avspillinger</string>
+    <string name="smart_field_date_modified">Dato endret</string>
+    <string name="smart_field_codec">Kodek</string>
+    <string name="smart_field_sample_rate">Samplingsfrekvens (Hz)</string>
+    <string name="smart_field_bit_depth">Bitdybde</string>
+    <string name="smart_field_language">Språk</string>
     <string name="smart_op_is">er</string>
     <string name="smart_op_is_not">er ikke</string>
     <string name="smart_op_contains">inneholder</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">er mellom</string>
     <string name="smart_op_in_playlist">er i</string>
     <string name="smart_op_not_in_playlist">er ikke i</string>
+    <string name="smart_op_is_missing">mangler</string>
+    <string name="smart_op_is_present">er angitt</string>
 </resources>

@@ -23,6 +23,7 @@
     <string name="smart_limit_header">上限</string>
     <string name="smart_limit">最多歌曲數</string>
     <string name="smart_limit_none">不限</string>
+    <string name="smart_limit_percent">百分比</string>
     <string name="smart_rule_title">規則</string>
     <string name="smart_field">欄位</string>
     <string name="smart_test">條件</string>
@@ -54,6 +55,7 @@
     <string name="smart_problem_name">請先命名。</string>
     <string name="smart_problem_empty_group">每個群組至少需要一條規則。</string>
     <string name="smart_problem_limit">上限至少為 1。</string>
+    <string name="smart_problem_percent">百分比必須介於 1 到 100 之間。</string>
     <string name="smart_problem_value">請檢查值。</string>
     <string name="smart_unreadable">這些規則的寫法此應用程式無法編輯，將維持不變。</string>
     <string name="smart_not_smart">這不是智慧播放清單。</string>
@@ -91,6 +93,17 @@
     <string name="smart_field_file_type">檔案類型</string>
     <string name="smart_field_bitrate">位元率（kbps）</string>
     <string name="smart_field_file_path">檔案路徑</string>
+    <string name="smart_field_album_rating">專輯評分</string>
+    <string name="smart_field_album_starred">專輯已加星號</string>
+    <string name="smart_field_album_play_count">專輯播放次數</string>
+    <string name="smart_field_artist_rating">演出者評分</string>
+    <string name="smart_field_artist_starred">演出者已加星號</string>
+    <string name="smart_field_artist_play_count">演出者播放次數</string>
+    <string name="smart_field_date_modified">修改日期</string>
+    <string name="smart_field_codec">編解碼器</string>
+    <string name="smart_field_sample_rate">取樣率（Hz）</string>
+    <string name="smart_field_bit_depth">位元深度</string>
+    <string name="smart_field_language">語言</string>
     <string name="smart_op_is">是</string>
     <string name="smart_op_is_not">不是</string>
     <string name="smart_op_contains">包含</string>
@@ -106,4 +119,6 @@
     <string name="smart_op_in_the_range">介於</string>
     <string name="smart_op_in_playlist">屬於</string>
     <string name="smart_op_not_in_playlist">不屬於</string>
+    <string name="smart_op_is_missing">缺少</string>
+    <string name="smart_op_is_present">存在</string>
 </resources>

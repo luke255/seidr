@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Όριο</string>
     <string name="smart_limit">Το πολύ τόσα τραγούδια</string>
     <string name="smart_limit_none">Χωρίς όριο</string>
+    <string name="smart_limit_percent">Ποσοστό</string>
     <string name="smart_rule_title">Κανόνας</string>
     <string name="smart_field">Πεδίο</string>
     <string name="smart_test">Συνθήκη</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Δώστε της πρώτα ένα όνομα.</string>
     <string name="smart_problem_empty_group">Κάθε ομάδα χρειάζεται τουλάχιστον έναν κανόνα.</string>
     <string name="smart_problem_limit">Το όριο πρέπει να είναι τουλάχιστον 1.</string>
+    <string name="smart_problem_percent">Το ποσοστό πρέπει να είναι από 1 έως 100.</string>
     <string name="smart_problem_value">Ελέγξτε την τιμή.</string>
     <string name="smart_unreadable">Αυτοί οι κανόνες είναι γραμμένοι με τρόπο που η εφαρμογή δεν μπορεί να επεξεργαστεί. Μένουν ως έχουν.</string>
     <string name="smart_not_smart">Αυτή δεν είναι έξυπνη playlist.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Τύπος αρχείου</string>
     <string name="smart_field_bitrate">Ρυθμός bit (kbps)</string>
     <string name="smart_field_file_path">Διαδρομή αρχείου</string>
+    <string name="smart_field_album_rating">Βαθμολογία άλμπουμ</string>
+    <string name="smart_field_album_starred">Άλμπουμ με αστέρι</string>
+    <string name="smart_field_album_play_count">Αναπαραγωγές άλμπουμ</string>
+    <string name="smart_field_artist_rating">Βαθμολογία καλλιτέχνη</string>
+    <string name="smart_field_artist_starred">Καλλιτέχνης με αστέρι</string>
+    <string name="smart_field_artist_play_count">Αναπαραγωγές καλλιτέχνη</string>
+    <string name="smart_field_date_modified">Ημερομηνία τροποποίησης</string>
+    <string name="smart_field_codec">Κωδικοποιητής</string>
+    <string name="smart_field_sample_rate">Ρυθμός δειγματοληψίας (Hz)</string>
+    <string name="smart_field_bit_depth">Βάθος bit</string>
+    <string name="smart_field_language">Γλώσσα</string>
     <string name="smart_op_is">είναι</string>
     <string name="smart_op_is_not">δεν είναι</string>
     <string name="smart_op_contains">περιέχει</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">είναι μεταξύ</string>
     <string name="smart_op_in_playlist">είναι στο</string>
     <string name="smart_op_not_in_playlist">δεν είναι στο</string>
+    <string name="smart_op_is_missing">λείπει</string>
+    <string name="smart_op_is_present">υπάρχει</string>
 </resources>

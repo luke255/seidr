@@ -24,6 +24,7 @@
     <string name="smart_limit_header">Limit</string>
     <string name="smart_limit">Most songs</string>
     <string name="smart_limit_none">No limit</string>
+    <string name="smart_limit_percent">Percentage</string>
     <string name="smart_rule_title">Rule</string>
     <string name="smart_field">Field</string>
     <string name="smart_test">Test</string>
@@ -65,6 +66,7 @@
     <string name="smart_problem_name">Give it a name first.</string>
     <string name="smart_problem_empty_group">Every group needs at least one rule.</string>
     <string name="smart_problem_limit">The limit must be at least 1.</string>
+    <string name="smart_problem_percent">The percentage must be from 1 to 100.</string>
     <string name="smart_problem_value">Check the value.</string>
     <string name="smart_unreadable">These rules are written in a way this app can\'t edit. They stay as they are.</string>
     <string name="smart_not_smart">This isn\'t a smart playlist.</string>
@@ -103,6 +105,17 @@
     <string name="smart_field_file_type">File type</string>
     <string name="smart_field_bitrate">Bitrate (kbps)</string>
     <string name="smart_field_file_path">File path</string>
+    <string name="smart_field_album_rating">Album rating</string>
+    <string name="smart_field_album_starred">Album starred</string>
+    <string name="smart_field_album_play_count">Album play count</string>
+    <string name="smart_field_artist_rating">Artist rating</string>
+    <string name="smart_field_artist_starred">Artist starred</string>
+    <string name="smart_field_artist_play_count">Artist play count</string>
+    <string name="smart_field_date_modified">Date modified</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Sample rate (Hz)</string>
+    <string name="smart_field_bit_depth">Bit depth</string>
+    <string name="smart_field_language">Language</string>
 
     <string name="smart_op_is">is</string>
     <string name="smart_op_is_not">is not</string>
@@ -119,4 +132,6 @@
     <string name="smart_op_in_the_range">is between</string>
     <string name="smart_op_in_playlist">is in</string>
     <string name="smart_op_not_in_playlist">isn\'t in</string>
+    <string name="smart_op_is_missing">is missing</string>
+    <string name="smart_op_is_present">is present</string>
 </resources>

@@ -27,7 +27,7 @@ enum class FieldType { TEXT, NUMBER, DATE, BOOL, PLAYLIST }
 
 /**
  * The fields the editor offers, by Navidrome's name for each. Checked against a
- * real server (0.64): Navidrome takes any name, and an unknown one silently
+ * real server (0.66): Navidrome takes any name, and an unknown one silently
  * matches nothing, so only these are offered. Others in a playlist stay read-only.
  */
 enum class SmartField(val key: String, val type: FieldType) {
@@ -40,11 +40,18 @@ enum class SmartField(val key: String, val type: FieldType) {
     ORIGINAL_YEAR("originalyear", FieldType.NUMBER),
     RELEASE_DATE("releasedate", FieldType.DATE),
     DATE_ADDED("dateadded", FieldType.DATE),
+    DATE_MODIFIED("datemodified", FieldType.DATE),
     LAST_PLAYED("lastplayed", FieldType.DATE),
     PLAY_COUNT("playcount", FieldType.NUMBER),
     LOVED("loved", FieldType.BOOL),
     DATE_LOVED("dateloved", FieldType.DATE),
     RATING("rating", FieldType.NUMBER),
+    ALBUM_RATING("albumrating", FieldType.NUMBER),
+    ALBUM_STARRED("albumloved", FieldType.BOOL),
+    ALBUM_PLAY_COUNT("albumplaycount", FieldType.NUMBER),
+    ARTIST_RATING("artistrating", FieldType.NUMBER),
+    ARTIST_STARRED("artistloved", FieldType.BOOL),
+    ARTIST_PLAY_COUNT("artistplaycount", FieldType.NUMBER),
     PLAYLIST("id", FieldType.PLAYLIST),
     DURATION("duration", FieldType.NUMBER),
     TRACK_NUMBER("tracknumber", FieldType.NUMBER),
@@ -54,18 +61,28 @@ enum class SmartField(val key: String, val type: FieldType) {
     RECORD_LABEL("recordlabel", FieldType.TEXT),
     COMPOSER("composer", FieldType.TEXT),
     MOOD("mood", FieldType.TEXT),
+    LANGUAGE("language", FieldType.TEXT),
     BPM("bpm", FieldType.NUMBER),
     COMMENT("comment", FieldType.TEXT),
     LYRICS("lyrics", FieldType.TEXT),
     HAS_COVER_ART("hascoverart", FieldType.BOOL),
     FILE_TYPE("filetype", FieldType.TEXT),
+    CODEC("codec", FieldType.TEXT),
     BITRATE("bitrate", FieldType.NUMBER),
+    SAMPLE_RATE("samplerate", FieldType.NUMBER),
+    BIT_DEPTH("bitdepth", FieldType.NUMBER),
     FILE_PATH("filepath", FieldType.TEXT);
 
-    val ops: List<SmartOp> get() = SmartOp.entries.filter { type in it.types }
+    val ops: List<SmartOp> get() = SmartOp.entries.filter { type in it.types && (it.shape != ValueShape.NONE || missable) }
+
+    /** Whether Navidrome can say it's missing. Asked that of any other field, it never fills the playlist at all. */
+    private val missable: Boolean get() = when (this) {
+        ARTIST, ALBUM_ARTIST, ALBUM, GENRE, RELEASE_TYPE, RECORD_LABEL, COMPOSER, MOOD, LANGUAGE, BPM, COMMENT, LYRICS, BIT_DEPTH -> true
+        else -> false
+    }
 
     /** Navidrome keeps the time of these, not just the day, so none ever "is" a day: that matches nothing, and "is not" everything. */
-    private val timed: Boolean get() = this == DATE_ADDED || this == LAST_PLAYED || this == DATE_LOVED
+    private val timed: Boolean get() = this == DATE_ADDED || this == DATE_MODIFIED || this == LAST_PLAYED || this == DATE_LOVED
 
     /** The tests to choose from: those that can work, and [now], the one a rule has already. */
     fun offered(now: SmartOp? = null): List<SmartOp> = ops.filter { it == now || !timed || (it != SmartOp.IS && it != SmartOp.IS_NOT) }
@@ -79,8 +96,8 @@ enum class SmartField(val key: String, val type: FieldType) {
     }
 }
 
-/** How a value is given for a test: one value, a pair (a range), or a count of days. */
-enum class ValueShape { ONE, RANGE, DAYS }
+/** How a value is given for a test: one value, a pair (a range), a count of days, or not at all (it's written as true). */
+enum class ValueShape { ONE, RANGE, DAYS, NONE }
 
 /** The tests, by Navidrome's name, and which field types each applies to. */
 enum class SmartOp(val key: String, val types: Set<FieldType>, val shape: ValueShape = ValueShape.ONE) {
@@ -98,7 +115,9 @@ enum class SmartOp(val key: String, val types: Set<FieldType>, val shape: ValueS
     NOT_IN_THE_LAST("notInTheLast", setOf(FieldType.DATE), ValueShape.DAYS),
     IN_THE_RANGE("inTheRange", setOf(FieldType.NUMBER, FieldType.DATE), ValueShape.RANGE),
     IN_PLAYLIST("inPlaylist", setOf(FieldType.PLAYLIST)),
-    NOT_IN_PLAYLIST("notInPlaylist", setOf(FieldType.PLAYLIST));
+    NOT_IN_PLAYLIST("notInPlaylist", setOf(FieldType.PLAYLIST)),
+    IS_MISSING("isMissing", setOf(FieldType.TEXT, FieldType.NUMBER), ValueShape.NONE),
+    IS_PRESENT("isPresent", setOf(FieldType.TEXT, FieldType.NUMBER), ValueShape.NONE);
 
     companion object {
         fun of(name: String): SmartOp? = entries.firstOrNull { it.key == name }
@@ -120,7 +139,7 @@ data class Rule(val op: String, val field: String, val value: JsonElement) : Rul
     val understood: Boolean get() {
         val f = smartField ?: return false
         val o = smartOp ?: return false
-        return f.type in o.types && SmartValue.read(f.type, o, value) != null
+        return o in f.ops && SmartValue.read(f.type, o, value) != null
     }
 
     /** It can't be meant: text with nothing in it (which matches everything, or nothing), or a range that ends before it starts. */
@@ -164,6 +183,15 @@ data class SmartCriteria(
     fun withSort(keys: List<SortKey>): SmartCriteria = copy(
         sort = keys.joinToString(",") { (if (it.descending) "-" else "+") + it.field }.ifEmpty { null },
         extra = JsonObject(extra - "order"),
+    )
+
+    /** At most this share of what matches, in percent. It's in [extra], and [limit] wins over it. */
+    val limitPercent: Int? get() = (extra["limitPercent"] as? JsonPrimitive)?.takeIf { limit == null && !it.isString }?.intOrNull
+
+    /** With the limit set to [n] songs, or to [n] [percent], or to none. */
+    fun withLimit(n: Int?, percent: Boolean): SmartCriteria = copy(
+        limit = n.takeUnless { percent },
+        extra = JsonObject(extra - "limit" - "limitPercent" + listOfNotNull(n?.takeIf { percent }?.let { "limitPercent" to JsonPrimitive(it) })),
     )
 
     fun toJson(): JsonObject = JsonObject(buildMap {
@@ -260,10 +288,14 @@ object SmartRules {
             if (g.items.isEmpty()) return Problem.EMPTY_GROUP
             return g.items.firstNotNullOfOrNull { if (it is RuleGroup) check(it) else null }
         }
-        return check(c.root) ?: if (c.limit != null && c.limit <= 0) Problem.BAD_LIMIT else null
+        return check(c.root) ?: when {
+            c.limit != null && c.limit <= 0 -> Problem.BAD_LIMIT
+            c.limitPercent?.let { it !in 1..100 } == true -> Problem.BAD_PERCENT
+            else -> null
+        }
     }
 
-    enum class Problem { EMPTY_GROUP, BAD_LIMIT }
+    enum class Problem { EMPTY_GROUP, BAD_LIMIT, BAD_PERCENT }
 
     /** Where the first [Rule.senseless] rule is, or null. Those there already, in [before], don't stop a save. */
     fun senseless(c: SmartCriteria, before: SmartCriteria?): List<Int>? {
@@ -312,6 +344,8 @@ sealed interface SmartValue {
             // Navidrome writes days as a number or a numeric string ("7"): both read.
             ValueShape.DAYS -> (value as? JsonPrimitive)?.contentOrNull?.trim()?.toIntOrNull()?.takeIf { it >= 0 }?.let(::Days)
             ValueShape.ONE -> one(type, value)
+            // "Is missing: false" is another way to say it's present, which isn't shown as anything.
+            ValueShape.NONE -> one(FieldType.BOOL, value)?.takeIf { it == Bool(true) }
         }
 
         private fun one(type: FieldType, value: JsonElement): SmartValue? {
@@ -357,6 +391,7 @@ sealed interface SmartValue {
             val v = when (op.shape) {
                 ValueShape.ONE -> one()
                 ValueShape.DAYS -> Days(30)
+                ValueShape.NONE -> Bool(true)
                 ValueShape.RANGE -> when (field.type) {
                     FieldType.DATE -> Range(Date(today.minusYears(1)), Date(today))
                     else -> Range(one(), one())

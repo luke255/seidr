@@ -23,6 +23,7 @@
     <string name="smart_limit_header">上限</string>
     <string name="smart_limit">最多歌曲数</string>
     <string name="smart_limit_none">不限</string>
+    <string name="smart_limit_percent">百分比</string>
     <string name="smart_rule_title">规则</string>
     <string name="smart_field">字段</string>
     <string name="smart_test">条件</string>
@@ -54,6 +55,7 @@
     <string name="smart_problem_name">请先命名。</string>
     <string name="smart_problem_empty_group">每个分组至少需要一条规则。</string>
     <string name="smart_problem_limit">上限至少为 1。</string>
+    <string name="smart_problem_percent">百分比必须在 1 到 100 之间。</string>
     <string name="smart_problem_value">请检查值。</string>
     <string name="smart_unreadable">这些规则的写法此应用无法编辑，将保持不变。</string>
     <string name="smart_not_smart">这不是智能歌单。</string>
@@ -91,6 +93,17 @@
     <string name="smart_field_file_type">文件类型</string>
     <string name="smart_field_bitrate">比特率（kbps）</string>
     <string name="smart_field_file_path">文件路径</string>
+    <string name="smart_field_album_rating">专辑评分</string>
+    <string name="smart_field_album_starred">专辑已加星标</string>
+    <string name="smart_field_album_play_count">专辑播放次数</string>
+    <string name="smart_field_artist_rating">艺人评分</string>
+    <string name="smart_field_artist_starred">艺人已加星标</string>
+    <string name="smart_field_artist_play_count">艺人播放次数</string>
+    <string name="smart_field_date_modified">修改日期</string>
+    <string name="smart_field_codec">编解码器</string>
+    <string name="smart_field_sample_rate">采样率（Hz）</string>
+    <string name="smart_field_bit_depth">位深度</string>
+    <string name="smart_field_language">语言</string>
     <string name="smart_op_is">是</string>
     <string name="smart_op_is_not">不是</string>
     <string name="smart_op_contains">包含</string>
@@ -106,4 +119,6 @@
     <string name="smart_op_in_the_range">介于</string>
     <string name="smart_op_in_playlist">属于</string>
     <string name="smart_op_not_in_playlist">不属于</string>
+    <string name="smart_op_is_missing">缺失</string>
+    <string name="smart_op_is_present">存在</string>
 </resources>

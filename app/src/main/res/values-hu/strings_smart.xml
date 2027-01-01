@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Korlát</string>
     <string name="smart_limit">Legfeljebb ennyi dal</string>
     <string name="smart_limit_none">Nincs korlát</string>
+    <string name="smart_limit_percent">Százalék</string>
     <string name="smart_rule_title">Szabály</string>
     <string name="smart_field">Mező</string>
     <string name="smart_test">Feltétel</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Előbb adj neki nevet.</string>
     <string name="smart_problem_empty_group">Minden csoportban legalább egy szabálynak lennie kell.</string>
     <string name="smart_problem_limit">A korlát legalább 1 legyen.</string>
+    <string name="smart_problem_percent">A százalék 1 és 100 között lehet.</string>
     <string name="smart_problem_value">Ellenőrizd az értéket.</string>
     <string name="smart_unreadable">Ezek a szabályok olyan formában vannak, amelyet az alkalmazás nem tud szerkeszteni. Változatlanok maradnak.</string>
     <string name="smart_not_smart">Ez nem intelligens lejátszási lista.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Fájltípus</string>
     <string name="smart_field_bitrate">Bitráta (kbps)</string>
     <string name="smart_field_file_path">Fájl elérési útja</string>
+    <string name="smart_field_album_rating">Album értékelése</string>
+    <string name="smart_field_album_starred">Csillagozott album</string>
+    <string name="smart_field_album_play_count">Album lejátszásainak száma</string>
+    <string name="smart_field_artist_rating">Előadó értékelése</string>
+    <string name="smart_field_artist_starred">Csillagozott előadó</string>
+    <string name="smart_field_artist_play_count">Előadó lejátszásainak száma</string>
+    <string name="smart_field_date_modified">Módosítás dátuma</string>
+    <string name="smart_field_codec">Kodek</string>
+    <string name="smart_field_sample_rate">Mintavételi frekvencia (Hz)</string>
+    <string name="smart_field_bit_depth">Bitmélység</string>
+    <string name="smart_field_language">Nyelv</string>
     <string name="smart_op_is">értéke</string>
     <string name="smart_op_is_not">nem</string>
     <string name="smart_op_contains">tartalmazza</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">tartomány</string>
     <string name="smart_op_in_playlist">benne van:</string>
     <string name="smart_op_not_in_playlist">nincs benne:</string>
+    <string name="smart_op_is_missing">hiányzik</string>
+    <string name="smart_op_is_present">meg van adva</string>
 </resources>

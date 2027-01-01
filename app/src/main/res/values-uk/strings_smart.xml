@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Обмеження</string>
     <string name="smart_limit">Не більше пісень</string>
     <string name="smart_limit_none">Без обмеження</string>
+    <string name="smart_limit_percent">Відсоток</string>
     <string name="smart_rule_title">Правило</string>
     <string name="smart_field">Поле</string>
     <string name="smart_test">Умова</string>
@@ -63,6 +64,7 @@
     <string name="smart_problem_name">Спершу дайте йому назву.</string>
     <string name="smart_problem_empty_group">У кожній групі має бути хоча б одне правило.</string>
     <string name="smart_problem_limit">Обмеження має бути щонайменше 1.</string>
+    <string name="smart_problem_percent">Відсоток має бути від 1 до 100.</string>
     <string name="smart_problem_value">Перевірте значення.</string>
     <string name="smart_unreadable">Ці правила записано так, що застосунок не може їх змінити. Вони лишаються як є.</string>
     <string name="smart_not_smart">Це не розумний плейлист.</string>
@@ -100,6 +102,17 @@
     <string name="smart_field_file_type">Тип файлу</string>
     <string name="smart_field_bitrate">Бітрейт (кбіт/с)</string>
     <string name="smart_field_file_path">Шлях до файлу</string>
+    <string name="smart_field_album_rating">Оцінка альбому</string>
+    <string name="smart_field_album_starred">Альбом із зірочкою</string>
+    <string name="smart_field_album_play_count">Прослуховування альбому</string>
+    <string name="smart_field_artist_rating">Оцінка виконавця</string>
+    <string name="smart_field_artist_starred">Виконавець із зірочкою</string>
+    <string name="smart_field_artist_play_count">Прослуховування виконавця</string>
+    <string name="smart_field_date_modified">Дата зміни</string>
+    <string name="smart_field_codec">Кодек</string>
+    <string name="smart_field_sample_rate">Частота дискретизації (Гц)</string>
+    <string name="smart_field_bit_depth">Бітова глибина</string>
+    <string name="smart_field_language">Мова</string>
     <string name="smart_op_is">—</string>
     <string name="smart_op_is_not">не</string>
     <string name="smart_op_contains">містить</string>
@@ -115,4 +128,6 @@
     <string name="smart_op_in_the_range">від і до</string>
     <string name="smart_op_in_playlist">у плейлисті</string>
     <string name="smart_op_not_in_playlist">не в плейлисті</string>
+    <string name="smart_op_is_missing">не вказано</string>
+    <string name="smart_op_is_present">вказано</string>
 </resources>

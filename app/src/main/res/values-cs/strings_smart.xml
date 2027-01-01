@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Limit</string>
     <string name="smart_limit">Nejvýše tolik skladeb</string>
     <string name="smart_limit_none">Bez limitu</string>
+    <string name="smart_limit_percent">Procento</string>
     <string name="smart_rule_title">Pravidlo</string>
     <string name="smart_field">Pole</string>
     <string name="smart_test">Podmínka</string>
@@ -63,6 +64,7 @@
     <string name="smart_problem_name">Nejdřív ho pojmenujte.</string>
     <string name="smart_problem_empty_group">Každá skupina potřebuje aspoň jedno pravidlo.</string>
     <string name="smart_problem_limit">Limit musí být aspoň 1.</string>
+    <string name="smart_problem_percent">Procento musí být od 1 do 100.</string>
     <string name="smart_problem_value">Zkontrolujte hodnotu.</string>
     <string name="smart_unreadable">Tato pravidla jsou zapsaná tak, že je aplikace neumí upravit. Zůstávají beze změny.</string>
     <string name="smart_not_smart">Toto není chytrý playlist.</string>
@@ -100,6 +102,17 @@
     <string name="smart_field_file_type">Typ souboru</string>
     <string name="smart_field_bitrate">Datový tok (kb/s)</string>
     <string name="smart_field_file_path">Cesta k souboru</string>
+    <string name="smart_field_album_rating">Hodnocení alba</string>
+    <string name="smart_field_album_starred">Album s hvězdičkou</string>
+    <string name="smart_field_album_play_count">Počet přehrání alba</string>
+    <string name="smart_field_artist_rating">Hodnocení interpreta</string>
+    <string name="smart_field_artist_starred">Interpret s hvězdičkou</string>
+    <string name="smart_field_artist_play_count">Počet přehrání interpreta</string>
+    <string name="smart_field_date_modified">Datum změny</string>
+    <string name="smart_field_codec">Kodek</string>
+    <string name="smart_field_sample_rate">Vzorkovací frekvence (Hz)</string>
+    <string name="smart_field_bit_depth">Bitová hloubka</string>
+    <string name="smart_field_language">Jazyk</string>
     <string name="smart_op_is">je</string>
     <string name="smart_op_is_not">není</string>
     <string name="smart_op_contains">obsahuje</string>
@@ -115,4 +128,6 @@
     <string name="smart_op_in_the_range">je mezi</string>
     <string name="smart_op_in_playlist">je v playlistu</string>
     <string name="smart_op_not_in_playlist">není v playlistu</string>
+    <string name="smart_op_is_missing">chybí</string>
+    <string name="smart_op_is_present">je vyplněno</string>
 </resources>

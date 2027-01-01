@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Limiet</string>
     <string name="smart_limit">Maximaal aantal nummers</string>
     <string name="smart_limit_none">Geen limiet</string>
+    <string name="smart_limit_percent">Percentage</string>
     <string name="smart_rule_title">Regel</string>
     <string name="smart_field">Veld</string>
     <string name="smart_test">Voorwaarde</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Geef hem eerst een naam.</string>
     <string name="smart_problem_empty_group">Elke groep heeft minstens één regel nodig.</string>
     <string name="smart_problem_limit">De limiet moet minstens 1 zijn.</string>
+    <string name="smart_problem_percent">Het percentage moet tussen 1 en 100 liggen.</string>
     <string name="smart_problem_value">Controleer de waarde.</string>
     <string name="smart_unreadable">Deze regels zijn zo geschreven dat de app ze niet kan bewerken. Ze blijven zoals ze zijn.</string>
     <string name="smart_not_smart">Dit is geen slimme playlist.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Bestandstype</string>
     <string name="smart_field_bitrate">Bitrate (kbps)</string>
     <string name="smart_field_file_path">Bestandspad</string>
+    <string name="smart_field_album_rating">Albumbeoordeling</string>
+    <string name="smart_field_album_starred">Album met ster</string>
+    <string name="smart_field_album_play_count">Aantal keer album afgespeeld</string>
+    <string name="smart_field_artist_rating">Artiestbeoordeling</string>
+    <string name="smart_field_artist_starred">Artiest met ster</string>
+    <string name="smart_field_artist_play_count">Aantal keer artiest afgespeeld</string>
+    <string name="smart_field_date_modified">Datum gewijzigd</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Samplefrequentie (Hz)</string>
+    <string name="smart_field_bit_depth">Bitdiepte</string>
+    <string name="smart_field_language">Taal</string>
     <string name="smart_op_is">is</string>
     <string name="smart_op_is_not">is niet</string>
     <string name="smart_op_contains">bevat</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">ligt tussen</string>
     <string name="smart_op_in_playlist">staat in</string>
     <string name="smart_op_not_in_playlist">staat niet in</string>
+    <string name="smart_op_is_missing">ontbreekt</string>
+    <string name="smart_op_is_present">is aanwezig</string>
 </resources>

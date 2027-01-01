@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Limite</string>
     <string name="smart_limit">Numero massimo di brani</string>
     <string name="smart_limit_none">Nessun limite</string>
+    <string name="smart_limit_percent">Percentuale</string>
     <string name="smart_rule_title">Regola</string>
     <string name="smart_field">Campo</string>
     <string name="smart_test">Condizione</string>
@@ -60,6 +61,7 @@
     <string name="smart_problem_name">Prima dagli un nome.</string>
     <string name="smart_problem_empty_group">Ogni gruppo ha bisogno di almeno una regola.</string>
     <string name="smart_problem_limit">Il limite deve essere almeno 1.</string>
+    <string name="smart_problem_percent">La percentuale deve essere compresa tra 1 e 100.</string>
     <string name="smart_problem_value">Controlla il valore.</string>
     <string name="smart_unreadable">Queste regole sono scritte in un modo che l\'app non può modificare. Restano come sono.</string>
     <string name="smart_not_smart">Questa non è una playlist intelligente.</string>
@@ -97,6 +99,17 @@
     <string name="smart_field_file_type">Tipo di file</string>
     <string name="smart_field_bitrate">Bitrate (kbps)</string>
     <string name="smart_field_file_path">Percorso del file</string>
+    <string name="smart_field_album_rating">Valutazione dell\'album</string>
+    <string name="smart_field_album_starred">Album con stella</string>
+    <string name="smart_field_album_play_count">Ascolti dell\'album</string>
+    <string name="smart_field_artist_rating">Valutazione dell\'artista</string>
+    <string name="smart_field_artist_starred">Artista con stella</string>
+    <string name="smart_field_artist_play_count">Ascolti dell\'artista</string>
+    <string name="smart_field_date_modified">Data di modifica</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Frequenza di campionamento (Hz)</string>
+    <string name="smart_field_bit_depth">Profondità di bit</string>
+    <string name="smart_field_language">Lingua</string>
     <string name="smart_op_is">è</string>
     <string name="smart_op_is_not">non è</string>
     <string name="smart_op_contains">contiene</string>
@@ -112,4 +125,6 @@
     <string name="smart_op_in_the_range">è tra</string>
     <string name="smart_op_in_playlist">è in</string>
     <string name="smart_op_not_in_playlist">non è in</string>
+    <string name="smart_op_is_missing">manca</string>
+    <string name="smart_op_is_present">è presente</string>
 </resources>

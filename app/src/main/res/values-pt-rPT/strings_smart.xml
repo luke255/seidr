@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Limite</string>
     <string name="smart_limit">Máximo de músicas</string>
     <string name="smart_limit_none">Sem limite</string>
+    <string name="smart_limit_percent">Percentagem</string>
     <string name="smart_rule_title">Regra</string>
     <string name="smart_field">Campo</string>
     <string name="smart_test">Condição</string>
@@ -60,6 +61,7 @@
     <string name="smart_problem_name">Dê-lhe primeiro um nome.</string>
     <string name="smart_problem_empty_group">Cada grupo precisa de pelo menos uma regra.</string>
     <string name="smart_problem_limit">O limite tem de ser pelo menos 1.</string>
+    <string name="smart_problem_percent">A percentagem deve ser de 1 a 100.</string>
     <string name="smart_problem_value">Verifique o valor.</string>
     <string name="smart_unreadable">Estas regras estão escritas de uma forma que a app não consegue editar. Ficam como estão.</string>
     <string name="smart_not_smart">Esta não é uma playlist inteligente.</string>
@@ -97,6 +99,17 @@
     <string name="smart_field_file_type">Tipo de ficheiro</string>
     <string name="smart_field_bitrate">Taxa de bits (kbps)</string>
     <string name="smart_field_file_path">Caminho do ficheiro</string>
+    <string name="smart_field_album_rating">Avaliação do álbum</string>
+    <string name="smart_field_album_starred">Álbum com estrela</string>
+    <string name="smart_field_album_play_count">Reproduções do álbum</string>
+    <string name="smart_field_artist_rating">Avaliação do artista</string>
+    <string name="smart_field_artist_starred">Artista com estrela</string>
+    <string name="smart_field_artist_play_count">Reproduções do artista</string>
+    <string name="smart_field_date_modified">Data de modificação</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Taxa de amostragem (Hz)</string>
+    <string name="smart_field_bit_depth">Profundidade de bits</string>
+    <string name="smart_field_language">Idioma</string>
     <string name="smart_op_is">é</string>
     <string name="smart_op_is_not">não é</string>
     <string name="smart_op_contains">contém</string>
@@ -112,4 +125,6 @@
     <string name="smart_op_in_the_range">está entre</string>
     <string name="smart_op_in_playlist">está em</string>
     <string name="smart_op_not_in_playlist">não está em</string>
+    <string name="smart_op_is_missing">está em falta</string>
+    <string name="smart_op_is_present">está presente</string>
 </resources>

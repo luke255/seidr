@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Rajoitus</string>
     <string name="smart_limit">Kappaleita enintään</string>
     <string name="smart_limit_none">Ei rajoitusta</string>
+    <string name="smart_limit_percent">Prosenttiosuus</string>
     <string name="smart_rule_title">Sääntö</string>
     <string name="smart_field">Kenttä</string>
     <string name="smart_test">Ehto</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Anna sille ensin nimi.</string>
     <string name="smart_problem_empty_group">Jokaisessa ryhmässä on oltava vähintään yksi sääntö.</string>
     <string name="smart_problem_limit">Rajoituksen on oltava vähintään 1.</string>
+    <string name="smart_problem_percent">Prosenttiosuuden on oltava 1–100.</string>
     <string name="smart_problem_value">Tarkista arvo.</string>
     <string name="smart_unreadable">Nämä säännöt on kirjoitettu tavalla, jota sovellus ei voi muokata. Ne säilyvät ennallaan.</string>
     <string name="smart_not_smart">Tämä ei ole älykäs soittolista.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Tiedostotyyppi</string>
     <string name="smart_field_bitrate">Bittinopeus (kbit/s)</string>
     <string name="smart_field_file_path">Tiedostopolku</string>
+    <string name="smart_field_album_rating">Albumin arvio</string>
+    <string name="smart_field_album_starred">Albumi merkitty tähdellä</string>
+    <string name="smart_field_album_play_count">Albumin soittokerrat</string>
+    <string name="smart_field_artist_rating">Esittäjän arvio</string>
+    <string name="smart_field_artist_starred">Esittäjä merkitty tähdellä</string>
+    <string name="smart_field_artist_play_count">Esittäjän soittokerrat</string>
+    <string name="smart_field_date_modified">Muokattu</string>
+    <string name="smart_field_codec">Koodekki</string>
+    <string name="smart_field_sample_rate">Näytteenottotaajuus (Hz)</string>
+    <string name="smart_field_bit_depth">Bittisyvyys</string>
+    <string name="smart_field_language">Kieli</string>
     <string name="smart_op_is">on</string>
     <string name="smart_op_is_not">ei ole</string>
     <string name="smart_op_contains">sisältää</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">on välillä</string>
     <string name="smart_op_in_playlist">on listalla</string>
     <string name="smart_op_not_in_playlist">ei ole listalla</string>
+    <string name="smart_op_is_missing">puuttuu</string>
+    <string name="smart_op_is_present">on olemassa</string>
 </resources>

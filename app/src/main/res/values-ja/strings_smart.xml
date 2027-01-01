@@ -23,6 +23,7 @@
     <string name="smart_limit_header">上限</string>
     <string name="smart_limit">最大曲数</string>
     <string name="smart_limit_none">上限なし</string>
+    <string name="smart_limit_percent">割合</string>
     <string name="smart_rule_title">ルール</string>
     <string name="smart_field">項目</string>
     <string name="smart_test">条件</string>
@@ -54,6 +55,7 @@
     <string name="smart_problem_name">先に名前を付けてください。</string>
     <string name="smart_problem_empty_group">各グループには少なくとも1つのルールが必要です。</string>
     <string name="smart_problem_limit">上限は1以上にしてください。</string>
+    <string name="smart_problem_percent">割合は 1～100 で指定してください。</string>
     <string name="smart_problem_value">値を確認してください。</string>
     <string name="smart_unreadable">これらのルールはアプリで編集できない形式です。変更せずにそのまま残します。</string>
     <string name="smart_not_smart">これはスマートプレイリストではありません。</string>
@@ -91,6 +93,17 @@
     <string name="smart_field_file_type">ファイル形式</string>
     <string name="smart_field_bitrate">ビットレート（kbps）</string>
     <string name="smart_field_file_path">ファイルパス</string>
+    <string name="smart_field_album_rating">アルバムの評価</string>
+    <string name="smart_field_album_starred">スター付きアルバム</string>
+    <string name="smart_field_album_play_count">アルバムの再生回数</string>
+    <string name="smart_field_artist_rating">アーティストの評価</string>
+    <string name="smart_field_artist_starred">スター付きアーティスト</string>
+    <string name="smart_field_artist_play_count">アーティストの再生回数</string>
+    <string name="smart_field_date_modified">変更日</string>
+    <string name="smart_field_codec">コーデック</string>
+    <string name="smart_field_sample_rate">サンプルレート（Hz）</string>
+    <string name="smart_field_bit_depth">ビット深度</string>
+    <string name="smart_field_language">言語</string>
     <string name="smart_op_is">が次と一致：</string>
     <string name="smart_op_is_not">が次と不一致：</string>
     <string name="smart_op_contains">に次を含む：</string>
@@ -106,4 +119,6 @@
     <string name="smart_op_in_the_range">の範囲：</string>
     <string name="smart_op_in_playlist">次に含まれる：</string>
     <string name="smart_op_not_in_playlist">次に含まれない：</string>
+    <string name="smart_op_is_missing">がない</string>
+    <string name="smart_op_is_present">がある</string>
 </resources>

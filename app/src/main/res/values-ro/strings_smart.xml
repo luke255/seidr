@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Limită</string>
     <string name="smart_limit">Cel mult atâtea melodii</string>
     <string name="smart_limit_none">Fără limită</string>
+    <string name="smart_limit_percent">Procent</string>
     <string name="smart_rule_title">Regulă</string>
     <string name="smart_field">Câmp</string>
     <string name="smart_test">Condiție</string>
@@ -60,6 +61,7 @@
     <string name="smart_problem_name">Dă-i mai întâi un nume.</string>
     <string name="smart_problem_empty_group">Fiecare grup are nevoie de cel puțin o regulă.</string>
     <string name="smart_problem_limit">Limita trebuie să fie cel puțin 1.</string>
+    <string name="smart_problem_percent">Procentul trebuie să fie între 1 și 100.</string>
     <string name="smart_problem_value">Verifică valoarea.</string>
     <string name="smart_unreadable">Aceste reguli sunt scrise într-un fel pe care aplicația nu îl poate edita. Rămân neschimbate.</string>
     <string name="smart_not_smart">Acesta nu este un playlist inteligent.</string>
@@ -97,6 +99,17 @@
     <string name="smart_field_file_type">Tip de fișier</string>
     <string name="smart_field_bitrate">Rată de biți (kbps)</string>
     <string name="smart_field_file_path">Calea fișierului</string>
+    <string name="smart_field_album_rating">Evaluarea albumului</string>
+    <string name="smart_field_album_starred">Album cu stea</string>
+    <string name="smart_field_album_play_count">Numărul de redări ale albumului</string>
+    <string name="smart_field_artist_rating">Evaluarea artistului</string>
+    <string name="smart_field_artist_starred">Artist cu stea</string>
+    <string name="smart_field_artist_play_count">Numărul de redări ale artistului</string>
+    <string name="smart_field_date_modified">Data modificării</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Rată de eșantionare (Hz)</string>
+    <string name="smart_field_bit_depth">Adâncime de biți</string>
+    <string name="smart_field_language">Limbă</string>
     <string name="smart_op_is">este</string>
     <string name="smart_op_is_not">nu este</string>
     <string name="smart_op_contains">conține</string>
@@ -112,4 +125,6 @@
     <string name="smart_op_in_the_range">este între</string>
     <string name="smart_op_in_playlist">este în</string>
     <string name="smart_op_not_in_playlist">nu este în</string>
+    <string name="smart_op_is_missing">lipsește</string>
+    <string name="smart_op_is_present">este prezent</string>
 </resources>

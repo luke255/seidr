@@ -166,6 +166,7 @@ fun SmartRulesScreen(id: String?, initialName: String) {
     val needName = stringResource(R.string.smart_problem_name)
     val emptyGroup = stringResource(R.string.smart_problem_empty_group)
     val badLimit = stringResource(R.string.smart_problem_limit)
+    val badPercent = stringResource(R.string.smart_problem_percent)
     val createFailed = stringResource(R.string.library_create_failed)
     fun save() {
         val problem = when {
@@ -174,6 +175,7 @@ fun SmartRulesScreen(id: String?, initialName: String) {
             else -> when (SmartRules.problem(vm.criteria)) {
                 SmartRules.Problem.EMPTY_GROUP -> emptyGroup
                 SmartRules.Problem.BAD_LIMIT -> badLimit
+                SmartRules.Problem.BAD_PERCENT -> badPercent
                 null -> null
             }
         }
@@ -321,14 +323,26 @@ private fun Editor(vm: SmartRulesVm, playlists: List<Playlist>) {
 
         item(key = "limit") {
             SectionHeader(stringResource(R.string.smart_limit_header))
-            var text by remember(c.limit) { mutableStateOf(c.limit?.toString().orEmpty()) }
+            var percent by remember(vm.seen) { mutableStateOf(c.limitPercent != null) }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                listOf(false to R.string.smart_limit, true to R.string.smart_limit_percent).forEachIndexed { i, (it, label) ->
+                    SegmentedButton(
+                        selected = percent == it,
+                        // A number of one isn't a number of the other.
+                        onClick = { if (percent != it) { percent = it; vm.criteria = c.withLimit(null, it) } },
+                        shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+            val now = if (percent) c.limitPercent else c.limit
+            var text by remember(now, percent) { mutableStateOf(now?.toString().orEmpty()) }
             OutlinedTextField(
                 text,
                 { t ->
-                    text = t.filter(Char::isDigit).take(6)
-                    vm.criteria = c.copy(limit = text.toIntOrNull())
+                    text = t.filter(Char::isDigit).take(if (percent) 3 else 6)
+                    vm.criteria = c.withLimit(text.toIntOrNull(), percent)
                 },
-                label = { Text(stringResource(R.string.smart_limit)) },
+                label = { Text(stringResource(if (percent) R.string.smart_limit_percent else R.string.smart_limit)) },
                 placeholder = { Text(stringResource(R.string.smart_limit_none)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -451,7 +465,7 @@ private fun RuleRow(rule: Rule?, playlists: List<Playlist>, onClick: (() -> Unit
                 val op = rule.smartOp!!
                 Text(fieldLabel(f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Text(
-                    stringResource(R.string.smart_test_value, opLabel(op), valueText(f.type, op, rule, playlists)),
+                    stringResource(R.string.smart_test_value, opLabel(op), valueText(f.type, op, rule, playlists)).trim(),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
@@ -514,6 +528,7 @@ private fun RuleDialog(start: Rule, playlists: List<Playlist>, wrong: Boolean, o
         val v = SmartValue.read(field.type, op, rule.value)
         fun num(s: String) = SmartValue.number(s, java.text.DecimalFormatSymbols.getInstance().decimalSeparator == ',')?.let(SmartValue::Number)
         val value: SmartValue? = when {
+            op.shape == ValueShape.NONE -> v
             field.type == FieldType.TEXT -> SmartValue.Text(a)
             field.type == FieldType.NUMBER && op.shape == ValueShape.RANGE ->
                 num(a)?.let { x -> num(b)?.let { y -> SmartValue.Range(x, y) } }
@@ -538,6 +553,7 @@ private fun RuleDialog(start: Rule, playlists: List<Playlist>, wrong: Boolean, o
                     if (o != op) rule = SmartValue.changeOp(built() ?: rule, o)
                 }
                 when {
+                    op.shape == ValueShape.NONE -> {}
                     field.type == FieldType.TEXT -> ValueField(a, { a = it }, stringResource(R.string.smart_value), Modifier.fillMaxWidth())
                     field.type == FieldType.NUMBER && op.shape == ValueShape.RANGE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ValueField(a, { a = it }, stringResource(R.string.smart_from), Modifier.weight(1f), number = true)
@@ -666,7 +682,7 @@ fun rulesSummary(c: SmartCriteria, playlists: List<Playlist>): String {
         if (n is Rule && n.understood) {
             val f = n.smartField!!
             val op = n.smartOp!!
-            stringResource(R.string.smart_rule_summary, fieldLabel(f), opLabel(op), valueText(f.type, op, n, playlists))
+            stringResource(R.string.smart_rule_summary, fieldLabel(f), opLabel(op), valueText(f.type, op, n, playlists)).trim()
         } else if (n is Rule) "${n.field} ${n.op} ${n.value}" else (n as RawRule).json.toString()
     }
     return parts.joinToString(" · ")
@@ -685,7 +701,7 @@ private fun valueText(type: FieldType, op: SmartOp, rule: Rule, playlists: List<
         is SmartValue.PlaylistRef -> playlists.firstOrNull { it.id == v.id }?.name ?: stringResource(R.string.smart_unknown_playlist)
         is SmartValue.Range -> stringResource(R.string.smart_range, one(v.from), one(v.to))
     }
-    return SmartValue.read(type, op, rule.value)?.let { one(it) }.orEmpty()
+    return SmartValue.read(type, op, rule.value)?.takeIf { op.shape != ValueShape.NONE }?.let { one(it) }.orEmpty()
 }
 
 @Composable
@@ -721,6 +737,17 @@ fun fieldLabel(f: SmartField): String = stringResource(
         SmartField.FILE_TYPE -> R.string.smart_field_file_type
         SmartField.BITRATE -> R.string.smart_field_bitrate
         SmartField.FILE_PATH -> R.string.smart_field_file_path
+        SmartField.ALBUM_RATING -> R.string.smart_field_album_rating
+        SmartField.ALBUM_STARRED -> R.string.smart_field_album_starred
+        SmartField.ALBUM_PLAY_COUNT -> R.string.smart_field_album_play_count
+        SmartField.ARTIST_RATING -> R.string.smart_field_artist_rating
+        SmartField.ARTIST_STARRED -> R.string.smart_field_artist_starred
+        SmartField.ARTIST_PLAY_COUNT -> R.string.smart_field_artist_play_count
+        SmartField.DATE_MODIFIED -> R.string.smart_field_date_modified
+        SmartField.CODEC -> R.string.smart_field_codec
+        SmartField.SAMPLE_RATE -> R.string.smart_field_sample_rate
+        SmartField.BIT_DEPTH -> R.string.smart_field_bit_depth
+        SmartField.LANGUAGE -> R.string.smart_field_language
     },
 )
 
@@ -742,5 +769,7 @@ private fun opLabel(o: SmartOp): String = stringResource(
         SmartOp.IN_THE_RANGE -> R.string.smart_op_in_the_range
         SmartOp.IN_PLAYLIST -> R.string.smart_op_in_playlist
         SmartOp.NOT_IN_PLAYLIST -> R.string.smart_op_not_in_playlist
+        SmartOp.IS_MISSING -> R.string.smart_op_is_missing
+        SmartOp.IS_PRESENT -> R.string.smart_op_is_present
     },
 )

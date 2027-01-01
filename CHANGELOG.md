@@ -4,8 +4,11 @@ Newest first. Each version's list is what the app shows under What's new and
 what its GitHub release says. Write for people using the app: what changed for
 them, not how.
 
-## 1.24.2
+## 1.25.0
 
+- Smart playlists can use more about a song: its album's and artist's rating, star and play count, when its file was changed, its language, codec, sample rate and bit depth.
+- A rule can look for what "is missing" or "is present", such as songs with no genre.
+- A smart playlist's limit can be a percentage of the songs that match, as well as a number of songs.
 - In a smart playlist's rules, one about a playlist says that the song "is in" it or "isn't in" it. It said that the playlist "has the song", followed by the playlist's name.
 - A rule with nothing typed in it, or with a range that ends before it starts, can't be saved by mistake: Seiðr asks you to check it.
 - Date added, Last played and Date loved no longer offer "is" and "is not" a date. Your server keeps the time as well as the day, so those never worked. Rules that have one keep it.

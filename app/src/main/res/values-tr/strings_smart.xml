@@ -23,6 +23,7 @@
     <string name="smart_limit_header">Sınır</string>
     <string name="smart_limit">En fazla şarkı sayısı</string>
     <string name="smart_limit_none">Sınır yok</string>
+    <string name="smart_limit_percent">Yüzde</string>
     <string name="smart_rule_title">Kural</string>
     <string name="smart_field">Alan</string>
     <string name="smart_test">Koşul</string>
@@ -57,6 +58,7 @@
     <string name="smart_problem_name">Önce bir ad verin.</string>
     <string name="smart_problem_empty_group">Her grupta en az bir kural olmalı.</string>
     <string name="smart_problem_limit">Sınır en az 1 olmalı.</string>
+    <string name="smart_problem_percent">Yüzde 1 ile 100 arasında olmalıdır.</string>
     <string name="smart_problem_value">Değeri kontrol edin.</string>
     <string name="smart_unreadable">Bu kurallar uygulamanın düzenleyemeyeceği şekilde yazılmış. Olduğu gibi kalıyorlar.</string>
     <string name="smart_not_smart">Bu bir akıllı çalma listesi değil.</string>
@@ -94,6 +96,17 @@
     <string name="smart_field_file_type">Dosya türü</string>
     <string name="smart_field_bitrate">Bit hızı (kbps)</string>
     <string name="smart_field_file_path">Dosya yolu</string>
+    <string name="smart_field_album_rating">Albüm puanı</string>
+    <string name="smart_field_album_starred">Yıldızlı albüm</string>
+    <string name="smart_field_album_play_count">Albümün çalınma sayısı</string>
+    <string name="smart_field_artist_rating">Sanatçı puanı</string>
+    <string name="smart_field_artist_starred">Yıldızlı sanatçı</string>
+    <string name="smart_field_artist_play_count">Sanatçının çalınma sayısı</string>
+    <string name="smart_field_date_modified">Değiştirilme tarihi</string>
+    <string name="smart_field_codec">Codec</string>
+    <string name="smart_field_sample_rate">Örnekleme hızı (Hz)</string>
+    <string name="smart_field_bit_depth">Bit derinliği</string>
+    <string name="smart_field_language">Dil</string>
     <string name="smart_op_is">eşittir</string>
     <string name="smart_op_is_not">eşit değildir</string>
     <string name="smart_op_contains">içerir</string>
@@ -109,4 +122,6 @@
     <string name="smart_op_in_the_range">aralıktadır</string>
     <string name="smart_op_in_playlist">şu listede:</string>
     <string name="smart_op_not_in_playlist">şu listede değil:</string>
+    <string name="smart_op_is_missing">eksik</string>
+    <string name="smart_op_is_present">mevcut</string>
 </resources>
