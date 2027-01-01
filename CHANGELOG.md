@@ -6,6 +6,7 @@ them, not how.
 
 ## 1.24.1
 
+- When music from another device is playing and nobody's been picked on this one, Back from Now Playing goes to Who's listening? rather than closing Seiðr. The music plays on until you pick someone.
 - Fixed: if you picked something new just as your music started on another of your devices, it could stop again straight away.
 
 ## 1.24.0

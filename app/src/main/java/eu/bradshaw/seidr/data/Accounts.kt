@@ -85,6 +85,8 @@ class Accounts(private val graph: Graph) {
     fun opening() {
         val away = awayAt?.let { android.os.SystemClock.elapsedRealtime() - it }
         val wasDone = done.also { done = false }
+        // Another device's music is what's here, whatever was up when they left ([askMeanwhile]).
+        if (graph.guest.value != null) _asking.value = null
         if (_asking.value != null || graph.guest.value != null || (away != null && away < AWAY_MS && !wasDone)) return
         val all = settings.profiles.value
         val p = settings.active.value
@@ -100,6 +102,12 @@ class Accounts(private val graph: Graph) {
 
     /** The Switch account button. */
     fun ask() { _asking.value = Asking(canCancel = true) }
+
+    /** Back from another device's music playing here: who's listening? It plays on until someone says. Main thread. */
+    fun askMeanwhile() { if (graph.guest.value != null && settings.profiles.value.isNotEmpty()) _asking.value = Asking(canCancel = false) }
+
+    /** And back to it. */
+    fun backToGuest() { if (graph.guest.value != null) _asking.value = null }
 
     fun cancelAsking() { if (_asking.value?.canCancel == true) _asking.value = null }
 

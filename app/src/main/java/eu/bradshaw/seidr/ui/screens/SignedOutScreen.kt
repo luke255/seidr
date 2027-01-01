@@ -2,6 +2,7 @@ package eu.bradshaw.seidr.ui.screens
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.RectangleShape
@@ -113,7 +114,11 @@ fun SignedOutScreen(graph: Graph, nav: Navigator) {
 
     CompositionLocalProvider(LocalActions provides actions) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-            if (guest != null) GuestPlayer(actions)
+            if (guest != null) {
+                // Before the player's own, which come first.
+                BackHandler(enabled = others && !actions.queueOpen) { graph.accounts.askMeanwhile() }
+                GuestPlayer(actions)
+            }
             else {
                 // Back from Log in slides it off, uncovering the idle screen, as pages do when signed in.
                 val swipe = remember { Animatable(0f) }

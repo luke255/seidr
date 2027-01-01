@@ -67,7 +67,7 @@ and "Rules that must hold" before changing sync or playback.
     (`Connect.welcome`), as a signed-out one does. With Let anyone play here
     (`Settings.anyonePlays`, per device, on for TVs) it takes them while someone's
     using it too. Either way `makeWay` puts whoever was in use away, and it's the picker
-    again afterwards (`guestGone`). `Locks` are per device: a PIN, or on a TV the remote's own
+    again afterwards (`guestGone`), or on Back (`askMeanwhile`), which the music plays on through until someone's picked. `Locks` are per device: a PIN, or on a TV the remote's own
     buttons (`LockRules.BUTTONS`); the account's password gets past a forgotten one, and so does another device
     in use as that account or as the grown-up who added it (`LockReset`, pure, tested; `connect/LockCall`).
   - `Avatars`: a profile picture is the picture of the user's private playlist

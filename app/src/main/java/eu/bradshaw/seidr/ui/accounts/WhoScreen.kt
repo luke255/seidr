@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,6 +68,7 @@ import eu.bradshaw.seidr.data.Profile
 import eu.bradshaw.seidr.data.ProfileRules
 import eu.bradshaw.seidr.share.ShareRules
 import eu.bradshaw.seidr.ui.LocalIsTv
+import eu.bradshaw.seidr.ui.focusRing
 import eu.bradshaw.seidr.ui.focusWhenReady
 import eu.bradshaw.seidr.ui.screens.ReadyPill
 import eu.bradshaw.seidr.ui.keys
@@ -89,6 +91,7 @@ fun WhoScreen(graph: Graph, asking: Accounts.Asking) {
     // Names and pictures may have changed on the server. On the app's scope, so a quick choice doesn't stop it.
     LaunchedEffect(Unit) { graph.scope.launch { graph.accounts.refreshAll() } }
     var unlocking by remember(asking) { mutableStateOf(asking.unlock) }
+    val guest by graph.guest.collectAsStateWithLifecycle()
     val cs = MaterialTheme.colorScheme
 
     val p = unlocking?.let { id -> profiles.find { it.id == id } }
@@ -127,9 +130,12 @@ fun WhoScreen(graph: Graph, asking: Accounts.Asking) {
             }
             // Anyone can play here meanwhile, as when nobody's signed in (Connect.welcome).
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ReadyPill(breathes = !LocalIsTv.current)
+                // Something's playing already, from another device: back to it, until someone's picked.
+                if (guest != null) FilledTonalButton(onClick = { graph.accounts.backToGuest() }, modifier = Modifier.focusRing(CircleShape)) {
+                    Text(stringResource(R.string.nav_now_playing))
+                } else ReadyPill(breathes = !LocalIsTv.current)
                 Text(graph.connect.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text(stringResource(R.string.login_idle_hint), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
+                if (guest == null) Text(stringResource(R.string.login_idle_hint), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
             }
         }
     }
